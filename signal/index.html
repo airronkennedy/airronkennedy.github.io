@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!--
+  SIGNAL PLANET  ·  /signal/
+  ---------------------------------------------------------------------------
+  A self-contained "planet" for the creative loop:
+
+      ideas  →  bots build / automate  →  publish (TikTok + site)
+        ↑                                         ↓
+      next actions  ←  signals (comments, questions)  ←  post log
+
+  WHAT IT DOES
+    Loop     overview of the loop, quick stats, a one-line nudge, backup tools
+    Ideas    capture a title + notes, mark how bots help, track status
+    Posts    log TikToks (link, date, numbers, notes, key comments/questions)
+    Signals  paste high-signal feedback, tag it, rate it, turn it into work
+    Actions  lightweight to-do list that pulls suggestions from your signals
+
+  HOW TO ADD IT TO AN EXISTING SITE
+    1. Copy this whole folder (signal/) into the site root. Three files matter:
+         signal/index.html   this page
+         signal/signal.css   styles (no dependencies)
+         signal/signal.js    logic  (no dependencies, no backend)
+    2. Link to it:  <a href="/signal/">Signal Planet</a>
+       On the airronkennedy.com hub, edit the PLANETS list in /cosmos.js.
+    3. Optional: the page uses ../assets/cosmic-cliffs.jpg as its backdrop if
+       that file exists; otherwise it falls back to a plain dark gradient.
+
+  DATA
+    Everything is saved in this browser's localStorage under "airron-signal-v1".
+    Nothing is sent anywhere. localStorage is per device, so use
+    Loop → Tools → Export / Import to move data between phone and desktop.
+    The exported JSON is plain, so a Discord bot or script can read it too.
+  ---------------------------------------------------------------------------
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Signal Planet · Airron Kennedy</title>
+  <meta name="description" content="Airron Kennedy's creative loop: ideas, posts, signals and next actions." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#05070d" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="signal.css?v=20261201a" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="back" href="../">← Back to orbit</a>
+    <p class="eyebrow">Airron <span>Kennedy</span></p>
+    <h1>Signal Planet</h1>
+    <p class="lede">Ideas in, posts out, signals back. One loop, tuned on purpose.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Signal Planet sections">
+    <button type="button" role="tab" id="tab-loop" aria-controls="panel-loop" data-tab="loop">Loop</button>
+    <button type="button" role="tab" id="tab-ideas" aria-controls="panel-ideas" data-tab="ideas">Ideas <span class="count" id="count-ideas"></span></button>
+    <button type="button" role="tab" id="tab-posts" aria-controls="panel-posts" data-tab="posts">Posts <span class="count" id="count-posts"></span></button>
+    <button type="button" role="tab" id="tab-signals" aria-controls="panel-signals" data-tab="signals">Signals <span class="count" id="count-signals"></span></button>
+    <button type="button" role="tab" id="tab-actions" aria-controls="panel-actions" data-tab="actions">Actions <span class="count" id="count-actions"></span></button>
+  </nav>
+
+  <main id="main">
+
+    <!-- LOOP -->
+    <section id="panel-loop" class="panel" role="tabpanel" aria-labelledby="tab-loop" hidden>
+      <div class="card">
+        <p class="meta">The loop</p>
+        <ol id="loopStrip" class="loop-strip" aria-label="Creative loop stages"></ol>
+        <p class="fine loop-return">↺ The best signals feed the next round.</p>
+        <p id="loopHint" class="hint"></p>
+      </div>
+
+      <div id="pulse" class="stats" aria-label="Loop stats"></div>
+
+      <div class="card">
+        <h2>Next up</h2>
+        <ul id="nextUp" class="list"></ul>
+        <p class="row"><button type="button" class="btn ghost sm" data-goto="actions">All actions →</button></p>
+      </div>
+
+      <div class="card" id="sampleBox" hidden>
+        <h2>Just exploring?</h2>
+        <p class="fine">Load a few made-up entries to see how the loop fits together. You can reset everything afterwards.</p>
+        <p class="row"><button type="button" class="btn ghost sm" id="btnSample">Load sample data</button></p>
+      </div>
+
+      <div class="card">
+        <h2>Tools</h2>
+        <p class="fine">Data lives in this browser only. Export a backup now and then, or to move between devices.</p>
+        <div class="row wrap">
+          <button type="button" class="btn sm" id="btnBrief">Copy weekly brief</button>
+          <button type="button" class="btn ghost sm" id="btnExport">Export JSON</button>
+          <label class="btn ghost sm file">Import JSON<input type="file" id="fileImport" accept="application/json,.json" hidden /></label>
+          <button type="button" class="btn danger sm" id="btnReset">Reset all</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IDEAS -->
+    <section id="panel-ideas" class="panel" role="tabpanel" aria-labelledby="tab-ideas" hidden>
+      <div class="split">
+        <form class="card form" id="ideaForm" autocomplete="off">
+          <h2 id="ideaFormTitle">Capture an idea</h2>
+          <label for="ideaTitle">Title</label>
+          <input id="ideaTitle" type="text" maxlength="120" required placeholder="e.g. Bot that remixes my sketches into a loop" />
+          <label for="ideaNotes">Short notes</label>
+          <textarea id="ideaNotes" rows="3" maxlength="600" placeholder="Hook, format, what the bot could do…"></textarea>
+          <label for="ideaAssist">Bot help</label>
+          <select id="ideaAssist">
+            <option>None</option>
+            <option>Script / automation</option>
+            <option>Discord bot</option>
+            <option>AI-assisted</option>
+          </select>
+          <div class="row">
+            <button type="submit" class="btn" id="ideaSubmit">Add idea</button>
+            <button type="button" class="btn ghost" id="ideaCancel" hidden>Cancel</button>
+          </div>
+        </form>
+        <div>
+          <div class="filters" id="ideaFilters" role="group" aria-label="Filter ideas by status"></div>
+          <ul id="ideaList" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- POSTS -->
+    <section id="panel-posts" class="panel" role="tabpanel" aria-labelledby="tab-posts" hidden>
+      <div class="split">
+        <form class="card form" id="postForm" autocomplete="off">
+          <h2 id="postFormTitle">Log a TikTok</h2>
+          <label for="postUrl">Link</label>
+          <input id="postUrl" type="text" inputmode="url" placeholder="https://www.tiktok.com/@you/video/…" />
+          <label for="postTitle">Hook / title <span class="opt">(optional)</span></label>
+          <input id="postTitle" type="text" maxlength="100" placeholder="First line or what it was about" />
+          <div class="two">
+            <div><label for="postDate">Date</label><input id="postDate" type="date" required /></div>
+            <div><label for="postIdea">From idea</label><select id="postIdea"></select></div>
+          </div>
+          <p class="legend">Numbers (type 1.2k or 3,400)</p>
+          <div class="four">
+            <div><label for="postViews">Views</label><input id="postViews" type="text" /></div>
+            <div><label for="postLikes">Likes</label><input id="postLikes" type="text" /></div>
+            <div><label for="postComments">Comments</label><input id="postComments" type="text" /></div>
+            <div><label for="postShares">Shares</label><input id="postShares" type="text" /></div>
+          </div>
+          <label for="postNotes">Performance notes</label>
+          <textarea id="postNotes" rows="2" maxlength="600" placeholder="Retention, where people dropped, what surprised you…"></textarea>
+          <label for="postQuotes">Key comments / questions <span class="opt">(one per line)</span></label>
+          <textarea id="postQuotes" rows="3" maxlength="1500" placeholder="Paste the ones worth keeping"></textarea>
+          <div class="row">
+            <button type="submit" class="btn" id="postSubmit">Log post</button>
+            <button type="button" class="btn ghost" id="postCancel" hidden>Cancel</button>
+          </div>
+        </form>
+        <div>
+          <div id="postChart"></div>
+          <ul id="postList" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIGNALS -->
+    <section id="panel-signals" class="panel" role="tabpanel" aria-labelledby="tab-signals" hidden>
+      <div class="split">
+        <form class="card form" id="sigForm" autocomplete="off">
+          <h2>Add a signal</h2>
+          <label for="sigText">Feedback</label>
+          <textarea id="sigText" rows="3" maxlength="800" required placeholder="Paste a comment, DM, question or pattern you noticed"></textarea>
+          <fieldset>
+            <legend>Tags</legend>
+            <div class="tagpick" id="sigTags"></div>
+          </fieldset>
+          <div class="two">
+            <div><label for="sigStrength">Strength</label>
+              <select id="sigStrength">
+                <option value="1">★ Nice to know</option>
+                <option value="2" selected>★★ Useful</option>
+                <option value="3">★★★ High signal</option>
+              </select></div>
+            <div><label for="sigPost">From post</label><select id="sigPost"></select></div>
+          </div>
+          <div class="row"><button type="submit" class="btn">Save signal</button></div>
+        </form>
+        <div>
+          <div class="filters" id="sigFilters" role="group" aria-label="Filter signals"></div>
+          <label class="sr-only" for="sigSearch">Search signals</label>
+          <input id="sigSearch" class="search" type="search" placeholder="Search signals…" />
+          <ul id="sigList" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIONS -->
+    <section id="panel-actions" class="panel" role="tabpanel" aria-labelledby="tab-actions" hidden>
+      <div class="split">
+        <div class="stack">
+          <form class="card form" id="actForm" autocomplete="off">
+            <h2>Add an action</h2>
+            <label for="actText">What needs doing?</label>
+            <input id="actText" type="text" maxlength="160" required placeholder="e.g. Add /remix command to the bot" />
+            <label for="actTag">Type</label>
+            <select id="actTag"></select>
+            <div class="row"><button type="submit" class="btn">Add action</button></div>
+          </form>
+          <div class="card">
+            <h2>Suggested from signals</h2>
+            <p class="fine">Strongest signals that haven't turned into work yet.</p>
+            <ul id="suggestList" class="list tight"></ul>
+            <p class="row"><button type="button" class="btn ghost sm" id="btnPull">Add top 3</button></p>
+          </div>
+        </div>
+        <div>
+          <ul id="actList" class="list"></ul>
+          <details id="doneBox" class="done" hidden>
+            <summary><span id="doneLabel">Done</span></summary>
+            <ul id="doneList" class="list tight"></ul>
+            <p class="row"><button type="button" class="btn ghost sm" id="btnClearDone">Clear done</button></p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>Stored in this browser only · export to back up</span>
+    <span>Signal Planet</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="signal.js?v=20261201a" defer></script>
+</body>
+</html>

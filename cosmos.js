@@ -14,7 +14,7 @@ var PLANETS = [
   { id: 'verdigris',label: 'Work Planet', url: '/ops/', color: '#4f9a8a', show: true },
   { id: 'umbra',    label: 'Stats Planet', url: '/stats/', color: '#7a5aa6', show: true },
   { id: 'ember',    label: 'Games Planet', url: '/games/', color: '#e25a2a', show: true },
-  { id: 'carmine',  label: '', url: '#', color: '#a8434f' },
+  { id: 'carmine',  label: 'Signal Planet', url: '/signal/', color: '#d4568a', show: true },
   { id: 'dune',     label: '', url: '#', color: '#c49a7a' }
 ];
 
