@@ -9,6 +9,9 @@ const LOCKS={
  stats:{key:'airron-stats-unlocked-v1',hash:'6160de6cdc9e54417c48904e9a2f65cdcb5122be6d59d089f2764b038af4f7c5',guard:()=>!!document.body.dataset.stats,
   html:`<div class="orbit-symbol" aria-hidden="true">✦</div><h2 id="lock-title">Stats Planet</h2><p>Mission control for visitors.<br>Enter the password to land.</p>`,cls:'orbit-lock',err:'That code did not unlock this orbit. Try again.'}
 ,
+ signal:{key:'airron-signal-unlocked-v1',hash:'cdb93ea019ec70635587e837820aa0e4dde24ed985dcc50e84240e2afa177e90',guard:()=>!!document.body.dataset.signal,
+  html:`<div class="orbit-symbol" aria-hidden="true">✺</div><h2 id="lock-title">Signal Planet</h2><p>The creative loop lives here.<br>Enter the password to land.</p>`,cls:'orbit-lock',err:'That code did not unlock this orbit. Try again.'}
+,
  workplanet:{key:'airron-workplanet-unlocked-v1',hash:'af2aa14a0dd1c45603625794d73e3cad49e717cb10f0482f498f688ffaf51164',guard:()=>!!document.body.dataset.workplanet,
   html:`<div class="orbit-symbol" aria-hidden="true">◎</div><h2 id="lock-title">Work Planet</h2><p>Crew operations live here.<br>Enter the access code to continue.</p>`,cls:'orbit-lock',err:'That code did not unlock this orbit. Try again.'}
 };
@@ -83,8 +86,10 @@ function open(onSuccess,name='tracker'){
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-testid="link-planet-verdigris"]');if(a){e.preventDefault();open(()=>{location.href=a.href},'workplanet')}
  const x=e.target.closest('a[data-testid="link-planet-cinder"]');if(x){e.preventDefault();open(()=>{location.href=x.href},'christmas')}
- const st=e.target.closest('a[data-testid="link-planet-umbra"]');if(st){e.preventDefault();open(()=>{location.href=st.href},'stats')}});
+ const st=e.target.closest('a[data-testid="link-planet-umbra"]');if(st){e.preventDefault();open(()=>{location.href=st.href},'stats')}
+ const sg=e.target.closest('a[data-testid="link-planet-carmine"]');if(sg){e.preventDefault();open(()=>{location.href=sg.href},'signal')}});
 if(document.body.dataset.stats)open(()=>{document.body.classList.add('unlocked');window.dispatchEvent(new Event('stats-unlocked'))},'stats');
+if(document.body.dataset.signal)open(()=>{document.body.classList.add('unlocked');window.dispatchEvent(new Event('signal-unlocked'))},'signal');
 if(document.body.dataset.christmas)open(()=>{document.body.classList.add('unlocked')},'christmas');
 if(document.body.dataset.workplanet)open(()=>{document.body.classList.add('unlocked');window.dispatchEvent(new Event('workplanet-unlocked'))},'workplanet');
 if(document.body.dataset.tracker)open(()=>{document.getElementById('tracker-app').hidden=false;document.body.classList.add('unlocked');window.dispatchEvent(new Event('tracker-unlocked'))},'tracker');
