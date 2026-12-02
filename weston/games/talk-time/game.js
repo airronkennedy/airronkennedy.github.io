@@ -1,4 +1,4 @@
-/* Talk Time: speech play for Weston, made for playing together with Dad. Two games: Ball and Dad.
+/* Talk Time: speech play for Weston, made for playing together with Dad. Just the Ball game.
    Every round follows the same rhythm: show it, play Dad's recorded word, then a glowing "your turn" pause.
    Any sound (optional mic, heard on this device only, never recorded) or a grown-up tap on the bubble counts and gets a celebration.
    If nothing comes, the game simply plays the word again and keeps going. There is no way to get it wrong.
@@ -50,12 +50,8 @@
   /* ---------------- tiny sound kit (all synthesized) ---------------- */
   var S = {
     bounce: function (k) { T.tone(220 + (k || 0) * 30, .18, { type: 'sine', slide: 520, vol: .5 }); },
-    giggle: function () { [0, .1, .2, .3].forEach(function (a, i) { T.tone(700 - i * 50, .08, { type: 'sine', slide: 900 - i * 50, vol: .25, at: a }); }); },
     wait: function () { T.tone(523, .5, { type: 'sine', vol: .12 }); T.tone(784, .5, { type: 'sine', vol: .08, at: .12 }); },
     tick: function (hi) { T.tone(hi ? 880 : 660, .12, { type: 'triangle', vol: .3 }); },
-    pop: function () { T.tone(500, .12, { type: 'sine', slide: 1100, vol: .5 }); T.noise(.05, { freq: 2500, vol: .22 }); },
-    clap: function () { T.noise(.09, { freq: 1800, q: .8, vol: .55 }); T.noise(.12, { freq: 1200, q: .7, vol: .35, at: .02 }); },
-    hmm: function () { T.tone(330, .35, { type: 'sine', slide: 300, vol: .22 }); T.tone(294, .4, { type: 'sine', vol: .2, at: .35 }); },
     whoosh: function () { T.noise(.35, { filter: 'bandpass', freq: 900, q: .6, vol: .3 }); }
   };
 
@@ -160,14 +156,13 @@
     var id = runId;
     say('greatjob');
     var more = el('button', 'tt-again'); more.textContent = '▶ Play more'; more.setAttribute('aria-label', 'Play more (grown-ups)');
-    T.onTap(more, function () { wrapped = false; t0 = Date.now(); menu(); }); w.appendChild(more);
+    T.onTap(more, function () { wrapped = false; t0 = Date.now(); startBall(); }); w.appendChild(more);
   }
 
-  /* ---------------- chrome: back-to-menu button, grown-up corner ---------------- */
-  var backBtn, panel, gBtn;
+  /* ---------------- chrome: grown-up corner ---------------- */
+  var panel, gBtn;
   function setMode(m) {
     mode = m; document.body.dataset.mode = m;
-    if (backBtn) backBtn.hidden = (m === 'menu' || m === 'wrap');
     if (tipEl) { tipEl.textContent = TIPS[m] || TIPS.always || ''; tipEl.hidden = !cfg.tips || !TIPS[m]; }
     paintPanel();
   }
@@ -182,8 +177,6 @@
     panel.querySelector('.tipsbtn').classList.toggle('on', !!cfg.tips);
   }
   function buildChrome() {
-    backBtn = el('button', 'tg-btn tt-back', '⬅'); backBtn.setAttribute('aria-label', 'Back to the activities'); backBtn.hidden = true;
-    T.onTap(backBtn, function () { T.sfx.whoosh(); menu(); }); document.body.appendChild(backBtn);
     bubbleEl = el('div', 'tt-turn', '<span class="ring"></span><span class="ear">👂</span><span class="dots"><b></b><b></b><b></b></span>'); bubbleEl.setAttribute('aria-label', 'Your turn. Grown-ups: tap when he talks');
     document.body.appendChild(bubbleEl);
     signEl = el('div', 'tt-sign'); signEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(signEl);
@@ -217,25 +210,9 @@
   }
 
 
-  /* ================= MENU ================= */
-  var MODES = [
-    { id: 'ball', name: 'Ball', color: '#3f8ef0', art: function () { return A.ball(); } },
-    { id: 'dad',  name: 'Dad',  color: '#f2a93d', art: function () { return A.dad(); } }
-  ];
-  var RUN = {};
-  function menu() {
-    runId++; clearScene(); setMode('menu');
-    var g = put(scene, 'tt-menu');
-    MODES.forEach(function (m, i) {
-      var t = el('button', 'tt-tile'); t.style.setProperty('--c', m.color); t.style.animationDelay = (i * 80) + 'ms';
-      t.innerHTML = '<span class="art">' + m.art() + '</span><span class="nm"></span>'; t.querySelector('.nm').textContent = m.name; t.setAttribute('aria-label', m.name);
-      T.onTap(t, function () { T.sfx.pop(i); T.bounce(t); setTimeout(function () { start(m.id); }, 180); });
-      g.appendChild(t);
-    });
-  }
-  function start(m) {
-    runId++; var id = runId; clearScene(); setMode(m); scene.classList.add('m-' + m);
-    Promise.resolve().then(function () { return RUN[m](id); }).catch(function (e) { if (e !== STOP) { if (window.console) console.error(e); } });
+  function startBall() {
+    runId++; var id = runId; clearScene(); setMode('ball'); scene.classList.add('m-ball');
+    Promise.resolve().then(function () { return playBall(id); }).catch(function (e) { if (e !== STOP) { if (window.console) console.error(e); } });
   }
   /* a "tap me" loop: waits for taps on el, runs fn once at a time, re-arms. fn returns a promise. */
   function onTapLoop(id, target, fn, hint) {
@@ -251,7 +228,7 @@
   function between2(id) { if (id === runId && wrapDue()) wrap(); }
 
   /* ================= BALL (bounce it back and forth with a friend) ================= */
-  RUN.ball = async function (id) {
+  async function playBall(id) {
     var pup = put(scene, 'tt-pup', '<span class="emo">🐶</span>'), mine = put(scene, 'tt-mine', '<span>🫲</span>');
     var ball = put(scene, 'tt-ball', A.ball()), shadow = put(scene, 'tt-shadow');
     var P = {}, rounds = 0;
@@ -317,67 +294,11 @@
     return how;
   }
 
-  /* ================= DAD (peekaboo, ball and high fives with Dad) ================= */
-  RUN.dad = async function (id) {
-    var wrapE = put(scene, 'tt-dadwrap'), faceBox = put(wrapE, 'tt-dadface', A.dad());
-    var handL = put(wrapE, 'tt-hand l', A.hand()), handR = put(wrapE, 'tt-hand r', A.hand());
-    var five = put(scene, 'tt-five', '<span>✋</span>'), tball = put(scene, 'tt-tball', A.ball());
-    var dsvg = faceBox.querySelector('svg'); dsvg.dataset.mood = 'smile';
-    var round = 0, covered = true;
-    function cover(on, ms) {
-      covered = on; wrapE.classList.toggle('open', !on);
-      return T.wait(ms || 500);
-    }
-    function mood(m) { dsvg.dataset.mood = m; }
-    async function peek() {
-      handL.classList.remove('wave'); caption('Where is Dad?', 2400); S.hmm();
-      handL.classList.add('wig'); handR.classList.add('wig'); await pause(id, 1700);
-      handL.classList.remove('wig'); handR.classList.remove('wig');
-      cover(false, 0); S.pop(); S.giggle(); mood('big'); T.bounce(faceBox); caption('Peekaboo!', 1800);
-      var c = T.center(faceBox); T.burst(c.x, c.y, { emoji: ['✨', '💛'], n: 12 });
-      await pause(id, 600);
-      await talkTurn(id, 'dad', 'dad', { ring: faceBox });
-      sign('wave', faceBox, 3000); caption('Bye-bye, Dad!', 2400); await pause(id, 1600);
-      cover(true, 0); S.whoosh(); mood('smile'); await pause(id, 700);
-    }
-    async function toss() {
-      /* Dad bounces the ball over to Wes */
-      cover(false, 0); mood('big'); await pause(id, 500);
-      var r = wrapE.getBoundingClientRect(), s = Math.max(110, Math.min(innerWidth, innerHeight) * .2);
-      tball.style.width = tball.style.height = s + 'px'; tball.classList.add('on');
-      var sx = r.left + r.width * .8 - s / 2, sy = r.top + r.height * .55 - s / 2, ex = innerWidth / 2 - s / 2, ey = innerHeight - s - Math.max(54, innerHeight * .08);
-      S.whoosh();
-      await step(id, anim(tball, [{ transform: 'translate(' + sx + 'px,' + sy + 'px) scale(.6)' }, { transform: 'translate(' + ((sx + ex) / 2) + 'px,' + (Math.min(sy, ey) - s) + 'px) scale(.95) rotate(200deg)', offset: .5 }, { transform: 'translate(' + ex + 'px,' + ey + 'px) scale(1) rotate(420deg)' }], { duration: 1100, easing: 'ease-in-out', fill: 'forwards' }));
-      S.bounce(1); T.bounce(tball);
-      await step(id, anim(tball, [{ transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(420deg)' }, { transform: 'translate(' + ex + 'px,' + (ey - s * .8) + 'px) rotate(500deg)', easing: 'ease-in' }, { transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(560deg)' }], { duration: 560, fill: 'forwards' }));
-      S.bounce(2); caption('Catch!', 1600);
-      await talkTurn(id, 'ball', 'ball', { ring: tball });
-      sign('more', faceBox, 3600); caption('More ball?', 2400);
-      var how = await turn(id, { ring: tball });
-      if (how !== 'wait') await cheer(id, tball, 'ball');
-      S.whoosh(); await anim(tball, [{ transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(560deg)' }, { transform: 'translate(' + sx + 'px,' + sy + 'px) scale(.6) rotate(900deg)' }], { duration: 900, fill: 'forwards' });
-      tball.classList.remove('on'); mood('smile'); cover(true, 0); await pause(id, 500);
-    }
-    async function hi5() {
-      cover(false, 0); mood('big'); await pause(id, 500);
-      five.classList.add('on', 'beckon'); caption('High five!', 3000);
-      /* Wes (or Dad) taps the big hand */
-      await new Promise(function (res) { var done = false; function go() { if (done) return; done = true; res(); } T.onTap(five, go); setTimeout(function () { if (!done && id === runId) T.wiggle(five); }, 4500); var iv = setInterval(function () { if (done || id !== runId) { clearInterval(iv); go(); } else T.wiggle(five); }, 5200); });
-      guard(id); five.classList.remove('beckon'); S.clap(); T.bounce(five); var c = T.center(five); T.burst(c.x, c.y, { emoji: ['✨', '⭐', '👏'], n: 16 });
-      await step(id, praise()); await pause(id, 300);
-      await talkTurn(id, 'dad', 'dad', { ring: faceBox });
-      five.classList.remove('on'); mood('smile'); cover(true, 0); await pause(id, 500);
-    }
-    var ROUNDS = [peek, toss, peek, hi5];
-    await pause(id, 400); caption('Where is Dad?', 2200);
-    onTapLoop(id, wrapE, async function () { var r = ROUNDS[round++ % ROUNDS.length]; await r(); }, function () { T.wiggle(handL); T.wiggle(handR); });
-  };
-
   /* ================= start ================= */
   stage = T.stage || document.getElementById('stage');
   T.init({
     title: 'Talk Time', icon: '💬', color: '#ef7fb0', jarIcon: '⭐',
-    start: function () { audioSession('playback'); ctx(); preloadAll(); buildChrome(); t0 = Date.now(); menu(); }
+    start: function () { audioSession('playback'); ctx(); preloadAll(); buildChrome(); t0 = Date.now(); startBall(); }
   });
   stage = T.stage;
 })();

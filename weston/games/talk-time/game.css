@@ -104,30 +104,3 @@ body[data-mode=wrap] .tt-gbtn{display:none}
 /* ---------- caption (for lines Dad says out loud himself) ---------- */
 .tt-cap{position:fixed;z-index:22;left:50%;top:max(92px,calc(env(safe-area-inset-top) + 86px));transform:translate(-50%,-10px) scale(.9);padding:10px 22px;border-radius:999px;font-size:clamp(24px,5vmin,40px);font-weight:900;letter-spacing:.02em;color:#fff;background:rgba(10,18,40,.62);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.4);pointer-events:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 .tt-cap.show{opacity:1;transform:translate(-50%,0) scale(1)}
-
-/* ---------- dad ---------- */
-.m-dad{background:radial-gradient(ellipse 140% 45% at 50% 105%,#c98a4b,#a86f38 50%,transparent 51%),linear-gradient(#ffe6b8,#ffcf8a)}
-.tt-dadwrap{position:absolute;left:50%;top:max(120px,17vh);transform:translateX(-50%);width:min(66vw,66vh,520px);aspect-ratio:240/260;cursor:pointer;touch-action:none;border-radius:50%}
-.tt-dadface,.tt-dadface svg{width:100%;height:100%}
-.tt-dadface svg{overflow:visible;filter:drop-shadow(0 12px 14px rgba(0,0,0,.28))}
-.tt-dadsvg .dd-big{display:none}
-.tt-dadsvg[data-mood=big] .dd-big{display:inline}.tt-dadsvg[data-mood=big] .dd-smile{display:none}
-.tt-dadsvg .eyes{animation:ttblink 4.5s infinite;transform-origin:50% 126px;transform-box:view-box}
-@keyframes ttblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.tt-hand{position:absolute;top:22%;width:46%;transition:transform .55s cubic-bezier(.3,1.4,.5,1);z-index:2;pointer-events:none}
-.tt-hand svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
-.tt-hand.l{left:2%;transform:translateX(6%) rotate(-4deg)}
-.tt-hand.r{right:2%;transform:translateX(-6%) rotate(4deg) scaleX(-1)}
-.tt-dadwrap.open .tt-hand.l{transform:translateX(-95%) rotate(-30deg)}
-.tt-dadwrap.open .tt-hand.r{transform:translateX(95%) rotate(30deg) scaleX(-1)}
-.tt-hand.wig{animation:ttwig .5s ease-in-out infinite}
-@keyframes ttwig{50%{translate:0 -10px}}
-.tt-dadwrap:not(.open) .tt-dadsvg .eyes,.tt-dadwrap:not(.open) .tt-dadsvg .dd-smile{opacity:0}
-.tt-five{position:absolute;right:max(6vw,24px);bottom:max(70px,12vh);width:min(34vmin,260px);aspect-ratio:1;border-radius:50%;display:none;place-items:center;font-size:min(30vmin,220px);line-height:1;cursor:pointer;touch-action:none;background:rgba(255,255,255,.35);box-shadow:0 8px 20px rgba(120,60,0,.25)}
-.tt-five.on{display:grid}
-.tt-tball{position:fixed;left:0;top:0;display:none;z-index:6;will-change:transform;pointer-events:auto;cursor:pointer;touch-action:none}
-.tt-tball.on{display:block}
-.tt-tball svg{width:100%;height:100%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
-@media (orientation:portrait){.tt-dadwrap{width:min(80vw,46vh,520px);top:max(130px,15vh)}.tt-five{right:50%;transform:translateX(50%);bottom:max(80px,10vh)}}
-@media (max-height:520px){.tt-dadwrap{top:max(84px,16vh);width:min(40vw,64vh,520px);left:34%}.tt-five{right:6vw;bottom:max(40px,10vh);width:min(44vh,200px)}}
-@media (orientation:portrait){.tt-hand{width:38%;top:30%}.tt-hand.l{left:-4%}.tt-hand.r{right:-4%}.tt-dadwrap.open .tt-hand.l{transform:translateX(-18%) rotate(-24deg)}.tt-dadwrap.open .tt-hand.r{transform:translateX(18%) rotate(24deg) scaleX(-1)}}
