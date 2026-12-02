@@ -1,8 +1,8 @@
-/* Talk Time: speech play for Weston, made for playing together with Dad.
-   Every activity follows the same rhythm: show it, say it slowly, then a glowing "your turn" pause.
+/* Talk Time: speech play for Weston, made for playing together with Dad. Two games: Ball and Dad.
+   Every round follows the same rhythm: show it, play Dad's recorded word, then a glowing "your turn" pause.
    Any sound (optional mic, heard on this device only, never recorded) or a grown-up tap on the bubble counts and gets a celebration.
-   If nothing comes, the game simply says the word itself and keeps playing. There is no way to get it wrong.
-   Convention: double-quoted strings in this file are spoken lines (voice/build.py makes a clip for each). Everything else uses single quotes. */
+   If nothing comes, the game simply plays the word again and keeps going. There is no way to get it wrong.
+   All spoken words are Dad's own recordings in ./voice/. Lines with no recording are shown as a caption or a sound effect, never a synthetic voice. */
 (function () {
   'use strict';
   var T = window.Toddler, A = window.TTArt, TIPS = window.TT_TIPS || {};
@@ -12,8 +12,8 @@
   cfg.mic = false; /* the mic is never turned on automatically; a grown-up switches it on each visit */
   function saveCfg() { try { localStorage.setItem('tt-cfg', JSON.stringify({ wait: cfg.wait, session: cfg.session, tips: cfg.tips })); } catch (e) {} }
 
-  /* ---------------- voice: pre-made clips in ./voice/, device voice as a fallback ---------------- */
-  var CLIPS = window.TT_CLIPS || {}, bufs = {}, sayGen = 0, curSrc = null, outGain = null;
+  /* ---------------- voice: Dad's recorded clips in ./voice/ (several takes per word, picked in turn) ---------------- */
+  var CLIPS = window.TT_CLIPS || {}, bufs = {}, sayGen = 0, curSrc = null, outGain = null, lastTake = {};
   function isMuted() { try { return localStorage.getItem('weston-muted') === '1'; } catch (e) { return false; } }
   function ctx() { var c = T.unlockAudio(); if (c && !outGain) { outGain = c.createGain(); outGain.gain.value = 1.0; outGain.connect(c.destination); } return c; }
   function load(file) {
@@ -24,52 +24,39 @@
       .catch(function () { return null; });
     return bufs[file];
   }
-  function clipFor(s) { return CLIPS[T.voiceKey(s)] || null; }
-  function stopVoice() { if (curSrc) { try { curSrc.stop(); } catch (e) {} curSrc = null; } if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) {} }
-  function playBuf(b, gen, rate) {
+  function stopVoice() { if (curSrc) { try { curSrc.stop(); } catch (e) {} curSrc = null; } }
+  function playBuf(b, gen) {
     return new Promise(function (res) {
       if (gen !== sayGen || isMuted() || !b) return res(0);
-      var c = ctx(), s = c.createBufferSource(); s.buffer = b; if (rate) s.playbackRate.value = rate; s.connect(outGain);
+      var c = ctx(), s = c.createBufferSource(); s.buffer = b; s.connect(outGain);
       var done = false, fin = function () { if (!done) { done = true; if (curSrc === s) curSrc = null; res(b.duration); } };
-      s.onended = fin; setTimeout(fin, b.duration * 1000 / (rate || 1) + 300); curSrc = s; s.start();
+      s.onended = fin; setTimeout(fin, b.duration * 1000 + 300); curSrc = s; s.start();
     });
   }
-  /* say(text) -> Promise. Interrupts whatever was being said. */
-  function say(text, o) {
-    o = o || {}; sayGen++; stopVoice(); var gen = sayGen;
-    if (isMuted()) return T.wait(350);
-    var parts = T.splitSentences(text);
-    return parts.reduce(function (p, s) {
-      return p.then(function () {
-        if (gen !== sayGen) return;
-        var f = clipFor(s);
-        if (f) return load(f).then(function (b) { return b ? playBuf(b, gen, o.rate) : origSay(s, { rate: .8, interrupt: false }); });
-        return origSay(s, { rate: .8, pitch: 1.1, interrupt: false });
-      });
-    }, Promise.resolve());
+  /* say('ball') -> Promise resolved when Dad's clip ends. Picks a different take each time. Interrupts the last clip. */
+  function say(word) {
+    sayGen++; stopVoice(); var gen = sayGen, takes = CLIPS[word];
+    if (isMuted() || !takes || !takes.length) return T.wait(350);
+    var i = (takes.length > 1 && lastTake[word] != null) ? (lastTake[word] + 1 + ((Math.random() * (takes.length - 1)) | 0)) % takes.length : ((Math.random() * takes.length) | 0);
+    lastTake[word] = i;
+    return load(takes[i]).then(function (b) { return playBuf(b, gen); });
   }
-  /* the shell's own lines (jar full, etc.) go through the same voice */
-  var origSay = T.say; T.say = function (text) { return say(text); };
-  function clipDur(text) { return Promise.all(T.splitSentences(text).map(function (s) { var f = clipFor(s); return f ? load(f).then(function (b) { return b ? b.duration : .8; }) : Promise.resolve(.4 + s.length * .06); }))
-    .then(function (a) { return a.reduce(function (x, y) { return x + y; }, 0); }); }
-  function preloadAll() { var files = Object.keys(CLIPS).map(function (k) { return CLIPS[k]; }), i = 0;
-    function next() { if (i >= files.length) return; load(files[i++]).then(next); } for (var n = 0; n < 4; n++) next(); }
+  /* the shell cheers by itself when the star jar fills: use Dad's "great job, Weston" */
+  T.say = function () { return say('greatjob'); };
+  function preloadAll() { var files = []; Object.keys(CLIPS).forEach(function (k) { files = files.concat(CLIPS[k]); });
+    var i = 0; function next() { if (i >= files.length) return; load(files[i++]).then(next); } for (var n = 0; n < 4; n++) next(); }
   document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.tg-mute')) { sayGen++; stopVoice(); } }, true);
 
   /* ---------------- tiny sound kit (all synthesized) ---------------- */
   var S = {
-    vroom: function (d) { d = d || 1.4; T.tone(70, d, { type: 'sawtooth', slide: 220, vol: .18 }); T.tone(140, d, { type: 'square', slide: 330, vol: .06 }); T.noise(d * .8, { freq: 500, q: .7, vol: .12 }); },
-    rev: function () { T.tone(60, .45, { type: 'sawtooth', slide: 120, vol: .16 }); T.tone(120, .45, { type: 'square', slide: 160, vol: .05 }); },
-    honk: function () { [0, .28].forEach(function (a) { T.tone(392, .2, { type: 'square', vol: .12, at: a }); T.tone(494, .2, { type: 'square', vol: .1, at: a }); }); },
     bounce: function (k) { T.tone(220 + (k || 0) * 30, .18, { type: 'sine', slide: 520, vol: .5 }); },
-    roll: function (d) { T.noise(d || .9, { filter: 'lowpass', freq: 380, q: .5, vol: .25 }); },
-    crash: function () { for (var i = 0; i < 6; i++) T.tone(300 + Math.random() * 500, .12, { type: 'triangle', vol: .25, at: i * .07 }); T.noise(.5, { freq: 700, q: .6, vol: .3 }); },
     giggle: function () { [0, .1, .2, .3].forEach(function (a, i) { T.tone(700 - i * 50, .08, { type: 'sine', slide: 900 - i * 50, vol: .25, at: a }); }); },
-    door: function () { T.noise(.7, { filter: 'bandpass', freq: 260, q: 2, vol: .25 }); T.tone(150, .6, { type: 'triangle', slide: 230, vol: .12 }); },
-    chomp: function () { [0, .22].forEach(function (a) { T.noise(.08, { freq: 900, q: 1.5, vol: .3, at: a }); T.tone(160, .08, { type: 'square', vol: .06, at: a }); }); },
-    drop: function () { T.tone(600, .25, { type: 'sine', slide: 200, vol: .3 }); setTimeout(function () { T.tone(120, .12, { type: 'triangle', vol: .4 }); }, 240); },
     wait: function () { T.tone(523, .5, { type: 'sine', vol: .12 }); T.tone(784, .5, { type: 'sine', vol: .08, at: .12 }); },
-    note: function (f, d, at) { T.tone(f, d || .35, { type: 'triangle', vol: .3, at: at || 0 }); T.tone(f * 2, (d || .35) * .6, { type: 'sine', vol: .07, at: at || 0 }); }
+    tick: function (hi) { T.tone(hi ? 880 : 660, .12, { type: 'triangle', vol: .3 }); },
+    pop: function () { T.tone(500, .12, { type: 'sine', slide: 1100, vol: .5 }); T.noise(.05, { freq: 2500, vol: .22 }); },
+    clap: function () { T.noise(.09, { freq: 1800, q: .8, vol: .55 }); T.noise(.12, { freq: 1200, q: .7, vol: .35, at: .02 }); },
+    hmm: function () { T.tone(330, .35, { type: 'sine', slide: 300, vol: .22 }); T.tone(294, .4, { type: 'sine', vol: .2, at: .35 }); },
+    whoosh: function () { T.noise(.35, { filter: 'bandpass', freq: 900, q: .6, vol: .3 }); }
   };
 
   /* ---------------- mic: loudness only, on this device; nothing is recorded, stored or sent ---------------- */
@@ -89,7 +76,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && mic.an) { micOff(); cfg.mic = false; paintPanel(); } });
 
   /* ---------------- helpers ---------------- */
-  var el = T.el, stage, scene, bubbleEl, signEl, tipEl;
+  var el = T.el, stage, scene, bubbleEl, signEl, tipEl, capEl;
   function guard(id) { if (id !== runId) throw STOP; }
   function step(id, p) { return Promise.resolve(p).then(function (v) { guard(id); return v; }); }
   function pause(id, ms) { return step(id, T.wait(ms)); }
@@ -149,21 +136,18 @@
       }
       raf = requestAnimationFrame(tick);
     }).then(function (how) { guard(id); return how; });
-  }
-  var PRAISE = ["Yay!", "You did it!", "Wow!", "Yes!", "Hooray!", "Great talking!"];
-  /* celebrate any attempt: stars, sparkles, then repeat the word and add one */
-  function cheer(id, at, line) {
+  }  /* Dad's praise clips, in turn */
+  var PRAISE = ['yay', 'goodjob', 'greatjob', 'goodjobw'], pIx = (Math.random() * 4) | 0;
+  function praise() { pIx = (pIx + 1) % PRAISE.length; return say(PRAISE[pIx]); }
+  /* celebrate any attempt: stars, sparkles, Dad's praise, then Dad says the word again */
+  function cheer(id, at, word) {
     var c = T.center(at); T.sfx.chime(); T.burst(c.x, c.y, { emoji: ['✨', '⭐', '💛'], n: 16 }); T.bounce(at);
-    if (T.reward(at)) return pause(id, 3600).then(function () { return step(id, say(line)); }); /* jar filled: the shell cheers "You filled up all the stars! Hooray!" */
-    return step(id, say(pick(PRAISE))).then(function () { return step(id, say(line)); });
+    if (T.reward(at)) return pause(id, 3200).then(function () { return step(id, say(word)); }); /* jar filled: the shell plays "great job, Weston" */
+    return step(id, praise()).then(function () { return step(id, say(word)); });
   }
-  /* model, pause, then either celebrate or just say it (no fail) */
-  function talkTurn(id, at, o) {
-    return turn(id, { at: o.bubbleAt || at, above: o.above, tapEls: o.tapEls, wait: o.wait }).then(function (how) {
-      if (how === 'wait') return step(id, say(o.model)).then(function () { return 'wait'; });
-      return cheer(id, at, o.cheer).then(function () { return how; });
-    });
-  }
+  /* a big friendly caption for grown-ups, for lines Dad says out loud himself */
+  var capT = 0;
+  function caption(txt, ms) { if (!capEl) return; capEl.textContent = txt; capEl.classList.add('show'); clearTimeout(capT); capT = setTimeout(function () { capEl.classList.remove('show'); }, ms || 1800); }
 
   /* session timer: a gentle "all done" after N minutes, at the next break */
   var t0 = 0, wrapped = false;
@@ -174,7 +158,7 @@
     var w = put(scene, 'tt-wrap', '<div class="moon">🌙</div><div class="hands">🙌</div><div class="stars"></div>');
     T.party({ emoji: ['⭐', '💛', '✨'] });
     var id = runId;
-    say("All done! Great talking! Bye-bye!");
+    say('greatjob');
     var more = el('button', 'tt-again'); more.textContent = '▶ Play more'; more.setAttribute('aria-label', 'Play more (grown-ups)');
     T.onTap(more, function () { wrapped = false; t0 = Date.now(); menu(); }); w.appendChild(more);
   }
@@ -187,7 +171,7 @@
     if (tipEl) { tipEl.textContent = TIPS[m] || TIPS.always || ''; tipEl.hidden = !cfg.tips || !TIPS[m]; }
     paintPanel();
   }
-  function clearScene() { hideSign(); if (bubbleEl) bubbleEl.className = 'tt-turn'; sayGen++; stopVoice(); if (scene) scene.remove(); scene = put(stage, 'tt-scene'); T.idle(function () {}, 1e9); }
+  function clearScene() { hideSign(); if (capEl) capEl.classList.remove('show'); if (bubbleEl) bubbleEl.className = 'tt-turn'; sayGen++; stopVoice(); if (scene) scene.remove(); scene = put(stage, 'tt-scene'); T.idle(function () {}, 1e9); }
   function paintPanel() {
     if (!panel) return;
     panel.querySelector('.tip').textContent = TIPS[mode] || TIPS.menu;
@@ -204,6 +188,7 @@
     document.body.appendChild(bubbleEl);
     signEl = el('div', 'tt-sign'); signEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(signEl);
     tipEl = el('div', 'tt-tipline'); tipEl.hidden = true; document.body.appendChild(tipEl);
+    capEl = el('div', 'tt-cap'); capEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(capEl);
     gBtn = el('button', 'tt-gbtn', 'For grown-ups'); document.body.appendChild(gBtn);
     panel = el('div', 'tt-panel'); panel.hidden = true;
     panel.innerHTML = '<h2>For grown-ups</h2><p class="tip"></p><p class="always"></p>' +
@@ -231,28 +216,22 @@
     });
   }
 
+
   /* ================= MENU ================= */
   var MODES = [
-    { id: 'go',    name: 'Ready, Set, Go!', color: '#e8504f', art: function () { return A.car('#e8504f', 'race'); } },
-    { id: 'ball',  name: 'Ball',            color: '#3f8ef0', art: function () { return A.ball(); } },
-    { id: 'hibye', name: 'Hi & Bye',        color: '#5cc99a', art: function () { return '<span class="emo">👋</span>'; } },
-    { id: 'snack', name: 'Snack Time',      color: '#f2a93d', art: function () { return A.mac(); } },
-    { id: 'tower', name: 'Uh-oh Tower',     color: '#9a7bf0', art: function () { return '<span class="emo stack">' + A.block('#ef4f5f', '') + A.block('#3fc68a', '') + A.block('#ffd34d', '') + '</span>'; } },
-    { id: 'mouth', name: 'Mouth Fun',       color: '#ef7fb0', art: function () { return A.face(); } },
-    { id: 'no',    name: 'Silly No!',       color: '#4fc2c9', art: function () { return '<span class="emo">🙅</span>'; } },
-    { id: 'sing',  name: 'Sing-Along',      color: '#f2cf3d', art: function () { return '<span class="emo">🎵</span>'; } }
+    { id: 'ball', name: 'Ball', color: '#3f8ef0', art: function () { return A.ball(); } },
+    { id: 'dad',  name: 'Dad',  color: '#f2a93d', art: function () { return A.dad(); } }
   ];
   var RUN = {};
   function menu() {
     runId++; clearScene(); setMode('menu');
     var g = put(scene, 'tt-menu');
     MODES.forEach(function (m, i) {
-      var t = el('button', 'tt-tile'); t.style.setProperty('--c', m.color); t.style.animationDelay = (i * 60) + 'ms';
+      var t = el('button', 'tt-tile'); t.style.setProperty('--c', m.color); t.style.animationDelay = (i * 80) + 'ms';
       t.innerHTML = '<span class="art">' + m.art() + '</span><span class="nm"></span>'; t.querySelector('.nm').textContent = m.name; t.setAttribute('aria-label', m.name);
       T.onTap(t, function () { T.sfx.pop(i); T.bounce(t); setTimeout(function () { start(m.id); }, 180); });
       g.appendChild(t);
     });
-    var face = g.querySelector('.tt-face'); if (face) face.dataset.mouth = 'rest';
   }
   function start(m) {
     runId++; var id = runId; clearScene(); setMode(m); scene.classList.add('m-' + m);
@@ -271,65 +250,7 @@
   }
   function between2(id) { if (id === runId && wrapDue()) wrap(); }
 
-  /* ================= 1. READY, SET, GO! (car ramp) ================= */
-  RUN.go = async function (id) {
-    var VEH = [
-      { c: '#e8504f', k: 'car',   name: "A red car!",        go: "Go! Car go!",      bye: "Bye-bye, car!" },
-      { c: '#3f8ef0', k: 'truck', name: "A big truck!",      go: "Go! Truck go!",    bye: "Bye-bye, truck!" },
-      { c: '#f2c31d', k: 'bus',   name: "A yellow bus!",     go: "Go! Bus go!",      bye: "Bye-bye, bus!" },
-      { c: '#3fc68a', k: 'race',  name: "A race car!",       go: "Go! Fast car!",    bye: "Bye-bye, car!" },
-      { c: '#9a6bf0', k: 'car',   name: "A purple car!",     go: "Go! Car go!",      bye: "Bye-bye, car!" }
-    ];
-    var vi = 0, v = VEH[0];
-    put(scene, 'tt-sun'); put(scene, 'tt-cloud c1'); put(scene, 'tt-cloud c2'); put(scene, 'tt-hills');
-    var road = put(scene, 'tt-road'); var flag = put(scene, 'tt-flag', '🏁');
-    var car = put(scene, 'tt-vehicle', A.car(v.c, v.k));
-    var G = {};
-    function geo() {
-      var W = innerWidth, H = innerHeight, top = Math.max(100, H * .2), bot = H - Math.max(40, H * .08);
-      var cw = Math.min(W * (W > H ? .34 : .48), (bot - 96) * .45 * 1.875, 380), ch = cw * 96 / 180;
-      G = { x0: W * .04, y0: Math.max(100 + ch, top + (bot - top) * .38), x1: W * .96, y1: bot, cw: cw, ch: ch };
-      G.ang = Math.atan2(G.y1 - G.y0, G.x1 - G.x0 - cw * .9);
-      var len = Math.hypot(G.x1 - (G.x0 + cw * .9), G.y1 - G.y0);
-      road.style.cssText = 'left:0;top:' + (G.y0) + 'px;width:' + (G.x0 + cw * 1.0) + 'px';
-      road.innerHTML = '<div class="slope" style="left:' + (G.x0 + cw * .9) + 'px;top:0;width:' + (len + 40) + 'px;transform:rotate(' + G.ang + 'rad)"></div>';
-      flag.style.left = (G.x1 - 70) + 'px'; flag.style.top = (G.y1 - 90) + 'px';
-      car.style.width = cw + 'px'; car.style.height = ch + 'px';
-    }
-    function parkAt(dx) { car.style.transform = 'translate(' + (G.x0 + (dx || 0)) + 'px,' + (G.y0 - G.ch * .98) + 'px)'; }
-    geo(); parkAt(); addEventListener('resize', function r() { if (id !== runId) return removeEventListener('resize', r); geo(); if (!car.classList.contains('moving')) parkAt(); });
-    async function arrive() {
-      v = VEH[vi % VEH.length]; car.innerHTML = A.car(v.c, v.k); car.classList.add('moving', 'spin');
-      S.vroom(.9);
-      await step(id, anim(car, [{ transform: 'translate(' + (-G.cw * 1.3) + 'px,' + (G.y0 - G.ch * .98) + 'px)' }, { transform: 'translate(' + G.x0 + 'px,' + (G.y0 - G.ch * .98) + 'px)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)' }));
-      parkAt(); car.classList.remove('moving', 'spin'); S.honk(); T.bounce(car);
-      await step(id, say(v.name));
-    }
-    function launch() {
-      car.classList.add('moving', 'spin'); S.vroom(1.6);
-      var sx = G.x0, sy = G.y0 - G.ch * .98, ex = G.x1 - G.cw * .2, ey = G.y1 - G.ch * .98, deg = G.ang * 57.3;
-      return anim(car, [
-        { transform: 'translate(' + sx + 'px,' + sy + 'px) rotate(0deg)' },
-        { transform: 'translate(' + (sx + G.cw * .55) + 'px,' + (sy + 4) + 'px) rotate(' + deg + 'deg)', offset: .2 },
-        { transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(' + deg + 'deg)', offset: .8 },
-        { transform: 'translate(' + (innerWidth + 40) + 'px,' + ey + 'px) rotate(0deg)' }], { duration: 1700, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
-    }
-    await arrive();
-    onTapLoop(id, car, async function () {
-      car.classList.add('rev'); S.rev(); await step(id, say("Ready..."));
-      S.rev(); await step(id, say("Set..."));
-      var how = await turn(id, { at: car, above: true, tapEls: [car] });
-      car.classList.remove('rev');
-      var c = T.center(car), flying = launch();
-      if (how === 'wait') { await step(id, say("Go!")); }
-      else { T.sfx.chime(); T.burst(c.x, c.y, { emoji: ['✨', '⭐', '💨'], n: 16 }); var full = T.reward(car); await step(id, say(full ? "Go!" : pick(PRAISE))); if (!full) await step(id, say(v.go)); }
-      await step(id, flying);
-      if (vi % 2 === 0) { sign('wave', flag, 2500); await step(id, say(v.bye)); }
-      vi++; between(id); await arrive();
-    }, function () { say("Tap the car!"); });
-  };
-
-  /* ================= 2. BALL (roll it back and forth with a friend) ================= */
+  /* ================= BALL (bounce it back and forth with a friend) ================= */
   RUN.ball = async function (id) {
     var pup = put(scene, 'tt-pup', '<span class="emo">🐶</span>'), mine = put(scene, 'tt-mine', '<span>🫲</span>');
     var ball = put(scene, 'tt-ball', A.ball()), shadow = put(scene, 'tt-shadow');
@@ -357,300 +278,105 @@
       return anim(ball, kf, { duration: ms, fill: 'forwards' }).then(function () { shadow.style.opacity = 1; });
     }
     async function bounceInPlace(times) { var p = P[at]; for (var i = 0; i < times; i++) { S.bounce(i + 2); await step(id, anim(ball, [{ transform: tf(p) }, { transform: tf({ x: p.x, y: p.y - P.s * .9 }, 1, 0), easing: 'ease-in' }, { transform: tf(p, 1.05) }], { duration: 520 })); } }
-    await step(id, say("Ball!"));
+    await step(id, say('ball'));
     onTapLoop(id, ball, async function () {
       if (at !== 'me') return;
-      ball.classList.add('rev'); await step(id, say("Ready..."));
-      await step(id, say("Set..."));
+      /* "ready, set, go": Dad says it out loud; the screen shows it and ticks */
+      ball.classList.add('rev'); S.tick(); caption('Ready…', 1500); await pause(id, 1100);
+      S.tick(); caption('Set…', 1800); await pause(id, 700);
       var how = await turn(id, { at: ball, above: true, tapEls: [ball] }); ball.classList.remove('rev');
+      caption('Go!', 900); S.whoosh();
       var flying = hop(P.me, P.pal, 3, 1500);
-      if (how === 'wait') await step(id, say("Go!"));
-      else { var c = T.center(ball); T.sfx.chime(); T.burst(c.x, c.y, { emoji: ['✨', '⭐'], n: 14 }); var full = T.reward(ball); await step(id, say(full ? "Go!" : pick(PRAISE))); if (!full) await step(id, say("Go, ball, go!")); }
+      if (how !== 'wait') { var c = T.center(ball); T.sfx.chime(); T.burst(c.x, c.y, { emoji: ['✨', '⭐'], n: 14 }); var full = T.reward(ball); if (!full) await step(id, praise()); }
       await step(id, flying); at = 'pal'; park(); T.bounce(pup);
-      await step(id, say("Ball!"));
-      await bounceInPlace(2); await step(id, say("Bounce, bounce!"));
+      await step(id, say('ball'));
+      await bounceInPlace(2);
+      /* b-b-ball: the stutter lands on the bounces, then his turn */
+      await talkTurn(id, 'bball', 'ball', { ring: ball });
       rounds++;
       if (rounds % 3 === 0) {
-        /* uh oh: it bounces away */
+        /* it bounces away and comes back (Dad can say bye-bye / hi) */
         var off = { x: innerWidth + P.s, y: P.pal.y - P.s * .3 };
         await step(id, hop(P.pal, off, 2, 1100)); T.sfx.boing();
-        await talkTurn(id, pup, { model: "Uh oh!", cheer: "Uh oh! Ball!", above: true });
-        sign('wave', pup, 2500); await step(id, say("Bye-bye, ball!"));
-        await pause(id, 700);
+        sign('wave', pup, 2500); caption('Bye-bye, ball!', 2200); await pause(id, 1400);
         await step(id, hop(off, P.pal, 2, 1100)); at = 'pal'; park();
-        await step(id, say("Hi, ball!"));
+        caption('Hi, ball!', 1800); await pause(id, 700);
       }
-      sign('more', pup, 4200); await step(id, say("More ball?"));
-      await talkTurn(id, pup, { model: "More ball!", cheer: "More ball!", above: true, tapEls: [pup] });
+      sign('more', pup, 4200); caption('More ball?', 2600);
+      var how2 = await turn(id, { at: pup, above: true, tapEls: [pup] });
+      if (how2 !== 'wait') await cheer(id, pup, 'ball');
       await step(id, hop(P.pal, P.me, 3, 1500)); at = 'me'; park();
-      await step(id, say(pick(["Big ball!", "Ball!", "Your ball!"])));
-    }, function () { say("Ball!"); });
+      await step(id, say('ball'));
+    }, function () { say('ball'); });
   };
+  /* model a word, his turn, celebrate any try (or just model it again) */
+  async function talkTurn(id, model, word, o) {
+    await step(id, say(model));
+    var how = await turn(id, o);
+    if (how === 'wait') await step(id, say(word)); else await cheer(id, o.ring, word);
+    return how;
+  }
 
-  /* ================= 3. HI & BYE (friends come out of the garage) ================= */
-  RUN.hibye = async function (id) {
-    var FR = [
-      { e: '🐶', hi: "Hi, puppy!",  bye: "Bye-bye, puppy!",  snd: "Woof woof!" },
-      { e: '🐱', hi: "Hi, kitty!",  bye: "Bye-bye, kitty!",  snd: "Meow!" },
-      { e: '🐮', hi: "Hi, cow!",    bye: "Bye-bye, cow!",    snd: "Moo!" },
-      { e: 'car', hi: "Hi, car!",   bye: "Bye-bye, car!",    snd: "Beep beep!" },
-      { e: '🦆', hi: "Hi, duck!",   bye: "Bye-bye, duck!",   snd: "Quack quack!" },
-      { e: '🐷', hi: "Hi, piggy!",  bye: "Bye-bye, piggy!",  snd: "Oink oink!" },
-      { e: 'ball', hi: "Hi, ball!", bye: "Bye-bye, ball!",   snd: "Bounce, bounce!" },
-      { e: '🐻', hi: "Hi, bear!",   bye: "Bye-bye, bear!",   snd: "Mama!" }
-    ];
-    var fi = 0, out = false, f = FR[0];
-    var wrapE = put(scene, 'tt-garagewrap'), gar = put(wrapE, 'tt-garage-box', A.garage(T.pick(['#e86a5a', '#4f9fe8', '#5cc99a', '#f2a93d'])));
-    var friend = put(wrapE, 'tt-friend');
-    function door(open) { var d = gar.querySelector('.door'); if (d) { d.style.transition = 'transform .9s cubic-bezier(.4,0,.2,1)'; d.style.transform = open ? 'translateY(-96px) scaleY(.05)' : 'none'; d.style.transformOrigin = '50% 0'; d.style.transformBox = 'fill-box'; } }
-    function paintFriend() { friend.innerHTML = f.e === 'car' ? A.car('#e8504f', 'car') : f.e === 'ball' ? A.ball() : '<span class="emo">' + f.e + '</span>'; friend.className = 'tt-friend k-' + (f.e.length > 2 ? f.e : 'emo'); }
-    await step(id, say("Who is in there?"));
-    onTapLoop(id, wrapE, async function () {
-      if (!out) {
-        f = FR[fi++ % FR.length]; paintFriend();
-        [0, .22, .44].forEach(function (a) { T.tone(180, .1, { type: 'triangle', vol: .5, at: a }); T.noise(.06, { freq: 600, vol: .3, at: a }); });
-        await step(id, say("Knock knock!"));
-        sign('open', gar, 3500);
-        await talkTurn(id, gar, { model: "Open!", cheer: "Open! Open the door!", above: true });
-        S.door(); door(true); await pause(id, 700);
-        friend.classList.add('out'); T.sfx.boing(); out = true;
-        await pause(id, 500);
-        sign('wave', friend, 4200); await step(id, say("Hi!"));
-        await talkTurn(id, friend, { model: f.hi, cheer: f.hi, above: true });
-        T.bounce(friend); await step(id, say(f.snd));
-      } else {
-        sign('wave', friend, 4200); await step(id, say("Bye-bye!"));
-        await talkTurn(id, friend, { model: f.bye, cheer: f.bye, above: true });
-        friend.classList.remove('out'); T.sfx.whoosh(); await pause(id, 600);
-        S.door(); door(false); out = false; await pause(id, 500);
-        await step(id, say("Who is next?"));
-      }
-    }, function () { T.wiggle(gar); });
-  };
-
-  /* ================= 4. SNACK TIME (open, choose, eat, more, all done) ================= */
-  RUN.snack = async function (id) {
-    var F = {
-      mac: { art: A.mac, name: "Mac and cheese!", more: "More mac and cheese!" },
-      que: { art: A.quesadilla, name: "Quesadilla!", more: "More quesadilla!" },
-      apple: { e: '🍎', name: "Apple!", more: "More apple!" },
-      banana: { e: '🍌', name: "Banana!", more: "More banana!" },
-      cheese: { e: '🧀', name: "Cheese!", more: "More cheese!" },
-      grapes: { e: '🍇', name: "Grapes!", more: "More grapes!" }
-    };
-    var PAIRS = [['mac', 'que', "Mac and cheese, or quesadilla?"], ['apple', 'banana', "Apple, or banana?"], ['que', 'cheese', "Quesadilla, or cheese?"],
-      ['mac', 'apple', "Mac and cheese, or apple?"], ['grapes', 'que', "Grapes, or quesadilla?"], ['banana', 'mac', "Banana, or mac and cheese?"]];
-    var pi = 0;
-    var bear = put(scene, 'tt-bearwrap', A.bear()), bsvg = bear.querySelector('svg'); bsvg.dataset.mouth = 'smile';
-    var box = put(scene, 'tt-lunch', A.lunchbox()), tray = put(scene, 'tt-tray');
-    function foodEl(k) { var d = F[k], e = el('div', 'tt-foodpick'); e.innerHTML = d.art ? d.art() : '<span class="emo">' + d.e + '</span>'; e.dataset.k = k; return e; }
-    function mouth(m) { bsvg.dataset.mouth = m; }
-    async function bite(k) {
-      var src = tray.querySelector('[data-k="' + k + '"]') || box, a = T.center(src), b = T.center(bear), piece = el('div', 'tt-piece');
-      piece.innerHTML = F[k].art ? F[k].art() : '<span class="emo">' + F[k].e + '</span>'; document.body.appendChild(piece);
-      mouth('open'); sign('eat', bear, 2600);
-      await step(id, Promise.all([say("Eat!"), anim(piece, [{ transform: 'translate(' + (a.x - 50) + 'px,' + (a.y - 50) + 'px) scale(1)' }, { transform: 'translate(' + ((a.x + b.x) / 2 - 50) + 'px,' + (Math.min(a.y, b.y) - 120) + 'px) scale(.9)' }, { transform: 'translate(' + (b.x - 50) + 'px,' + (b.y - 10) + 'px) scale(.3)' }], { duration: 900, easing: 'ease-in-out' })]));
-      piece.remove(); mouth('chew'); S.chomp(); T.bounce(bear);
-      await step(id, say(pick(["Mmm! Yum yum!", "Yum!", "Mmm!"])));
-      mouth('smile');
+  /* ================= DAD (peekaboo, ball and high fives with Dad) ================= */
+  RUN.dad = async function (id) {
+    var wrapE = put(scene, 'tt-dadwrap'), faceBox = put(wrapE, 'tt-dadface', A.dad());
+    var handL = put(wrapE, 'tt-hand l', A.hand()), handR = put(wrapE, 'tt-hand r', A.hand());
+    var five = put(scene, 'tt-five', '<span>✋</span>'), tball = put(scene, 'tt-tball', A.ball());
+    var dsvg = faceBox.querySelector('svg'); dsvg.dataset.mood = 'smile';
+    var round = 0, covered = true;
+    function cover(on, ms) {
+      covered = on; wrapE.classList.toggle('open', !on);
+      return T.wait(ms || 500);
     }
-    function openBox(o) { box.classList.toggle('open', o); }
-    await step(id, say("Snack time!"));
-    var phase = 'closed';
-    onTapLoop(id, box, async function () {
-      if (phase !== 'closed') return;
-      phase = 'busy';
-      sign('open', box, 3600); await step(id, say("Open?"));
-      await talkTurn(id, box, { model: "Open!", cheer: "Open! Open the box!", above: true, tapEls: [box] });
-      openBox(true); T.sfx.boing();
-      var pair = PAIRS[pi++ % PAIRS.length]; tray.innerHTML = ''; var e1 = foodEl(pair[0]), e2 = foodEl(pair[1]); tray.appendChild(e1); tray.appendChild(e2);
-      tray.classList.add('show');
-      await step(id, say(pair[2]));
-      /* choice: whichever he taps (or points to, and you tap) is right */
-      var chosen = await new Promise(function (res) {
-        var tries = 0, done = false;
-        function choose(k) { if (done) return; done = true; clearInterval(iv); res(k); }
-        [e1, e2].forEach(function (e) { T.onTap(e, function () { choose(e.dataset.k); }); });
-        var iv = setInterval(function () { if (id !== runId) { clearInterval(iv); return res(null); } tries++; T.wiggle(e1); setTimeout(function () { T.wiggle(e2); }, 400); if (tries % 2 === 0) say(pair[2]); }, Math.max(4000, cfg.wait * 1000));
-      });
-      guard(id);
-      var other = chosen === pair[0] ? e2 : e1, mineE = chosen === pair[0] ? e1 : e2;
-      other.classList.add('away'); T.sfx.pop(); T.bounce(mineE);
-      await step(id, say(F[chosen].name));
-      await bite(chosen);
-      for (var n = 0; n < 2; n++) {
-        sign('more', bear, 4200); await step(id, say("More?"));
-        await talkTurn(id, bear, { model: F[chosen].more, cheer: F[chosen].more, above: true, tapEls: [bear] });
-        await bite(chosen);
-      }
-      sign('alldone', bear, 4200); await step(id, say("All done?"));
-      await talkTurn(id, bear, { model: "All done!", cheer: "All done! Yummy!", above: true, tapEls: [bear] });
-      tray.classList.remove('show'); openBox(false); await pause(id, 500); phase = 'closed';
-    }, function () { T.wiggle(box); });
-  };
-
-  /* ================= 5. UH-OH TOWER (up, up, up... crash!) ================= */
-  RUN.tower = async function (id) {
-    var COLORS = ['#ef4f5f', '#3f8ef0', '#ffd34d', '#3fc68a', '#9a6bf0', '#ff8a3d'], PICS = ['🚗', '⚽', '🐶', '🧀', '⭐', '🍎'];
-    var base = put(scene, 'tt-base'), pile = put(scene, 'tt-pile'), tower = put(scene, 'tt-tower');
-    pile.innerHTML = A.block('#ef4f5f', '') + A.block('#3fc68a', '') + A.block('#ffd34d', '');
-    var n = 0, goal = 4;
-    function bsz() { var baseTop = innerHeight - Math.max(26, innerHeight * .05) - 24, room = baseTop - 104; return Math.max(52, Math.min(room / 5.2, innerWidth * .16, 150)); }
-    function addBlock() {
-      var s = bsz(), b = el('div', 'tt-tblock'); b.style.width = b.style.height = s + 'px'; b.style.bottom = (n * s * .96) + 'px';
-      b.innerHTML = A.block(COLORS[n % COLORS.length], '') + '<span>' + PICS[(n + goal) % PICS.length] + '</span>';
-      tower.appendChild(b); n++;
-      return anim(b, [{ transform: 'translateY(' + (-innerHeight) + 'px)' }, { transform: 'translateY(0) scaleY(.85)', offset: .85 }, { transform: 'translateY(0) scaleY(1)' }], { duration: 650, easing: 'ease-in' });
+    function mood(m) { dsvg.dataset.mood = m; }
+    async function peek() {
+      handL.classList.remove('wave'); caption('Where is Dad?', 2400); S.hmm();
+      handL.classList.add('wig'); handR.classList.add('wig'); await pause(id, 1700);
+      handL.classList.remove('wig'); handR.classList.remove('wig');
+      cover(false, 0); S.pop(); S.giggle(); mood('big'); T.bounce(faceBox); caption('Peekaboo!', 1800);
+      var c = T.center(faceBox); T.burst(c.x, c.y, { emoji: ['✨', '💛'], n: 12 });
+      await pause(id, 600);
+      await talkTurn(id, 'dad', 'dad', { ring: faceBox });
+      sign('wave', faceBox, 3000); caption('Bye-bye, Dad!', 2400); await pause(id, 1600);
+      cover(true, 0); S.whoosh(); mood('smile'); await pause(id, 700);
     }
-    async function crash() {
-      tower.classList.add('wobble'); await pause(id, 900); tower.classList.remove('wobble'); S.crash();
-      Array.prototype.forEach.call(tower.children, function (b, i) {
-        var dx = (Math.random() - .5) * innerWidth * .7, rot = (Math.random() - .5) * 400;
-        anim(b, [{ transform: 'none' }, { transform: 'translate(' + dx + 'px,' + (parseFloat(b.style.bottom)) + 'px) rotate(' + rot + 'deg)' }], { duration: 800 + i * 60, easing: 'cubic-bezier(.3,0,.8,.6)', fill: 'forwards' });
-      });
-      await pause(id, 900);
+    async function toss() {
+      /* Dad bounces the ball over to Wes */
+      cover(false, 0); mood('big'); await pause(id, 500);
+      var r = wrapE.getBoundingClientRect(), s = Math.max(110, Math.min(innerWidth, innerHeight) * .2);
+      tball.style.width = tball.style.height = s + 'px'; tball.classList.add('on');
+      var sx = r.left + r.width * .8 - s / 2, sy = r.top + r.height * .55 - s / 2, ex = innerWidth / 2 - s / 2, ey = innerHeight - s - Math.max(54, innerHeight * .08);
+      S.whoosh();
+      await step(id, anim(tball, [{ transform: 'translate(' + sx + 'px,' + sy + 'px) scale(.6)' }, { transform: 'translate(' + ((sx + ex) / 2) + 'px,' + (Math.min(sy, ey) - s) + 'px) scale(.95) rotate(200deg)', offset: .5 }, { transform: 'translate(' + ex + 'px,' + ey + 'px) scale(1) rotate(420deg)' }], { duration: 1100, easing: 'ease-in-out', fill: 'forwards' }));
+      S.bounce(1); T.bounce(tball);
+      await step(id, anim(tball, [{ transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(420deg)' }, { transform: 'translate(' + ex + 'px,' + (ey - s * .8) + 'px) rotate(500deg)', easing: 'ease-in' }, { transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(560deg)' }], { duration: 560, fill: 'forwards' }));
+      S.bounce(2); caption('Catch!', 1600);
+      await talkTurn(id, 'ball', 'ball', { ring: tball });
+      sign('more', faceBox, 3600); caption('More ball?', 2400);
+      var how = await turn(id, { ring: tball });
+      if (how !== 'wait') await cheer(id, tball, 'ball');
+      S.whoosh(); await anim(tball, [{ transform: 'translate(' + ex + 'px,' + ey + 'px) rotate(560deg)' }, { transform: 'translate(' + sx + 'px,' + sy + 'px) scale(.6) rotate(900deg)' }], { duration: 900, fill: 'forwards' });
+      tball.classList.remove('on'); mood('smile'); cover(true, 0); await pause(id, 500);
     }
-    var lines = ["Up!", "Up, up!", "Up, up, up!", "Up!", "Up, up!"];
-    await step(id, say("Let's build!"));
-    var tgt = put(scene, 'tt-tapzone'); tgt.appendChild(pile);
-    onTapLoop(id, tgt, async function () {
-      await step(id, addBlock()); S.drop(); T.bounce(tower);
-      await step(id, say(lines[(n - 1) % lines.length]));
-      if (n >= goal) {
-        await crash();
-        await talkTurn(id, base, { model: "Uh oh!", cheer: "Uh oh! It fell down!", above: true, tapEls: [base] });
-        await step(id, say("Down!"));
-        tower.innerHTML = ''; n = 0; goal = 3 + ((Math.random() * 3) | 0);
-        sign('more', base, 4200); await step(id, say("More blocks?"));
-        await talkTurn(id, base, { model: "More blocks!", cheer: "More blocks!", above: true, tapEls: [base] });
-      }
-    }, function () { say("Up!"); });
-  };
-
-  /* ================= 6. MOUTH FUN (watch the mouth, copy the sound) ================= */
-  RUN.mouth = async function (id) {
-    var SND = [
-      { ic: '💗', l: "Mama!", seq: ['mmm', 2, 'ah', 3, 'mmm', 2, 'ah', 4], x: "Mama! Hi, mama!" },
-      { ic: '🐑', l: "Baa!", seq: ['mmm', 2, 'ah', 6], x: "Baa! The sheep says baa!" },
-      { ic: '🐮', l: "Moo!", seq: ['mmm', 2, 'oo', 7], x: "Moo! The cow says moo!" },
-      { ic: '🫧', l: "Pop!", seq: ['puff', 3, 'ah', 2, 'mmm', 2], x: "Pop! Pop the bubble!" },
-      { ic: '🙈', l: "Boo!", seq: ['mmm', 2, 'oo', 6], x: "Boo! Peekaboo!" },
-      { ic: '👋', l: "Bye-bye!", seq: ['mmm', 1, 'ah', 2, 'ee', 1, 'mmm', 1, 'ah', 2, 'ee', 2], x: "Bye-bye! Bye-bye, car!" },
-      { ic: '🚗', l: "Beep beep!", seq: ['mmm', 1, 'ee', 2, 'mmm', 1, 'mmm', 1, 'ee', 2, 'mmm', 1], x: "Beep beep! The car says beep beep!" },
-      { ic: '😛', silly: [
-        { l: "Blah!", seq: ['tongue', 8], x: "Blah! Silly tongue!" },
-        { l: "Ahh!", seq: ['ah', 8], x: "Ahh! Big mouth!" },
-        { l: "Mwah!", seq: ['mmm', 2, 'kiss', 6], x: "Mwah! A kiss!" },
-        { l: "Mmm!", seq: ['mmm', 8], x: "Mmm! Yummy!" },
-        { l: "Puh!", seq: ['puff', 6, 'ah', 2], x: "Puh! Puffy cheeks!" }] }
-    ];
-    var si = 0, lay = put(scene, 'tt-mouthlay'), faceBox = put(lay, 'tt-facebox', A.face()), face = faceBox.querySelector('svg');
-    face.dataset.mouth = 'rest';
-    var grid = put(lay, 'tt-sndgrid');
-    function mouthPlay(seq, durS) { var tot = 0; for (var i = 1; i < seq.length; i += 2) tot += seq[i]; var unit = durS * 1000 / tot, t = 0;
-      for (var j = 0; j < seq.length; j += 2) (function (m, at) { setTimeout(function () { face.dataset.mouth = m; }, at); })(seq[j], t), t += seq[j + 1] * unit;
-      setTimeout(function () { face.dataset.mouth = 'rest'; }, t + 80); }
-    async function model(it) { var d = await clipDur(it.l); mouthPlay(it.seq, Math.max(.4, d - .15)); await step(id, say(it.l)); await pause(id, 350); }
-    var busy = false;
-    SND.forEach(function (sd, i) {
-      var b = el('button', 'tt-snd'); b.innerHTML = '<span>' + sd.ic + '</span>'; b.setAttribute('aria-label', sd.l || 'Silly faces'); grid.appendChild(b);
-      T.onTap(b, function () {
-        if (busy) { T.wiggle(b); return; } busy = true; T.bounce(b); T.sfx.pop(i);
-        var it = sd.silly ? sd.silly[si++ % sd.silly.length] : sd;
-        (async function () {
-          between(id);
-          await model(it); await model(it);
-          face.classList.add('wait');
-          var how = await turn(id, { ring: faceBox });
-          face.classList.remove('wait');
-          if (how === 'wait') await model(it);
-          else { var c = T.center(faceBox); T.sfx.chime(); T.burst(c.x, c.y, { emoji: ['✨', '⭐', '💛'], n: 16 }); var full = T.reward(b);
-            var d = await clipDur(it.x); mouthPlay(it.seq, Math.min(1.2, d * .4)); if (full) await pause(id, 3600); else await step(id, say(pick(PRAISE))); await step(id, say(it.x)); }
-        })().catch(function (e) { if (e !== STOP && window.console) console.error(e); }).then(function () { busy = false; between2(id); });
-      });
-    });
-    face.parentNode.classList.add('blinky');
-    await step(id, say("Watch my mouth!"));
-    T.idle(function () { if (!busy) { var bs = grid.children; T.wiggle(bs[(Math.random() * bs.length) | 0]); } }, 9000);
-  };
-
-  /* ================= 7. SILLY NO! (playful protesting) ================= */
-  RUN.no = async function (id) {
-    var IT = [
-      { a: '🚗', b: '👂', q: "Does the car go in your ear?", fix: "The car goes on the road. Vroom!" },
-      { a: '👟', b: '🙂', q: "Does the shoe go on your head?", fix: "Shoes go on feet!" },
-      { a: 'ball', b: '👃', q: "Does the ball go in your nose?", fix: "The ball goes bounce!" },
-      { a: '🐶', b: '🐮', q: "Does the puppy say moo?", fix: "The puppy says woof woof!" },
-      { a: 'mac', b: '👱', q: "Does mac and cheese go in your hair?", fix: "Mac and cheese goes in your tummy!" },
-      { a: '🧦', b: '👃', q: "Does the sock go on your nose?", fix: "Socks go on feet!" },
-      { a: '🐮', b: 'car', q: "Does the cow drive the car?", fix: "Cows say moo!" },
-      { a: '🍌', b: '📞', q: "Is the banana a phone?", fix: "Bananas are yummy!" }
-    ];
-    var ii = 0, wrapE = put(scene, 'tt-nowrap'), A1 = put(wrapE, 'tt-noa'), B1 = put(wrapE, 'tt-nob'), q = put(wrapE, 'tt-noq', '?');
-    function art(k) { return k === 'ball' ? A.ball() : k === 'mac' ? A.mac() : k === 'car' ? A.car('#e8504f', 'car') : '<span class="emo">' + k + '</span>'; }
-    function show() { var it = IT[ii % IT.length]; A1.innerHTML = art(it.a); B1.innerHTML = art(it.b); A1.className = 'tt-noa'; q.hidden = false; return it; }
-    var it = show();
-    await step(id, say("Silly time!"));
-    onTapLoop(id, wrapE, async function () {
-      q.hidden = true;
-      await step(id, say(it.q));
-      A1.classList.add('silly'); S.giggle(); await pause(id, 700);
-      sign('no', B1, 4200);
-      var how = await turn(id, { ring: B1, tapEls: [A1] });
-      if (how === 'wait') await step(id, say("Nooo! Silly!")); else await cheer(id, B1, "No! Silly!");
-      A1.classList.remove('silly'); A1.classList.add('back'); S.giggle();
-      await step(id, say(it.fix));
-      ii++; await pause(id, 400); it = show();
-    }, function () { T.wiggle(q); });
-  };
-
-  /* ================= 8. SING-ALONG (songs that stop for his word) ================= */
-  var C4 = 261.6, D4 = 293.7, E4 = 329.6, F4 = 349.2, G4 = 392, A4 = 440, B4 = 493.9, C5 = 523.3;
-  RUN.sing = async function (id) {
-    var SONGS = [
-      { ic: '⭐', v: [{ l: "Twinkle, twinkle, little...", n: [C4, C4, G4, G4, A4, A4], gap: "Star!", g: G4 }, { l: "How I wonder what you are. Twinkle, twinkle, little...", n: [F4, F4, E4, E4, D4, D4, C4, C4, C4, G4, G4, A4, A4], gap: "Star!", g: G4 }] },
-      { ic: '🐮', v: [{ l: "Old MacDonald had a farm. E-I-E-I...", n: [G4, G4, G4, D4, E4, E4, D4, B4, B4, A4, A4], gap: "O!", g: G4 }, { l: "And on his farm he had a cow. E-I-E-I...", n: [D4, G4, G4, G4, D4, E4, E4, D4, B4, B4, A4, A4], gap: "O!", g: G4 }, { l: "With a moo moo here, and a moo moo...", n: [D4, D4, G4, G4, G4, D4, D4, G4, G4], gap: "There!", g: G4 }] },
-      { ic: '🚌', v: [{ l: "The horn on the bus goes...", n: [C4, F4, F4, F4, F4, A4], gap: "Beep beep beep!", g: C5 }, { l: "The wheels on the bus go round and...", n: [C4, F4, F4, F4, F4, A4, C5, A4], gap: "Round!", g: F4 }] },
-      { ic: '⛵', v: [{ l: "Row, row, row your...", n: [C4, C4, C4, D4], gap: "Boat!", g: E4 }, { l: "Gently down the stream. Row, row, row your...", n: [E4, D4, E4, F4, G4, C4, C4, C4, D4], gap: "Boat!", g: E4 }] },
-      { ic: '⚽', v: [{ l: "Bounce, bounce, bounce the...", n: [G4, E4, G4, E4], gap: "Ball!", g: C5 }, { l: "Roll, roll, roll the...", n: [E4, D4, C4, D4], gap: "Ball!", g: C4 }] },
-      { ic: '🫧', v: [{ l: "Bubbles, bubbles, up so high. Bubbles, bubbles, pop, pop...", n: [E4, G4, E4, G4, A4, G4, E4, E4, G4, E4, G4, C5, C5], gap: "Pop!", g: C5 }] },
-      { ic: '🚗', v: [{ l: "Cars go fast. Cars go slow. Ready, set...", n: [C4, E4, G4, G4, E4, C4, G4, G4], gap: "Go!", g: C5 }] },
-      { ic: '👋', v: [{ l: "Wave to the car, as it drives away. Bye-bye, car. Bye...", n: [G4, A4, G4, E4, G4, A4, G4, E4, D4, E4, C4], gap: "Bye!", g: C4 }] }
-    ];
-    var grid = put(scene, 'tt-songgrid'), stageSong = put(scene, 'tt-songstage'), busy = false;
-    SONGS.forEach(function (sg, i) {
-      var b = el('button', 'tt-song'); b.innerHTML = '<span>' + sg.ic + '</span>'; b.setAttribute('aria-label', 'Song ' + (i + 1)); grid.appendChild(b);
-      T.onTap(b, function () {
-        if (busy) return; busy = true; T.sfx.note(i);
-        play(sg).catch(function (e) { if (e !== STOP && window.console) console.error(e); }).then(function () { busy = false; if (id === runId) { scene.classList.remove('singing'); stageSong.innerHTML = ''; between2(id); } });
-      });
-    });
-    async function play(sg) {
-      between(id);
-      scene.classList.add('singing'); stageSong.innerHTML = '<div class="big">' + sg.ic + '</div><div class="notes">🎵</div>'; var big = stageSong.querySelector('.big');
-      for (var r = 0; r < sg.v.length; r++) {
-        var vv = sg.v[r], d = await clipDur(vv.l), gap = d / vv.n.length;
-        vv.n.forEach(function (f, k) { S.note(f, Math.min(.45, gap * .9), k * gap); });
-        big.classList.add('sway'); await step(id, say(vv.l)); big.classList.remove('sway');
-        var how = await turn(id, { ring: big });
-        S.note(vv.g, .7); S.note(vv.g / 2, .7);
-        if (how !== 'wait') { var c = T.center(big); T.sfx.sparkle(); T.burst(c.x, c.y, { emoji: ['🎵', '⭐', '✨'], n: 16 }); T.reward(big); }
-        T.bounce(big); await step(id, say(vv.gap)); await pause(id, 300);
-      }
-      T.sfx.fanfare(); await step(id, say(pick(["Yay!", "Hooray!", "Great singing!"])));
+    async function hi5() {
+      cover(false, 0); mood('big'); await pause(id, 500);
+      five.classList.add('on', 'beckon'); caption('High five!', 3000);
+      /* Wes (or Dad) taps the big hand */
+      await new Promise(function (res) { var done = false; function go() { if (done) return; done = true; res(); } T.onTap(five, go); setTimeout(function () { if (!done && id === runId) T.wiggle(five); }, 4500); var iv = setInterval(function () { if (done || id !== runId) { clearInterval(iv); go(); } else T.wiggle(five); }, 5200); });
+      guard(id); five.classList.remove('beckon'); S.clap(); T.bounce(five); var c = T.center(five); T.burst(c.x, c.y, { emoji: ['✨', '⭐', '👏'], n: 16 });
+      await step(id, praise()); await pause(id, 300);
+      await talkTurn(id, 'dad', 'dad', { ring: faceBox });
+      five.classList.remove('on'); mood('smile'); cover(true, 0); await pause(id, 500);
     }
-    await step(id, say("Let's sing!"));
-    T.idle(function () { if (!busy) { var bs = grid.children; T.wiggle(bs[(Math.random() * bs.length) | 0]); } }, 9000);
+    var ROUNDS = [peek, toss, peek, hi5];
+    await pause(id, 400); caption('Where is Dad?', 2200);
+    onTapLoop(id, wrapE, async function () { var r = ROUNDS[round++ % ROUNDS.length]; await r(); }, function () { T.wiggle(handL); T.wiggle(handR); });
   };
-
-  /* lines the shell itself speaks, so they get a clip too */
-  var SHELL_LINES = ["You filled up all the stars! Hooray!", "Let's talk and play!"];
 
   /* ================= start ================= */
   stage = T.stage || document.getElementById('stage');
   T.init({
     title: 'Talk Time', icon: '💬', color: '#ef7fb0', jarIcon: '⭐',
-    intro: SHELL_LINES[1],
     start: function () { audioSession('playback'); ctx(); preloadAll(); buildChrome(); t0 = Date.now(); menu(); }
   });
   stage = T.stage;

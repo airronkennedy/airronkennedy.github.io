@@ -1,9 +1,8 @@
 # Talk Time voice clips
 
-The `.mp3` clips in this folder were generated on Dec 2, 2026 with the **Kokoro-82M** text-to-speech model (voice `af_heart`, slowed to ~0.8x for a toddler).
+Every spoken word in Talk Time is **Airron Kennedy's own voice** (Weston's dad). The clips were cut from a single phone recording he made on Dec 2, 2026: "ball" (4 takes), "b-b-ball" (2), "d-d-dad" (2), "yay", "good job", "great job, Weston", and "good job, Weston".
 
-- Model and voices: Kokoro-82M by hexgrad, **Apache License 2.0**: https://huggingface.co/hexgrad/Kokoro-82M
-- Runtime: kokoro-onnx, **MIT License**: https://github.com/thewh1teagle/kokoro-onnx
-- No recorded human voice, no third-party sound files. Sound effects in Talk Time are synthesized in `game.js`.
-
-To change a line: edit the double-quoted spoken string in `../game.js`, then run `python3 build.py --kokoro kokoro-v1.0.onnx --voices voices-v1.0.bin` here. It rebuilds the clips and `clips.js`. Any sentence without a clip falls back to the device voice.
+- No text-to-speech, no synthetic voice, and no third-party audio are used. Lines Dad didn't record (like "Ready, set, go") are shown as a caption or a sound effect instead.
+- Cleaned with ffmpeg only: silence trimmed, loudness evened out, short fades, exported as mono mp3.
+- Owner: Airron Kennedy. Free to use commercially.
+- Sound effects are synthesized in `../game.js`.
