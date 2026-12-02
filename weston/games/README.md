@@ -31,7 +31,7 @@ weston/
 | 8 | `drum-pad` | Music Pad | rhythm, cause & effect | Bartenbot |
 | 9 | `puzzles` | Puzzles | 2–3 piece part/whole | Bartenbot |
 | 10 | `body-parts` | Touch Your Nose | body-part words | Bartenbot |
-| 11 | `talk-time` | Talk Time | speech play with Dad: model, pause, his turn | Airron Bot |
+| 11 | `talk-time` | Talk Time | Ball: model, pause, his turn | Airron Bot |
 
 Keep the slugs. You may tweak the `title`, `icon`, and `skill` of **your own** entries in `games.js` if your research changes the game.
 
