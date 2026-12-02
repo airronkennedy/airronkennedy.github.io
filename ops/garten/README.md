@@ -2,7 +2,13 @@
 
 Static, dependency-free pages. No work data lives in this repo; every entry is stored in the visitor's own browser (localStorage).
 
-- `/ops/garten/` - Ops Trackers for the Operations Assistant role: Today checklist (resets daily), Receiving, Inventory, Orders, Equipment, Laundry, Vehicles, Office, Fill-in, Hours, Setup & backup. Keys are `airron.workplanet.garten.v1.*`. Each tracker has add/edit/delete, CSV export; Setup has a full JSON backup export/import. Times display in 12-hour AM/PM.
+- `/ops/garten/` - Ops Trackers for the Operations Assistant role: Today checklist (resets daily) with Quick add buttons, End of shift report, Receiving, Inventory, Orders, Equipment, Laundry, Vehicles, Office, Fill-in, Hours, First week & safety, Setup & backup. Keys are `airron.workplanet.garten.v1.*`. Each tracker has add/edit/delete, CSV export; Setup has a full JSON backup export/import. Times display in 12-hour AM/PM.
 - `/ops/teams/` - Team Sheets: the same paper timesheet and supply request forms as the original `/tracker/` page (same markup and `/tracker/tracker.css`, so they look and print identically: timesheet 1 per page, supply 4 per page), with a team picker so several teams can each keep their own timesheets, sites and members (`airron.workplanet.teams.v1.*`). The 4-per-page supply print has four independent sheets. All 42 supply items from the original catalog are kept as a shared, editable library (`catalog.js` only seeds it; building names were removed). Supply sheets can be pushed into the Orders and Inventory trackers.
 - `/tracker/` is unchanged and still reachable from the Work Planet hub.
 - Access: both pages use the existing Work Planet access gate (`data-workplanet`).
+
+## Added 2026-12-02
+- **Quick add** on Today: clock in/out and one-tap forms for deliveries, vehicle checks, supply orders, equipment issues, office tasks and fill-in work.
+- **End of shift**: builds a plain-text report from today's entries (hours, checklist, deliveries and shortages not yet reported, orders delivered today, open orders, equipment not ready, vehicle checks, low stock, laundry under par, fill-in, open office tasks, notes). Copy, Share, Email or Text it. Optional manager email/phone saved as `contact`. Orders now record `deliveredOn` when set to Delivered.
+- **First week & safety**: persistent onboarding checklist (`onboard`) plus a general safety quick reference.
+- **Backup reminder**: banner when there is data and no backup in 7 days (`lastBackup`). `onboard` and `contact` are included in the JSON backup.
