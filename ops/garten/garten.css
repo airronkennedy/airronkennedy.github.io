@@ -96,3 +96,10 @@ body[data-workplanet]:not(.unlocked) .gp{visibility:hidden}
 .gp .gp-wk li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:12px 14px;border-top:1px solid #c5ddd0;font-size:15px}
 .gp .gp-wk li:first-child{border-top:0}
 .gp .gp-wk li span{color:#4a4a4a;font-size:14px}
+
+/* Today's route (Management Assistant) */
+.gp .gp-route .gp-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.gp .gp-routelist li{align-items:center;gap:8px 12px}
+.gp .gp-routemain{display:flex;flex-direction:column;gap:2px;flex:1 1 140px;min-width:0}
+.gp .gp-routelist .gp-btn{flex:0 0 auto;min-height:44px;padding:8px 14px}
+.gp .gp-route .gp-bar{margin-top:10px}
