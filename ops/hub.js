@@ -1,7 +1,7 @@
 /* Work Planet hub: "Team 9 · Where we're at" panel.
-   Read-only. Shows the current location from today's timesheet, plus how many Team 9
-   buildings are on the lists (tracker catalog, timesheets, daily log sheets, Team Sheets).
-   Never writes to the other tools. Nothing is uploaded. */
+   Shows the current location from today's timesheet, today's scheduled route (one-tap
+   "Log visit" / "Log the rest", always asks first, never overwrites existing visits),
+   and how many Team 9 buildings are on the list. Nothing is uploaded. */
 (() => {
 'use strict';
 const TZ='America/Los_Angeles';
@@ -77,6 +77,70 @@ function stat(label,value,note){
  box.append(v,l,n);li.append(box);return li;
 }
 
+function toast(msg){
+ let t=$('wph-toast');
+ if(!t){t=document.createElement('div');t.id='wph-toast';t.className='wph-toast';t.setAttribute('role','status');document.body.append(t)}
+ t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);
+}
+function logStops(names,ymd){
+ const S=window.WPStore;if(!S||S.readOnly)return 0;
+ const ini=(S.initials&&S.initials())||'';
+ let n=0;
+ names.forEach(nm=>{if(S.hasVisit(nm,ymd))return;const r=S.logVisit(nm,ymd,ini);if(r&&r.ok&&!r.already)n++});
+ return n;
+}
+function renderRoute(){
+ const box=$('wph-route');if(!box)return;
+ const S=window.WPStore;
+ if(!S||S.readOnly||!S.scheduledOn){box.hidden=true;box.replaceChildren();return}
+ const ymd=todayYmd();
+ const route=S.scheduledOn(ymd);
+ if(!route.length){box.hidden=true;box.replaceChildren();return}
+ const hol=S.isHoliday&&S.isHoliday(ymd)?(S.holidayName(ymd)||'Holiday'):'';
+ const items=route.map(name=>({name,logged:!!S.hasVisit(name,ymd),holiday:!!hol}));
+ const leftover=items.filter(x=>!x.logged&&!x.holiday);
+ const h3=document.createElement('h3');h3.textContent="Today's route · "+items.length+' building'+(items.length===1?'':'s');
+ const meta=document.createElement('p');meta.className='wph-route-meta';
+ meta.textContent=hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.');
+ const ul=document.createElement('ul');ul.className='wph-routelist';
+ items.forEach(x=>{
+  const li=document.createElement('li');
+  const main=document.createElement('div');main.className='wph-routemain';
+  const strong=document.createElement('strong');strong.textContent=x.name;
+  const st=document.createElement('span');
+  const detail=x.holiday?(hol+' — left blank'):x.logged?'':'Not logged yet';
+  if(detail){st.textContent=detail;main.append(strong,st)}else main.append(strong);
+  li.append(main);
+  if(x.logged){const chip=document.createElement('span');chip.className='wph-chipok';chip.textContent='Logged';li.append(chip)}
+  else if(x.holiday){const chip=document.createElement('span');chip.className='wph-chipok';chip.textContent='Holiday';li.append(chip)}
+  else{
+   const btn=document.createElement('button');btn.type='button';btn.textContent='Log visit';btn.setAttribute('data-log',x.name);
+   btn.addEventListener('click',()=>{
+    if(!confirm('Log a visit at '+x.name+' for today? It will be marked all duties completed. Existing log entries are not changed.'))return;
+    const n=logStops([x.name],ymd);toast(n?('Logged '+x.name):'Already logged');render();
+   });
+   li.append(btn);
+  }
+  ul.append(li);
+ });
+ const actions=document.createElement('div');actions.className='wph-route-actions';
+ if(leftover.length>1){
+  const rest=document.createElement('button');rest.type='button';rest.className='primary';rest.textContent='Log the rest of today’s route';rest.setAttribute('data-logrest','1');
+  rest.addEventListener('click',()=>{
+   const names=leftover.map(x=>x.name);
+   if(!confirm('Log visits at '+names.join(', ')+' for today? Each will be marked all duties completed. You can change or remove a day on its Daily Log Sheet. Existing log entries are not changed.'))return;
+   const n=logStops(names,ymd);toast(n?('Logged '+n+' visit'+(n===1?'':'s')):'Nothing new to log');render();
+  });
+  actions.append(rest);
+ }
+ const links=document.createElement('p');links.className='wph-route-links';
+ const a1=document.createElement('a');a1.href='/ops/garten/#today';a1.textContent='Open in Management Assistant →';
+ const a2=document.createElement('a');a2.href='/ops/logsheet/';a2.textContent='Open Daily Log Sheets →';
+ links.append(a1,a2);
+ box.replaceChildren(h3,meta,ul,actions,links);
+ box.hidden=false;
+}
+
 function render(){
  const W=window.WorkStatus,building=$('wph-building'),chip=$('wph-chip'),sub=$('wph-sub'),stats=$('wph-stats');
  if(!building)return;
@@ -101,6 +165,7 @@ function render(){
  tiles.push(stat(today.length===1?'Today':'Today',today.length?String(today.length):'0',today.length?today.join(' · ')+' scheduled':'no buildings scheduled today'));
  tiles.push(stat(n===1?'Team 9 building':'Team 9 buildings',n?String(n):'—',n?'on the list':'add buildings in Daily Log Sheets or the tracker'));
  stats.replaceChildren(...tiles);
+ renderRoute();
  $('wph-fine').textContent='Read from the tools on this device. Nothing is uploaded. Updated '+timeNow()+'.';
 }
 render();

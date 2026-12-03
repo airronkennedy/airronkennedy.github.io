@@ -192,6 +192,15 @@ function teamSheetSets(){ // Team Sheets archives per team
  return out;
 }
 function sheetSites(sheet){const r=[];if(!sheet)return r;for(let i=0;i<9;i++){const st=String(sheet['site-'+i]||'').trim();if(st)r.push({site:st,in:String(sheet['in-'+i]||'').trim(),out:String(sheet['out-'+i]||'').trim()})}return r}
+function timedSites(sheet){return sheetSites(sheet).filter(x=>x.in||x.out)}
+function entryIsVisit(e){return WPS&&WPS.isVisit?WPS.isVisit(e):!!(e&&e.date&&!e.holiday&&(e.all||(e.remarks||'').trim()))}
+function collectVisits(){
+ const visits={};const add=(name,d)=>{const k=lc(name);if(!k)return;(visits[k]=visits[k]||new Set()).add(d)};
+ logBuildings().forEach(b=>(b.entries||[]).forEach(e=>{if(entryIsVisit(e))add(b.name,e.date)}));
+ const sheets=tsSheets();Object.keys(sheets).forEach(d=>timedSites(sheets[d]).forEach(x=>add(x.site,d)));
+ teamSheetSets().forEach(t=>Object.keys(t.days).forEach(d=>timedSites(t.days[d]).forEach(x=>add(x.site,d))));
+ return visits;
+}
 function sheetCrew(sheet){const r=[];if(!sheet)return r;for(let i=0;i<12;i++){if(i===9)continue;const n=String(sheet['name-'+i]||'').trim();if(!n)continue;const a=parseTime(sheet['start-'+i]),b=parseTime(sheet['finish-'+i]);r.push({name:n,mins:a&&b?span(a,b,0):null,open:!!a&&!b})}return r}
 function logBuildings(){const ls=rawj(LOGSHEET_KEY);return ls&&Array.isArray(ls.buildings)?ls.buildings:[]}
 function addDaysStr(s,n){const d=dparse(s);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
@@ -237,11 +246,9 @@ function viewWeek(){
  const out=[h('h2',{},'This week'),
   h('div',{class:'gp-bar'},[[0,'This week'],[-1,'Last week'],[-2,'2 weeks ago']].map(([o,l])=>h('button',{type:'button',class:'gp-btn'+(wk.off===o?' primary':''),'aria-pressed':String(wk.off===o),on:{click:()=>{wk.off=o;render()}}},l))),
   h('p',{class:'gp-date'},`${fmtDate(start)} – ${fmtDate(end)}`)];
- /* visits: Daily Log Sheets entries + timesheet site rows */
- const visits={};const add=(name,d)=>{const k=lc(name);if(!k)return;(visits[k]=visits[k]||new Set()).add(d)};
- logBuildings().forEach(b=>(b.entries||[]).forEach(e=>{if(WPS&&WPS.isVisit?WPS.isVisit(e):(e&&e.date&&!e.holiday&&(e.all||(e.remarks||'').trim())))add(b.name,e.date)}));
- const sheets=tsSheets();Object.keys(sheets).forEach(d=>sheetSites(sheets[d]).forEach(x=>add(x.site,d)));
- teamSheetSets().forEach(t=>Object.keys(t.days).forEach(d=>sheetSites(t.days[d]).forEach(x=>add(x.site,d))));
+ /* visits: log-sheet visits (not holiday blanks) + timesheet rows that have an in or out time (a prefilled name alone is not a visit) */
+ const visits=collectVisits();
+ const sheets=tsSheets();
  const today=todayStr();
  const teams=WPS?WPS.teams():[];
  const blds=(WPS?WPS.buildings():logBuildings().map(b=>({name:b.name,team:'',days:[],inactive:false}))).filter(b=>!b.inactive);
@@ -292,9 +299,7 @@ function badge(id){
  try{
   if(id==='today'){const c=checklist();const left=c.items.filter(i=>!c.done[i.id]).length;return left||''}
   if(id==='week'&&WPS){const t=todayStr(),start=addDaysStr(weekStart(t),wk.off*7);let n=0;
-    const visits={};const add=(name,d)=>{const k=lc(name);if(k)(visits[k]=visits[k]||new Set()).add(d)};
-    logBuildings().forEach(b=>(b.entries||[]).forEach(e=>{if(WPS&&WPS.isVisit?WPS.isVisit(e):(e&&e.date&&!e.holiday&&(e.all||(e.remarks||'').trim())))add(b.name,e.date)}));
-    const sheets=tsSheets();Object.keys(sheets).forEach(d=>sheetSites(sheets[d]).forEach(x=>add(x.site,d)));
+    const visits=collectVisits();
     WPS.buildings().filter(b=>!b.inactive).forEach(b=>{for(let i=0;i<7;i++){const d=addDaysStr(start,i);if(d<=t&&(b.days||[]).includes((dparse(d)||{getDay:()=>-1}).getDay())&&!(visits[lc(b.name)]||new Set()).has(d)&&!(WPS.isHoliday&&WPS.isHoliday(d)))n++}});
     return n||''}
   if(id==='start'){const o=onboard();return o.items.filter(i=>!o.done[i.id]).length||''}
@@ -426,13 +431,63 @@ function logEditor(entries){
  return box;
 }
 /* ---------- Today ---------- */
+function todayYmdSafe(){return (WPS&&WPS.todayYmd)?WPS.todayYmd():todayStr()}
+function logStops(names,ymd){
+ if(!WPS||WPS.readOnly)return 0;
+ const ini=(WPS.initials&&WPS.initials())||'';
+ let n=0;
+ names.forEach(nm=>{if(WPS.hasVisit(nm,ymd))return;const r=WPS.logVisit(nm,ymd,ini);if(r&&r.ok&&!r.already)n++});
+ return n;
+}
+function viewTodayRoute(){
+ if(!WPS)return [];
+ const ymd=todayYmdSafe();
+ const route=WPS.scheduledOn(ymd);
+ if(!route.length)return [];
+ const hol=WPS.isHoliday&&WPS.isHoliday(ymd)?(WPS.holidayName(ymd)||'Holiday'):'';
+ const sheet=tsSheets()[ymd];
+ const by={};sheetSites(sheet).forEach(x=>{by[lc(x.site)]=x});
+ const items=route.map(name=>{
+  const logged=WPS.hasVisit(name,ymd);
+  const ts=by[lc(name)]||null;
+  const timed=!!(ts&&(ts.in||ts.out));
+  return {name,logged,timed,holiday:!!hol,in:ts&&ts.in||'',out:ts&&ts.out||''};
+ });
+ const leftover=items.filter(x=>!x.logged&&!x.holiday);
+ const status=x=>{
+  if(x.holiday)return hol+' — left blank';
+  if(x.logged)return 'Logged'+(x.timed?` · ${x.in||'?'} – ${x.out||'still there'}`:'');
+  if(x.timed)return `On the timesheet ${x.in||'?'} – ${x.out||'still there'} · not logged yet`;
+  return 'Not logged yet';
+ };
+ return [h('section',{class:'gp-block gp-connect gp-route','aria-label':"Today's route"},
+  h('h3',{},"Today's route · "+items.length+' building'+(items.length===1?'':'s')),
+  h('p',{class:'gp-meta'},hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.')),
+  h('ul',{class:'gp-wk gp-routelist'},items.map(x=>h('li',{},
+   h('div',{class:'gp-routemain'},h('strong',{},x.name),(x.logged&&!x.timed&&!x.holiday)?null:h('span',{},status(x))),
+   x.logged?h('span',{class:'gp-chip ok'},'Logged'):x.holiday?h('span',{class:'gp-chip warn'},'Holiday'):h('button',{type:'button',class:'gp-btn','data-log':x.name,on:{click:()=>{
+    if(!confirm('Log a visit at '+x.name+' for today? It will be marked all duties completed. Existing log entries are not changed.') )return;
+    const n=logStops([x.name],ymd);toast(n?('Logged '+x.name):'Already logged');render();
+   }}},'Log visit')
+  ))),
+  leftover.length>1?h('div',{class:'gp-bar'},h('button',{type:'button',class:'gp-btn primary','data-logrest':'1',on:{click:()=>{
+   const names=leftover.map(x=>x.name);
+   if(!confirm('Log visits at '+names.join(', ')+' for today? Each will be marked all duties completed. You can change or remove a day on its Daily Log Sheet. Existing log entries are not changed.') )return;
+   const n=logStops(names,ymd);toast(n?('Logged '+n+' visit'+(n===1?'':'s')):'Nothing new to log');render();
+  }}},'Log the rest of today’s route')):null,
+  h('p',{class:'gp-links'},
+   h('a',{class:'gp-btn',href:'/tracker/'},'Open timesheet →'),
+   h('a',{class:'gp-btn',href:'/ops/logsheet/'},'Open Daily Log Sheets →'),
+   h('a',{class:'gp-btn',href:'/ops/manage/'},'Change weekdays →')))];
+}
 function viewToday(){
  const c=checklist();
  const total=c.items.length,done=c.items.filter(i=>c.done[i.id]).length;
  const out=[h('h2',{},'Today'),
-  h('p',{class:'gp-date'},fmtLong(todayStr())),
-  h('p',{class:'gp-hint'},'Shift: 12:30 PM – 8:30 PM. This list resets every day. Tap Edit list to change the items.'),
-  h('p',{class:'gp-progress'},`${done} of ${total} done`,h('progress',{max:String(total||1),value:String(done),'aria-label':'Checklist progress'}))];
+  h('p',{class:'gp-date'},fmtLong(todayStr()))];
+ out.push(...viewTodayRoute());
+ out.push(h('p',{class:'gp-hint'},'Shift: 12:30 PM – 8:30 PM. This list resets every day. Tap Edit list to change the items.'),
+  h('p',{class:'gp-progress'},`${done} of ${total} done`,h('progress',{max:String(total||1),value:String(done),'aria-label':'Checklist progress'})));
  const sc=supplyCard(),lc2=lowCard();if(sc)out.push(sc);if(lc2)out.push(lc2);
  const onClock=rows('hours').some(r=>r.in&&!r.out);
  out.push(h('section',{class:'gp-block gp-quickadd','aria-label':'Quick add'},h('h3',{},'Quick add'),
@@ -489,7 +544,7 @@ function shiftReport(){
  L.push(`Checklist: ${done} of ${c.items.length} done`);
  const sec=(title,lines)=>{if(lines.length){L.push('',title+':');lines.forEach(x=>L.push('- '+x))}};
  const tsToday=tsSheets()[t];
- sec('Sites visited (timesheet)',sheetSites(tsToday).map(x=>x.site+(x.in||x.out?`: ${x.in||'?'} – ${x.out||'still there'}`:'')));
+ sec('Sites visited (timesheet)',timedSites(tsToday).map(x=>x.site+`: ${x.in||'?'} – ${x.out||'still there'}`));
  const crewT=sheetCrew(tsToday);
  if(crewT.length)L.push('Crew on the timesheet: '+crewT.map(x=>x.name+(x.mins!=null?' ('+hrs(x.mins)+')':'')).join(', '));
  sec('Daily log sheets logged today',logBuildings().filter(b=>(b.entries||[]).some(e=>e.date===t)).map(b=>{const e=b.entries.find(x=>x.date===t);return b.name+(e.all?': all duties completed':'')+(e.initials?' ('+e.initials+')':'')}));
