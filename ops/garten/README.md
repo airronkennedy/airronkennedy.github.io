@@ -20,3 +20,5 @@ Static, dependency-free pages. No work data lives in this repo; every entry is s
 - **Orders / Today**: the Team Task Tracker's supply request shows as a card with one-tap "Add to Orders" (deduplicated). Low stock shows a card with one-tap "Make a supply request" (adds a Requested order).
 - **Custom sections** made in Manage become their own tabs here (fields: text, number, date, yes/no, long text; data under `airron.workplanet.garten.v1.c_<id>`, included in this page's backup).
 - Backup buttons point to Manage > Backup & me (one file for every tool); the trackers-only export is still in Setup.
+
+- **Weekly route:** This week compares visits to each building’s scheduled weekdays (from Manage). It gently lists scheduled days with no visit logged yet (never flags days still ahead). Unscheduled buildings are listed separately, not as misses.

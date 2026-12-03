@@ -20,6 +20,36 @@ const GARTEN_NS='airron.workplanet.garten.v1.';
 const TRACKER_KEY='airron-team-tracker-v1',ARCHIVE_KEY='airron-team-tracker-archive-v1';
 const DUTIES='All duties completed (restrooms, wipe downs, vacuum, mop, trash)';
 const TEAM9_BUILDINGS=['DAYBREAK','TEAM 9 TOTE','BLM','OCB'];
+const SCHEDULE_SEED='team9-v1';
+/* Team 9 weekly route (from Airron's paper timesheet, Dec 2026). MPFS and MPFSY are different buildings. SDS was replaced by GDB. */
+const TEAM9_PLAN={
+ 1:['BLM','GDB','C365'],
+ 2:['BLM','DHSA','DOCP','MBA','GDB'],
+ 3:['BLM','GDB'],
+ 4:['BLM','DHSA','MPFSY','OLCC','GDB'],
+ 5:['BLM','BOA','DOCP','OCB','GDB','MPFS']
+};
+function isLandMgmt(name){
+ const n=low(name);if(!n||n==='blm')return false;
+ return /\bland management\b/.test(n)||/^bureau of land management\b/.test(n)||n.replace(/[^a-z]/g,'')==='bureauoflandmanagement';
+}
+function dowOf(ymd){
+ if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(ymd||''))return null;
+ const [y,m,d]=ymd.split('-').map(Number);return new Date(y,m-1,d,12).getDay();
+}
+function planOf(teamId){if(!M.plans[teamId]||typeof M.plans[teamId]!=='object')M.plans[teamId]={};return M.plans[teamId]}
+function pullFromPlans(name){
+ Object.keys(M.plans||{}).forEach(tid=>Object.keys(M.plans[tid]||{}).forEach(d=>{
+  M.plans[tid][d]=(M.plans[tid][d]||[]).filter(n=>low(n)!==low(name));
+ }));
+}
+function renameInPlans(oldName,newName){
+ const o=low(oldName);
+ Object.keys(M.plans||{}).forEach(tid=>Object.keys(M.plans[tid]||{}).forEach(d=>{
+  M.plans[tid][d]=(M.plans[tid][d]||[]).map(n=>low(n)===o?newName:n);
+ }));
+}
+
 const TZ='America/Los_Angeles';
 
 const trim=v=>typeof v==='string'?v.trim().replace(/\s+/g,' '):'';
@@ -45,7 +75,7 @@ function parseDate(s){
 }
 
 /* ---------- master shape ---------- */
-function blank(){return {v:1,created:new Date().toISOString(),initials:'',teams:[],buildings:[],crew:[],supplies:null,custom:[],removed:{buildings:[],crew:[],supplies:[]},sync:{}}}
+function blank(){return {v:1,created:new Date().toISOString(),initials:'',teams:[],buildings:[],crew:[],supplies:null,custom:[],removed:{buildings:[],crew:[],supplies:[]},sync:{},plans:{},scheduleSeed:''}}
 function normalize(m){
  const b=blank();if(!m||typeof m!=='object')return b;
  const o=Object.assign(b,m);
@@ -53,6 +83,8 @@ function normalize(m){
  if(o.supplies!=null&&!Array.isArray(o.supplies))o.supplies=null;
  o.removed=Object.assign({buildings:[],crew:[],supplies:[]},o.removed||{});
  if(!o.sync||typeof o.sync!=='object')o.sync={};
+ if(!o.plans||typeof o.plans!=='object')o.plans={};
+ o.buildings.forEach(b=>{if(!Array.isArray(b.days))b.days=[];if(typeof b.inactive!=='boolean')b.inactive=!!b.inactive});
  return o;
 }
 let M=null;
@@ -69,7 +101,7 @@ function addB(name,teamId,opts){
  name=trim(name);if(!name||isPlaceholder(name))return null;
  if(opts&&opts.absorb&&M.removed.buildings.includes(low(name)))return null;
  let b=findBy(M.buildings,name);
- if(!b){b={id:uid('b'),name,team:teamId||(defaultTeam()||{}).id||''};M.buildings.push(b)}
+ if(!b){b={id:uid('b'),name,team:teamId||(defaultTeam()||{}).id||'',days:[],inactive:false};M.buildings.push(b)}
  else if(!b.team&&teamId)b.team=teamId;
  if(!(opts&&opts.absorb))unremove('buildings',name);
  return b;
@@ -156,6 +188,7 @@ function syncLogsheet(){
  /* remove ones we put there that are no longer in the master, unless they have visits */
  if(snap){const s=new Set(snap.map(low));ls.buildings=ls.buildings.filter(b=>want.has(low(b.name))||!s.has(low(b.name))||(b.entries||[]).length)}
  M.buildings.forEach(b=>{const x=ls.buildings.find(y=>low(y.name)===low(b.name));if(x)x.name=b.name;else ls.buildings.push({id:uid('b'),name:b.name,initials:'',entries:[]})});
+ {const seen=new Map(),out=[];ls.buildings.forEach(b=>{const k=low(b.name);if(seen.has(k)){const keep=seen.get(k),have=new Set((keep.entries||[]).map(e=>e.date));(b.entries||[]).forEach(e=>{if(e&&e.date&&!have.has(e.date)){keep.entries.push(e);have.add(e.date)}});keep.entries.sort((a,c)=>a.date<c.date?-1:1);if(ls.selected===b.id)ls.selected=keep.id}else{seen.set(k,b);out.push(b)}});ls.buildings=out;}
  if(!ls.selected&&ls.buildings[0])ls.selected=ls.buildings[0].id;
  if(!trim(ls.initials)&&M.initials)ls.initials=M.initials;
  M.sync.logsheet=ls.buildings.map(b=>b.name);
@@ -270,6 +303,7 @@ function removeBuildingMaster(name){
  const i=M.buildings.findIndex(b=>low(b.name)===low(name));
  if(i>=0)M.buildings.splice(i,1);
  if(!M.removed.buildings.includes(low(name)))M.removed.buildings.push(low(name));
+ pullFromPlans(name);
 }
 function removeCrewMaster(name){
  const i=M.crew.findIndex(c=>low(c.name)===low(name));
@@ -295,6 +329,16 @@ function renameInTools(kind,oldName,newName){
  const o=low(oldName);
  const fixSnap=a=>Array.isArray(a)?a.map(n=>low(n)===o?newName:n):a;
  if(kind==='building'){
+  renameInPlans(oldName,newName);
+  const patchSheet=s=>{if(!s||typeof s!=='object')return;for(let i=0;i<9;i++)if(low(s['site-'+i])===o)s['site-'+i]=newName};
+  const tw=rj(TRACKER_KEY);if(tw){patchSheet(tw);wj(TRACKER_KEY,tw)}
+  ;[ARCHIVE_KEY,'airron-team-tracker-drafts-v1'].forEach(k=>{const a=rj(k);if(a&&typeof a==='object'){Object.keys(a).forEach(d=>patchSheet(a[d]));wj(k,a)}});
+  const tix=rj(TEAMS_NS+'index');
+  if(tix&&Array.isArray(tix.teams))tix.teams.forEach(t=>['.sheet','.archive','.drafts','.slots'].forEach(suf=>{
+   const a=rj(TEAMS_NS+t.id+suf);if(!a)return;
+   if(suf==='.sheet'){patchSheet(a);wj(TEAMS_NS+t.id+suf,a)}
+   else if(typeof a==='object'){Object.keys(a).forEach(d=>{if(a[d]&&typeof a[d]==='object')patchSheet(a[d])});wj(TEAMS_NS+t.id+suf,a)}
+  }));
   const ls=rj(LOGSHEET_KEY);
   if(ls&&Array.isArray(ls.buildings)){
    const clash=ls.buildings.find(b=>low(b.name)===low(newName));
@@ -346,9 +390,55 @@ function init(){
   }
   migrate();
  }
- try{syncAll()}catch(e){console.warn('Work Planet store sync skipped',e)}
+ try{seedSchedule();syncAll();mergeLandIntoBLM();retireSDS();syncAll()}catch(e){console.warn('Work Planet store sync skipped',e)}
  ready=true;return M;
 }
+
+/* One-time (or version-bumped) Team 9 schedule seed. Never overwrites days or plan order the user already set. */
+function mergeLandIntoBLM(){
+ const aliases=M.buildings.filter(b=>isLandMgmt(b.name));
+ if(!aliases.length)return; // do not recreate BLM if it was renamed
+ const T9=defaultTeam().id;
+ let blm=findBy(M.buildings,'BLM');
+ if(!blm)blm=addB('BLM',T9);
+ else blm.name='BLM';
+ if(blm&&!blm.team)blm.team=T9;
+ aliases.filter(b=>b!==blm).forEach(b=>{
+  renameInTools('building',b.name,'BLM');
+  M.buildings=M.buildings.filter(x=>x!==b);
+ });
+}
+function retireSDS(){
+ M.buildings.forEach(b=>{if(/^sds$/.test(low(b.name))){b.inactive=true;b.days=[];pullFromPlans(b.name)}});
+}
+function daysFromPlan(name){
+ return Object.keys(TEAM9_PLAN).filter(d=>TEAM9_PLAN[d].some(n=>low(n)===low(name))).map(Number).sort();
+}
+function seedSchedule(){
+ if(M.scheduleSeed===SCHEDULE_SEED)return;
+ const already=!!M.scheduleSeed;
+ const T9=defaultTeam().id;
+ mergeLandIntoBLM();
+ retireSDS();
+ Object.keys(TEAM9_PLAN).forEach(d=>TEAM9_PLAN[d].forEach(name=>{
+  if(M.removed.buildings.includes(low(name)))return;
+  const b=addB(name,T9);if(!b)return;
+  if(!b.team)b.team=T9;
+  if(!Array.isArray(b.days))b.days=[];
+  if(!b.days.length&&!b.inactive)b.days=daysFromPlan(name);
+ }));
+ const plan=planOf(T9);
+ Object.keys(TEAM9_PLAN).forEach(d=>{
+  const seeded=TEAM9_PLAN[d].filter(n=>findBy(M.buildings,n)&&!findBy(M.buildings,n).inactive&&!M.removed.buildings.includes(low(n)));
+  if(!already||!Array.isArray(plan[d])||!plan[d].length)plan[d]=seeded;
+  else{
+   const have=new Set(plan[d].map(low));
+   seeded.forEach(n=>{if(!have.has(low(n)))plan[d].push(n)});
+  }
+ });
+ M.scheduleSeed=SCHEDULE_SEED;
+}
+
 
 /* ---------- daily log visit (used by the timesheet "Log this visit" prompt) ---------- */
 function logVisit(siteName,ymd,initials){
@@ -404,6 +494,25 @@ const API={
  teams(){init();return clone(M.teams)},
  defaultTeamId(){init();return (defaultTeam()||{}).id||''},
  buildings(teamId){init();return clone(teamId?M.buildings.filter(b=>b.team===teamId):M.buildings)},
+ scheduledOn(ymd,teamId){init();const dow=typeof ymd==='number'?ymd:dowOf(ymd||todayYmd());if(dow==null)return[];
+  const tid=teamId||defaultTeam().id;const p=(M.plans[tid]||{})[dow]||[];
+  const ok=n=>{const b=findBy(M.buildings,n);return b&&!b.inactive&&(!teamId||b.team===tid)};
+  const out=[];p.forEach(n=>{if(ok(n)&&!out.some(x=>low(x)===low(n)))out.push(findBy(M.buildings,n).name)});
+  /* buildings with this day set but not yet in the plan (added in Manage) go at the end */
+  M.buildings.filter(b=>!b.inactive&&(b.days||[]).includes(dow)&&(!teamId||b.team===tid)&&!out.some(n=>low(n)===low(b.name))).forEach(b=>out.push(b.name));
+  return out},
+ setBuildingDays(id,days){init();const b=M.buildings.find(x=>x.id===id);if(!b)return false;
+  days=[...new Set((days||[]).map(Number).filter(d=>d>=0&&d<=6))].sort();
+  b.days=days;if(days.length)b.inactive=false;
+  const tid=b.team||defaultTeam().id,plan=planOf(tid);
+  for(let d=0;d<=6;d++){
+   const list=(plan[d]||[]).filter(n=>low(n)!==low(b.name));
+   if(days.includes(d))list.push(b.name);
+   plan[d]=list;
+  }
+  persist();return true},
+ setBuildingInactive(id,on){init();const b=M.buildings.find(x=>x.id===id);if(!b)return false;
+  b.inactive=!!on;if(b.inactive){b.days=[];pullFromPlans(b.name)}persist();return true},
  crew(teamId){init();return clone(teamId?M.crew.filter(c=>c.team===teamId):M.crew)},
  supplies(){init();return clone(M.supplies||[])},
  custom(){init();return clone(M.custom||[])},

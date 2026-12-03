@@ -242,20 +242,36 @@ function viewWeek(){
  logBuildings().forEach(b=>(b.entries||[]).forEach(e=>add(b.name,e.date)));
  const sheets=tsSheets();Object.keys(sheets).forEach(d=>sheetSites(sheets[d]).forEach(x=>add(x.site,d)));
  teamSheetSets().forEach(t=>Object.keys(t.days).forEach(d=>sheetSites(t.days[d]).forEach(x=>add(x.site,d))));
+ const today=todayStr();
  const teams=WPS?WPS.teams():[];
- const blds=WPS?WPS.buildings():logBuildings().map(b=>({name:b.name,team:''}));
- const none=[],seen=[];
- blds.forEach(b=>{const all=[...(visits[lc(b.name)]||[])].sort();const wkDays=all.filter(inWk);const before=all.filter(d=>d<start);
+ const blds=(WPS?WPS.buildings():logBuildings().map(b=>({name:b.name,team:'',days:[],inactive:false}))).filter(b=>!b.inactive);
+ const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ const weekDays=[];for(let i=0;i<7;i++)weekDays.push(addDaysStr(start,i));
+ const check=[],visited=[],other=[];
+ blds.forEach(b=>{
+  const all=[...(visits[lc(b.name)]||[])].sort();
+  const wkDays=all.filter(inWk);
+  const schedDays=Array.isArray(b.days)?b.days.map(Number):[];
+  const onRoute=weekDays.filter(d=>schedDays.includes((dparse(d)||{getDay:()=>-1}).getDay()));
+  const due=onRoute.filter(d=>d<=today); // do not flag days still ahead this week
+  const missed=due.filter(d=>!all.includes(d));
   const team=(teams.find(t=>t.id===b.team)||{}).name||'';
-  (wkDays.length?seen:none).push({name:b.name,team,days:wkDays,last:before[before.length-1]||''})});
- none.sort((a,b)=>(a.last||'').localeCompare(b.last||'')||a.name.localeCompare(b.name));
+  const rec={name:b.name,team,days:wkDays,onRoute,missed,last:(all.filter(d=>d<start).pop()||'')};
+  if(missed.length)check.push(rec);
+  else if(wkDays.length||onRoute.some(d=>d>today))visited.push(rec);
+  else other.push(rec);
+ });
  const multi=teams.length>1;
- out.push(h('section',{class:'gp-block'},h('h3',{},`No visit logged (${none.length} of ${blds.length})`),
-  h('p',{class:'gp-meta'},'Schedules vary by contract, so this is a check, not a to-do. From Daily Log Sheets and timesheets.'),
-  none.length?h('ul',{class:'gp-wk'},none.map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,x.last?'last visit '+fmtDate(x.last):'no visits on record'].filter(Boolean).join(' · '))))):h('p',{class:'gp-empty'},'Every building has a visit this week.')));
- out.push(h('section',{class:'gp-block'},h('h3',{},`Visited (${seen.length})`),
-  seen.length?h('ul',{class:'gp-wk'},seen.sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,x.days.map(d=>fmtDate(d).split(',')[0]).join(', ')].filter(Boolean).join(' · '))))):h('p',{class:'gp-empty'},'No visits logged yet this week.'),
+ const when=arr=>arr.map(d=>dayNames[(dparse(d)||{getDay:()=>0}).getDay()]).join(', ');
+ if(check.length)out.push(h('section',{class:'gp-block gp-connect'},h('h3',{},`On the schedule, no visit logged yet (${check.length})`),
+  h('p',{class:'gp-meta'},'These were on this week’s route and don’t have a visit logged yet. Routes can change, so this is just a check.'),
+  h('ul',{class:'gp-wk'},check.sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,'scheduled '+when(x.onRoute),x.days.length?'visited '+when(x.days):'','check: '+when(x.missed)].filter(Boolean).join(' · ')))))));
+ out.push(h('section',{class:'gp-block'},h('h3',{},`Visited (${visited.filter(x=>x.days.length).length})`),
+  visited.filter(x=>x.days.length).length?h('ul',{class:'gp-wk'},visited.filter(x=>x.days.length).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,x.onRoute.length?'route '+when(x.onRoute):'not on this week’s route',x.days.map(d=>fmtDate(d).split(',')[0]).join(', ')].filter(Boolean).join(' · '))))):h('p',{class:'gp-empty'},'No visits logged yet this week.'),
   h('p',{},h('a',{class:'gp-btn',href:'/ops/logsheet/'},'Open Daily Log Sheets →'))));
+ if(other.length)out.push(h('section',{class:'gp-block'},h('h3',{},`Not on this week’s schedule (${other.length})`),
+  h('p',{class:'gp-meta'},'On the list, but not scheduled these days. No action needed.'),
+  h('ul',{class:'gp-wk'},other.sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,x.last?'last visit '+fmtDate(x.last):'no visits on record'].filter(Boolean).join(' · ')))))));
  /* hours from timesheets (crew START / FINISH) */
  const sets=[{name:'Team 9 · Team Task Tracker',days:sheets},...teamSheetSets()];
  sets.forEach(set=>{
@@ -275,6 +291,12 @@ function viewWeek(){
 function badge(id){
  try{
   if(id==='today'){const c=checklist();const left=c.items.filter(i=>!c.done[i.id]).length;return left||''}
+  if(id==='week'&&WPS){const t=todayStr(),start=addDaysStr(weekStart(t),wk.off*7);let n=0;
+    const visits={};const add=(name,d)=>{const k=lc(name);if(k)(visits[k]=visits[k]||new Set()).add(d)};
+    logBuildings().forEach(b=>(b.entries||[]).forEach(e=>add(b.name,e.date)));
+    const sheets=tsSheets();Object.keys(sheets).forEach(d=>sheetSites(sheets[d]).forEach(x=>add(x.site,d)));
+    WPS.buildings().filter(b=>!b.inactive).forEach(b=>{for(let i=0;i<7;i++){const d=addDaysStr(start,i);if(d<=t&&(b.days||[]).includes((dparse(d)||{getDay:()=>-1}).getDay())&&!(visits[lc(b.name)]||new Set()).has(d))n++}});
+    return n||''}
   if(id==='start'){const o=onboard();return o.items.filter(i=>!o.done[i.id]).length||''}
   if(id==='inventory')return rd('inventory',[]).filter(low).length||'';
   if(id==='orders')return rd('orders',[]).filter(r=>r.status!=='Delivered').length||'';

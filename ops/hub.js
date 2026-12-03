@@ -48,7 +48,7 @@ function addSitesFromSheet(set,sheet){
 }
 /* Unique Team 9 buildings from the lists already on this device, plus the tracker catalog. */
 function buildingCount(){
- if(window.WPStore&&!window.WPStore.readOnly){try{return window.WPStore.buildings(window.WPStore.defaultTeamId()).length}catch{}}
+ if(window.WPStore&&!window.WPStore.readOnly){try{return window.WPStore.buildings(window.WPStore.defaultTeamId()).filter(b=>!b.inactive).length}catch{}}
  const set=new Map();
  const catalog=window.TRACKER_SUPPLIES;
  if(catalog&&typeof catalog==='object')Object.keys(catalog).forEach(k=>addName(set,k));
@@ -96,11 +96,11 @@ function render(){
  else sub.textContent='Enter a site on today’s team timesheet and it shows up here.';
 
  const n=buildingCount();
- stats.replaceChildren(stat(
-  n===1?'Team 9 building':'Team 9 buildings',
-  n?String(n):'—',
-  n?'on the list':'add buildings in Daily Log Sheets or the tracker'
- ));
+ const today=(window.WPStore&&!window.WPStore.readOnly&&window.WPStore.scheduledOn)?window.WPStore.scheduledOn(todayYmd()):[];
+ const tiles=[];
+ tiles.push(stat(today.length===1?'Today':'Today',today.length?String(today.length):'0',today.length?today.join(' · ')+' scheduled':'no buildings scheduled today'));
+ tiles.push(stat(n===1?'Team 9 building':'Team 9 buildings',n?String(n):'—',n?'on the list':'add buildings in Daily Log Sheets or the tracker'));
+ stats.replaceChildren(...tiles);
  $('wph-fine').textContent='Read from the tools on this device. Nothing is uploaded. Updated '+timeNow()+'.';
 }
 render();

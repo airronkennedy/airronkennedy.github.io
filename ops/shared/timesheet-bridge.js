@@ -1,7 +1,8 @@
 /* Timesheet bridge (Team Task Tracker and Team Sheets).
    - When a site gets a TIME OUT, offer a one-tap "Log this visit" on that building's Daily Log Sheet
      (all duties done + your initials). It always asks first; "Not now" stops asking for that site that day.
-   - On the tracker, crew names from Manage are offered on the NAME lines. */
+   - On the tracker, crew names from Manage are offered on the NAME lines.
+   - If the site rows are empty, they are filled with that day's Team 9 route (he only types times). */
 (() => {
 'use strict';
 const S=window.WPStore;if(!S||S.readOnly)return;
@@ -74,4 +75,21 @@ if(isTracker){
  document.body.append(dl);
  document.querySelectorAll('[id^="name-"],#staff-signature,#filled-by').forEach(el=>{if(!el.getAttribute('list'))el.setAttribute('list',dl.id)});
 }
+
+/* Prefill empty site rows with the scheduled route for the date on the sheet. Never overwrites a typed site. */
+function pageTeamId(){
+ if(isTracker)return S.defaultTeamId();
+ try{const ti=JSON.parse(localStorage.getItem('airron.workplanet.teams.v1.index')||'null');if(ti&&ti.active)return ti.active}catch{}
+ return S.defaultTeamId();
+}
+function sitesEmpty(){for(let i=0;i<9;i++){const el=$('site-'+i);if(el&&(el.value||'').trim())return false}return true}
+function prefillSites(){
+ if(!sitesEmpty())return;
+ const ymd=S.parseDate(($('sheet-date')||{}).value)||S.todayYmd();
+ const sites=S.scheduledOn(ymd,pageTeamId());
+ if(!sites.length)return;
+ sites.slice(0,9).forEach((name,i)=>{const el=$('site-'+i);if(!el)return;el.value=name;el.dispatchEvent(new Event('input',{bubbles:true}))});
+}
+prefillSites();
+['sheet-date','filed-days','clear'].forEach(id=>{const el=$(id);if(el)el.addEventListener(id==='clear'?'click':'change',()=>setTimeout(prefillSites,id==='clear'?500:50))});
 })();
