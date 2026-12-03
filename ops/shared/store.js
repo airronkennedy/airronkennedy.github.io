@@ -24,6 +24,9 @@ const SCHEDULE_SEED='team9-v1';
 const LOG_SEED='team9-logs-v1';
 const LOG_SEED_THROUGH='2026-12-03';
 const LOG_SEED_BACKUP='airron.workplanet.backup.prelogseed.v1';
+const REACTIVE_SEED='reactive-v1';
+const REACTIVE_BACKUP='airron.workplanet.backup.prereactive.v1';
+const CHANGE_EVT='workplanet-change';
 /* Page-1 start dates from the Dec 3, 2026 printed Team 9 log sheets (10 scheduled days before that Thursday). */
 const LOG_SEED_STARTS={BLM:'2026-11-19',GDB:'2026-11-19',DHSA:'2026-10-29',MPFSY:'2026-09-24',OLCC:'2026-09-24'};
 const HOLIDAYS={'2026-11-26':'Thanksgiving','2026-12-24':'Christmas Eve','2026-12-25':'Christmas'};
@@ -77,12 +80,41 @@ const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2
 const clone=o=>JSON.parse(JSON.stringify(o));
 function raw(k){try{return localStorage.getItem(k)}catch{return null}}
 function rj(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?null:v}catch{return null}}
-function wj(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+const SKIP_NOTIFY={};[BACKUP_KEY,LOG_SEED_BACKUP,REACTIVE_BACKUP,'airron.workplanet.backup.prerestore.v1'].forEach(k=>SKIP_NOTIFY[k]=1);
+const changeListeners=[];
+let notifyDepth=0,notifyPending=false;
+function notify(detail){
+ if(!ready)return;
+ if(notifyDepth){notifyPending=true;return}
+ notifyDepth++;
+ try{
+  const ev={type:CHANGE_EVT,detail:detail||{}};
+  changeListeners.slice().forEach(fn=>{try{fn(ev)}catch(e){console.warn(e)}});
+  try{window.dispatchEvent(new CustomEvent(CHANGE_EVT,{detail:ev.detail}))}catch(e){}
+ }finally{
+  notifyDepth--;
+  if(notifyPending){notifyPending=false;notify(detail)}
+ }
+}
+function noteChange(key){notify({key:key||''})}
+function onChange(fn){
+ if(typeof fn!=='function')return ()=>{};
+ changeListeners.push(fn);
+ const onStorage=e=>{if(e&&e.key&&/^airron/.test(e.key)&&!SKIP_NOTIFY[e.key])fn({type:'storage',key:e.key,event:e})};
+ try{window.addEventListener('storage',onStorage)}catch(e){}
+ return ()=>{const i=changeListeners.indexOf(fn);if(i>=0)changeListeners.splice(i,1);try{window.removeEventListener('storage',onStorage)}catch(e){}};
+}
+function wj(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(k&&/^airron/.test(k)&&!SKIP_NOTIFY[k])notify({key:k});return true}catch{return false}}
 const isPlaceholder=s=>/^Example (site|vehicle|vendor|shelf)\b/i.test(trim(s));
 function todayYmd(){
  const p=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const g=t=>p.find(x=>x.type===t).value;return `${g('year')}-${g('month')}-${g('day')}`;
 }
+function hourPT(d){
+ const p=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'2-digit',hour12:false,hourCycle:'h23'}).formatToParts(d||new Date());
+ const h=p.find(x=>x.type==='hour');return h?parseInt(h.value,10)%24:0;
+}
+function isEvening(d){return hourPT(d)>=19}
 const MONTHS={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12,jan:1,feb:2,mar:3,apr:4,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
 function ymdOf(y,m,d){if(y<100)y+=2000;const dt=new Date(Date.UTC(y,m-1,d));if(!y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)return null;return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
 function parseDate(s){
@@ -94,7 +126,7 @@ function parseDate(s){
 }
 
 /* ---------- master shape ---------- */
-function blank(){return {v:1,created:new Date().toISOString(),initials:'',teams:[],buildings:[],crew:[],supplies:null,custom:[],removed:{buildings:[],crew:[],supplies:[]},sync:{},plans:{},scheduleSeed:'',logSeed:''}}
+function blank(){return {v:1,created:new Date().toISOString(),initials:'',teams:[],buildings:[],crew:[],supplies:null,custom:[],removed:{buildings:[],crew:[],supplies:[]},sync:{},plans:{},scheduleSeed:'',logSeed:'',reactiveSeed:''}}
 function normalize(m){
  const b=blank();if(!m||typeof m!=='object')return b;
  const o=Object.assign(b,m);
@@ -105,6 +137,8 @@ function normalize(m){
  if(!o.plans||typeof o.plans!=='object')o.plans={};
  o.buildings.forEach(b=>{if(!Array.isArray(b.days))b.days=[];if(typeof b.inactive!=='boolean')b.inactive=!!b.inactive});
  if(typeof o.logSeed!=='string')o.logSeed='';
+ if(typeof o.reactiveSeed!=='string')o.reactiveSeed='';
+ o.buildings.forEach(b=>{if(b.added!=null&&typeof b.added!=='string')b.added=''});
  return o;
 }
 let M=null;
@@ -145,7 +179,7 @@ function addS(item,unit,cat,opts){
 }
 
 /* ---------- backup (raw copy of every airron* key) ---------- */
-function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP)out.push(k)}}catch{}return out.sort()}
+function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP&&k!==REACTIVE_BACKUP)out.push(k)}}catch{}return out.sort()}
 function snapshotAll(){const data={};allKeys().forEach(k=>{const v=raw(k);if(v!=null)data[k]=v});return data}
 function safetyBackup(){
  if(raw(BACKUP_KEY))return true;
@@ -410,7 +444,7 @@ function init(){
   }
   migrate();
  }
- try{seedSchedule();syncAll();mergeLandIntoBLM();retireSDS();syncAll();seedLogSheets()}catch(e){console.warn('Work Planet store sync skipped',e)}
+ try{seedSchedule();syncAll();mergeLandIntoBLM();retireSDS();syncAll();seedLogSheets();seedAddedDates()}catch(e){console.warn('Work Planet store sync skipped',e)}
  ready=true;return M;
 }
 
@@ -548,6 +582,57 @@ function restoreAll(obj){
  return keys.length;
 }
 
+function firstVisitDate(name){
+ const ls=rj(LOGSHEET_KEY);if(!ls||!Array.isArray(ls.buildings))return '';
+ const b=ls.buildings.find(x=>low(x.name)===low(name));
+ const dates=(b&&b.entries||[]).map(e=>e&&e.date).filter(d=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d||'')).sort();
+ return dates[0]||'';
+}
+function buildingAdded(b){
+ if(!b)return '';
+ if(b.added&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(b.added))return b.added;
+ const k=Object.keys(LOG_SEED_STARTS).find(n=>low(n)===low(b.name));
+ return (k&&LOG_SEED_STARTS[k])||firstVisitDate(b.name)||'';
+}
+function packetAnchor(days,added,today){
+ const want=new Set((days||[]).map(Number));
+ if(want.has(dowOf(today)))return today;
+ let d=today;
+ while(d&&d>added&&d>'2020-01-01'){d=addDaysYmd(d,-1);if(d>=added&&want.has(dowOf(d)))return d}
+ d=today;
+ for(let i=0;i<400&&d&&d<'2032-01-01';i++){if(d>=added&&want.has(dowOf(d)))return d;d=addDaysYmd(d,1)}
+ return today;
+}
+/* Centered-on-today packet: up to 10 scheduled days before the anchor, the anchor, then enough days for two 22-row pages. Dates before the building was added are omitted. Holidays stay in the date list (printed blank). */
+function packetDatesFor(name,today){
+ init();today=today||todayYmd();
+ const b=findBy(M.buildings,name);if(!b||b.inactive)return [];
+ const days=(b.days&&b.days.length)?b.days.slice():daysFromPlan(name);
+ if(!days.length)return [];
+ const added=buildingAdded(b)||today;
+ const anchor=packetAnchor(days,added,today);
+ const before=[];let d=addDaysYmd(anchor,-1);
+ while(before.length<10&&d&&d>=added){if(days.includes(dowOf(d)))before.push(d);d=addDaysYmd(d,-1)}
+ before.reverse();
+ const rest=scheduledWalk(days,addDaysYmd(anchor,1),33);
+ return before.concat(anchor,rest);
+}
+function seedAddedDates(){
+ if(M.reactiveSeed===REACTIVE_SEED)return;
+ if(!raw(REACTIVE_BACKUP)){
+  if(!wj(REACTIVE_BACKUP,{at:new Date().toISOString(),note:'Raw copy of every Work Planet key, taken before the reactive / added-date update.',data:snapshotAll()}))return;
+ }
+ M.buildings.forEach(b=>{
+  if(b.added&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(b.added))return;
+  const k=Object.keys(LOG_SEED_STARTS).find(n=>low(n)===low(b.name));
+  const created=typeof M.created==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(M.created)?M.created.slice(0,10):'';
+  const early=(created&&created<todayYmd())?created:'2026-01-01';
+  b.added=(k&&LOG_SEED_STARTS[k])||firstVisitDate(b.name)||early;
+ });
+ M.reactiveSeed=REACTIVE_SEED;
+ persist();
+}
+
 /* ---------- public API (used by Manage and the tools) ---------- */
 const API={
  KEY,BACKUP_KEY,DUTIES,readOnly:false,LOG_SEED,LOG_SEED_THROUGH,LOG_SEED_STARTS,HOLIDAYS,
@@ -556,12 +641,14 @@ const API={
  teams(){init();return clone(M.teams)},
  defaultTeamId(){init();return (defaultTeam()||{}).id||''},
  buildings(teamId){init();return clone(teamId?M.buildings.filter(b=>b.team===teamId):M.buildings)},
- scheduledOn(ymd,teamId){init();const dow=typeof ymd==='number'?ymd:dowOf(ymd||todayYmd());if(dow==null)return[];
+ scheduledOn(ymd,teamId){init();const date=typeof ymd==='number'?'':(ymd||todayYmd());
+  const dow=typeof ymd==='number'?ymd:dowOf(date);if(dow==null)return[];
   const tid=teamId||defaultTeam().id;const p=(M.plans[tid]||{})[dow]||[];
-  const ok=n=>{const b=findBy(M.buildings,n);return b&&!b.inactive&&(!teamId||b.team===tid)};
+  const ok=n=>{const b=findBy(M.buildings,n);if(!b||b.inactive||(teamId&&b.team!==tid))return false;
+   const added=buildingAdded(b);return !date||!added||added<=date};
   const out=[];p.forEach(n=>{if(ok(n)&&!out.some(x=>low(x)===low(n)))out.push(findBy(M.buildings,n).name)});
   /* buildings with this day set but not yet in the plan (added in Manage) go at the end */
-  M.buildings.filter(b=>!b.inactive&&(b.days||[]).includes(dow)&&(!teamId||b.team===tid)&&!out.some(n=>low(n)===low(b.name))).forEach(b=>out.push(b.name));
+  M.buildings.filter(b=>ok(b.name)&& (b.days||[]).includes(dow)&&!out.some(n=>low(n)===low(b.name))).forEach(b=>out.push(b.name));
   return out},
  setBuildingDays(id,days){init();const b=M.buildings.find(x=>x.id===id);if(!b)return false;
   days=[...new Set((days||[]).map(Number).filter(d=>d>=0&&d<=6))].sort();
@@ -580,7 +667,7 @@ const API={
  custom(){init();return clone(M.custom||[])},
  initials(){init();return M.initials||''},
  setInitials(v){init();M.initials=trim(v).toUpperCase().slice(0,6);persist();return M.initials},
- addBuilding(name,teamId){init();const b=addB(name,teamId);if(b&&teamId)b.team=teamId;syncAll();return b},
+ addBuilding(name,teamId){init();const existed=!!findBy(M.buildings,name);const b=addB(name,teamId);if(b&&teamId)b.team=teamId;if(b&&!existed&&!b.added)b.added=todayYmd();syncAll();return b},
  renameBuilding(id,name){init();name=trim(name);const b=M.buildings.find(x=>x.id===id);if(!b||!name)return false;
   const dup=findBy(M.buildings,name);if(dup&&dup!==b){renameInTools('building',b.name,dup.name);M.buildings=M.buildings.filter(x=>x!==b);syncAll();return true}
   renameInTools('building',b.name,name);b.name=name;syncAll();return true},
@@ -606,11 +693,9 @@ const API={
  /* Management Assistant checklist (lives in its own key, shape {items:[{id,block,text}],date,done,note}) */
  checklist(){return rj(GARTEN_NS+'checklist')},
  saveChecklist(c){return wj(GARTEN_NS+'checklist',c)},
- isHoliday,holidayName,isVisit,scheduledWalk,
- logPacketStart(name){init();const k=Object.keys(LOG_SEED_STARTS).find(n=>low(n)===low(name));return k?LOG_SEED_STARTS[k]:''},
- logPacketDates(name){init();const start=API.logPacketStart(name);if(!start)return [];
-  const b=findBy(M.buildings,name);const days=b&&(b.days||[]).length?b.days:daysFromPlan(name);
-  return scheduledWalk(days,start,44)},
+ isHoliday,holidayName,isVisit,scheduledWalk,hourPT,isEvening,onChange,noteChange,buildingAdded,
+ logPacketStart(name){init();const b=findBy(M.buildings,name);return buildingAdded(b)||''},
+ logPacketDates(name,today){return packetDatesFor(name,today)},
  logVisit,hasVisit,unlogVisit,backupAll,restoreAll,
  hasSafetyBackup(){return !!raw(BACKUP_KEY)},
  safetyBackupFile(){const b=rj(BACKUP_KEY);return b?{app:'Work Planet',kind:'full-backup',v:1,at:b.at,data:b.data}:null}

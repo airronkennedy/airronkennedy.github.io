@@ -11,7 +11,7 @@ Phone-first tool for the Garten Services **DAILY LOG SHEET**. Pick a building, t
 1. **Home**: a card per building (tap to open; the `...` button or a long-press renames, sets initials or deletes). `+ Add building` asks for a name and your initials.
 2. **Building**: month calendar. Tap a day = "we went" (green check, all duties on, your initials). Tap a green day to edit (all-duties switch, initials, extra remarks) or remove it. Arrows, swipe, or the month title jump to past months. Every add/remove shows an **Undo**.
 3. **Fill past visits**: choose the month (or last month / last 3 months / custom dates), tap the weekdays you went, confirm initials, see the preview count, add. Undo available.
-4. **Print sheet**: This month, Last month, the month on screen, custom dates, or everything. Print opens the PDF (print from there), Download PDF, Share / Save to Files (where the phone supports it), and Print a blank form. More visits than rows makes extra pages automatically.
+4. **Print sheet**: **Route packet** (today in the middle, like the paper sheets; holidays left blank; upcoming scheduled days listed until you log them), This month, Last month, the month on screen, custom dates, or everything. Print opens the PDF (print from there), Download PDF, Share / Save to Files (where the phone supports it), and Print a blank form. More visits than rows makes extra pages automatically. Buildings added in Manage appear on the home list immediately and only get packet dates from the day they were added forward.
 5. **Settings** (gear): company name, bottom note, rows per page; under "More form options": title, row height, date format, building line, blank rows; backup export/import.
 
 ## Files

@@ -77,67 +77,106 @@ function stat(label,value,note){
  box.append(v,l,n);li.append(box);return li;
 }
 
-function toast(msg){
+function addDaysYmd(ymd,n){
+ const p=ymd.split('-').map(Number);const d=new Date(p[0],p[1]-1,p[2]+n);
+ const pad=x=>String(x).padStart(2,'0');
+ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function toast(msg,opts){
  let t=$('wph-toast');
  if(!t){t=document.createElement('div');t.id='wph-toast';t.className='wph-toast';t.setAttribute('role','status');document.body.append(t)}
- t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600);
+ t.replaceChildren();t.append(document.createTextNode(msg));
+ if(opts&&opts.undo){const b=document.createElement('button');b.type='button';b.className='wph-toast-undo';b.textContent='Undo';b.addEventListener('click',()=>{clearTimeout(toast.t);t.classList.remove('on');opts.undo()});t.append(b)}
+ t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),(opts&&opts.undo)?7000:2600);
 }
-function logStops(names,ymd){
- const S=window.WPStore;if(!S||S.readOnly)return 0;
- const ini=(S.initials&&S.initials())||'';
- let n=0;
- names.forEach(nm=>{if(S.hasVisit(nm,ymd))return;const r=S.logVisit(nm,ymd,ini);if(r&&r.ok&&!r.already)n++});
- return n;
+let askedIni=false;
+function ensureInitials(){
+ const S=window.WPStore;
+ return new Promise(resolve=>{
+  const have=S&&S.initials&&S.initials();
+  if(have||askedIni)return resolve(have||'');
+  askedIni=true;
+  const dlg=document.createElement('dialog');dlg.id='wp-ini-dialog';dlg.className='wph-ini';
+  dlg.innerHTML='<form method="dialog" class="wph-ini-form"><h3>Your initials</h3><p>Saved on this phone for Daily Log Sheets. Asked once.</p><input id="wp-ini-input" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Your initials" /><div class="wph-ini-bar"><button type="submit" class="primary" id="wp-ini-save" value="ok">Save</button><button type="submit" value="skip">Skip for now</button></div></form>';
+  document.body.append(dlg);
+  const input=dlg.querySelector('#wp-ini-input');
+  dlg.addEventListener('close',()=>{const v=(input.value||'').trim().toUpperCase().slice(0,6);if(v&&S.setInitials)S.setInitials(v);dlg.remove();resolve(v||(S.initials&&S.initials())||'')},{once:true});
+  dlg.showModal();setTimeout(()=>input.focus(),50);
+ });
 }
+function logStops(names,ymd,ini){
+ const S=window.WPStore;if(!S||S.readOnly)return {n:0,names:[]};
+ ini=ini!=null?ini:((S.initials&&S.initials())||'');
+ const did=[];
+ names.forEach(nm=>{if(S.hasVisit(nm,ymd))return;const r=S.logVisit(nm,ymd,ini);if(r&&r.ok&&!r.already)did.push(r.building||nm)});
+ return {n:did.length,names:did};
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function renderRoute(){
  const box=$('wph-route');if(!box)return;
  const S=window.WPStore;
  if(!S||S.readOnly||!S.scheduledOn){box.hidden=true;box.replaceChildren();return}
  const ymd=todayYmd();
+ const evening=S.isEvening&&S.isEvening();
  const route=S.scheduledOn(ymd);
- if(!route.length){box.hidden=true;box.replaceChildren();return}
  const hol=S.isHoliday&&S.isHoliday(ymd)?(S.holidayName(ymd)||'Holiday'):'';
  const items=route.map(name=>({name,logged:!!S.hasVisit(name,ymd),holiday:!!hol}));
  const leftover=items.filter(x=>!x.logged&&!x.holiday);
- const h3=document.createElement('h3');h3.textContent="Today's route · "+items.length+' building'+(items.length===1?'':'s');
- const meta=document.createElement('p');meta.className='wph-route-meta';
- meta.textContent=hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.');
- const ul=document.createElement('ul');ul.className='wph-routelist';
- items.forEach(x=>{
-  const li=document.createElement('li');
-  const main=document.createElement('div');main.className='wph-routemain';
-  const strong=document.createElement('strong');strong.textContent=x.name;
-  const st=document.createElement('span');
-  const detail=x.holiday?(hol+' — left blank'):x.logged?'':'Not logged yet';
-  if(detail){st.textContent=detail;main.append(strong,st)}else main.append(strong);
-  li.append(main);
-  if(x.logged){const chip=document.createElement('span');chip.className='wph-chipok';chip.textContent='Logged';li.append(chip)}
-  else if(x.holiday){const chip=document.createElement('span');chip.className='wph-chipok';chip.textContent='Holiday';li.append(chip)}
-  else{
-   const btn=document.createElement('button');btn.type='button';btn.textContent='Log visit';btn.setAttribute('data-log',x.name);
-   btn.addEventListener('click',()=>{
-    if(!confirm('Log a visit at '+x.name+' for today? It will be marked all duties completed. Existing log entries are not changed.'))return;
-    const n=logStops([x.name],ymd);toast(n?('Logged '+x.name):'Already logged');render();
-   });
-   li.append(btn);
-  }
-  ul.append(li);
- });
- const actions=document.createElement('div');actions.className='wph-route-actions';
- if(leftover.length>1){
-  const rest=document.createElement('button');rest.type='button';rest.className='primary';rest.textContent='Log the rest of today’s route';rest.setAttribute('data-logrest','1');
-  rest.addEventListener('click',()=>{
-   const names=leftover.map(x=>x.name);
-   if(!confirm('Log visits at '+names.join(', ')+' for today? Each will be marked all duties completed. You can change or remove a day on its Daily Log Sheet. Existing log entries are not changed.'))return;
-   const n=logStops(names,ymd);toast(n?('Logged '+n+' visit'+(n===1?'':'s')):'Nothing new to log');render();
-  });
-  actions.append(rest);
+ if(!route.length&&!evening){box.hidden=true;box.replaceChildren();return}
+ const doLog=async(names)=>{
+  const ini=await ensureInitials();
+  const label=names.length===1?('Log a visit at '+names[0]+' for today? It will be marked all duties completed. Existing log entries are not changed.'):('Log visits at '+names.join(', ')+' for today? Each will be marked all duties completed. You can change or remove a day on its Daily Log Sheet. Existing log entries are not changed.');
+  if(!confirm(label))return;
+  const r=logStops(names,ymd,ini);
+  toast(r.n?(r.n===1?('Logged '+r.names[0]):('Logged '+r.n+' visits')):'Already logged', r.n?{undo:()=>{r.names.forEach(n=>S.unlogVisit(n,ymd));render()}}:null);
+  render();
+ };
+ const kids=[];
+ if(evening&&leftover.length){
+  const ban=el('div','wph-eod');ban.setAttribute('data-eod-banner','1');ban.setAttribute('role','status');
+  ban.append(el('strong','','Still unlogged tonight'),el('p','',leftover.map(x=>x.name).join(', ')+'. Log them before you go, or skip any stop you didn’t visit.'));
+  kids.push(ban);
  }
- const links=document.createElement('p');links.className='wph-route-links';
- const a1=document.createElement('a');a1.href='/ops/garten/#today';a1.textContent='Open in Management Assistant →';
- const a2=document.createElement('a');a2.href='/ops/logsheet/';a2.textContent='Open Daily Log Sheets →';
- links.append(a1,a2);
- box.replaceChildren(h3,meta,ul,actions,links);
+ if(route.length){
+  const h3=el('h3','',"Today's route · "+items.length+' building'+(items.length===1?'':'s'));
+  const meta=el('p','wph-route-meta',hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.'));
+  const ul=el('ul','wph-routelist');
+  items.forEach(x=>{
+   const li=document.createElement('li');
+   const main=el('div','wph-routemain');
+   const strong=el('strong','',x.name);
+   const detail=x.holiday?(hol+' — left blank'):x.logged?'':'Not logged yet';
+   if(detail){main.append(strong,el('span','',detail))}else main.append(strong);
+   li.append(main);
+   if(x.logged)li.append(el('span','wph-chipok','Logged'));
+   else if(x.holiday)li.append(el('span','wph-chipok','Holiday'));
+   else{
+    const btn=document.createElement('button');btn.type='button';btn.textContent='Log visit';btn.setAttribute('data-log',x.name);
+    btn.addEventListener('click',()=>doLog([x.name]));
+    li.append(btn);
+   }
+   ul.append(li);
+  });
+  const actions=el('div','wph-route-actions');
+  if(leftover.length>1){
+   const rest=document.createElement('button');rest.type='button';rest.className='primary';rest.textContent='Log the rest of today’s route';rest.setAttribute('data-logrest','1');
+   rest.addEventListener('click',()=>doLog(leftover.map(x=>x.name)));
+   actions.append(rest);
+  }
+  const links=el('p','wph-route-links');
+  const a1=document.createElement('a');a1.href='/ops/garten/#today';a1.textContent='Open in Management Assistant →';
+  const a2=document.createElement('a');a2.href='/ops/logsheet/';a2.textContent='Open Daily Log Sheets →';
+  links.append(a1,a2);
+  kids.push(h3,meta,ul,actions,links);
+ }
+ if(evening){
+  const tom=S.scheduledOn(addDaysYmd(ymd,1));
+  const sec=el('section','wph-tomorrow');sec.setAttribute('data-tomorrow','1');sec.setAttribute('aria-label',"Tomorrow's route");
+  sec.append(el('h3','',"Tomorrow's route"+(tom.length?(' · '+tom.length+' building'+(tom.length===1?'':'s')):'')),
+   el('p','wph-route-meta',tom.length?tom.join(' · '):'Nothing scheduled tomorrow.'));
+  kids.push(sec);
+ }
+ box.replaceChildren(...kids);
  box.hidden=false;
 }
 
@@ -168,8 +207,9 @@ function render(){
  renderRoute();
  $('wph-fine').textContent='Read from the tools on this device. Nothing is uploaded. Updated '+timeNow()+'.';
 }
+function safeRender(){if(document.querySelector('dialog[open]'))return;render()}
 render();
-window.addEventListener('storage',render);
-window.addEventListener('workplanet-unlocked',render);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if(window.WPStore&&window.WPStore.onChange)window.WPStore.onChange(safeRender);
+window.addEventListener('workplanet-unlocked',safeRender);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)safeRender()});
 })();

@@ -77,7 +77,8 @@ body[data-workplanet]:not(.unlocked) .gp{visibility:hidden}
 .gp-err{min-height:1.4em;margin:8px 0 0;color:#8a2c22;font-size:14px}
 .gp-foot{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:-18px;padding:10px 0 2px;background:#fff}
 .gp-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:11px 18px;border-radius:99px;background:#007440;color:#fff;font:600 14px system-ui;transition:opacity .2s,transform .2s;z-index:50}
-.gp-toast.on{opacity:1;transform:translate(-50%,0)}
+.gp-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;display:flex;align-items:center;gap:10px}
+.gp-toast-undo{margin:0;border:0;background:transparent;color:#fff;font:700 14px system-ui;text-decoration:underline;min-height:44px;padding:0 8px;cursor:pointer}
 @media (max-width:520px){.gp-row{flex-direction:column}.gp-row-act{flex-direction:row;width:100%}.gp-row-act .gp-btn{flex:1}.gp-logrow{grid-template-columns:1fr 44px}.gp-logrow input[type=date]{grid-column:1/3}}
 @media (prefers-reduced-motion:reduce){.gp-toast{transition:none}}
 @media print{.gp-tabs,.gp-bar,.gp-row-act,.gp-links{display:none}}
@@ -103,3 +104,14 @@ body[data-workplanet]:not(.unlocked) .gp{visibility:hidden}
 .gp .gp-routemain{display:flex;flex-direction:column;gap:2px;flex:1 1 140px;min-width:0}
 .gp .gp-routelist .gp-btn{flex:0 0 auto;min-height:44px;padding:8px 14px}
 .gp .gp-route .gp-bar{margin-top:10px}
+
+.gp-eod{margin:0 0 12px;padding:12px 14px;border:1px solid #8a2c22;border-left:6px solid #8a2c22;border-radius:12px;background:#fff6f4}
+.gp-eod strong{display:block;color:#8a2c22;font-size:16px}
+.gp-eod p{margin:4px 0 0;font-size:14px;color:#4a4a4a}
+.gp-tomorrow{margin:12px 0 0}
+.gp-ini,#wp-ini-dialog{border:0;border-radius:16px;padding:20px 18px;width:min(360px,calc(100vw - 32px));box-shadow:0 8px 32px rgba(0,0,0,.15);background:#fff}
+.gp-ini::backdrop,#wp-ini-dialog::backdrop{background:rgba(255,255,255,.8)}
+.gp-ini-form h3{margin:0 0 6px;font-size:20px;color:#0a2e1c}
+.gp-ini-form p{margin:0 0 12px;font-size:14px;color:#4a4a4a}
+#wp-ini-input{width:100%;min-height:44px;padding:8px 12px;border:2px solid #007440;border-radius:12px;font:600 20px system-ui;text-transform:uppercase;box-sizing:border-box}
+.gp-ini-form .gp-bar{margin-top:14px}

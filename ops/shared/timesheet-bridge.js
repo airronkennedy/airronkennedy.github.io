@@ -92,4 +92,12 @@ function prefillSites(){
 }
 prefillSites();
 ['sheet-date','filed-days','clear'].forEach(id=>{const el=$(id);if(el)el.addEventListener(id==='clear'?'click':'change',()=>setTimeout(prefillSites,id==='clear'?500:50))});
+if(S.onChange)S.onChange(()=>{
+ prefillSites();
+ if(isTracker){
+  const dl=document.getElementById('wp-crew-options');if(!dl)return;
+  dl.replaceChildren();
+  S.crew(S.defaultTeamId()).map(c=>c.name).sort().forEach(n=>{const o=document.createElement('option');o.value=n;dl.append(o)});
+ }
+});
 })();

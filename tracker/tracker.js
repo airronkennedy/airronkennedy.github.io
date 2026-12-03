@@ -60,7 +60,7 @@ function parseDate(raw){
  if(m){const month=MONTHS[m[1].toLowerCase()];if(month)return validYmd(+m[3],month,+m[2])}
  return null;
 }
-function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{storageOK=false;return false}}
+function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(key);return true}catch{storageOK=false;return false}}
 function timesheetSnapshot(){return Object.fromEntries(timesheetFields.map(el=>[el.id,el.value]))}
 function timesheetHasContent(data){return Object.entries(data||{}).some(([k,v])=>k!=='sheet-date'&&String(v||'').trim())}
 function applyTimesheet(data){
@@ -134,6 +134,7 @@ function save(message){
  try{
   const data=snapshot();
   localStorage.setItem(storageKey,JSON.stringify(data));
+  if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(storageKey);
   maybeSyncStatus();
   status.textContent=message||'Saved on this device only — not shared with your team.';
  }catch{storageOK=false;status.textContent='Saving is unavailable in this browser. Print a copy before leaving.'}
