@@ -1,0 +1,36 @@
+/* Manage: big taps, white + Garten green. Prefixed .mg- */
+body[data-workplanet] .mg{max-width:760px;margin:0 auto;padding:0 clamp(16px,4vw,32px) 48px;width:100%}
+.mg-top .lede{font-size:15px}
+.mg-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mg-tabs::-webkit-scrollbar{display:none}
+body[data-workplanet] .mg-tabs button{flex:none;min-height:44px;padding:10px 16px;border-radius:99px;border:1px solid var(--wp-green);background:#fff;color:var(--wp-green);font:600 15px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer}
+body[data-workplanet] .mg-tabs button[aria-pressed=true]{background:var(--wp-green);color:#fff}
+.mg-view h2{font-size:22px;margin:6px 0 4px;color:#0a2e1c}
+.mg-hint{font-size:14px;color:var(--wp-muted);margin:0 0 14px;line-height:1.5}
+.mg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+body[data-workplanet] .mg-chips button{min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--wp-green-line);background:var(--wp-green-soft);color:#0a2e1c;font:600 14px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer}
+body[data-workplanet] .mg-chips button[aria-pressed=true]{border-color:var(--wp-green);background:var(--wp-green);color:#fff}
+.mg-list{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--wp-green-line);border-radius:14px;overflow:hidden}
+.mg-row{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-top:1px solid var(--wp-green-line);background:#fff;min-height:60px}
+.mg-row:first-child{border-top:0}
+.mg-name{flex:1;min-width:0;font-size:17px;font-weight:600;color:#0a2e1c;overflow-wrap:anywhere}
+.mg-name small{display:block;font-size:13px;font-weight:400;color:var(--wp-muted)}
+.mg-empty{padding:16px 14px;color:var(--wp-muted);font-size:15px}
+body[data-workplanet] .mg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--wp-green);background:#fff;color:var(--wp-green);font:600 14px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;text-decoration:none;flex:none}
+body[data-workplanet] .mg-btn.primary{background:var(--wp-green);color:#fff}
+body[data-workplanet] .mg-btn.danger{border-color:#c9a19b;color:#8a2c22;background:#fff}
+body[data-workplanet] .mg-btn.big{width:100%;min-height:54px;font-size:16px;border-radius:14px}
+.mg-add{display:flex;gap:8px;margin:0 0 22px}
+.mg-add input,.mg-edit input,.mg-edit select,.mg-field input,.mg-field select{flex:1;min-width:0;min-height:48px;padding:10px 14px;border:1px solid var(--wp-green-line);border-radius:12px;font:16px/1.3 system-ui,-apple-system,sans-serif;color:#1a1a1a;background:#fff}
+.mg-edit{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.mg-edit .mg-btn{flex:none}
+.mg-field{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;font-size:14px;font-weight:600;color:#0a2e1c}
+.mg-card{border:1px solid var(--wp-green-line);border-radius:14px;padding:16px;margin:0 0 14px;background:#fff}
+.mg-card h3{margin:0 0 6px;font-size:17px;color:#0a2e1c}
+.mg-card p{margin:0 0 12px;font-size:14px;color:var(--wp-muted);line-height:1.5}
+.mg-stack{display:flex;flex-direction:column;gap:10px}
+.mg-search{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--wp-green-line);border-radius:12px;font:16px system-ui,-apple-system,sans-serif;margin:0 0 12px}
+.mg-cat{margin:16px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--wp-green)}
+.mg-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:#0a2e1c;color:#fff;padding:12px 18px;border-radius:99px;font:600 14px system-ui,-apple-system,sans-serif;transition:transform .25s;z-index:20;max-width:90vw;text-align:center}
+.mg-toast.on{transform:translateX(-50%) translateY(0)}
+@media (max-width:420px){.mg-row{flex-wrap:wrap}.mg-name{flex-basis:100%}}

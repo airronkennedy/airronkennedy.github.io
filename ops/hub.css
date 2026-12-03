@@ -30,3 +30,7 @@ body[data-workplanet] a.wph-tool-sub:hover{text-decoration:underline}
  .wph-stat-v{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){.wph-tool{transition:none}}
+.wph-sectionrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:34px 0 14px}
+body[data-workplanet] .wph-sectionrow h2.wph-section{margin:0}
+body[data-workplanet] a.wph-gear{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border:1px solid var(--wp-green);border-radius:99px;background:#fff;color:var(--wp-green);font-weight:600;font-size:15px;text-decoration:none}
+body[data-workplanet] a.wph-gear:hover{background:var(--wp-green-soft)}

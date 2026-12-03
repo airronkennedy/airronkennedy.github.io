@@ -48,6 +48,7 @@ function addSitesFromSheet(set,sheet){
 }
 /* Unique Team 9 buildings from the lists already on this device, plus the tracker catalog. */
 function buildingCount(){
+ if(window.WPStore&&!window.WPStore.readOnly){try{return window.WPStore.buildings(window.WPStore.defaultTeamId()).length}catch{}}
  const set=new Map();
  const catalog=window.TRACKER_SUPPLIES;
  if(catalog&&typeof catalog==='object')Object.keys(catalog).forEach(k=>addName(set,k));
