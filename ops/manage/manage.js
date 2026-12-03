@@ -48,21 +48,50 @@ function peopleOrPlaces(kind){
  const isB=kind==='buildings';
  const chips=teamChips();
  const items=isB?S.buildings(state.team):S.crew(state.team);
- items.sort((a,b)=>a.name.localeCompare(b.name));
+ const DAYS=[['1','Mon'],['2','Tue'],['3','Wed'],['4','Thu'],['5','Fri'],['6','Sat'],['0','Sun']];
+ const todaySites=isB?S.scheduledOn(S.todayYmd(),state.team):[];
+ if(isB)items.sort((a,b)=>{
+  if(!!a.inactive!==!!b.inactive)return a.inactive?1:-1;
+  const as=(a.days||[]).length,bs2=(b.days||[]).length;if(!as!==!bs2)return as? -1:1;
+  return a.name.localeCompare(b.name);
+ });
+ else items.sort((a,b)=>a.name.localeCompare(b.name));
  const teamName=(S.teams().find(t=>t.id===state.team)||{}).name||'';
+ function dayChips(x){
+  const set=new Set((x.days||[]).map(Number));
+  return h('div',{class:'mg-days',role:'group','aria-label':'Days we go to '+x.name},
+   DAYS.map(([d,lab])=>h('button',{type:'button',class:'mg-day','aria-pressed':String(set.has(+d)),on:{click:()=>{
+    const next=new Set(set);next.has(+d)?next.delete(+d):next.add(+d);
+    S.setBuildingDays(x.id,[...next]);render();
+   }}},lab)));
+ }
  const list=h('ul',{class:'mg-list'},items.length?items.map(x=>{
   if(state.editing===x.id)return editRow(x.id,x.name,v=>{const ok=isB?S.renameBuilding(x.id,v):S.renameCrew(x.id,v);toast(ok?'Renamed everywhere':'Could not rename');render()});
-  return h('li',{class:'mg-row'},
+  if(!isB)return h('li',{class:'mg-row'},
    h('span',{class:'mg-name'},x.name),
    h('button',{type:'button',class:'mg-btn',on:{click:()=>{state.editing=x.id;render()}}},'Rename'),
-   moveSelect(x.team,id=>{isB?S.setBuildingTeam(x.id,id):S.setCrewTeam(x.id,id);toast('Moved');render()}),
-   h('button',{type:'button',class:'mg-btn danger',on:{click:()=>{
-    if(!confirm(isB?`Remove ${x.name} from your building lists? Visits already logged are kept.`:`Remove ${x.name} from the crew list? Filed timesheets are kept.`))return;
-    isB?S.removeBuilding(x.id):S.removeCrew(x.id);toast('Removed');render()}}},'Remove'));
+   moveSelect(x.team,id=>{S.setCrewTeam(x.id,id);toast('Moved');render()}),
+   h('button',{type:'button',class:'mg-btn danger',on:{click:()=>{if(!confirm(`Remove ${x.name} from the crew list? Filed timesheets are kept.`))return;S.removeCrew(x.id);toast('Removed');render()}}},'Remove'));
+  const note=x.inactive?'Not scheduled — kept for past visits':(!(x.days||[]).length?'Not on the weekly route':'');
+  return h('li',{class:'mg-row mg-bldg'+(x.inactive?' is-inactive':'')},
+   h('div',{class:'mg-bldg-main'},
+    h('span',{class:'mg-name'},x.name,note?h('small',{},note):null),
+    dayChips(x)),
+   h('div',{class:'mg-bldg-act'},
+    h('button',{type:'button',class:'mg-btn',on:{click:()=>{state.editing=x.id;render()}}},'Rename'),
+    moveSelect(x.team,id=>{S.setBuildingTeam(x.id,id);toast('Moved');render()}),
+    x.inactive?h('button',{type:'button',class:'mg-btn',on:{click:()=>{S.setBuildingInactive(x.id,false);toast('On the list again');render()}}},'Restore'):null,
+    h('button',{type:'button',class:'mg-btn danger',on:{click:()=>{
+     if(!confirm(`Remove ${x.name} from your building lists? Visits already logged are kept.`))return;
+     S.removeBuilding(x.id);toast('Removed');render()}}},'Remove')));
  }):h('li',{class:'mg-empty'},isB?'No buildings yet. Add your first one below.':'No crew yet. Add names below.'));
+ const todayCard=isB&&todaySites.length?h('div',{class:'mg-card mg-today'},
+  h('h3',{},'Today’s route'+(teamName?' · '+teamName:'')),
+  h('p',{},todaySites.join(' → '))):null;
+ const scheduled=items.filter(x=>!x.inactive&&(x.days||[]).length).length;
  return [h('h2',{},isB?'Buildings':'Crew'),
-  h('p',{class:'mg-hint'},isB?`${items.length} building${items.length===1?'':'s'}${teamName?' for '+teamName:''}. They show up in the timesheet and supply request pickers, Daily Log Sheets and the Management Assistant.`:`${items.length} on ${teamName||'the team'}. Names show up as suggestions on the timesheet and on Team Sheets.`),
-  chips,list,addBar(isB?'New building name':'New crew name',v=>{isB?S.addBuilding(v,state.team):S.addCrew(v,state.team);toast('Added '+v);render()})];
+  h('p',{class:'mg-hint'},isB?`${items.filter(x=>!x.inactive).length} building${items.length===1?'':'s'}${teamName?' for '+teamName:''}${scheduled?` · ${scheduled} on the weekly route`:''}. Tap the weekday chips to change the schedule. They show up in the timesheet, Daily Log Sheets and the Management Assistant.`:`${items.length} on ${teamName||'the team'}. Names show up as suggestions on the timesheet and on Team Sheets.`),
+  chips,todayCard,list,addBar(isB?'New building name':'New crew name',v=>{isB?S.addBuilding(v,state.team):S.addCrew(v,state.team);toast('Added '+v);render()})];
 }
 
 /* ---------- teams ---------- */

@@ -351,12 +351,19 @@ function fillSheet() {
   if (!shownIsLast) periods.push(['last', 'Last month', monthStart(last.getFullYear(), last.getMonth()), monthEnd(last.getFullYear(), last.getMonth())]);
   const p3 = new Date(ny, nm - 2, 1, 12); periods.push(['last3', 'Last 3 months', monthStart(p3.getFullYear(), p3.getMonth()), todayISO()]);
   periods.push(['custom', 'Pick dates', '', '']);
-  const f = { p: 'shown', from: '', to: '', days: new Set(), all: true, ini: myInitials(b) };
-  const sh = sheet('Fill past visits', '<p class="ls-p">Tap the weekdays you went. It adds every one of those days in the period, all duties done, with your initials.</p>' +
+  const sched = (() => {
+    try {
+      if (!window.WPStore || window.WPStore.readOnly) return [];
+      const rec = window.WPStore.buildings().find(x => String(x.name||'').toLowerCase() === String(b.name||'').toLowerCase());
+      return (rec && !rec.inactive && Array.isArray(rec.days)) ? rec.days.map(Number).filter(d => d >= 0 && d <= 6) : [];
+    } catch (e) { return []; }
+  })();
+  const f = { p: 'shown', from: '', to: '', days: new Set(sched), all: true, ini: myInitials(b) };
+  const sh = sheet('Fill past visits', '<p class="ls-p">' + (sched.length ? 'The weekdays from this building’s weekly route are already selected. Change them if you need to.' : 'Tap the weekdays you went.') + ' It adds every one of those days in the period, all duties done, with your initials.</p>' +
     '<div class="ls-sub">1. Which dates?</div><div class="ls-chiprow" id="f-per">' + periods.map(p => '<button type="button" class="ls-pill" data-p="' + p[0] + '" aria-pressed="' + (p[0] === 'shown') + '">' + esc(p[1]) + '</button>').join('') + '</div>' +
     '<div class="ls-two" id="f-custom" hidden><div class="ls-field"><label for="f-from">From</label><input id="f-from" type="date" /></div><div class="ls-field"><label for="f-to">To</label><input id="f-to" type="date" /></div></div>' +
     '<div class="ls-sub">2. Which days of the week did we go?</div><div class="ls-dayrow" id="f-days">' + DOW.map((n, i) => '<button type="button" class="ls-dpill" data-d="' + i + '" aria-pressed="false">' + n + '</button>').join('') + '</div>' +
-    '<div class="ls-chiprow sm"><button type="button" class="ls-pill" data-preset="wk">Mon–Fri</button><button type="button" class="ls-pill" data-preset="all">Every day</button><button type="button" class="ls-pill" data-preset="none">Clear</button></div>' +
+    '<div class="ls-chiprow sm">' + (sched.length ? '<button type="button" class="ls-pill" data-preset="sched" aria-pressed="true">Use schedule</button>' : '') + '<button type="button" class="ls-pill" data-preset="wk">Mon–Fri</button><button type="button" class="ls-pill" data-preset="all">Every day</button><button type="button" class="ls-pill" data-preset="none">Clear</button></div>' +
     '<div class="ls-sub">3. Your initials</div><div class="ls-field"><input id="f-ini" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" value="' + esc(f.ini) + '" placeholder="Your initials" /></div>' +
     '<label class="ls-switch"><input type="checkbox" id="f-all" checked /><span class="ls-sw-ui" aria-hidden="true"></span><span class="ls-sw-text">All duties completed<small>on every day added</small></span></label>' +
     '<div class="ls-preview" id="f-prev" role="status" aria-live="polite"></div>' +
@@ -388,7 +395,8 @@ function fillSheet() {
   sh.q('#f-from').onchange = e => { f.from = e.target.value; upd(); }; sh.q('#f-to').onchange = e => { f.to = e.target.value; upd(); };
   const paintDays = () => sh.qa('#f-days [data-d]').forEach(x => x.setAttribute('aria-pressed', String(f.days.has(+x.dataset.d))));
   sh.q('#f-days').onclick = e => { const t = e.target.closest('[data-d]'); if (!t) return; const i = +t.dataset.d; f.days.has(i) ? f.days.delete(i) : f.days.add(i); paintDays(); upd(); };
-  sh.qa('[data-preset]').forEach(x => x.onclick = () => { f.days = new Set(x.dataset.preset === 'wk' ? [1, 2, 3, 4, 5] : x.dataset.preset === 'all' ? [0, 1, 2, 3, 4, 5, 6] : []); paintDays(); upd(); });
+  sh.qa('[data-preset]').forEach(x => x.onclick = () => { f.days = new Set(x.dataset.preset === 'sched' ? sched : x.dataset.preset === 'wk' ? [1, 2, 3, 4, 5] : x.dataset.preset === 'all' ? [0, 1, 2, 3, 4, 5, 6] : []); sh.qa('[data-preset]').forEach(p => p.setAttribute('aria-pressed', String(p === x))); paintDays(); upd(); });
+  paintDays();
   sh.q('#f-ini').oninput = e => { e.target.value = e.target.value.toUpperCase(); f.ini = e.target.value; };
   sh.q('#f-all').onchange = e => { f.all = e.target.checked; };
   sh.q('#f-go').onclick = () => {

@@ -34,3 +34,12 @@ body[data-workplanet] .mg-btn.big{width:100%;min-height:54px;font-size:16px;bord
 .mg-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:#0a2e1c;color:#fff;padding:12px 18px;border-radius:99px;font:600 14px system-ui,-apple-system,sans-serif;transition:transform .25s;z-index:20;max-width:90vw;text-align:center}
 .mg-toast.on{transform:translateX(-50%) translateY(0)}
 @media (max-width:420px){.mg-row{flex-wrap:wrap}.mg-name{flex-basis:100%}}
+.mg-today p{font-size:16px;font-weight:600;color:#0a2e1c;margin:0}
+.mg-row.mg-bldg{flex-wrap:wrap;align-items:flex-start;gap:8px 10px;padding:12px}
+.mg-bldg-main{flex:1 1 100%;min-width:0}
+.mg-bldg-act{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.mg-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+body[data-workplanet] .mg-day{min-width:44px;min-height:40px;padding:6px 8px;border-radius:10px;border:1px solid var(--wp-green-line);background:#fff;color:#0a2e1c;font:650 13px/1 system-ui,-apple-system,sans-serif;cursor:pointer}
+body[data-workplanet] .mg-day[aria-pressed=true]{background:var(--wp-green);border-color:var(--wp-green);color:#fff}
+.mg-row.is-inactive{opacity:.72;background:#fafafa}
+.mg-row.is-inactive .mg-name small{color:#8a2c22}
