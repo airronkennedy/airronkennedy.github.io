@@ -8,7 +8,7 @@ const app=document.getElementById('gp-app');
 if(!app)return;
 let memOnly=false;const mem={};
 const rd=(k,d)=>{try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch{return k in mem?mem[k]:d}};
-const wr=(k,v)=>{try{localStorage.setItem(NS+k,JSON.stringify(v))}catch{memOnly=true;mem[k]=v;warn()}};
+const wr=(k,v)=>{try{localStorage.setItem(NS+k,JSON.stringify(v));if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(NS+k)}catch{memOnly=true;mem[k]=v;warn()}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function warn(){const w=document.getElementById('gp-memwarn');if(w)w.hidden=!memOnly}
 /* ---------- helpers ---------- */
@@ -47,7 +47,11 @@ function span(a,b,brk){ // minutes between two HH:MM times (overnight safe), min
  if(!a||!b)return null;let x=toMin(a),y=toMin(b);if(y<x)y+=1440;return Math.max(0,y-x-(+brk||0));
 }
 const hrs=m=>m==null?'':(Math.round(m/60*100)/100)+' h';
-function toast(msg){const t=document.getElementById('gp-toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+function toast(msg,opts){
+ const t=document.getElementById('gp-toast');t.replaceChildren();t.append(document.createTextNode(msg));
+ if(opts&&opts.undo){const b=document.createElement('button');b.type='button';b.className='gp-toast-undo';b.textContent='Undo';b.addEventListener('click',()=>{clearTimeout(toast.t);t.classList.remove('on');opts.undo()});t.append(b)}
+ t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),(opts&&opts.undo)?7000:2600)
+}
 /* ---------- shared lists (sites, vehicles, vendors, locations, categories) ---------- */
 const STARTERS={
  sites:['Example site 1','Example site 2'],
@@ -158,27 +162,33 @@ function checklist(){
 }
 /* ---------- row UI ---------- */
 const state={tab:'today',q:{},hide:{},low:{},edit:false};
-const TABS=[['today','Today'],['report','End of shift'],['week','This week'],['receiving','Receiving'],['inventory','Inventory'],['orders','Orders'],['equipment','Equipment'],['laundry','Laundry'],['vehicles','Vehicles'],['office','Office'],['fillin','Fill-in'],['hours','Hours'],['start','First week & safety'],['setup','Setup & backup']];
+const BASE_TABS=[['today','Today'],['report','End of shift'],['week','This week'],['receiving','Receiving'],['inventory','Inventory'],['orders','Orders'],['equipment','Equipment'],['laundry','Laundry'],['vehicles','Vehicles'],['office','Office'],['fillin','Fill-in'],['hours','Hours'],['start','First week & safety'],['setup','Setup & backup']];
+let TABS=BASE_TABS.map(x=>x.slice());
 /* ---------- connected data (shared lists, timesheets, log sheets) ---------- */
 const WPS=window.WPStore||null;
 const LOGSHEET_KEY='airron.workplanet.logsheet.v1',TRACKER_KEY='airron-team-tracker-v1',TRACKER_ARCHIVE='airron-team-tracker-archive-v1';
 const rawj=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?null:v}catch{return null}};
 const lc=v=>String(v||'').trim().toLowerCase();
-/* Custom sections from Manage become their own trackers here. */
-const CUSTOM=(WPS&&WPS.custom?WPS.custom():[]).filter(c=>c&&c.id&&c.name&&Array.isArray(c.fields)&&c.fields.length);
 const FIELD_TYPES={text:'text',number:'number',date:'date',bool:'bool',longtext:'longtext'};
-CUSTOM.forEach(c=>{
- const key='c_'+c.id;
- const fs=c.fields.map(f=>T(f.id,f.label||'Field',FIELD_TYPES[f.type]||'text',f.type==='date'?{def:todayStr}:(f.type||'text')==='text'&&/building|site/i.test(f.label||'')?{list:'dl-sites'}:{}));
- const first=fs.find(f=>f.type==='text')||fs[0],date=fs.find(f=>f.type==='date');
- DEFS[key]={title:c.name,hint:'Your own section. Change its fields in Manage (⚙ on the Work Planet hub).',fields:fs,
-  title_:r=>(first.type==='date'?fmtLong(r[first.k]):first.type==='bool'?(r[first.k]?'Yes':'No'):r[first.k])||c.name,
-  sub:r=>date&&date!==first?fmtDate(r[date.k]):'',
-  chips:r=>fs.filter(f=>f!==first&&f.type==='bool').map(f=>({t:f.label+(r[f.k]?': yes':': no'),c:r[f.k]?'ok':''})),
-  body:r=>fs.filter(f=>f!==first&&f!==date&&f.type!=='bool').map(f=>r[f.k]!=null&&String(r[f.k]).trim()?f.label+': '+r[f.k]:'').filter(Boolean).join('\n'),
-  sort:r=>date?r[date.k]||'':''};
- TABS.splice(TABS.length-1,0,[key,c.name]);
-});
+function syncCustomDefs(){
+ Object.keys(DEFS).forEach(k=>{if(k.indexOf('c_')===0)delete DEFS[k]});
+ TABS=BASE_TABS.map(x=>x.slice());
+ const custom=(WPS&&WPS.custom?WPS.custom():[]).filter(c=>c&&c.id&&c.name&&Array.isArray(c.fields)&&c.fields.length);
+ custom.forEach(c=>{
+  const key='c_'+c.id;
+  const fs=c.fields.map(f=>T(f.id,f.label||'Field',FIELD_TYPES[f.type]||'text',f.type==='date'?{def:todayStr}:(f.type||'text')==='text'&&/building|site/i.test(f.label||'')?{list:'dl-sites'}:{}));
+  const first=fs.find(f=>f.type==='text')||fs[0],date=fs.find(f=>f.type==='date');
+  DEFS[key]={title:c.name,hint:'Your own section. Change its fields in Manage (⚙ on the Work Planet hub).',fields:fs,
+   title_:r=>(first.type==='date'?fmtLong(r[first.k]):first.type==='bool'?(r[first.k]?'Yes':'No'):r[first.k])||c.name,
+   sub:r=>date&&date!==first?fmtDate(r[date.k]):'',
+   chips:r=>fs.filter(f=>f!==first&&f.type==='bool').map(f=>({t:f.label+(r[f.k]?': yes':': no'),c:r[f.k]?'ok':''})),
+   body:r=>fs.filter(f=>f!==first&&f!==date&&f.type!=='bool').map(f=>r[f.k]!=null&&String(r[f.k]).trim()?f.label+': '+r[f.k]:'').filter(Boolean).join('\n'),
+   sort:r=>date?r[date.k]||'':''};
+  TABS.splice(TABS.length-1,0,[key,c.name]);
+ });
+ if(!TABS.some(t=>t[0]===state.tab))state.tab='today';
+}
+syncCustomDefs();
 function tsSheets(){ // Team 9 timesheets: filed days plus the working sheet, keyed by YYYY-MM-DD
  const out={};const arch=rawj(TRACKER_ARCHIVE)||{};
  Object.keys(arch).forEach(d=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&arch[d]&&typeof arch[d]==='object')out[d]=arch[d]});
@@ -432,12 +442,26 @@ function logEditor(entries){
 }
 /* ---------- Today ---------- */
 function todayYmdSafe(){return (WPS&&WPS.todayYmd)?WPS.todayYmd():todayStr()}
-function logStops(names,ymd){
- if(!WPS||WPS.readOnly)return 0;
- const ini=(WPS.initials&&WPS.initials())||'';
- let n=0;
- names.forEach(nm=>{if(WPS.hasVisit(nm,ymd))return;const r=WPS.logVisit(nm,ymd,ini);if(r&&r.ok&&!r.already)n++});
- return n;
+let askedIni=false;
+function ensureInitials(){
+ return new Promise(resolve=>{
+  const have=WPS&&WPS.initials&&WPS.initials();
+  if(have||askedIni)return resolve(have||'');
+  askedIni=true;
+  const dlg=document.createElement('dialog');dlg.id='wp-ini-dialog';dlg.className='gp-ini';
+  dlg.innerHTML='<form method="dialog" class="gp-ini-form"><h3>Your initials</h3><p>Saved on this phone for Daily Log Sheets. Asked once.</p><input id="wp-ini-input" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Your initials" /><div class="gp-bar"><button type="submit" class="gp-btn primary" id="wp-ini-save" value="ok">Save</button><button type="submit" class="gp-btn" value="skip">Skip for now</button></div></form>';
+  document.body.append(dlg);
+  const input=dlg.querySelector('#wp-ini-input');
+  dlg.addEventListener('close',()=>{const v=(input.value||'').trim().toUpperCase().slice(0,6);if(v&&WPS.setInitials)WPS.setInitials(v);dlg.remove();resolve(v||(WPS.initials&&WPS.initials())||'')},{once:true});
+  dlg.showModal();setTimeout(()=>input.focus(),50);
+ });
+}
+function logStops(names,ymd,ini){
+ if(!WPS||WPS.readOnly)return {n:0,names:[]};
+ ini=ini!=null?ini:((WPS.initials&&WPS.initials())||'');
+ const did=[];
+ names.forEach(nm=>{if(WPS.hasVisit(nm,ymd))return;const r=WPS.logVisit(nm,ymd,ini);if(r&&r.ok&&!r.already)did.push(r.building||nm)});
+ return {n:did.length,names:did};
 }
 function viewTodayRoute(){
  if(!WPS)return [];
@@ -460,25 +484,34 @@ function viewTodayRoute(){
   if(x.timed)return `On the timesheet ${x.in||'?'} – ${x.out||'still there'} · not logged yet`;
   return 'Not logged yet';
  };
- return [h('section',{class:'gp-block gp-connect gp-route','aria-label':"Today's route"},
+ const doLog=async(names)=>{
+  const ini=await ensureInitials();
+  const label=names.length===1?('Log a visit at '+names[0]+' for today? It will be marked all duties completed. Existing log entries are not changed.'):('Log visits at '+names.join(', ')+' for today? Each will be marked all duties completed. You can change or remove a day on its Daily Log Sheet. Existing log entries are not changed.');
+  if(!confirm(label))return;
+  const r=logStops(names,ymd,ini);
+  toast(r.n?(r.n===1?('Logged '+r.names[0]):('Logged '+r.n+' visits')):'Already logged', r.n?{undo:()=>{r.names.forEach(n=>WPS.unlogVisit(n,ymd));render()}}:null);
+  render();
+ };
+ const evening=WPS.isEvening&&WPS.isEvening();
+ const tom=addDaysStr(ymd,1),tomRoute=evening?WPS.scheduledOn(tom):[];
+ const out=[];
+ if(evening&&leftover.length)out.push(h('div',{class:'gp-eod','data-eod-banner':'1',role:'status'},h('strong',{},'Still unlogged tonight'),h('p',{},leftover.map(x=>x.name).join(', ')+'. Log them before you go, or skip any stop you didn’t visit.')));
+ out.push(h('section',{class:'gp-block gp-connect gp-route','aria-label':"Today's route"},
   h('h3',{},"Today's route · "+items.length+' building'+(items.length===1?'':'s')),
   h('p',{class:'gp-meta'},hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.')),
   h('ul',{class:'gp-wk gp-routelist'},items.map(x=>h('li',{},
    h('div',{class:'gp-routemain'},h('strong',{},x.name),(x.logged&&!x.timed&&!x.holiday)?null:h('span',{},status(x))),
-   x.logged?h('span',{class:'gp-chip ok'},'Logged'):x.holiday?h('span',{class:'gp-chip warn'},'Holiday'):h('button',{type:'button',class:'gp-btn','data-log':x.name,on:{click:()=>{
-    if(!confirm('Log a visit at '+x.name+' for today? It will be marked all duties completed. Existing log entries are not changed.') )return;
-    const n=logStops([x.name],ymd);toast(n?('Logged '+x.name):'Already logged');render();
-   }}},'Log visit')
+   x.logged?h('span',{class:'gp-chip ok'},'Logged'):x.holiday?h('span',{class:'gp-chip warn'},'Holiday'):h('button',{type:'button',class:'gp-btn','data-log':x.name,on:{click:()=>doLog([x.name])}},'Log visit')
   ))),
-  leftover.length>1?h('div',{class:'gp-bar'},h('button',{type:'button',class:'gp-btn primary','data-logrest':'1',on:{click:()=>{
-   const names=leftover.map(x=>x.name);
-   if(!confirm('Log visits at '+names.join(', ')+' for today? Each will be marked all duties completed. You can change or remove a day on its Daily Log Sheet. Existing log entries are not changed.') )return;
-   const n=logStops(names,ymd);toast(n?('Logged '+n+' visit'+(n===1?'':'s')):'Nothing new to log');render();
-  }}},'Log the rest of today’s route')):null,
+  leftover.length>1?h('div',{class:'gp-bar'},h('button',{type:'button',class:'gp-btn primary','data-logrest':'1',on:{click:()=>doLog(leftover.map(x=>x.name))}},'Log the rest of today’s route')):null,
   h('p',{class:'gp-links'},
    h('a',{class:'gp-btn',href:'/tracker/'},'Open timesheet →'),
    h('a',{class:'gp-btn',href:'/ops/logsheet/'},'Open Daily Log Sheets →'),
-   h('a',{class:'gp-btn',href:'/ops/manage/'},'Change weekdays →')))];
+   h('a',{class:'gp-btn',href:'/ops/manage/'},'Change weekdays →'))));
+ if(evening)out.push(h('section',{class:'gp-block gp-tomorrow','data-tomorrow':'1','aria-label':"Tomorrow's route"},
+  h('h3',{},"Tomorrow's route"+(tomRoute.length?(' · '+tomRoute.length+' building'+(tomRoute.length===1?'':'s')):'')),
+  h('p',{class:'gp-meta'},tomRoute.length?tomRoute.join(' · '):'Nothing scheduled tomorrow.')));
+ return out;
 }
 function viewToday(){
  const c=checklist();
@@ -657,7 +690,7 @@ function download(name,text,type){
  const a=h('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 /* ---------- Setup & backup ---------- */
-const DATA_KEYS=['checklist','receiving','inventory','orders','equipment','laundryStock','laundryLog','vehicles','office','fillin','hours','lists','onboard','contact',...CUSTOM.map(c=>'c_'+c.id)];
+function dataKeys(){return ['checklist','receiving','inventory','orders','equipment','laundryStock','laundryLog','vehicles','office','fillin','hours','lists','onboard','contact',...((WPS&&WPS.custom?WPS.custom():[]).filter(c=>c&&c.id).map(c=>'c_'+c.id))]}
 function viewSetup(){
  const L=lists();
  const out=[h('h2',{},'Setup & backup'),
@@ -680,11 +713,11 @@ function viewSetup(){
   h('div',{class:'gp-bar'},
    h('button',{type:'button',class:'gp-btn',on:{click:exportAll}},'Export these trackers (JSON)'),
    h('label',{class:'gp-btn gp-file'},'Import backup…',h('input',{type:'file',accept:'application/json,.json','aria-label':'Import backup file',on:{change:importAll}})),
-   h('button',{type:'button',class:'gp-btn danger',on:{click:()=>{if(confirm('Erase ALL tracker data on this device? Export a backup first.')&&confirm('Really erase everything?')){DATA_KEYS.forEach(k=>{try{localStorage.removeItem(NS+k)}catch{}});toast('Erased');render()}}}},'Erase all data'))));
+   h('button',{type:'button',class:'gp-btn danger',on:{click:()=>{if(confirm('Erase ALL tracker data on this device? Export a backup first.')&&confirm('Really erase everything?')){dataKeys().forEach(k=>{try{localStorage.removeItem(NS+k)}catch{}});toast('Erased');render()}}}},'Erase all data'))));
  return out;
 }
 function exportAll(){
- const data={};DATA_KEYS.forEach(k=>{const v=rd(k,null);if(v!=null)data[k]=v});
+ const data={};dataKeys().forEach(k=>{const v=rd(k,null);if(v!=null)data[k]=v});
  download(`ops-trackers-backup-${todayStr()}.json`,JSON.stringify({app:'airron-workplanet-garten',version:1,exported:new Date().toISOString(),data},null,1),'application/json');
  wr('lastBackup',new Date().toISOString());renderBackupNag();
  toast('Backup exported. Save the file somewhere safe (email it to yourself or put it in cloud storage).');
@@ -697,7 +730,7 @@ function importAll(e){
    const j=JSON.parse(r.result);
    if(!j||j.app!=='airron-workplanet-garten'||typeof j.data!=='object')throw new Error('bad');
    if(!confirm('Replace the data on this device with this backup?'))return;
-   DATA_KEYS.forEach(k=>{if(k in j.data)wr(k,j.data[k])});
+   dataKeys().forEach(k=>{if(k in j.data)wr(k,j.data[k])});
    toast('Backup imported');render();
   }catch{alert('That file is not a backup from this page.')}
   e.target.value='';
@@ -713,8 +746,14 @@ app.append(
  h('div',{id:'panel',class:'gp-panel',role:'tabpanel'}));
 const hash=location.hash.slice(1);
 if(TABS.some(t=>t[0]===hash))state.tab=hash;
+function safeRender(){
+ if(document.querySelector('dialog[open]'))return;
+ const ae=document.activeElement;
+ if(ae&&app.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+ syncCustomDefs();render();
+}
 render();
-window.addEventListener('storage',()=>render());
+if(WPS&&WPS.onChange)WPS.onChange(safeRender);
 window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==state.tab){state.tab=t;render()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)safeRender()});
 })();

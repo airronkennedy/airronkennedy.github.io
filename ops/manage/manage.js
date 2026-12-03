@@ -243,6 +243,13 @@ function render(){
  }
  view.replaceChildren(...kids.flat().filter(Boolean));
 }
+function safeRender(){
+ if(state.editing)return;
+ const ae=document.activeElement;
+ if(ae&&view.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
+ render();
+}
 render();
-window.addEventListener('workplanet-unlocked',render);
+if(S.onChange)S.onChange(safeRender);
+window.addEventListener('workplanet-unlocked',safeRender);
 })();

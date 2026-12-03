@@ -100,7 +100,7 @@ function load() {
 }
 function lastInitials(bs) { for (const b of bs) { if (b.initials) return b.initials; } for (const b of bs) { for (const e of b.entries) if (e.initials) return e.initials; } return ''; }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; if (window.WPStore && window.WPStore.noteChange) window.WPStore.noteChange(KEY); }
   catch (e) { if (storageOK) toast('Could not save on this device. Private browsing or full storage?'); storageOK = false; }
 }
 const bById = id => S.buildings.find(b => b.id === id);
@@ -354,7 +354,12 @@ async function addBuilding() {
   const r = await askFields('Add building', [{ id: 'name', label: 'Building name', ph: 'e.g. Salem Library' }, { id: 'ini', label: 'Your initials for the Security Check column', value: S.initials, max: 6, cap: true, ph: 'e.g. AK' }], 'Add building');
   if (!r) return; const name = r.name.trim(); if (!name) return toast('Give the building a name.');
   const ini = r.ini.trim().toUpperCase();
-  const b = { id: uid(), name, initials: ini, entries: [] }; S.buildings.push(b); if (ini) S.initials = ini; save(); goBuilding(b.id);
+  const b = { id: uid(), name, initials: ini, entries: [] }; S.buildings.push(b); if (ini) S.initials = ini; save();
+  if (window.WPStore && !window.WPStore.readOnly && window.WPStore.addBuilding) {
+    window.WPStore.addBuilding(name);
+    if (ini) window.WPStore.setInitials(ini);
+  }
+  goBuilding(b.id);
 }
 async function buildingMenu(id) {
   const b = bById(id); if (!b) return;
@@ -443,7 +448,7 @@ function printSheet() {
   const b = bById(view.id), now = new Date(), ny = now.getFullYear(), nm = now.getMonth(), last = new Date(ny, nm - 1, 1, 12);
   const opts = [];
   const pack = packetEntries(b);
-  if (pack && pack.length) opts.push(['packet', 'Like the printed sheets', 'same dates as the paper packet, including upcoming scheduled days (left blank until you log them)', '', '']);
+  if (pack && pack.length) opts.push(['packet', 'Route packet', 'today in the middle, like the paper sheets; holidays left blank; upcoming days listed until you log them', '', '']);
   const cm = [ny, nm], lm = [last.getFullYear(), last.getMonth()];
   opts.push(['this', 'This month', MONTHS[nm] + ' ' + ny, monthStart(ny, nm), monthEnd(ny, nm)]);
   opts.push(['last', 'Last month', MONTHS[lm[1]] + ' ' + lm[0], monthStart(lm[0], lm[1]), monthEnd(lm[0], lm[1])]);
@@ -464,7 +469,7 @@ function printSheet() {
     sh.q('#p-custom').hidden = sel !== 'custom';
     const l = list(), per = S.settings.rows, pages = Math.max(1, Math.ceil(l.length / per));
     const logged = l.filter(isVisit).length;
-    sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' date' : ' dates') + (logged !== l.length ? ' (' + logged + ' logged)' : '') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong><span>' + per + ' rows per page.' + (sel === 'packet' ? ' Upcoming scheduled days and holidays are listed; days after today stay blank until you log them.' : ' More visits than rows makes extra pages by itself.') + '</span>' : '<span>No visits in that period. Go back and mark some days first.</span>';
+    sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' date' : ' dates') + (logged !== l.length ? ' (' + logged + ' logged)' : '') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong><span>' + per + ' rows per page.' + (sel === 'packet' ? ' Today sits in the middle when there is enough history. Holidays and days after today stay blank until you log them.' : ' More visits than rows makes extra pages by itself.') + '</span>' : '<span>No visits in that period. Go back and mark some days first.</span>';
     ['#p-print', '#p-dl', '#p-share'].forEach(s => { const e = sh.q(s); if (e) e.disabled = !l.length; });
   };
   draw();
@@ -579,6 +584,22 @@ let suppressClick = false;
 /* Do not read or draw any saved data until the Work Planet lock is open. */
 let started = false;
 const start = () => { if (!started) { started = true; init(); } };
+function pullFromStore() {
+  if (!started) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (view.name === 'building' && !bById(view.id) && !started) return;
+  const keep = { name: view.name, id: view.id, y: view.y, m: view.m };
+  const prevName = keep.name === 'building' && bById(keep.id) ? bById(keep.id).name : '';
+  S = load();
+  if (keep.name === 'building') {
+    let b = bById(keep.id);
+    if (!b && prevName) b = S.buildings.find(x => String(x.name || '').toLowerCase() === prevName.toLowerCase());
+    if (!b) { view.name = 'home'; view.id = ''; render(); return; }
+    view.id = b.id; view.y = keep.y; view.m = keep.m; view.name = 'building';
+    render0();
+  } else render();
+}
 window.addEventListener('workplanet-unlocked', start);
+if (window.WPStore && window.WPStore.onChange) window.WPStore.onChange(pullFromStore);
 if (document.body.classList.contains('unlocked')) start();
 })();

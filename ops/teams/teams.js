@@ -3,7 +3,7 @@
 const NS='airron.workplanet.teams.v1.';
 let storageOK=true;
 const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch{storageOK=false;return d}};
-const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{storageOK=false;return false}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(k);return true}catch{storageOK=false;return false}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* Teams, sites and members live in one index; the supply item library is shared by all teams. */
 let cfg=rd(NS+'index',null);
@@ -81,7 +81,7 @@ function parseDate(raw){
  if(m){const month=MONTHS[m[1].toLowerCase()];if(month)return validYmd(+m[3],month,+m[2])}
  return null;
 }
-function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{storageOK=false;return false}}
+function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(key);return true}catch{storageOK=false;return false}}
 function timesheetSnapshot(){return Object.fromEntries(timesheetFields.map(el=>[el.id,el.value]))}
 function timesheetHasContent(data){return Object.entries(data||{}).some(([k,v])=>k!=='sheet-date'&&!(k==='team'&&v===team.label)&&String(v||'').trim())}
 function fillTeamLabel(){const t=document.getElementById('team');if(t&&!t.value.trim()&&team.label)t.value=team.label}
@@ -174,6 +174,7 @@ function save(message){
  try{
   const data=snapshot();
   localStorage.setItem(storageKey,JSON.stringify(data));
+  if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(storageKey);
   slots[activeSlot]=supplySnap();
   localStorage.setItem(slotsKey,JSON.stringify({slots,active:activeSlot}));
   status.textContent=message||'Saved on this device only — not shared with your team.';
