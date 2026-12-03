@@ -89,3 +89,10 @@ body[data-workplanet]:not(.unlocked) .gp{visibility:hidden}
 .gp-safe h4{margin:14px 0 4px;font-size:15px;color:#007440}
 .gp-safe ul{margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:#1a1a1a}
 .gp-safe li{margin:3px 0}
+/* Connected cards (tracker supply request, low stock) and the This week lists */
+.gp .gp-connect{border:1px solid #007440;border-left:6px solid #007440;border-radius:12px;padding:12px 14px;background:#f3faf6}
+.gp .gp-connect h3{margin-top:0}
+.gp .gp-wk{list-style:none;margin:8px 0 0;padding:0;border:1px solid #c5ddd0;border-radius:12px;overflow:hidden}
+.gp .gp-wk li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:12px 14px;border-top:1px solid #c5ddd0;font-size:15px}
+.gp .gp-wk li:first-child{border-top:0}
+.gp .gp-wk li span{color:#4a4a4a;font-size:14px}

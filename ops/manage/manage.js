@@ -14,7 +14,7 @@ function h(tag,attrs,...kids){
  return e;
 }
 function toast(msg){const t=document.getElementById('mg-toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
-const TABS=[['buildings','Buildings'],['crew','Crew'],['teams','Teams'],['supplies','Supply items'],['checklist','Checklist'],['backup','Backup & me']];
+const TABS=[['buildings','Buildings'],['crew','Crew'],['teams','Teams'],['supplies','Supply items'],['checklist','Checklist'],['custom','Custom sections'],['backup','Backup & me']];
 const state={tab:(location.hash||'').slice(1)||'buildings',team:'',editing:'',q:''};
 if(!TABS.some(t=>t[0]===state.tab))state.tab='buildings';
 function setTab(t){state.tab=t;state.editing='';history.replaceState(null,'','#'+t);render()}
@@ -139,6 +139,44 @@ function checklistView(){
  return out;
 }
 
+/* ---------- custom sections (become trackers in the Management Assistant) ---------- */
+const FTYPES=[['text','Text'],['number','Number'],['date','Date'],['bool','Yes / No'],['longtext','Long text']];
+const fid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function customView(){
+ const list=S.custom();
+ const save=()=>{S.saveCustom(list);render()};
+ const out=[h('h2',{},'Custom sections'),h('p',{class:'mg-hint'},'Add your own tracker, like Key log, Site walk or Callbacks. Each one shows up as its own tab in the Management Assistant with the fields you pick.')];
+ if(state.open){
+  const c=list.find(x=>x.id===state.open);
+  if(c){
+   out.push(h('div',{class:'mg-card'},
+    h('h3',{},c.name),
+    h('ul',{class:'mg-list'},c.fields.map((f,i)=>{
+     if(state.editing===f.id)return editRow(f.id,f.label,v=>{f.label=v;save();toast('Saved')});
+     return h('li',{class:'mg-row'},h('span',{class:'mg-name'},f.label,h('small',{},(FTYPES.find(t=>t[0]===f.type)||FTYPES[0])[1])),
+      h('button',{type:'button',class:'mg-btn',on:{click:()=>{state.editing=f.id;render()}}},'Rename'),
+      i>0?h('button',{type:'button',class:'mg-btn','aria-label':'Move up',on:{click:()=>{[c.fields[i-1],c.fields[i]]=[c.fields[i],c.fields[i-1]];save()}}},'↑'):null,
+      c.fields.length>1?h('button',{type:'button',class:'mg-btn danger',on:{click:()=>{if(!confirm(`Remove the field "${f.label}"? Entries keep what was typed, it just stops showing.`))return;c.fields.splice(i,1);save()}}},'Remove'):null);
+    })),
+    (()=>{const lab=h('input',{type:'text',placeholder:'New field name','aria-label':'New field name',autocomplete:'off'});
+     const chips=h('div',{class:'mg-chips',role:'group','aria-label':'Field type'});let type='text';
+     const draw=()=>chips.replaceChildren(...FTYPES.map(([k,l])=>h('button',{type:'button','aria-pressed':String(type===k),on:{click:()=>{type=k;draw()}}},l)));draw();
+     return h('div',{class:'mg-stack'},lab,chips,h('button',{type:'button',class:'mg-btn primary big',on:{click:()=>{const v=lab.value.trim();if(!v)return;c.fields.push({id:fid(),label:v,type});save();toast('Field added')}}},'Add field'));})(),
+    h('div',{class:'mg-stack',style:'margin-top:12px'},
+     h('button',{type:'button',class:'mg-btn big',on:{click:()=>{const v=prompt('Section name',c.name);if(v&&v.trim()){c.name=v.trim();save()}}}},'Rename section'),
+     h('button',{type:'button',class:'mg-btn danger big',on:{click:()=>{if(!confirm(`Remove the "${c.name}" section? Entries already saved stay in your backup.`))return;list.splice(list.indexOf(c),1);state.open='';save()}}},'Remove section'),
+     h('button',{type:'button',class:'mg-btn big',on:{click:()=>{state.open='';state.editing='';render()}}},'← All sections'))));
+   return out;
+  }
+  state.open='';
+ }
+ out.push(h('ul',{class:'mg-list'},list.length?list.map(c=>h('li',{class:'mg-row'},h('span',{class:'mg-name'},c.name,h('small',{},c.fields.map(f=>f.label).join(' · '))),
+  h('button',{type:'button',class:'mg-btn primary',on:{click:()=>{state.open=c.id;state.editing='';render()}}},'Edit'))):h('li',{class:'mg-empty'},'No custom sections yet.')));
+ out.push(addBar('New section name, e.g. Key log',v=>{const c={id:'s'+Date.now().toString(36),name:v,fields:[{id:fid(),label:'Date',type:'date'},{id:fid(),label:'Building',type:'text'},{id:fid(),label:'Notes',type:'longtext'}]};list.push(c);state.open=c.id;save();toast('Section added')}));
+ out.push(h('p',{class:'mg-hint'},'New sections start with Date, Building and Notes. Add, rename or remove fields after.'));
+ return out;
+}
+
 /* ---------- backup & me ---------- */
 function download(name,text){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type:'application/json'})),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
 function backupView(){
@@ -170,6 +208,7 @@ function render(){
   case 'teams':kids=teamsView();break;
   case 'supplies':kids=suppliesView();break;
   case 'checklist':kids=checklistView();break;
+  case 'custom':kids=customView();break;
   case 'backup':kids=backupView();break;
   default:kids=peopleOrPlaces('buildings');
  }

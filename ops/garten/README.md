@@ -13,3 +13,10 @@ Static, dependency-free pages. No work data lives in this repo; every entry is s
 - **End of shift**: builds a plain-text report from today's entries (hours, checklist, deliveries and shortages not yet reported, orders delivered today, open orders, equipment not ready, vehicle checks, low stock, laundry under par, fill-in, open office tasks, notes). Copy, Share, Email or Text it. Optional manager email/phone saved as `contact`. Orders now record `deliveredOn` when set to Delivered.
 - **First week & safety**: persistent onboarding checklist (`onboard`) plus a general safety quick reference.
 - **Backup reminder**: banner when there is data and no backup in 7 days (`lastBackup`). `onboard` and `contact` are included in the JSON backup.
+
+## Connected (2026-12-03)
+- **This week** tab: every building from the shared list with no visit logged that week (from Daily Log Sheets and timesheets; schedules vary, so it is a check, not a to-do), the buildings visited and on which days, and crew hours from timesheet START/FINISH (Team 9 tracker, plus any Team Sheets team with filed days). This week / Last week / 2 weeks ago.
+- **End of shift** report now includes sites visited today (timesheet in/out), crew on the timesheet, and Daily Log Sheets logged today.
+- **Orders / Today**: the Team Task Tracker's supply request shows as a card with one-tap "Add to Orders" (deduplicated). Low stock shows a card with one-tap "Make a supply request" (adds a Requested order).
+- **Custom sections** made in Manage become their own tabs here (fields: text, number, date, yes/no, long text; data under `airron.workplanet.garten.v1.c_<id>`, included in this page's backup).
+- Backup buttons point to Manage > Backup & me (one file for every tool); the trackers-only export is still in Setup.
