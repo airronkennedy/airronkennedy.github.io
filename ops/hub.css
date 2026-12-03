@@ -1,4 +1,4 @@
-/* Work Planet hub: status panel + product-style tool listings (same pattern as Games Planet, in white and Garten green). */
+/* Work Planet hub: Team 9 status panel plus bare tappable tool cards, in white and Garten green. */
 body[data-workplanet] .wph{max-width:920px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 48px;width:100%}
 .wph-status{border:1px solid var(--wp-green-line);border-top:6px solid var(--wp-green);border-radius:16px;background:#fff;padding:22px clamp(16px,3vw,26px) 18px;box-shadow:0 6px 24px rgba(0,116,64,.08)}
 .wph-status-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
@@ -18,23 +18,16 @@ a.wph-stat:hover{border-color:var(--wp-green)}
 .wph-status .actions{margin-top:16px}
 .wph-status .fine{font-size:12px;margin-top:12px;color:var(--wp-muted)}
 body[data-workplanet] h2.wph-section{margin:34px 0 14px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--wp-green)}
-.wph-card{display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--wp-green-line);border-radius:16px;margin-bottom:22px;box-shadow:0 6px 24px rgba(0,116,64,.08);transition:border-color .3s,box-shadow .3s}
-.wph-card:hover{border-color:var(--wp-green);box-shadow:0 10px 32px rgba(0,116,64,.16)}
-.wph-art{display:block;background:var(--wp-green)}
-.wph-art svg{display:block;width:100%;height:auto;aspect-ratio:640/300}
-.wph-txt{padding:20px 22px 24px;display:flex;flex-direction:column}
-.wph-meta{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;color:var(--wp-green)}
-body[data-workplanet] .wph-txt h3{font-size:clamp(22px,2.4vw,28px);margin:4px 0 10px;font-weight:650;color:#0a2e1c}
-.wph-txt p{font-size:15px;line-height:1.65}
-.wph-bullets{margin:14px 0 0;padding:0;list-style:none}
-.wph-bullets li{position:relative;padding-left:22px;margin:6px 0;font-size:14px;line-height:1.5;color:var(--wp-ink)}
-.wph-bullets li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:10px;border-radius:50%;background:var(--wp-green)}
-.wph-txt .actions{margin-top:auto;padding-top:20px}
-.wph-card .button,.wph-status .button{min-height:44px;padding:12px 22px;font-size:14px;letter-spacing:.04em;font-weight:600;display:inline-flex;align-items:center}
+.wph-tools{display:flex;flex-direction:column;gap:12px}
+.wph-toolwrap{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+body[data-workplanet] a.wph-tool{display:flex;align-items:center;justify-content:center;min-height:72px;padding:18px 20px;border:1px solid var(--wp-green);border-radius:16px;background:var(--wp-green);color:#fff;text-decoration:none;text-align:center;font-size:clamp(18px,4.5vw,22px);font-weight:650;line-height:1.2;box-shadow:0 4px 16px rgba(0,116,64,.12)}
+body[data-workplanet] a.wph-tool:hover{background:var(--wp-green-deep);border-color:var(--wp-green-deep);color:#fff}
+body[data-workplanet] a.wph-tool-sub{align-self:center;font-size:13px;color:var(--wp-green);text-decoration:none;padding:6px 10px;min-height:44px;display:inline-flex;align-items:center}
+body[data-workplanet] a.wph-tool-sub:hover{text-decoration:underline}
+.wph-status .button{min-height:44px;padding:12px 22px;font-size:14px;letter-spacing:.04em;font-weight:600;display:inline-flex;align-items:center}
 @media (max-width:700px){.wph-stats{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){
- .wph-txt{padding:16px 16px 18px}
- .wph-card .button,.wph-status .button{width:100%;justify-content:center;text-align:center}
+ .wph-status .button{width:100%;justify-content:center;text-align:center}
  .wph-stat-v{font-size:24px}
 }
-@media (prefers-reduced-motion:reduce){.wph-card{transition:none}}
+@media (prefers-reduced-motion:reduce){.wph-tool{transition:none}}
