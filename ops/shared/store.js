@@ -1,0 +1,437 @@
+/* Work Planet shared store: one master list of teams, buildings, crew, supply items, your initials
+   and custom sections, used by every Work Planet tool (Team Task Tracker, Team Sheets, Daily Log Sheets,
+   Management Assistant). Browser-only (localStorage). Nothing is uploaded.
+
+   Safety:
+   - Before the first migration, a raw copy of every existing "airron*" localStorage key is saved under
+     BACKUP_KEY. It is never overwritten after that.
+   - Migration and syncing only ADD names, or apply a rename/remove you made in Manage. Logs, entries,
+     timesheets and orders are never deleted. A Daily Log Sheets building that has visits is never removed.
+   - Each tool keeps its own data in its own key, in the same format as before. The store keeps the
+     tools' building/crew/item lists in step with the master list (two-way: what you add or remove in a tool
+     is picked up here too). */
+(() => {
+'use strict';
+const KEY='airron.workplanet.shared.v1';
+const BACKUP_KEY='airron.workplanet.backup.premigration.v1';
+const LOGSHEET_KEY='airron.workplanet.logsheet.v1';
+const TEAMS_NS='airron.workplanet.teams.v1.';
+const GARTEN_NS='airron.workplanet.garten.v1.';
+const TRACKER_KEY='airron-team-tracker-v1',ARCHIVE_KEY='airron-team-tracker-archive-v1';
+const DUTIES='All duties completed (restrooms, wipe downs, vacuum, mop, trash)';
+const TEAM9_BUILDINGS=['DAYBREAK','TEAM 9 TOTE','BLM','OCB'];
+const TZ='America/Los_Angeles';
+
+const trim=v=>typeof v==='string'?v.trim().replace(/\s+/g,' '):'';
+const low=v=>trim(v).toLowerCase();
+const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function raw(k){try{return localStorage.getItem(k)}catch{return null}}
+function rj(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?null:v}catch{return null}}
+function wj(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+const isPlaceholder=s=>/^Example (site|vehicle|vendor|shelf)\b/i.test(trim(s));
+function todayYmd(){
+ const p=new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const g=t=>p.find(x=>x.type===t).value;return `${g('year')}-${g('month')}-${g('day')}`;
+}
+const MONTHS={january:1,february:2,march:3,april:4,may:5,june:6,july:7,august:8,september:9,october:10,november:11,december:12,jan:1,feb:2,mar:3,apr:4,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12};
+function ymdOf(y,m,d){if(y<100)y+=2000;const dt=new Date(Date.UTC(y,m-1,d));if(!y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)return null;return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function parseDate(s){
+ s=trim(s);if(!s)return null;let m;
+ if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)))return ymdOf(+m[1],+m[2],+m[3]);
+ if((m=s.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/)))return ymdOf(+m[3],+m[1],+m[2]);
+ if((m=s.match(/^(?:[A-Za-z]+,?\s+)?([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/))){const mo=MONTHS[m[1].toLowerCase()];if(mo)return ymdOf(+m[3],mo,+m[2])}
+ return null;
+}
+
+/* ---------- master shape ---------- */
+function blank(){return {v:1,created:new Date().toISOString(),initials:'',teams:[],buildings:[],crew:[],supplies:null,custom:[],removed:{buildings:[],crew:[],supplies:[]},sync:{}}}
+function normalize(m){
+ const b=blank();if(!m||typeof m!=='object')return b;
+ const o=Object.assign(b,m);
+ ['teams','buildings','crew','custom'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});
+ if(o.supplies!=null&&!Array.isArray(o.supplies))o.supplies=null;
+ o.removed=Object.assign({buildings:[],crew:[],supplies:[]},o.removed||{});
+ if(!o.sync||typeof o.sync!=='object')o.sync={};
+ return o;
+}
+let M=null;
+function load(){M=normalize(rj(KEY));return M}
+function persist(){return wj(KEY,M)}
+const defaultTeam=()=>M.teams.find(t=>/team\s*9\b/i.test(t.name))||M.teams[0]||null;
+function ensureTeam9(){
+ if(!M.teams.length)M.teams.push({id:'t'+uid(''),name:'Team 9'});
+ return defaultTeam();
+}
+const findBy=(list,name,field)=>list.find(x=>low(x[field||'name'])===low(name));
+function unremove(kind,name){M.removed[kind]=M.removed[kind].filter(n=>n!==low(name))}
+function addB(name,teamId,opts){
+ name=trim(name);if(!name||isPlaceholder(name))return null;
+ if(opts&&opts.absorb&&M.removed.buildings.includes(low(name)))return null;
+ let b=findBy(M.buildings,name);
+ if(!b){b={id:uid('b'),name,team:teamId||(defaultTeam()||{}).id||''};M.buildings.push(b)}
+ else if(!b.team&&teamId)b.team=teamId;
+ if(!(opts&&opts.absorb))unremove('buildings',name);
+ return b;
+}
+function addC(name,teamId,opts){
+ name=trim(name);if(!name)return null;
+ if(opts&&opts.absorb&&M.removed.crew.includes(low(name)))return null;
+ let c=findBy(M.crew,name);
+ if(!c){c={id:uid('c'),name,team:teamId||(defaultTeam()||{}).id||''};M.crew.push(c)}
+ if(!(opts&&opts.absorb))unremove('crew',name);
+ return c;
+}
+function addS(item,unit,cat,opts){
+ item=trim(item);if(!item)return null;
+ if(!Array.isArray(M.supplies))M.supplies=[];
+ if(opts&&opts.absorb&&M.removed.supplies.includes(low(item)))return null;
+ let s=findBy(M.supplies,item,'item');
+ if(!s){s={item,unit:trim(unit),cat:trim(cat)||'Other'};M.supplies.push(s)}
+ if(!(opts&&opts.absorb))unremove('supplies',item);
+ return s;
+}
+
+/* ---------- backup (raw copy of every airron* key) ---------- */
+function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY)out.push(k)}}catch{}return out.sort()}
+function snapshotAll(){const data={};allKeys().forEach(k=>{const v=raw(k);if(v!=null)data[k]=v});return data}
+function safetyBackup(){
+ if(raw(BACKUP_KEY))return true;
+ return wj(BACKUP_KEY,{at:new Date().toISOString(),note:'Raw copy of every Work Planet key, taken before the shared-list migration.',data:snapshotAll()});
+}
+
+/* ---------- migration (first run only) ---------- */
+function migrate(){
+ const t9=ensureTeam9();
+ /* Teams from Team Sheets keep their ids so the two stay linked. An untouched auto-created "Team 1" becomes Team 9. */
+ const ti=rj(TEAMS_NS+'index');
+ if(ti&&Array.isArray(ti.teams)&&ti.teams.length){
+  const only=ti.teams.length===1&&/^team 1$/i.test(trim(ti.teams[0].name))&&!(ti.teams[0].sites||[]).length&&!(ti.teams[0].members||[]).length;
+  if(only){t9.id=ti.teams[0].id}
+  else{
+   M.teams=[];
+   ti.teams.forEach(t=>M.teams.push({id:t.id,name:trim(t.name)||'Team'}));
+   if(!M.teams.some(t=>/team\s*9\b/i.test(t.name)))M.teams.unshift({id:'t'+uid(''),name:'Team 9'});
+  }
+ }
+ const T9=defaultTeam().id;
+ TEAM9_BUILDINGS.forEach(n=>addB(n,T9));
+ if(window.TRACKER_SUPPLIES&&typeof window.TRACKER_SUPPLIES==='object')Object.keys(window.TRACKER_SUPPLIES).forEach(n=>addB(n,T9));
+ /* Names typed on Team 9 timesheets (working sheet + every filed day). */
+ const sheets=[rj(TRACKER_KEY)];const arch=rj(ARCHIVE_KEY);if(arch&&typeof arch==='object')Object.keys(arch).forEach(d=>sheets.push(arch[d]));
+ sheets.forEach(s=>{if(!s||typeof s!=='object')return;
+  for(let i=0;i<9;i++)addB(s['site-'+i],T9);
+  for(let i=0;i<12;i++)if(i!==9)addC(s['name-'+i],T9);
+ });
+ const ls=rj(LOGSHEET_KEY);
+ if(ls&&!M.initials)M.initials=trim(ls.initials)||((ls.buildings||[]).find(b=>trim(b.initials))||{}).initials||'';
+ M.initials=trim(M.initials).slice(0,6);
+ M.migrated=new Date().toISOString();
+}
+
+/* ---------- two-way list sync helpers ---------- */
+/* cur = names in the tool now, snap = names we last left in the tool, want = master names.
+   Returns {absorbAdd, absorbDel, next}: names the tool added / removed since last time, and the tool's new list. */
+function diff(cur,snap,want){
+ const L=a=>new Set(a.map(low));
+ const c=L(cur),s=L(snap||[]),w=L(want);
+ const firstRun=!snap;
+ const absorbAdd=cur.filter(n=>!s.has(low(n))&&!w.has(low(n)));
+ const absorbDel=firstRun?[]:snap.filter(n=>!c.has(low(n))&&w.has(low(n)));
+ return {absorbAdd,absorbDel};
+}
+
+/* Daily Log Sheets: buildings[] {id,name,initials,entries}. */
+function syncLogsheet(){
+ let ls=rj(LOGSHEET_KEY);
+ const had=!!ls;
+ if(!ls||typeof ls!=='object')ls={v:2,buildings:[],selected:'',initials:M.initials||''};
+ if(!Array.isArray(ls.buildings))ls.buildings=[];
+ const cur=ls.buildings.map(b=>trim(b.name)).filter(Boolean);
+ const snap=M.sync.logsheet;
+ const {absorbAdd,absorbDel}=diff(cur,snap,M.buildings.map(b=>b.name));
+ absorbAdd.forEach(n=>addB(n,null,{absorb:snap?false:true}));
+ absorbDel.forEach(n=>removeBuildingMaster(n));
+ const want=new Set(M.buildings.map(b=>low(b.name)));
+ /* remove ones we put there that are no longer in the master, unless they have visits */
+ if(snap){const s=new Set(snap.map(low));ls.buildings=ls.buildings.filter(b=>want.has(low(b.name))||!s.has(low(b.name))||(b.entries||[]).length)}
+ M.buildings.forEach(b=>{const x=ls.buildings.find(y=>low(y.name)===low(b.name));if(x)x.name=b.name;else ls.buildings.push({id:uid('b'),name:b.name,initials:'',entries:[]})});
+ if(!ls.selected&&ls.buildings[0])ls.selected=ls.buildings[0].id;
+ if(!trim(ls.initials)&&M.initials)ls.initials=M.initials;
+ M.sync.logsheet=ls.buildings.map(b=>b.name);
+ if(had||ls.buildings.length)wj(LOGSHEET_KEY,ls);
+}
+
+/* Team Sheets: index {teams:[{id,name,label,members[],sites[{name,items?}]}],active}, library [{item,unit,cat}] */
+function syncTeams(){
+ let ti=rj(TEAMS_NS+'index');
+ if(!ti||!Array.isArray(ti.teams))ti={teams:[],active:''};
+ const snapAll=M.sync.teams||null;
+ /* teams: absorb teams added/removed in Team Sheets */
+ const curT=ti.teams.map(t=>t.id);
+ if(snapAll){
+  ti.teams.forEach(t=>{if(!snapAll[t.id]&&!M.teams.some(x=>x.id===t.id))M.teams.push({id:t.id,name:trim(t.name)||'Team'})});
+  Object.keys(snapAll).forEach(id=>{if(!curT.includes(id)&&snapAll[id].tool)removeTeamMaster(id)});
+ }else ti.teams.forEach(t=>{if(!M.teams.some(x=>x.id===t.id))M.teams.push({id:t.id,name:trim(t.name)||'Team'})});
+ ensureTeam9();
+ {const T9=defaultTeam().id;
+  M.buildings.forEach(b=>{if(!b.team||!M.teams.some(t=>t.id===b.team))b.team=T9});
+  M.crew.forEach(c=>{if(!c.team||!M.teams.some(t=>t.id===c.team))c.team=T9});}
+ /* Removed-in-master teams that we had put in the tool: drop them from the tool only if they have nothing on them. */
+ if(snapAll)ti.teams=ti.teams.filter(t=>M.teams.some(x=>x.id===t.id)||!snapAll[t.id]);
+ const next={};
+ M.teams.forEach(mt=>{
+  let t=ti.teams.find(x=>x.id===mt.id);
+  if(!t){t={id:mt.id,name:mt.name,label:'',members:[],sites:[]};ti.teams.push(t)}
+  if(snapAll&&snapAll[mt.id]&&trim(t.name)!==trim(snapAll[mt.id].name||t.name))mt.name=trim(t.name)||mt.name; // renamed in Team Sheets
+  t.name=mt.name;
+  if(!Array.isArray(t.sites))t.sites=[];if(!Array.isArray(t.members))t.members=[];
+  const sn=snapAll&&snapAll[mt.id];
+  /* sites */
+  const curS=t.sites.map(s=>trim(s.name)).filter(Boolean);
+  const wantS=M.buildings.filter(b=>b.team===mt.id).map(b=>b.name);
+  const dS=diff(curS,sn?sn.sites:null,wantS);
+  dS.absorbAdd.forEach(n=>{if(!findBy(M.buildings,n))addB(n,mt.id,{absorb:!sn})}); // a name another team owns is left alone
+  dS.absorbDel.forEach(n=>removeBuildingMaster(n));
+  const wantS2=new Set(M.buildings.filter(b=>b.team===mt.id).map(b=>low(b.name)));
+  if(sn){const s=new Set((sn.sites||[]).map(low));t.sites=t.sites.filter(x=>wantS2.has(low(x.name))||!s.has(low(x.name)))}
+  M.buildings.filter(b=>b.team===mt.id).forEach(b=>{const x=t.sites.find(y=>low(y.name)===low(b.name));if(x)x.name=b.name;else t.sites.push({name:b.name})});
+  /* members */
+  const curC=t.members.map(trim).filter(Boolean);
+  const wantC=M.crew.filter(c=>c.team===mt.id).map(c=>c.name);
+  const dC=diff(curC,sn?sn.members:null,wantC);
+  dC.absorbAdd.forEach(n=>{if(!findBy(M.crew,n))addC(n,mt.id,{absorb:!sn})});
+  dC.absorbDel.forEach(n=>removeCrewMaster(n));
+  const wantC2=new Set(M.crew.filter(c=>c.team===mt.id).map(c=>low(c.name)));
+  if(sn){const s=new Set((sn.members||[]).map(low));t.members=t.members.filter(x=>wantC2.has(low(x))||!s.has(low(x)))}
+  M.crew.filter(c=>c.team===mt.id).forEach(c=>{if(!t.members.some(x=>low(x)===low(c.name)))t.members.push(c.name)});
+  /* remember only the names this team owns in the master, so names owned elsewhere are never removed by us */
+  next[mt.id]={name:t.name,sites:t.sites.map(x=>x.name).filter(n=>wantS2.has(low(n))||M.buildings.some(b=>b.team===mt.id&&low(b.name)===low(n))),members:t.members.filter(n=>M.crew.some(c=>c.team===mt.id&&low(c.name)===low(n))),tool:true};
+ });
+ /* buildings/crew with no team go to Team 9 so they still show up somewhere */
+ const T9=defaultTeam().id;
+ M.buildings.forEach(b=>{if(!b.team||!M.teams.some(t=>t.id===b.team))b.team=T9});
+ M.crew.forEach(c=>{if(!c.team||!M.teams.some(t=>t.id===c.team))c.team=T9});
+ if(!ti.active||!ti.teams.some(t=>t.id===ti.active))ti.active=T9;
+ M.sync.teams=next;
+ wj(TEAMS_NS+'index',ti);
+ /* supply item library */
+ let lib=rj(TEAMS_NS+'library');
+ if(!Array.isArray(lib))lib=null;
+ if(M.supplies==null){
+  const seed=lib||(window.TEAM_SUPPLY_CATALOG||null);
+  if(seed){M.supplies=[];seed.forEach(x=>x&&addS(x.item,x.unit,x.cat))}
+ }
+ if(Array.isArray(M.supplies)){
+  if(lib){
+   const snap=M.sync.library||null;
+   const d=diff(lib.map(x=>trim(x.item)).filter(Boolean),snap,M.supplies.map(s=>s.item));
+   d.absorbAdd.forEach(n=>{const x=lib.find(y=>low(y.item)===low(n));addS(n,x.unit,x.cat,{absorb:!snap})});
+   d.absorbDel.forEach(n=>removeSupplyMaster(n));
+  }
+  const out=M.supplies.map(s=>({item:s.item,unit:s.unit||'',cat:s.cat||'Other'}));
+  M.sync.library=out.map(s=>s.item);
+  wj(TEAMS_NS+'library',out);
+ }
+}
+
+/* Management Assistant: lists.sites (dropdown suggestions). */
+function syncGarten(){
+ let L=rj(GARTEN_NS+'lists');
+ if(!L||!Array.isArray(L.sites)){ // same starter shape the Management Assistant creates, with your sites filled in
+  L={sites:[],vehicles:['Example vehicle 1'],vendors:['Example vendor 1'],locations:['Example shelf A','Example shelf B'],
+   categories:['Chemicals & cleaners','Paper goods','Trash liners','Gloves & PPE','Restroom','Scrubbers & tools','Equipment & parts','Office supplies','Other']};
+ }
+ const real=L.sites.filter(s=>!isPlaceholder(s));
+ const snap=M.sync.garten||null;
+ const d=diff(real,snap,M.buildings.map(b=>b.name));
+ d.absorbAdd.forEach(n=>addB(n,null,{absorb:!snap}));
+ d.absorbDel.forEach(n=>removeBuildingMaster(n));
+ const want=new Set(M.buildings.map(b=>low(b.name)));
+ let sites=L.sites.filter(s=>!isPlaceholder(s));
+ if(snap){const s=new Set(snap.map(low));sites=sites.filter(x=>want.has(low(x))||!s.has(low(x)))}
+ M.buildings.forEach(b=>{if(!sites.some(x=>low(x)===low(b.name)))sites.push(b.name)});
+ if(sites.length)L.sites=sites; // starter placeholders drop away once real sites exist
+ M.sync.garten=L.sites.slice();
+ wj(GARTEN_NS+'lists',L);
+}
+
+/* Team Task Tracker (/tracker/): its building list comes from supplies.js. Add the master's other
+   buildings to it in memory, using the shared supply items, so they show in its pickers. */
+function augmentTracker(){
+ const inv=window.TRACKER_SUPPLIES;if(!inv||typeof inv!=='object')return;
+ const items=(M.supplies||[]).map(s=>({item:s.item,unit:s.unit||''}));
+ const have=new Set(Object.keys(inv).map(low));
+ const t9=defaultTeam();
+ M.buildings.filter(b=>!t9||b.team===t9.id).forEach(b=>{if(!have.has(low(b.name)))inv[b.name]=items});
+}
+
+function removeBuildingMaster(name){
+ const i=M.buildings.findIndex(b=>low(b.name)===low(name));
+ if(i>=0)M.buildings.splice(i,1);
+ if(!M.removed.buildings.includes(low(name)))M.removed.buildings.push(low(name));
+}
+function removeCrewMaster(name){
+ const i=M.crew.findIndex(c=>low(c.name)===low(name));
+ if(i>=0)M.crew.splice(i,1);
+ if(!M.removed.crew.includes(low(name)))M.removed.crew.push(low(name));
+}
+function removeSupplyMaster(item){
+ if(!Array.isArray(M.supplies))return;
+ const i=M.supplies.findIndex(s=>low(s.item)===low(item));
+ if(i>=0)M.supplies.splice(i,1);
+ if(!M.removed.supplies.includes(low(item)))M.removed.supplies.push(low(item));
+}
+function removeTeamMaster(id){
+ const i=M.teams.findIndex(t=>t.id===id);if(i<0)return;
+ M.teams.splice(i,1);ensureTeam9();
+ const T9=defaultTeam().id;
+ M.buildings.forEach(b=>{if(b.team===id)b.team=T9});
+ M.crew.forEach(c=>{if(c.team===id)c.team=T9});
+}
+
+/* ---------- rename across tools (keeps the log history attached) ---------- */
+function renameInTools(kind,oldName,newName){
+ const o=low(oldName);
+ const fixSnap=a=>Array.isArray(a)?a.map(n=>low(n)===o?newName:n):a;
+ if(kind==='building'){
+  const ls=rj(LOGSHEET_KEY);
+  if(ls&&Array.isArray(ls.buildings)){
+   const clash=ls.buildings.find(b=>low(b.name)===low(newName));
+   const src=ls.buildings.find(b=>low(b.name)===o);
+   if(src&&clash&&clash!==src){ // merge visits into the one that already has the new name
+    const seen=new Set(clash.entries.map(e=>e.date));(src.entries||[]).forEach(e=>{if(!seen.has(e.date))clash.entries.push(e)});
+    clash.entries.sort((a,b)=>a.date<b.date?-1:1);ls.buildings=ls.buildings.filter(b=>b!==src);
+    if(ls.selected===src.id)ls.selected=clash.id;
+   }else if(src)src.name=newName;
+   wj(LOGSHEET_KEY,ls);
+  }
+  M.sync.logsheet=fixSnap(M.sync.logsheet);
+  const ti=rj(TEAMS_NS+'index');
+  if(ti&&Array.isArray(ti.teams)){ti.teams.forEach(t=>(t.sites||[]).forEach(s=>{if(low(s.name)===o)s.name=newName}));wj(TEAMS_NS+'index',ti)}
+  Object.values(M.sync.teams||{}).forEach(s=>{s.sites=fixSnap(s.sites)});
+  const L=rj(GARTEN_NS+'lists');
+  if(L&&Array.isArray(L.sites)){L.sites=L.sites.map(s=>low(s)===o?newName:s);wj(GARTEN_NS+'lists',L)}
+  M.sync.garten=fixSnap(M.sync.garten);
+ }else if(kind==='crew'){
+  const ti=rj(TEAMS_NS+'index');
+  if(ti&&Array.isArray(ti.teams)){ti.teams.forEach(t=>{t.members=(t.members||[]).map(m=>low(m)===o?newName:m)});wj(TEAMS_NS+'index',ti)}
+  Object.values(M.sync.teams||{}).forEach(s=>{s.members=fixSnap(s.members)});
+ }else if(kind==='supply'){
+  const lib=rj(TEAMS_NS+'library');
+  if(Array.isArray(lib)){lib.forEach(x=>{if(low(x.item)===o)x.item=newName});wj(TEAMS_NS+'library',lib)}
+  M.sync.library=fixSnap(M.sync.library);
+ }
+}
+
+/* ---------- run on every Work Planet page ---------- */
+let ready=false;
+function syncAll(){
+ syncTeams();      // teams first, so buildings know their team
+ syncLogsheet();
+ syncGarten();
+ syncTeams();      // second pass hands names picked up from the other tools to every tool
+ syncLogsheet();
+ augmentTracker();
+ persist();
+}
+function init(){
+ if(ready)return M;
+ load();
+ const first=!M.migrated;
+ if(first){
+  if(!safetyBackup()){ // could not take the safety copy: do not touch anything
+   M=normalize(null);ensureTeam9();TEAM9_BUILDINGS.forEach(n=>addB(n,defaultTeam().id));
+   ready=true;API.readOnly=true;augmentTracker();return M;
+  }
+  migrate();
+ }
+ try{syncAll()}catch(e){console.warn('Work Planet store sync skipped',e)}
+ ready=true;return M;
+}
+
+/* ---------- daily log visit (used by the timesheet "Log this visit" prompt) ---------- */
+function logVisit(siteName,ymd,initials){
+ siteName=trim(siteName);if(!siteName||!/^\d{4}-\d{2}-\d{2}$/.test(ymd||''))return {ok:false};
+ init();
+ let ls=rj(LOGSHEET_KEY);
+ if(!ls||typeof ls!=='object')ls={v:2,buildings:[],selected:'',initials:M.initials||''};
+ if(!Array.isArray(ls.buildings))ls.buildings=[];
+ let b=ls.buildings.find(x=>low(x.name)===low(siteName));
+ if(!b){b={id:uid('b'),name:siteName,initials:'',entries:[]};ls.buildings.push(b)}
+ if(!Array.isArray(b.entries))b.entries=[];
+ if(b.entries.some(e=>e.date===ymd))return {ok:true,already:true,building:b.name};
+ const ini=trim(initials)||trim(b.initials)||trim(ls.initials)||M.initials||'';
+ b.entries.push({date:ymd,all:true,remarks:DUTIES,initials:ini.slice(0,6)});
+ b.entries.sort((x,y)=>x.date<y.date?-1:1);
+ if(!ls.selected)ls.selected=b.id;
+ if(!wj(LOGSHEET_KEY,ls))return {ok:false};
+ if(!findBy(M.buildings,siteName)){addB(siteName,null);M.sync.logsheet=ls.buildings.map(x=>x.name);persist()}
+ return {ok:true,building:b.name,initials:ini};
+}
+function hasVisit(siteName,ymd){
+ const ls=rj(LOGSHEET_KEY);if(!ls||!Array.isArray(ls.buildings))return false;
+ const b=ls.buildings.find(x=>low(x.name)===low(siteName));
+ return !!(b&&(b.entries||[]).some(e=>e.date===ymd));
+}
+
+/* ---------- whole-Work-Planet backup / restore ---------- */
+function backupAll(){
+ return {app:'Work Planet',kind:'full-backup',v:1,at:new Date().toISOString(),data:snapshotAll()};
+}
+function restoreAll(obj){
+ if(!obj||typeof obj!=='object'||!obj.data||typeof obj.data!=='object')throw new Error('That file is not a Work Planet backup.');
+ const keys=Object.keys(obj.data).filter(k=>/^airron/.test(k)&&k!==BACKUP_KEY&&typeof obj.data[k]==='string');
+ if(!keys.length)throw new Error('That backup is empty.');
+ wj('airron.workplanet.backup.prerestore.v1',{at:new Date().toISOString(),data:snapshotAll()});
+ keys.forEach(k=>{try{localStorage.setItem(k,obj.data[k])}catch{}});
+ ready=false;M=null;
+ return keys.length;
+}
+
+/* ---------- public API (used by Manage and the tools) ---------- */
+const API={
+ KEY,BACKUP_KEY,DUTIES,readOnly:false,
+ init,todayYmd,parseDate,
+ get(){init();return clone(M)},
+ teams(){init();return clone(M.teams)},
+ defaultTeamId(){init();return (defaultTeam()||{}).id||''},
+ buildings(teamId){init();return clone(teamId?M.buildings.filter(b=>b.team===teamId):M.buildings)},
+ crew(teamId){init();return clone(teamId?M.crew.filter(c=>c.team===teamId):M.crew)},
+ supplies(){init();return clone(M.supplies||[])},
+ custom(){init();return clone(M.custom||[])},
+ initials(){init();return M.initials||''},
+ setInitials(v){init();M.initials=trim(v).toUpperCase().slice(0,6);persist();return M.initials},
+ addBuilding(name,teamId){init();const b=addB(name,teamId);if(b&&teamId)b.team=teamId;syncAll();return b},
+ renameBuilding(id,name){init();name=trim(name);const b=M.buildings.find(x=>x.id===id);if(!b||!name)return false;
+  const dup=findBy(M.buildings,name);if(dup&&dup!==b){renameInTools('building',b.name,dup.name);M.buildings=M.buildings.filter(x=>x!==b);syncAll();return true}
+  renameInTools('building',b.name,name);b.name=name;syncAll();return true},
+ setBuildingTeam(id,teamId){init();const b=M.buildings.find(x=>x.id===id);if(b&&M.teams.some(t=>t.id===teamId)){b.team=teamId;syncAll()}},
+ removeBuilding(id){init();const b=M.buildings.find(x=>x.id===id);if(b){removeBuildingMaster(b.name);syncAll()}},
+ addCrew(name,teamId){init();const c=addC(name,teamId);if(c&&teamId)c.team=teamId;syncAll();return c},
+ renameCrew(id,name){init();name=trim(name);const c=M.crew.find(x=>x.id===id);if(!c||!name)return false;
+  const dup=findBy(M.crew,name);if(dup&&dup!==c){renameInTools('crew',c.name,dup.name);M.crew=M.crew.filter(x=>x!==c);syncAll();return true}
+  renameInTools('crew',c.name,name);c.name=name;syncAll();return true},
+ setCrewTeam(id,teamId){init();const c=M.crew.find(x=>x.id===id);if(c&&M.teams.some(t=>t.id===teamId)){c.team=teamId;syncAll()}},
+ removeCrew(id){init();const c=M.crew.find(x=>x.id===id);if(c){removeCrewMaster(c.name);syncAll()}},
+ addTeam(name){init();name=trim(name);if(!name)return null;let t=findBy(M.teams,name);if(!t){t={id:'t'+uid(''),name};M.teams.push(t)}syncAll();return t},
+ renameTeam(id,name){init();const t=M.teams.find(x=>x.id===id);name=trim(name);if(t&&name){t.name=name;if(M.sync.teams&&M.sync.teams[id])M.sync.teams[id].name=name;
+  const ti=rj(TEAMS_NS+'index');if(ti&&Array.isArray(ti.teams)){const x=ti.teams.find(y=>y.id===id);if(x){x.name=name;wj(TEAMS_NS+'index',ti)}}
+  syncAll()}},
+ removeTeam(id){init();if(M.teams.length<2)return false;removeTeamMaster(id);syncAll();return true},
+ addSupply(item,unit,cat){init();const s=addS(item,unit,cat);syncAll();return s},
+ updateSupply(oldItem,item,unit,cat){init();const s=findBy(M.supplies||[],oldItem,'item');if(!s)return false;item=trim(item)||s.item;
+  if(low(item)!==low(s.item)){if(findBy(M.supplies,item,'item'))return false;renameInTools('supply',s.item,item);s.item=item}
+  s.unit=trim(unit);s.cat=trim(cat)||'Other';syncAll();return true},
+ removeSupply(item){init();removeSupplyMaster(item);syncAll()},
+ saveCustom(list){init();M.custom=Array.isArray(list)?list:[];persist()},
+ /* Management Assistant checklist (lives in its own key, shape {items:[{id,block,text}],date,done,note}) */
+ checklist(){return rj(GARTEN_NS+'checklist')},
+ saveChecklist(c){return wj(GARTEN_NS+'checklist',c)},
+ logVisit,hasVisit,backupAll,restoreAll,
+ hasSafetyBackup(){return !!raw(BACKUP_KEY)},
+ safetyBackupFile(){const b=rj(BACKUP_KEY);return b?{app:'Work Planet',kind:'full-backup',v:1,at:b.at,data:b.data}:null}
+};
+window.WPStore=API;
+init();
+})();
