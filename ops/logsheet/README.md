@@ -1,22 +1,19 @@
 # Daily Log Sheets (Work Planet)
 
-Makes the Garten Services **DAILY LOG SHEET** PDF (letter, portrait) for any building and any set of dates. Static page, no backend: the PDF is built in the browser with a vendored copy of jsPDF.
+Phone-first tool for the Garten Services **DAILY LOG SHEET**. Pick a building, tap the days you went, print the sheet for any period (including days in the past). Static page, no backend: the PDF is built in the browser with a vendored copy of jsPDF.
 
 - URL: `/ops/logsheet/`, linked from the Work Planet hub (`/ops/`) as **Daily Log Sheets**.
-- Access: the page itself carries `data-workplanet="1"`, so `/tracker/lock.js` shows the Work Planet access prompt on a direct visit. The page does not read or draw any saved data until the lock is open. It is `noindex,nofollow`, has no analytics script, and sends nothing anywhere.
-- Data: `localStorage` key `airron.workplanet.logsheet.v1` (settings, buildings, entries). Per device. Use **Backup** (export/import JSON) to move it.
+- Access: the page carries `data-workplanet="1"`, so `/tracker/lock.js` shows the Work Planet access prompt on a direct visit (including `#b/...` deep links). No saved data is read or drawn until the lock opens. `noindex,nofollow`, no analytics script, `/ops/` is disallowed in `/robots.txt`. Nothing is sent anywhere.
+- Look: shared Work Planet brand (`/ops/brand.css`, `/ops/brand.js` lockup in `#wp-brand-slot`), white background, Garten green `#007440`. Page-specific styles are `.ls-` prefixed in `logsheet.css`. The logo is never printed on the PDF.
+- Data: `localStorage` key `airron.workplanet.logsheet.v1` (settings, buildings, entries, last-used initials). Same key and shape as the first version, so older logs open as-is. Use **Settings > Backup** to export/import JSON.
+
+## How it works
+1. **Home**: a card per building (tap to open; the `...` button or a long-press renames, sets initials or deletes). `+ Add building` asks for a name and your initials.
+2. **Building**: month calendar. Tap a day = "we went" (green check, all duties on, your initials). Tap a green day to edit (all-duties switch, initials, extra remarks) or remove it. Arrows, swipe, or the month title jump to past months. Every add/remove shows an **Undo**.
+3. **Fill past visits**: choose the month (or last month / last 3 months / custom dates), tap the weekdays you went, confirm initials, see the preview count, add. Undo available.
+4. **Print sheet**: This month, Last month, the month on screen, custom dates, or everything. Print opens the PDF (print from there), Download PDF, Share / Save to Files (where the phone supports it), and Print a blank form. More visits than rows makes extra pages automatically.
+5. **Settings** (gear): company name, bottom note, rows per page; under "More form options": title, row height, date format, building line, blank rows; backup export/import.
 
 ## Files
-- `index.html`, `logsheet.css`, `logsheet.js`: the tool. CSS is prefixed `.ls-` and uses Work Planet green `#007440`. The header lockup is the shared Work Planet mark (`/ops/brand/garten-lockup.svg`, mounted by `/ops/brand.js`).
-- On-screen branding uses `/ops/brand/garten-lockup.svg` (the official wordmark plus “By Airron for Airron only”). It is never printed on the PDF.
+- `index.html`, `logsheet.css`, `logsheet.js`: the tool. PDF layout lives in `geometry()` and `buildPDF()` (points; 612 x 792).
 - `vendor/jspdf.umd.min.js`: jsPDF 2.5.2 (MIT, see `vendor/jspdf-LICENSE.txt`). No CDN.
-
-## Using it
-1. Pick or add a building. Optionally set default initials for new entries.
-2. Add dates: one date, a range (with weekday filter such as Mon/Wed/Fri), N dates around today or a chosen day, or a pasted/picked list. Duplicates are skipped.
-3. Each entry has the "All duties completed (restrooms, wipe downs, vacuum, mop, trash)" box (fills Remarks), free Remarks, and security check initials.
-4. **Download PDF**, **Print** (opens the PDF and prints), **Share / Save to Files** (phones that support it) or **Blank form**. Optional From/To dates limit what is printed. More entries than rows spill onto extra pages.
-5. **Form settings**: company name, title, bottom note, rows per page (5-40), row height override (blank = fill the page), date format, building line on/off, blank handwriting rows on/off.
-
-## Moving or re-using
-Copy the folder to `/ops/<name>/`, keep `data-workplanet="1"` on `<body>` and the `/tracker/lock.js` and `/work/*` includes, and add a link on `/ops/index.html`. To change the printed layout, edit `geometry()` and `buildPDF()` in `logsheet.js` (units are points; 612 x 792).

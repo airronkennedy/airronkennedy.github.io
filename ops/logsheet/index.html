@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/work/work.css?v=20261110a" />
     <link rel="stylesheet" href="/tracker/lock.css?v=20261110a" />
     <link rel="stylesheet" href="/ops/ops.css?v=20261110a" />
-    <link rel="stylesheet" href="/ops/logsheet/logsheet.css?v=20261203wp" />
+    <link rel="stylesheet" href="/ops/logsheet/logsheet.css?v=20261203c" />
     <link rel="stylesheet" href="/ops/brand.css?v=20261203wp" />
   </head>
   <body class="subpage" data-workplanet="1">
@@ -17,134 +17,12 @@
     <header class="top ls-top">
       <div id="wp-brand-slot" class="wp-brand-slot"></div>
       <a class="back" href="/ops/">← Work Planet</a>
-      <p class="eyebrow">Airron <span>Kennedy</span> · Work Planet</p>
       <h1>Daily Log Sheets</h1>
-      <p class="lede">Pick a building, pick the dates, and print the Garten Services daily log sheet.</p>
-      <p class="fine ls-privacy">Everything is saved only in this browser on this device. Nothing is uploaded. Use <strong>Backup</strong> to move it to another device.</p>
     </header>
     <main id="main" class="detail ls-main">
       <div id="ls-app" class="ls" hidden>
         <noscript><p class="ls-warn">This tool needs JavaScript turned on.</p></noscript>
-
-        <section class="ls-card" aria-labelledby="ls-h-building">
-          <h2 id="ls-h-building">Building</h2>
-          <div class="ls-field">
-            <label for="b-sel">Selected building</label>
-            <select id="b-sel"></select>
-          </div>
-          <div class="ls-btns">
-            <button type="button" class="ls-btn" id="b-add">+ Add building</button>
-            <button type="button" class="ls-btn" id="b-ren">Rename</button>
-            <button type="button" class="ls-btn danger" id="b-del">Delete</button>
-          </div>
-          <div class="ls-field">
-            <label for="b-init">Default security check initials for new entries (optional)</label>
-            <input id="b-init" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="e.g. AK" />
-          </div>
-        </section>
-
-        <section class="ls-card ls-out" aria-labelledby="ls-h-out">
-          <h2 id="ls-h-out">Make the PDF</h2>
-          <p class="ls-meta" id="out-count"></p>
-          <div class="ls-two">
-            <div class="ls-field"><label for="out-from">From date (optional)</label><input id="out-from" type="date" /></div>
-            <div class="ls-field"><label for="out-to">To date (optional)</label><input id="out-to" type="date" /></div>
-          </div>
-          <div class="ls-btns">
-            <button type="button" class="ls-btn primary" id="out-dl">Download PDF</button>
-            <button type="button" class="ls-btn" id="out-print">Print</button>
-            <button type="button" class="ls-btn" id="out-share" hidden>Share / Save to Files</button>
-            <button type="button" class="ls-btn" id="out-blank">Blank form</button>
-          </div>
-          <p class="ls-meta" id="out-note"></p>
-        </section>
-
-        <section class="ls-card" aria-labelledby="ls-h-add">
-          <h2 id="ls-h-add">Add dates</h2>
-          <div class="ls-modes" role="tablist" aria-label="How to pick dates">
-            <button type="button" role="tab" data-mode="single" aria-selected="true">One date</button>
-            <button type="button" role="tab" data-mode="range" aria-selected="false">Range</button>
-            <button type="button" role="tab" data-mode="center" aria-selected="false">Around a day</button>
-            <button type="button" role="tab" data-mode="list" aria-selected="false">List</button>
-          </div>
-
-          <div class="ls-mode" data-panel="single">
-            <div class="ls-field"><label for="m-single">Date</label><input id="m-single" type="date" /></div>
-          </div>
-          <div class="ls-mode" data-panel="range" hidden>
-            <div class="ls-two">
-              <div class="ls-field"><label for="m-start">First date</label><input id="m-start" type="date" /></div>
-              <div class="ls-field"><label for="m-end">Last date</label><input id="m-end" type="date" /></div>
-            </div>
-          </div>
-          <div class="ls-mode" data-panel="center" hidden>
-            <div class="ls-two">
-              <div class="ls-field"><label for="m-n">How many dates</label><input id="m-n" type="number" inputmode="numeric" min="1" max="120" value="7" /></div>
-              <div class="ls-field"><label for="m-center">Centered on (blank = today)</label><input id="m-center" type="date" /></div>
-            </div>
-            <p class="ls-meta">Picks dates before and after the middle day, nearest first, so today or the chosen day sits in the middle of the group.</p>
-          </div>
-          <div class="ls-mode" data-panel="list" hidden>
-            <div class="ls-field">
-              <label for="m-list">Paste dates (one per line or comma separated)</label>
-              <textarea id="m-list" rows="4" placeholder="12/1/2026, 12/4, Dec 9, 2026-12-15"></textarea>
-            </div>
-            <div class="ls-field"><label for="m-pick">Or pick one and tap Add to list</label>
-              <div class="ls-inline"><input id="m-pick" type="date" /><button type="button" class="ls-btn" id="m-pickadd">Add to list</button></div>
-            </div>
-          </div>
-
-          <fieldset class="ls-days" id="m-daysbox">
-            <legend>Only these days of the week</legend>
-            <div class="ls-chips" id="m-days"></div>
-            <div class="ls-btns small">
-              <button type="button" class="ls-btn" data-preset="all">Every day</button>
-              <button type="button" class="ls-btn" data-preset="weekdays">Mon–Fri</button>
-              <button type="button" class="ls-btn" data-preset="mwf">Mon / Wed / Fri</button>
-            </div>
-          </fieldset>
-
-          <label class="ls-check"><input type="checkbox" id="m-all" checked /> <span>Mark “All duties completed” on the new entries</span></label>
-          <button type="button" class="ls-btn primary wide" id="m-go">Add these dates</button>
-          <p class="ls-msg" id="m-msg" role="status" aria-live="polite"></p>
-        </section>
-
-        <section class="ls-card" aria-labelledby="ls-h-ent">
-          <h2 id="ls-h-ent">Entries <span class="ls-badge" id="ent-n">0</span></h2>
-          <p class="ls-meta" id="ent-meta"></p>
-          <div class="ls-btns small">
-            <button type="button" class="ls-btn" id="ent-allduties">Mark all duties on every entry</button>
-            <button type="button" class="ls-btn" id="ent-initials">Set initials on every entry</button>
-            <button type="button" class="ls-btn danger" id="ent-clear">Remove all entries</button>
-          </div>
-          <div id="ent-list" class="ls-list"></div>
-        </section>
-
-        <details class="ls-card ls-det" id="sec-settings">
-          <summary>Form settings</summary>
-          <div class="ls-field"><label for="s-company">Company name</label><input id="s-company" type="text" autocomplete="off" /></div>
-          <div class="ls-field"><label for="s-title">Title</label><input id="s-title" type="text" autocomplete="off" /></div>
-          <div class="ls-field"><label for="s-footer">Note at the bottom</label><textarea id="s-footer" rows="2"></textarea></div>
-          <div class="ls-two">
-            <div class="ls-field"><label for="s-rows">Rows per page (5–40)</label><input id="s-rows" type="number" inputmode="numeric" min="5" max="40" /></div>
-            <div class="ls-field"><label for="s-rh">Row height in points (blank = fill the page)</label><input id="s-rh" type="number" inputmode="decimal" min="12" max="80" step="0.5" placeholder="auto" /></div>
-          </div>
-          <p class="ls-meta" id="s-rhnote"></p>
-          <div class="ls-field"><label for="s-date">Date format</label><select id="s-date"></select></div>
-          <label class="ls-check"><input type="checkbox" id="s-showb" /> <span>Print the building name above the table</span></label>
-          <label class="ls-check"><input type="checkbox" id="s-blank" /> <span>Leave blank rows for handwriting (fill the page)</span></label>
-          <div class="ls-btns"><button type="button" class="ls-btn" id="s-reset">Reset form settings</button></div>
-        </details>
-
-        <details class="ls-card ls-det" id="sec-backup">
-          <summary>Backup</summary>
-          <p class="ls-meta">Logs live only in this browser. Export a backup file to keep a copy or to move everything to another device, and import it there.</p>
-          <div class="ls-btns">
-            <button type="button" class="ls-btn" id="bk-export">Export backup (JSON)</button>
-            <label class="ls-btn ls-file">Import backup<input type="file" id="bk-import" accept=".json,application/json" /></label>
-          </div>
-          <p class="ls-msg" id="bk-msg" role="status" aria-live="polite"></p>
-        </details>
+        <div id="ls-view"></div>
       </div>
     </main>
     <footer>
@@ -156,7 +34,7 @@
     </footer>
     <div id="ls-toast" class="ls-toast" role="status" aria-live="polite"></div>
     <script src="/ops/logsheet/vendor/jspdf.umd.min.js?v=252"></script>
-    <script src="/ops/logsheet/logsheet.js?v=20261203a"></script>
+    <script src="/ops/logsheet/logsheet.js?v=20261203c"></script>
     <script src="/ops/brand.js?v=20261203wp"></script>
     <script src="/tracker/lock.js?v=20261119a"></script>
   </body>
