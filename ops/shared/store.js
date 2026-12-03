@@ -375,6 +375,13 @@ function hasVisit(siteName,ymd){
  return !!(b&&(b.entries||[]).some(e=>e.date===ymd));
 }
 
+function unlogVisit(siteName,ymd){
+ const ls=rj(LOGSHEET_KEY);if(!ls||!Array.isArray(ls.buildings))return false;
+ const b=ls.buildings.find(x=>low(x.name)===low(siteName));if(!b)return false;
+ const n=(b.entries||[]).length;b.entries=(b.entries||[]).filter(e=>e.date!==ymd);
+ return n!==b.entries.length&&wj(LOGSHEET_KEY,ls);
+}
+
 /* ---------- whole-Work-Planet backup / restore ---------- */
 function backupAll(){
  return {app:'Work Planet',kind:'full-backup',v:1,at:new Date().toISOString(),data:snapshotAll()};
@@ -428,7 +435,7 @@ const API={
  /* Management Assistant checklist (lives in its own key, shape {items:[{id,block,text}],date,done,note}) */
  checklist(){return rj(GARTEN_NS+'checklist')},
  saveChecklist(c){return wj(GARTEN_NS+'checklist',c)},
- logVisit,hasVisit,backupAll,restoreAll,
+ logVisit,hasVisit,unlogVisit,backupAll,restoreAll,
  hasSafetyBackup(){return !!raw(BACKUP_KEY)},
  safetyBackupFile(){const b=rj(BACKUP_KEY);return b?{app:'Work Planet',kind:'full-backup',v:1,at:b.at,data:b.data}:null}
 };
