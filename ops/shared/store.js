@@ -21,6 +21,25 @@ const TRACKER_KEY='airron-team-tracker-v1',ARCHIVE_KEY='airron-team-tracker-arch
 const DUTIES='All duties completed (restrooms, wipe downs, vacuum, mop, trash)';
 const TEAM9_BUILDINGS=['DAYBREAK','TEAM 9 TOTE','BLM','OCB'];
 const SCHEDULE_SEED='team9-v1';
+const LOG_SEED='team9-logs-v1';
+const LOG_SEED_THROUGH='2026-12-03';
+const LOG_SEED_BACKUP='airron.workplanet.backup.prelogseed.v1';
+/* Page-1 start dates from the Dec 3, 2026 printed Team 9 log sheets (10 scheduled days before that Thursday). */
+const LOG_SEED_STARTS={BLM:'2026-11-19',GDB:'2026-11-19',DHSA:'2026-10-29',MPFSY:'2026-09-24',OLCC:'2026-09-24'};
+const HOLIDAYS={'2026-11-26':'Thanksgiving','2026-12-24':'Christmas Eve','2026-12-25':'Christmas'};
+function isHoliday(ymd){return !!HOLIDAYS[ymd]}
+function holidayName(ymd){return HOLIDAYS[ymd]||''}
+function isVisit(e){return !!(e&&e.date&&!e.holiday&&(e.all||trim(e.remarks)))}
+function addDaysYmd(ymd,n){
+ if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(ymd||''))return null;
+ const [y,m,d]=ymd.split('-').map(Number);const dt=new Date(y,m-1,d,12);dt.setDate(dt.getDate()+n);
+ return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+function scheduledWalk(days,start,n){
+ const want=new Set((days||[]).map(Number)),out=[];let d=start;
+ while(out.length<n&&d&&d<'2032-01-01'){if(want.has(dowOf(d)))out.push(d);d=addDaysYmd(d,1)}
+ return out;
+}
 /* Team 9 weekly route (from Airron's paper timesheet, Dec 2026). MPFS and MPFSY are different buildings. SDS was replaced by GDB. */
 const TEAM9_PLAN={
  1:['BLM','GDB','C365'],
@@ -75,7 +94,7 @@ function parseDate(s){
 }
 
 /* ---------- master shape ---------- */
-function blank(){return {v:1,created:new Date().toISOString(),initials:'',teams:[],buildings:[],crew:[],supplies:null,custom:[],removed:{buildings:[],crew:[],supplies:[]},sync:{},plans:{},scheduleSeed:''}}
+function blank(){return {v:1,created:new Date().toISOString(),initials:'',teams:[],buildings:[],crew:[],supplies:null,custom:[],removed:{buildings:[],crew:[],supplies:[]},sync:{},plans:{},scheduleSeed:'',logSeed:''}}
 function normalize(m){
  const b=blank();if(!m||typeof m!=='object')return b;
  const o=Object.assign(b,m);
@@ -85,6 +104,7 @@ function normalize(m){
  if(!o.sync||typeof o.sync!=='object')o.sync={};
  if(!o.plans||typeof o.plans!=='object')o.plans={};
  o.buildings.forEach(b=>{if(!Array.isArray(b.days))b.days=[];if(typeof b.inactive!=='boolean')b.inactive=!!b.inactive});
+ if(typeof o.logSeed!=='string')o.logSeed='';
  return o;
 }
 let M=null;
@@ -125,7 +145,7 @@ function addS(item,unit,cat,opts){
 }
 
 /* ---------- backup (raw copy of every airron* key) ---------- */
-function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY)out.push(k)}}catch{}return out.sort()}
+function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP)out.push(k)}}catch{}return out.sort()}
 function snapshotAll(){const data={};allKeys().forEach(k=>{const v=raw(k);if(v!=null)data[k]=v});return data}
 function safetyBackup(){
  if(raw(BACKUP_KEY))return true;
@@ -390,7 +410,7 @@ function init(){
   }
   migrate();
  }
- try{seedSchedule();syncAll();mergeLandIntoBLM();retireSDS();syncAll()}catch(e){console.warn('Work Planet store sync skipped',e)}
+ try{seedSchedule();syncAll();mergeLandIntoBLM();retireSDS();syncAll();seedLogSheets()}catch(e){console.warn('Work Planet store sync skipped',e)}
  ready=true;return M;
 }
 
@@ -440,6 +460,48 @@ function seedSchedule(){
 }
 
 
+/* One-time Team 9 Daily Log Sheets seed from the printed Dec 3, 2026 packets.
+   Merge-only: existing entries are never changed or removed. Future dates are not marked done.
+   Holidays that fall on a scheduled day are stored as blank rows (so print matches the paper sheets). */
+function seedLogSheets(){
+ if(M.logSeed===LOG_SEED)return;
+ if(!raw(LOG_SEED_BACKUP)){
+  if(!wj(LOG_SEED_BACKUP,{at:new Date().toISOString(),note:'Raw copy of every Work Planet key, taken before the Team 9 daily-log seed.',data:snapshotAll()}))return;
+ }
+ let ls=rj(LOGSHEET_KEY);
+ if(!ls||typeof ls!=='object')ls={v:2,buildings:[],selected:'',initials:M.initials||''};
+ if(!Array.isArray(ls.buildings))ls.buildings=[];
+ Object.keys(LOG_SEED_STARTS).forEach(name=>{
+  const start=LOG_SEED_STARTS[name];
+  const bldg=findBy(M.buildings,name);
+  if(!bldg)return; // do not recreate a building the user removed or renamed
+  let lb=ls.buildings.find(x=>low(x.name)===low(bldg.name));
+  if(!lb){lb={id:uid('b'),name:bldg.name,initials:'',entries:[]};ls.buildings.push(lb)}
+  if(!Array.isArray(lb.entries))lb.entries=[];
+  const have=new Set(lb.entries.map(e=>e&&e.date).filter(Boolean));
+  const days=Array.isArray(bldg.days)&&bldg.days.length?bldg.days.slice():daysFromPlan(name);
+  let d=start;
+  while(d&&d<=LOG_SEED_THROUGH){
+   const dow=dowOf(d);
+   if(days.includes(dow)&&!HOLIDAYS[d]&&!have.has(d)){
+    lb.entries.push({date:d,all:true,remarks:DUTIES,initials:''});
+    have.add(d);
+   }
+   d=addDaysYmd(d,1);
+  }
+  Object.keys(HOLIDAYS).forEach(hd=>{
+   if(!days.includes(dowOf(hd))||have.has(hd))return;
+   lb.entries.push({date:hd,all:false,remarks:'',initials:'',holiday:HOLIDAYS[hd]});
+   have.add(hd);
+  });
+  lb.entries.sort((a,c)=>a.date<c.date?-1:1);
+ });
+ if(!ls.selected&&ls.buildings[0])ls.selected=ls.buildings[0].id;
+ if(!wj(LOGSHEET_KEY,ls))return;
+ M.logSeed=LOG_SEED;
+ persist();
+}
+
 /* ---------- daily log visit (used by the timesheet "Log this visit" prompt) ---------- */
 function logVisit(siteName,ymd,initials){
  siteName=trim(siteName);if(!siteName||!/^\d{4}-\d{2}-\d{2}$/.test(ymd||''))return {ok:false};
@@ -462,7 +524,7 @@ function logVisit(siteName,ymd,initials){
 function hasVisit(siteName,ymd){
  const ls=rj(LOGSHEET_KEY);if(!ls||!Array.isArray(ls.buildings))return false;
  const b=ls.buildings.find(x=>low(x.name)===low(siteName));
- return !!(b&&(b.entries||[]).some(e=>e.date===ymd));
+ return !!(b&&(b.entries||[]).some(e=>e.date===ymd&&isVisit(e)));
 }
 
 function unlogVisit(siteName,ymd){
@@ -488,7 +550,7 @@ function restoreAll(obj){
 
 /* ---------- public API (used by Manage and the tools) ---------- */
 const API={
- KEY,BACKUP_KEY,DUTIES,readOnly:false,
+ KEY,BACKUP_KEY,DUTIES,readOnly:false,LOG_SEED,LOG_SEED_THROUGH,LOG_SEED_STARTS,HOLIDAYS,
  init,todayYmd,parseDate,
  get(){init();return clone(M)},
  teams(){init();return clone(M.teams)},
@@ -544,6 +606,11 @@ const API={
  /* Management Assistant checklist (lives in its own key, shape {items:[{id,block,text}],date,done,note}) */
  checklist(){return rj(GARTEN_NS+'checklist')},
  saveChecklist(c){return wj(GARTEN_NS+'checklist',c)},
+ isHoliday,holidayName,isVisit,scheduledWalk,
+ logPacketStart(name){init();const k=Object.keys(LOG_SEED_STARTS).find(n=>low(n)===low(name));return k?LOG_SEED_STARTS[k]:''},
+ logPacketDates(name){init();const start=API.logPacketStart(name);if(!start)return [];
+  const b=findBy(M.buildings,name);const days=b&&(b.days||[]).length?b.days:daysFromPlan(name);
+  return scheduledWalk(days,start,44)},
  logVisit,hasVisit,unlogVisit,backupAll,restoreAll,
  hasSafetyBackup(){return !!raw(BACKUP_KEY)},
  safetyBackupFile(){const b=rj(BACKUP_KEY);return b?{app:'Work Planet',kind:'full-backup',v:1,at:b.at,data:b.data}:null}
