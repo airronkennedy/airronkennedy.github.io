@@ -1,9 +1,10 @@
-# Work Planet: Ops Trackers and Team Sheets
+# Work Planet: Management Assistant and Team Sheets
 
 Static, dependency-free pages. No work data lives in this repo; every entry is stored in the visitor's own browser (localStorage).
 
-- `/ops/garten/` - Ops Trackers for the Operations Assistant role: Today checklist (resets daily) with Quick add buttons, End of shift report, Receiving, Inventory, Orders, Equipment, Laundry, Vehicles, Office, Fill-in, Hours, First week & safety, Setup & backup. Keys are `airron.workplanet.garten.v1.*`. Each tracker has add/edit/delete, CSV export; Setup has a full JSON backup export/import. Times display in 12-hour AM/PM.
+- `/ops/garten/` - Management Assistant (formerly "Ops Trackers" / "Operations Assistant"; the URL is unchanged): Today checklist (resets daily) with Quick add buttons, End of shift report, Receiving, Inventory, Orders, Equipment, Laundry, Vehicles, Office, Fill-in, Hours, First week & safety, Setup & backup. Keys are `airron.workplanet.garten.v1.*`. Each tracker has add/edit/delete, CSV export; Setup has a full JSON backup export/import. Times display in 12-hour AM/PM.
 - `/ops/teams/` - Team Sheets: the same paper timesheet and supply request forms as the original `/tracker/` page (same markup and `/tracker/tracker.css`, so they look and print identically: timesheet 1 per page, supply 4 per page), with a team picker so several teams can each keep their own timesheets, sites and members (`airron.workplanet.teams.v1.*`). The 4-per-page supply print has four independent sheets. All 42 supply items from the original catalog are kept as a shared, editable library (`catalog.js` only seeds it; building names were removed). Supply sheets can be pushed into the Orders and Inventory trackers.
+- `/ops/` (hub): a read-only "Team 9 · Where we're at" status panel on top (today's timesheet sites, log sheets logged today, crew on the sheet, open orders / low stock), then three product-style listings: Team Task Tracker (`/tracker/`, with Team Sheets as a secondary link), Daily Log Sheets (`/ops/logsheet/`) and Management Assistant (`/ops/garten/`). `hub.js` only reads the other tools' localStorage keys and never writes to them. Styles are in `hub.css`.
 - `/tracker/` is unchanged and still reachable from the Work Planet hub.
 - Access: both pages use the existing Work Planet access gate (`data-workplanet`).
 

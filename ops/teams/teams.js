@@ -354,7 +354,7 @@ function sendOrders(indices){
  });
  if(!added&&!updated){status.textContent='Nothing to send yet: pick items on the sheet first.';return}
  if(!wr(GK+'orders',list)){status.textContent='Saving is unavailable in this browser.';return}
- status.textContent=`Supply orders: ${added} added, ${updated} updated. Open Ops Trackers > Orders to manage them.`;
+ status.textContent=`Supply orders: ${added} added, ${updated} updated. Open Management Assistant > Orders to manage them.`;
 }
 function sendInventory(indices){
  const inv=rd(GK+'inventory',[]),list=Array.isArray(inv)?inv:[];
@@ -366,7 +366,7 @@ function sendInventory(indices){
   list.push({id:uid(),item:l.item,category:l.cat,location:'',unit:l.unit,onHand:'',reorderPoint:'',received:'',fifo:'',src:'team-sheets'});added++;
  }));
  if(!wr(GK+'inventory',list)){status.textContent='Saving is unavailable in this browser.';return}
- status.textContent=added?`Inventory: ${added} new item${added>1?'s':''} added (set on-hand and reorder point in Ops Trackers > Inventory).`:'Those items are already in Inventory.';
+ status.textContent=added?`Inventory: ${added} new item${added>1?'s':''} added (set on-hand and reorder point in Management Assistant > Inventory).`:'Those items are already in Inventory.';
 }
 document.getElementById('to-orders').onclick=()=>sendOrders([activeSlot]);
 document.getElementById('to-orders-all').onclick=()=>sendOrders([0,1,2,3]);
