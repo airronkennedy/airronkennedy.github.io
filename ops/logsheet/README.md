@@ -7,8 +7,8 @@ Makes the Garten Services **DAILY LOG SHEET** PDF (letter, portrait) for any bui
 - Data: `localStorage` key `airron.workplanet.logsheet.v1` (settings, buildings, entries). Per device. Use **Backup** (export/import JSON) to move it.
 
 ## Files
-- `index.html`, `logsheet.css`, `logsheet.js`: the tool. CSS is prefixed `.ls-` and its Garten branding (green `#008852`, logo header, "By Airron") is self-contained at the top of `logsheet.css`.
-- `img/garten-logo.png`: logo for the on-screen header only. It is never printed on the PDF.
+- `index.html`, `logsheet.css`, `logsheet.js`: the tool. CSS is prefixed `.ls-` and uses Work Planet green `#007440`. The header lockup is the shared Work Planet mark (`/ops/brand/garten-lockup.svg`, mounted by `/ops/brand.js`).
+- On-screen branding uses `/ops/brand/garten-lockup.svg` (the official wordmark plus “By Airron for Airron only”). It is never printed on the PDF.
 - `vendor/jspdf.umd.min.js`: jsPDF 2.5.2 (MIT, see `vendor/jspdf-LICENSE.txt`). No CDN.
 
 ## Using it
