@@ -42,7 +42,32 @@ const uid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).sli
 const sortE = a => a.sort((x, z) => x.date < z.date ? -1 : 1);
 function cleanEntry(e) {
   if (!e || !fromISO(e.date)) return null;
-  return { date: e.date, all: !!e.all, remarks: typeof e.remarks === 'string' ? e.remarks.slice(0, 600) : '', initials: typeof e.initials === 'string' ? e.initials.slice(0, 6) : '' };
+  const o = { date: e.date, all: !!e.all, remarks: typeof e.remarks === 'string' ? e.remarks.slice(0, 600) : '', initials: typeof e.initials === 'string' ? e.initials.slice(0, 6) : '' };
+  if (typeof e.holiday === 'string' && e.holiday.trim()) o.holiday = e.holiday.trim().slice(0, 40);
+  return o;
+}
+function isVisit(e) {
+  if (window.WPStore && window.WPStore.isVisit) return window.WPStore.isVisit(e);
+  return !!(e && e.date && !e.holiday && (e.all || (e.remarks || '').trim()));
+}
+function holidayName(iso) {
+  return (window.WPStore && window.WPStore.holidayName && window.WPStore.holidayName(iso)) || '';
+}
+function eHoliday(iso, e) {
+  if (e && e.holiday) return e.holiday;
+  return holidayName(iso);
+}
+function schedDaysFor(b) {
+  if (!window.WPStore || window.WPStore.readOnly) return [];
+  const rec = window.WPStore.buildings().find(x => String(x.name || '').toLowerCase() === String(b.name || '').toLowerCase());
+  return (rec && !rec.inactive && Array.isArray(rec.days)) ? rec.days.map(Number).filter(d => d >= 0 && d <= 6) : [];
+}
+function packetEntries(b) {
+  if (!window.WPStore || !window.WPStore.logPacketDates) return null;
+  const dates = window.WPStore.logPacketDates(b.name);
+  if (!dates.length) return null;
+  const map = new Map(b.entries.map(e => [e.date, e]));
+  return dates.map(d => map.get(d) || { date: d, all: false, remarks: '', initials: '', holiday: holidayName(d) || undefined });
 }
 function cleanBuilding(b) {
   if (!b || typeof b.name !== 'string') return null;
@@ -81,7 +106,7 @@ function save() {
 const bById = id => S.buildings.find(b => b.id === id);
 const myInitials = b => (b && b.initials) || S.initials || '';
 const extraNote = e => e.remarks.replace(DUTIES, '').replace(/\s{2,}/g, ' ').trim();
-function setEntry(e, all, note) { e.all = !!all; note = (note || '').trim(); e.remarks = all ? (DUTIES + (note ? ' ' + note : '')) : note; }
+function setEntry(e, all, note) { e.all = !!all; note = (note || '').trim(); e.remarks = all ? (DUTIES + (note ? ' ' + note : '')) : note; if (e.all || e.remarks) delete e.holiday; else if (!e.holiday && holidayName(e.date)) e.holiday = holidayName(e.date); }
 function newEntry(date, all, initials) { return { date, all: !!all, remarks: all ? DUTIES : '', initials: initials || '' }; }
 const inRange = (list, from, to) => list.filter(e => (!from || e.date >= from) && (!to || e.date <= to));
 
@@ -256,10 +281,10 @@ function render() {
   root.innerHTML = view.name === 'home' ? homeHTML() : buildingHTML();
   window.scrollTo(0, 0);
 }
-function lastVisit(b) { return b.entries.length ? b.entries[b.entries.length - 1].date : ''; }
+function lastVisit(b) { const v = b.entries.filter(isVisit); return v.length ? v[v.length - 1].date : ''; }
 function homeHTML() {
   const cards = S.buildings.map(b => {
-    const n = b.entries.length;
+    const n = b.entries.filter(isVisit).length;
     return '<li class="ls-bitem"><button type="button" class="ls-bcard" data-act="open" data-id="' + esc(b.id) + '"><span class="ls-bname">' + esc(b.name) + '</span><span class="ls-bsub">' + (n ? n + (n === 1 ? ' visit' : ' visits') + ' · last ' + esc(niceDate(lastVisit(b))) : 'No visits yet') + '</span></button><button type="button" class="ls-more" data-act="bmenu" data-id="' + esc(b.id) + '" aria-label="Rename or delete ' + esc(b.name) + '">⋯</button></li>';
   }).join('');
   return '<div class="ls-bar"><h2 class="ls-title">Your buildings</h2><button type="button" class="ls-icon" data-act="settings" aria-label="Settings">⚙</button></div>' +
@@ -267,15 +292,18 @@ function homeHTML() {
     '<button type="button" class="ls-btn big primary wide" data-act="addb">+ Add building</button>' +
     '<button type="button" class="ls-linkbtn" data-act="blank">Print a blank form</button>';
 }
-function monthCount(b, y, m) { return inRange(b.entries, monthStart(y, m), monthEnd(y, m)).length; }
+function monthCount(b, y, m) { return inRange(b.entries, monthStart(y, m), monthEnd(y, m)).filter(isVisit).length; }
 function buildingHTML() {
   const b = bById(view.id), map = new Map(b.entries.map(e => [e.date, e]));
+  const sched = schedDaysFor(b);
   const first = new Date(view.y, view.m, 1, 12), lead = first.getDay(), dim = new Date(view.y, view.m + 1, 0).getDate(), today = todayISO();
   let cells = '';
   for (let i = 0; i < lead; i++) cells += '<span class="ls-blank"></span>';
   for (let d = 1; d <= dim; d++) {
     const iso = view.y + '-' + pad(view.m + 1) + '-' + pad(d), e = map.get(iso), wd = (lead + d - 1) % 7;
-    cells += '<button type="button" class="ls-day' + (wd === 0 || wd === 6 ? ' we' : '') + (iso === today ? ' today' : '') + '" data-act="day" data-date="' + iso + '" aria-pressed="' + (e ? 'true' : 'false') + '" aria-label="' + esc(longDate(iso)) + (e ? ', we went' : '') + '"><span class="n">' + d + '</span>' + (e ? '<span class="ck" aria-hidden="true">✓</span>' + (extraNote(e) || e.initials === '' ? '<span class="dot" aria-hidden="true"></span>' : '') : '') + '</button>';
+    const went = isVisit(e), hol = eHoliday(iso, e), onSched = !went && !hol && sched.includes(wd);
+    const label = longDate(iso) + (went ? ', we went' : hol ? ', ' + hol + ' (left blank)' : onSched ? ', on the weekly route' : '');
+    cells += '<button type="button" class="ls-day' + (wd === 0 || wd === 6 ? ' we' : '') + (iso === today ? ' today' : '') + (hol ? ' hol' : '') + (onSched ? ' sched' : '') + '" data-act="day" data-date="' + iso + '" aria-pressed="' + (went ? 'true' : 'false') + '" aria-label="' + esc(label) + '"><span class="n">' + d + '</span>' + (went ? '<span class="ck" aria-hidden="true">✓</span>' + (extraNote(e) || e.initials === '' ? '<span class="dot" aria-hidden="true"></span>' : '') : hol ? '<span class="holmark" aria-hidden="true"></span>' : onSched ? '<span class="rte" aria-hidden="true"></span>' : '') + '</button>';
   }
   const n = monthCount(b, view.y, view.m), now = new Date(), isNow = view.y === now.getFullYear() && view.m === now.getMonth();
   return '<div class="ls-bar"><button type="button" class="ls-back" data-act="home">‹ Buildings</button><button type="button" class="ls-icon" data-act="settings" aria-label="Settings">⚙</button></div>' +
@@ -283,7 +311,7 @@ function buildingHTML() {
     '<div class="ls-month"><button type="button" class="ls-arrow" data-act="prev" aria-label="Previous month">‹</button><button type="button" class="ls-mtitle" data-act="pickmonth">' + MONTHS[view.m] + ' ' + view.y + ' <span aria-hidden="true">▾</span></button><button type="button" class="ls-arrow" data-act="next" aria-label="Next month">›</button></div>' +
     '<p class="ls-count" id="ls-count">' + countText(n) + (isNow ? '' : ' · <button type="button" class="ls-inl" data-act="today">Back to today</button>') + '</p>' +
     '<div class="ls-cal" id="ls-cal"><div class="ls-dows" aria-hidden="true">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="ls-grid" role="group" aria-label="' + MONTHS[view.m] + ' ' + view.y + '">' + cells + '</div></div>' +
-    '<p class="ls-hint">Tap a day we went. Tap a green day to change or remove it. Swipe to change month.</p>' +
+    '<p class="ls-hint">Tap a day we went. A green ring is on the route but not logged yet; a gold dash is a holiday left blank. Swipe to change month.</p>' +
     '<div class="ls-sticky"><button type="button" class="ls-btn big" data-act="fill">Fill past visits</button><button type="button" class="ls-btn big primary" data-act="print">Print sheet</button></div>';
 }
 const countText = n => n ? n + (n === 1 ? ' visit' : ' visits') + ' this month' : 'No visits marked this month';
@@ -414,26 +442,29 @@ function fillSheet() {
 function printSheet() {
   const b = bById(view.id), now = new Date(), ny = now.getFullYear(), nm = now.getMonth(), last = new Date(ny, nm - 1, 1, 12);
   const opts = [];
+  const pack = packetEntries(b);
+  if (pack && pack.length) opts.push(['packet', 'Like the printed sheets', 'same dates as the paper packet, including upcoming scheduled days (left blank until you log them)', '', '']);
   const cm = [ny, nm], lm = [last.getFullYear(), last.getMonth()];
   opts.push(['this', 'This month', MONTHS[nm] + ' ' + ny, monthStart(ny, nm), monthEnd(ny, nm)]);
   opts.push(['last', 'Last month', MONTHS[lm[1]] + ' ' + lm[0], monthStart(lm[0], lm[1]), monthEnd(lm[0], lm[1])]);
   const onScreenOther = !((view.y === cm[0] && view.m === cm[1]) || (view.y === lm[0] && view.m === lm[1]));
   if (onScreenOther) opts.push(['shown', MONTHS[view.m] + ' ' + view.y, 'month on screen', monthStart(view.y, view.m), monthEnd(view.y, view.m)]);
   opts.push(['custom', 'Pick dates', 'choose a start and end', '', '']);
-  opts.push(['all', 'Everything', 'every visit saved for this building', '', '']);
-  let sel = onScreenOther ? 'shown' : (monthCount(b, ny, nm) || !monthCount(b, lm[0], lm[1]) ? (view.y === lm[0] && view.m === lm[1] && monthCount(b, lm[0], lm[1]) ? 'last' : 'this') : 'last');
+  opts.push(['all', 'Everything', 'every saved day for this building (no upcoming)', '', '']);
+  let sel = pack && pack.length ? 'packet' : (onScreenOther ? 'shown' : (monthCount(b, ny, nm) || !monthCount(b, lm[0], lm[1]) ? (view.y === lm[0] && view.m === lm[1] && monthCount(b, lm[0], lm[1]) ? 'last' : 'this') : 'last'));
   const cf = { from: monthStart(view.y, view.m), to: monthEnd(view.y, view.m) };
   const share = canShareFiles();
   const sh = sheet('Print sheet', '<p class="ls-p">' + esc(b.name) + '. Which days should the sheet cover?</p><div class="ls-radios" id="p-opts"></div>' +
     '<div class="ls-two" id="p-custom" hidden><div class="ls-field"><label for="p-from">From</label><input id="p-from" type="date" value="' + cf.from + '" /></div><div class="ls-field"><label for="p-to">To</label><input id="p-to" type="date" value="' + cf.to + '" /></div></div>' +
     '<div class="ls-preview" id="p-sum" role="status" aria-live="polite"></div>' +
     '<div class="ls-actions"><button type="button" class="ls-btn big primary" id="p-print">Print</button><button type="button" class="ls-btn big" id="p-dl">Download PDF</button>' + (share ? '<button type="button" class="ls-btn big" id="p-share">Share / Save to Files</button>' : '') + '<button type="button" class="ls-linkbtn" id="p-blank">Print a blank form instead</button></div>');
-  const list = () => { const o = opts.find(x => x[0] === sel); if (sel === 'custom') return inRange(b.entries, cf.from, cf.to); if (sel === 'all') return b.entries.slice(); return inRange(b.entries, o[3], o[4]); };
+  const list = () => { if (sel === 'packet') return pack || []; const o = opts.find(x => x[0] === sel); if (sel === 'custom') return inRange(b.entries, cf.from, cf.to); if (sel === 'all') return b.entries.slice(); return inRange(b.entries, o[3], o[4]); };
   const draw = () => {
-    sh.q('#p-opts').innerHTML = opts.map(o => { const n = o[0] === 'custom' ? inRange(b.entries, cf.from, cf.to).length : o[0] === 'all' ? b.entries.length : inRange(b.entries, o[3], o[4]).length; return '<button type="button" class="ls-radio" role="radio" aria-checked="' + (o[0] === sel) + '" data-o="' + o[0] + '"><span class="r-t">' + esc(o[1]) + '</span><span class="r-s">' + esc(o[2]) + ' · ' + n + (n === 1 ? ' visit' : ' visits') + '</span></button>'; }).join('');
+    sh.q('#p-opts').innerHTML = opts.map(o => { const rows = o[0] === 'packet' ? (pack || []) : o[0] === 'custom' ? inRange(b.entries, cf.from, cf.to) : o[0] === 'all' ? b.entries.slice() : inRange(b.entries, o[3], o[4]); const n = o[0] === 'packet' ? rows.length : rows.filter(isVisit).length; const kind = o[0] === 'packet' ? ' dates' : (n === 1 ? ' visit' : ' visits'); return '<button type="button" class="ls-radio" role="radio" aria-checked="' + (o[0] === sel) + '" data-o="' + o[0] + '"><span class="r-t">' + esc(o[1]) + '</span><span class="r-s">' + esc(o[2]) + ' · ' + n + kind + '</span></button>'; }).join('');
     sh.q('#p-custom').hidden = sel !== 'custom';
     const l = list(), per = S.settings.rows, pages = Math.max(1, Math.ceil(l.length / per));
-    sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' visit' : ' visits') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong><span>' + per + ' rows per page. More visits than rows makes extra pages by itself.</span>' : '<span>No visits in that period. Go back and mark some days first.</span>';
+    const logged = l.filter(isVisit).length;
+    sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' date' : ' dates') + (logged !== l.length ? ' (' + logged + ' logged)' : '') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong><span>' + per + ' rows per page.' + (sel === 'packet' ? ' Upcoming scheduled days and holidays are listed; days after today stay blank until you log them.' : ' More visits than rows makes extra pages by itself.') + '</span>' : '<span>No visits in that period. Go back and mark some days first.</span>';
     ['#p-print', '#p-dl', '#p-share'].forEach(s => { const e = sh.q(s); if (e) e.disabled = !l.length; });
   };
   draw();

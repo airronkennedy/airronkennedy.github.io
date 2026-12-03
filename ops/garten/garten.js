@@ -239,7 +239,7 @@ function viewWeek(){
   h('p',{class:'gp-date'},`${fmtDate(start)} – ${fmtDate(end)}`)];
  /* visits: Daily Log Sheets entries + timesheet site rows */
  const visits={};const add=(name,d)=>{const k=lc(name);if(!k)return;(visits[k]=visits[k]||new Set()).add(d)};
- logBuildings().forEach(b=>(b.entries||[]).forEach(e=>add(b.name,e.date)));
+ logBuildings().forEach(b=>(b.entries||[]).forEach(e=>{if(WPS&&WPS.isVisit?WPS.isVisit(e):(e&&e.date&&!e.holiday&&(e.all||(e.remarks||'').trim())))add(b.name,e.date)}));
  const sheets=tsSheets();Object.keys(sheets).forEach(d=>sheetSites(sheets[d]).forEach(x=>add(x.site,d)));
  teamSheetSets().forEach(t=>Object.keys(t.days).forEach(d=>sheetSites(t.days[d]).forEach(x=>add(x.site,d))));
  const today=todayStr();
@@ -254,7 +254,7 @@ function viewWeek(){
   const schedDays=Array.isArray(b.days)?b.days.map(Number):[];
   const onRoute=weekDays.filter(d=>schedDays.includes((dparse(d)||{getDay:()=>-1}).getDay()));
   const due=onRoute.filter(d=>d<=today); // do not flag days still ahead this week
-  const missed=due.filter(d=>!all.includes(d));
+  const missed=due.filter(d=>!all.includes(d)&&!(WPS&&WPS.isHoliday&&WPS.isHoliday(d)));
   const team=(teams.find(t=>t.id===b.team)||{}).name||'';
   const rec={name:b.name,team,days:wkDays,onRoute,missed,last:(all.filter(d=>d<start).pop()||'')};
   if(missed.length)check.push(rec);
@@ -293,9 +293,9 @@ function badge(id){
   if(id==='today'){const c=checklist();const left=c.items.filter(i=>!c.done[i.id]).length;return left||''}
   if(id==='week'&&WPS){const t=todayStr(),start=addDaysStr(weekStart(t),wk.off*7);let n=0;
     const visits={};const add=(name,d)=>{const k=lc(name);if(k)(visits[k]=visits[k]||new Set()).add(d)};
-    logBuildings().forEach(b=>(b.entries||[]).forEach(e=>add(b.name,e.date)));
+    logBuildings().forEach(b=>(b.entries||[]).forEach(e=>{if(WPS&&WPS.isVisit?WPS.isVisit(e):(e&&e.date&&!e.holiday&&(e.all||(e.remarks||'').trim())))add(b.name,e.date)}));
     const sheets=tsSheets();Object.keys(sheets).forEach(d=>sheetSites(sheets[d]).forEach(x=>add(x.site,d)));
-    WPS.buildings().filter(b=>!b.inactive).forEach(b=>{for(let i=0;i<7;i++){const d=addDaysStr(start,i);if(d<=t&&(b.days||[]).includes((dparse(d)||{getDay:()=>-1}).getDay())&&!(visits[lc(b.name)]||new Set()).has(d))n++}});
+    WPS.buildings().filter(b=>!b.inactive).forEach(b=>{for(let i=0;i<7;i++){const d=addDaysStr(start,i);if(d<=t&&(b.days||[]).includes((dparse(d)||{getDay:()=>-1}).getDay())&&!(visits[lc(b.name)]||new Set()).has(d)&&!(WPS.isHoliday&&WPS.isHoliday(d)))n++}});
     return n||''}
   if(id==='start'){const o=onboard();return o.items.filter(i=>!o.done[i.id]).length||''}
   if(id==='inventory')return rd('inventory',[]).filter(low).length||'';
