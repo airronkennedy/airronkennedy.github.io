@@ -158,7 +158,120 @@ function checklist(){
 }
 /* ---------- row UI ---------- */
 const state={tab:'today',q:{},hide:{},low:{},edit:false};
-const TABS=[['today','Today'],['report','End of shift'],['receiving','Receiving'],['inventory','Inventory'],['orders','Orders'],['equipment','Equipment'],['laundry','Laundry'],['vehicles','Vehicles'],['office','Office'],['fillin','Fill-in'],['hours','Hours'],['start','First week & safety'],['setup','Setup & backup']];
+const TABS=[['today','Today'],['report','End of shift'],['week','This week'],['receiving','Receiving'],['inventory','Inventory'],['orders','Orders'],['equipment','Equipment'],['laundry','Laundry'],['vehicles','Vehicles'],['office','Office'],['fillin','Fill-in'],['hours','Hours'],['start','First week & safety'],['setup','Setup & backup']];
+/* ---------- connected data (shared lists, timesheets, log sheets) ---------- */
+const WPS=window.WPStore||null;
+const LOGSHEET_KEY='airron.workplanet.logsheet.v1',TRACKER_KEY='airron-team-tracker-v1',TRACKER_ARCHIVE='airron-team-tracker-archive-v1';
+const rawj=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?null:v}catch{return null}};
+const lc=v=>String(v||'').trim().toLowerCase();
+/* Custom sections from Manage become their own trackers here. */
+const CUSTOM=(WPS&&WPS.custom?WPS.custom():[]).filter(c=>c&&c.id&&c.name&&Array.isArray(c.fields)&&c.fields.length);
+const FIELD_TYPES={text:'text',number:'number',date:'date',bool:'bool',longtext:'longtext'};
+CUSTOM.forEach(c=>{
+ const key='c_'+c.id;
+ const fs=c.fields.map(f=>T(f.id,f.label||'Field',FIELD_TYPES[f.type]||'text',f.type==='date'?{def:todayStr}:(f.type||'text')==='text'&&/building|site/i.test(f.label||'')?{list:'dl-sites'}:{}));
+ const first=fs.find(f=>f.type==='text')||fs[0],date=fs.find(f=>f.type==='date');
+ DEFS[key]={title:c.name,hint:'Your own section. Change its fields in Manage (⚙ on the Work Planet hub).',fields:fs,
+  title_:r=>(first.type==='date'?fmtLong(r[first.k]):first.type==='bool'?(r[first.k]?'Yes':'No'):r[first.k])||c.name,
+  sub:r=>date&&date!==first?fmtDate(r[date.k]):'',
+  chips:r=>fs.filter(f=>f!==first&&f.type==='bool').map(f=>({t:f.label+(r[f.k]?': yes':': no'),c:r[f.k]?'ok':''})),
+  body:r=>fs.filter(f=>f!==first&&f!==date&&f.type!=='bool').map(f=>r[f.k]!=null&&String(r[f.k]).trim()?f.label+': '+r[f.k]:'').filter(Boolean).join('\n'),
+  sort:r=>date?r[date.k]||'':''};
+ TABS.splice(TABS.length-1,0,[key,c.name]);
+});
+function tsSheets(){ // Team 9 timesheets: filed days plus the working sheet, keyed by YYYY-MM-DD
+ const out={};const arch=rawj(TRACKER_ARCHIVE)||{};
+ Object.keys(arch).forEach(d=>{if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&arch[d]&&typeof arch[d]==='object')out[d]=arch[d]});
+ const w=rawj(TRACKER_KEY);const wd=w&&WPS?WPS.parseDate(w['sheet-date']):null;
+ if(w&&wd)out[wd]=w; // the working sheet is the newest copy of its day
+ return out;
+}
+function teamSheetSets(){ // Team Sheets archives per team
+ const out=[];const ti=rawj('airron.workplanet.teams.v1.index');
+ if(ti&&Array.isArray(ti.teams))ti.teams.forEach(t=>{const a=rawj('airron.workplanet.teams.v1.'+t.id+'.archive');if(a&&typeof a==='object'&&Object.keys(a).length)out.push({name:t.name||'Team',days:a})});
+ return out;
+}
+function sheetSites(sheet){const r=[];if(!sheet)return r;for(let i=0;i<9;i++){const st=String(sheet['site-'+i]||'').trim();if(st)r.push({site:st,in:String(sheet['in-'+i]||'').trim(),out:String(sheet['out-'+i]||'').trim()})}return r}
+function sheetCrew(sheet){const r=[];if(!sheet)return r;for(let i=0;i<12;i++){if(i===9)continue;const n=String(sheet['name-'+i]||'').trim();if(!n)continue;const a=parseTime(sheet['start-'+i]),b=parseTime(sheet['finish-'+i]);r.push({name:n,mins:a&&b?span(a,b,0):null,open:!!a&&!b})}return r}
+function logBuildings(){const ls=rawj(LOGSHEET_KEY);return ls&&Array.isArray(ls.buildings)?ls.buildings:[]}
+function addDaysStr(s,n){const d=dparse(s);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+/* Tracker supply request -> Orders */
+function trackerSupply(){
+ const w=rawj(TRACKER_KEY);if(!w)return null;
+ const site=w['supply-site']==='__other'?String(w['supply-site-other']||'').trim():String(w['supply-site']||'').trim();
+ const items=[];
+ for(let i=0;i<18;i++){
+  const ch=String(w['supply-choice-'+i]||'').trim(),free=String(w['supply-'+i]||'').trim(),q=String(w['supply-qty-'+i]||'').trim();
+  const name=ch==='__other'?free:(ch||free);if(!name)continue;items.push(name+(q?' x'+q:''));
+ }
+ if(!items.length)return null;
+ const date=(WPS&&WPS.parseDate(w['supply-date']))||todayStr();
+ const src='tracker:'+date+':'+lc(site)+':'+items.join('|').toLowerCase();
+ return {site,items,date,src,team:String(w['supply-team']||'').trim()};
+}
+function supplyCard(){
+ const r=trackerSupply();if(!r)return null;
+ const have=rows('orders').some(o=>o.src===r.src);
+ if(have)return null;
+ return h('section',{class:'gp-block gp-connect'},h('h3',{},'Supply request on the Team Task Tracker'),
+  h('p',{class:'gp-meta'},`${r.site||'No site picked'} · ${r.items.length} item${r.items.length===1?'':'s'} · ${fmtDate(r.date)}`),
+  h('p',{class:'gp-body'},r.items.join('\n')),
+  h('div',{class:'gp-bar'},h('button',{type:'button',class:'gp-btn primary',on:{click:()=>{const all=rows('orders');
+   all.push({id:uid(),date:r.date,team:r.team||'Team 9',site:r.site,items:r.items.join('\n'),status:'Requested',signature:false,notes:'From the Team Task Tracker supply request',src:r.src});
+   wr('orders',all);toast('Added to Orders');render()}}},'Add to Orders')));
+}
+function lowCard(){
+ const lows=rows('inventory').filter(low);if(!lows.length)return null;
+ if(rows('orders').some(o=>o.status!=='Delivered'&&String(o.src||'').startsWith('low:')))return null;
+ return h('section',{class:'gp-block gp-connect'},h('h3',{},`${lows.length} item${lows.length===1?' is':'s are'} low`),
+  h('p',{class:'gp-body'},lows.map(r=>`${r.item}: ${r.onHand}${r.unit?' '+r.unit:''} on hand (reorder at ${r.reorderPoint})`).join('\n')),
+  h('div',{class:'gp-bar'},h('button',{type:'button',class:'gp-btn primary',on:{click:()=>{const all=rows('orders');
+   all.push({id:uid(),date:todayStr(),team:'',site:'Stock room / restock',items:lows.map(r=>`${r.item}${r.unit?' ('+r.unit+')':''}: restock, ${r.onHand} on hand, reorder at ${r.reorderPoint}`).join('\n'),status:'Requested',signature:false,notes:'Made from low stock',src:'low:'+todayStr()});
+   wr('orders',all);toast('Supply request added to Orders');render()}}},'Make a supply request')));
+}
+/* This week: visits per building (no nightly expectation) and timesheet hours */
+const wk={off:0};
+function viewWeek(){
+ const start=addDaysStr(weekStart(todayStr()),wk.off*7),end=addDaysStr(start,6);
+ const inWk=d=>d>=start&&d<=end;
+ const out=[h('h2',{},'This week'),
+  h('div',{class:'gp-bar'},[[0,'This week'],[-1,'Last week'],[-2,'2 weeks ago']].map(([o,l])=>h('button',{type:'button',class:'gp-btn'+(wk.off===o?' primary':''),'aria-pressed':String(wk.off===o),on:{click:()=>{wk.off=o;render()}}},l))),
+  h('p',{class:'gp-date'},`${fmtDate(start)} – ${fmtDate(end)}`)];
+ /* visits: Daily Log Sheets entries + timesheet site rows */
+ const visits={};const add=(name,d)=>{const k=lc(name);if(!k)return;(visits[k]=visits[k]||new Set()).add(d)};
+ logBuildings().forEach(b=>(b.entries||[]).forEach(e=>add(b.name,e.date)));
+ const sheets=tsSheets();Object.keys(sheets).forEach(d=>sheetSites(sheets[d]).forEach(x=>add(x.site,d)));
+ teamSheetSets().forEach(t=>Object.keys(t.days).forEach(d=>sheetSites(t.days[d]).forEach(x=>add(x.site,d))));
+ const teams=WPS?WPS.teams():[];
+ const blds=WPS?WPS.buildings():logBuildings().map(b=>({name:b.name,team:''}));
+ const none=[],seen=[];
+ blds.forEach(b=>{const all=[...(visits[lc(b.name)]||[])].sort();const wkDays=all.filter(inWk);const before=all.filter(d=>d<start);
+  const team=(teams.find(t=>t.id===b.team)||{}).name||'';
+  (wkDays.length?seen:none).push({name:b.name,team,days:wkDays,last:before[before.length-1]||''})});
+ none.sort((a,b)=>(a.last||'').localeCompare(b.last||'')||a.name.localeCompare(b.name));
+ const multi=teams.length>1;
+ out.push(h('section',{class:'gp-block'},h('h3',{},`No visit logged (${none.length} of ${blds.length})`),
+  h('p',{class:'gp-meta'},'Schedules vary by contract, so this is a check, not a to-do. From Daily Log Sheets and timesheets.'),
+  none.length?h('ul',{class:'gp-wk'},none.map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,x.last?'last visit '+fmtDate(x.last):'no visits on record'].filter(Boolean).join(' · '))))):h('p',{class:'gp-empty'},'Every building has a visit this week.')));
+ out.push(h('section',{class:'gp-block'},h('h3',{},`Visited (${seen.length})`),
+  seen.length?h('ul',{class:'gp-wk'},seen.sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,x.days.map(d=>fmtDate(d).split(',')[0]).join(', ')].filter(Boolean).join(' · '))))):h('p',{class:'gp-empty'},'No visits logged yet this week.'),
+  h('p',{},h('a',{class:'gp-btn',href:'/ops/logsheet/'},'Open Daily Log Sheets →'))));
+ /* hours from timesheets (crew START / FINISH) */
+ const sets=[{name:'Team 9 · Team Task Tracker',days:sheets},...teamSheetSets()];
+ sets.forEach(set=>{
+  const per={};let open=0,daysWorked=0;
+  Object.keys(set.days).filter(inWk).forEach(d=>{const crew=sheetCrew(set.days[d]);if(crew.length)daysWorked++;crew.forEach(c=>{const k=lc(c.name);const nm=(WPS?WPS.crew().find(m=>lc(m.name)===k):null);per[k]=per[k]||{name:nm?nm.name:c.name,mins:0,days:0,open:0};if(c.mins!=null){per[k].mins+=c.mins;per[k].days++}if(c.open){open++;per[k].open++}})});
+  const list=Object.values(per).sort((a,b)=>b.mins-a.mins);
+  if(!list.length&&set!==sets[0])return;
+  const total=list.reduce((a,b)=>a+b.mins,0);
+  out.push(h('section',{class:'gp-block'},h('h3',{},'Timesheet hours: '+set.name),
+   h('p',{class:'gp-meta'},list.length?`${hrs(total)} total · ${daysWorked} day${daysWorked===1?'':'s'} on the sheet${open?` · ${open} start time${open===1?'':'s'} without a finish`:''}`:'No crew times on timesheets this week.'),
+   list.length?h('ul',{class:'gp-wk'},list.map(x=>h('li',{},h('strong',{},x.name),h('span',{},[x.days?`${hrs(x.mins)||'0 h'} · ${x.days} day${x.days===1?'':'s'}`:'',x.open?'no finish time yet':''].filter(Boolean).join(' · '))))):null));
+ });
+ const mine=rows('hours').filter(r=>inWk(r.date)).reduce((a,r)=>a+(span(r.in,r.out,r.brk)||0),0);
+ out.push(h('p',{class:'gp-meta'},`Your own clocked hours this week (Hours tab): ${hrs(mine)||'0 h'}.`));
+ return out;
+}
 function badge(id){
  try{
   if(id==='today'){const c=checklist();const left=c.items.filter(i=>!c.done[i.id]).length;return left||''}
@@ -186,11 +299,12 @@ function render(){
  const id=state.tab;
  if(id==='today')p.append(...viewToday());
  else if(id==='report')p.append(...viewReport());
+ else if(id==='week')p.append(...viewWeek());
  else if(id==='start')p.append(...viewStart());
  else if(id==='laundry')p.append(h('h2',{},'Laundry'),h('p',{class:'gp-hint'},'Microfiber cloths and mop-heads: counts against par, plus a drop-off / pickup log.'),...viewList('laundryStock'),...viewList('laundryLog'));
  else if(id==='hours')p.append(...viewHours());
  else if(id==='setup')p.append(...viewSetup());
- else p.append(h('h2',{},DEFS[id].title),h('p',{class:'gp-hint'},DEFS[id].hint),...viewList(id));
+ else p.append(h('h2',{},DEFS[id].title),h('p',{class:'gp-hint'},DEFS[id].hint),...[id==='orders'?supplyCard():null,(id==='orders'||id==='inventory')?lowCard():null].filter(Boolean),...viewList(id));
 }
 const listFns={};
 function viewList(id,noBar){
@@ -297,6 +411,7 @@ function viewToday(){
   h('p',{class:'gp-date'},fmtLong(todayStr())),
   h('p',{class:'gp-hint'},'Shift: 12:30 PM – 8:30 PM. This list resets every day. Tap Edit list to change the items.'),
   h('p',{class:'gp-progress'},`${done} of ${total} done`,h('progress',{max:String(total||1),value:String(done),'aria-label':'Checklist progress'}))];
+ const sc=supplyCard(),lc2=lowCard();if(sc)out.push(sc);if(lc2)out.push(lc2);
  const onClock=rows('hours').some(r=>r.in&&!r.out);
  out.push(h('section',{class:'gp-block gp-quickadd','aria-label':'Quick add'},h('h3',{},'Quick add'),
   h('div',{class:'gp-bar'},
@@ -351,6 +466,11 @@ function shiftReport(){
  const done=c.items.filter(i=>c.done[i.id]).length;
  L.push(`Checklist: ${done} of ${c.items.length} done`);
  const sec=(title,lines)=>{if(lines.length){L.push('',title+':');lines.forEach(x=>L.push('- '+x))}};
+ const tsToday=tsSheets()[t];
+ sec('Sites visited (timesheet)',sheetSites(tsToday).map(x=>x.site+(x.in||x.out?`: ${x.in||'?'} – ${x.out||'still there'}`:'')));
+ const crewT=sheetCrew(tsToday);
+ if(crewT.length)L.push('Crew on the timesheet: '+crewT.map(x=>x.name+(x.mins!=null?' ('+hrs(x.mins)+')':'')).join(', '));
+ sec('Daily log sheets logged today',logBuildings().filter(b=>(b.entries||[]).some(e=>e.date===t)).map(b=>{const e=b.entries.find(x=>x.date===t);return b.name+(e.all?': all duties completed':'')+(e.initials?' ('+e.initials+')':'')}));
  sec('Deliveries received',today('receiving').map(r=>{const e=num(r.expected),g=num(r.received);const bits=[(r.vendor||'Delivery')+(r.ref?' #'+r.ref:'')];
   if(e!=null||g!=null)bits.push(`expected ${e??'?'}, received ${g??'?'}`+(e!=null&&g!=null&&g<e?` (SHORT ${e-g})`:e!=null&&g!=null&&g>e?` (OVER ${g-e})`:''));
   if((r.notes||'').trim())bits.push(r.notes.trim());const issue=(e!=null&&g!=null&&g!==e)||(r.notes||'').trim();
@@ -435,11 +555,11 @@ function viewStart(){
 function renderBackupNag(){
  const el=document.getElementById('gp-backup');if(!el)return;
  const has=['receiving','inventory','orders','equipment','vehicles','office','fillin','hours','laundryLog'].some(k=>(rd(k,null)||[]).length);
- const last=rd('lastBackup','');const days=last?(Date.now()-Date.parse(last))/864e5:Infinity;
+ const full=(()=>{try{return localStorage.getItem('airron.workplanet.lastFullBackup')||''}catch{return ''}})();const own=rd('lastBackup','');const last=[own,full].filter(Boolean).sort().pop()||'';const days=last?(Date.now()-Date.parse(last))/864e5:Infinity;
  if(!has||days<7){el.hidden=true;el.replaceChildren();return}
  el.hidden=false;
  el.replaceChildren(h('span',{},(last?`Last backup was ${Math.floor(days)} days ago.`:'You have not backed up yet.')+' Your entries live only in this browser, so clearing it or losing the phone erases them. '),
-  h('button',{type:'button',class:'gp-btn primary',on:{click:exportAll}},'Back up now'));
+  h('a',{class:'gp-btn primary',href:'/ops/manage/#backup'},'Back up everything'));
 }
 /* ---------- CSV ---------- */
 function csvCell(v){let s=v==null?'':String(v);if(/^[=+@]/.test(s)||(/^-/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s)))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
@@ -460,7 +580,7 @@ function download(name,text,type){
  const a=h('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 /* ---------- Setup & backup ---------- */
-const DATA_KEYS=['checklist','receiving','inventory','orders','equipment','laundryStock','laundryLog','vehicles','office','fillin','hours','lists','onboard','contact'];
+const DATA_KEYS=['checklist','receiving','inventory','orders','equipment','laundryStock','laundryLog','vehicles','office','fillin','hours','lists','onboard','contact',...CUSTOM.map(c=>'c_'+c.id)];
 function viewSetup(){
  const L=lists();
  const out=[h('h2',{},'Setup & backup'),
@@ -477,9 +597,11 @@ function viewSetup(){
   h('p',{class:'gp-meta'},ti?`${ti.teams.length} team${ti.teams.length===1?'':'s'} set up. Sites from your teams also appear in the site suggestions here.`:'No teams set up yet.'),
   h('p',{},h('a',{class:'gp-btn',href:'/ops/teams/'},'Open Team sheets (timesheet & supply request) →'))));
  out.push(h('section',{class:'gp-block'},h('h3',{},'Backup'),
-  h('p',{class:'gp-meta'},'The JSON backup holds all of these trackers on this device. Import replaces what is here.'),
+  h('p',{class:'gp-meta'},'Easiest: one file for every Work Planet tool (timesheets, log sheets, Team Sheets, this assistant and your lists).'),
+  h('p',{},h('a',{class:'gp-btn primary',href:'/ops/manage/#backup'},'Back up everything (all tools) →')),
+  h('p',{class:'gp-meta'},'Or just these trackers. Import replaces what is here.'),
   h('div',{class:'gp-bar'},
-   h('button',{type:'button',class:'gp-btn primary',on:{click:exportAll}},'Export full backup (JSON)'),
+   h('button',{type:'button',class:'gp-btn',on:{click:exportAll}},'Export these trackers (JSON)'),
    h('label',{class:'gp-btn gp-file'},'Import backup…',h('input',{type:'file',accept:'application/json,.json','aria-label':'Import backup file',on:{change:importAll}})),
    h('button',{type:'button',class:'gp-btn danger',on:{click:()=>{if(confirm('Erase ALL tracker data on this device? Export a backup first.')&&confirm('Really erase everything?')){DATA_KEYS.forEach(k=>{try{localStorage.removeItem(NS+k)}catch{}});toast('Erased');render()}}}},'Erase all data'))));
  return out;
