@@ -1,4 +1,4 @@
-/* Ops Trackers: barebones, browser-only trackers for the Operations Assistant role.
+/* Management Assistant: barebones, browser-only trackers for the management assistant role.
    Data lives in localStorage (namespaced "airron.workplanet.garten.v1."). Nothing is uploaded. */
 (() => {
 'use strict';

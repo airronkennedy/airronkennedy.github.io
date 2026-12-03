@@ -1,4 +1,4 @@
-/* Ops Trackers: mobile-first, white + Garten green #007440. Prefixed .gp- to avoid clashing with work.css. */
+/* Management Assistant: mobile-first, white + Garten green #007440. Prefixed .gp- to avoid clashing with work.css. */
 body[data-workplanet]:not(.unlocked) .gp{visibility:hidden}
 .gp-top .lede{max-width:640px}
 .gp-privacy{max-width:640px;margin-top:10px}

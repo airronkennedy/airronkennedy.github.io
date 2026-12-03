@@ -1,0 +1,40 @@
+/* Work Planet hub: status panel + product-style tool listings (same pattern as Games Planet, in white and Garten green). */
+body[data-workplanet] .wph{max-width:920px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 48px;width:100%}
+.wph-status{border:1px solid var(--wp-green-line);border-top:6px solid var(--wp-green);border-radius:16px;background:#fff;padding:22px clamp(16px,3vw,26px) 18px;box-shadow:0 6px 24px rgba(0,116,64,.08)}
+.wph-status-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.wph-kicker{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--wp-green)}
+.wph-date{font-size:13px;color:var(--wp-muted)}
+body[data-workplanet] h2.wph-now{margin:10px 0 4px;font-size:clamp(28px,6vw,46px);line-height:1.15;font-weight:650;color:var(--wp-green);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.wph-now .is-empty{font-size:clamp(20px,4vw,28px);color:var(--wp-muted);font-weight:500}
+.wph-chip{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--wp-green-soft);color:var(--wp-green-deep);border:1px solid var(--wp-green-line)}
+.wph-chip.is-live{background:var(--wp-green);color:#fff;border-color:var(--wp-green)}
+.wph-sub{font-size:14px;color:var(--wp-muted);margin:0 0 16px}
+.wph-stats{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 6px}
+.wph-stat{display:flex;flex-direction:column;gap:2px;height:100%;padding:12px 12px 11px;border:1px solid var(--wp-green-line);border-radius:12px;background:var(--wp-green-soft);text-decoration:none;color:inherit;min-width:0}
+a.wph-stat:hover{border-color:var(--wp-green)}
+.wph-stat-v{font-size:26px;font-weight:700;color:var(--wp-green);line-height:1.1}
+.wph-stat-l{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#0a2e1c}
+.wph-stat-n{font-size:12px;line-height:1.35;color:var(--wp-muted)}
+.wph-status .actions{margin-top:16px}
+.wph-status .fine{font-size:12px;margin-top:12px;color:var(--wp-muted)}
+body[data-workplanet] h2.wph-section{margin:34px 0 14px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--wp-green)}
+.wph-card{display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--wp-green-line);border-radius:16px;margin-bottom:22px;box-shadow:0 6px 24px rgba(0,116,64,.08);transition:border-color .3s,box-shadow .3s}
+.wph-card:hover{border-color:var(--wp-green);box-shadow:0 10px 32px rgba(0,116,64,.16)}
+.wph-art{display:block;background:var(--wp-green)}
+.wph-art svg{display:block;width:100%;height:auto;aspect-ratio:640/300}
+.wph-txt{padding:20px 22px 24px;display:flex;flex-direction:column}
+.wph-meta{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;color:var(--wp-green)}
+body[data-workplanet] .wph-txt h3{font-size:clamp(22px,2.4vw,28px);margin:4px 0 10px;font-weight:650;color:#0a2e1c}
+.wph-txt p{font-size:15px;line-height:1.65}
+.wph-bullets{margin:14px 0 0;padding:0;list-style:none}
+.wph-bullets li{position:relative;padding-left:22px;margin:6px 0;font-size:14px;line-height:1.5;color:var(--wp-ink)}
+.wph-bullets li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:10px;border-radius:50%;background:var(--wp-green)}
+.wph-txt .actions{margin-top:auto;padding-top:20px}
+.wph-card .button,.wph-status .button{min-height:44px;padding:12px 22px;font-size:14px;letter-spacing:.04em;font-weight:600;display:inline-flex;align-items:center}
+@media (max-width:700px){.wph-stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){
+ .wph-txt{padding:16px 16px 18px}
+ .wph-card .button,.wph-status .button{width:100%;justify-content:center;text-align:center}
+ .wph-stat-v{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){.wph-card{transition:none}}
