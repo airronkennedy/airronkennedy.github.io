@@ -188,7 +188,7 @@ function addS(item,unit,cat,opts){
 }
 
 /* ---------- backup (raw copy of every airron* key) ---------- */
-function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP&&k!==REACTIVE_BACKUP&&k!==SUPPLIES_BACKUP&&k!==SITES_BACKUP)out.push(k)}}catch{}return out.sort()}
+function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP&&k!==REACTIVE_BACKUP&&k!==SUPPLIES_BACKUP&&k!==SITES_BACKUP&&!/^airron\.workplanet\.backup\.prerestore(\.prev)?\.v1$/.test(k))out.push(k)}}catch{}return out.sort()}
 function snapshotAll(){const data={};allKeys().forEach(k=>{const v=raw(k);if(v!=null)data[k]=v});return data}
 function safetyBackup(){
  if(raw(BACKUP_KEY))return true;
@@ -583,18 +583,73 @@ function unlogVisit(siteName,ymd){
 }
 
 /* ---------- whole-Work-Planet backup / restore ---------- */
+const PRE_KEY='airron.workplanet.backup.prerestore.v1',PRE_PREV='airron.workplanet.backup.prerestore.prev.v1';
+const BK_SITES=['salem','eugene'];
+const RAWAPI=()=>(window.WPSite&&window.WPSite.raw)||null;
+/* A backup holds BOTH sites (Salem and Eugene) plus the tracker keys, whichever site is open when it is taken. */
 function backupAll(){
- return {app:'Work Planet',kind:'full-backup',v:1,at:new Date().toISOString(),data:snapshotAll()};
+ const R=RAWAPI();
+ if(!R)return {app:'Work Planet',kind:'full-backup',v:1,at:new Date().toISOString(),data:snapshotAll()};
+ const s=R.snapshot();
+ return {app:'Work Planet',kind:'full-backup',v:2,at:new Date().toISOString(),sites:{salem:s.salem,eugene:s.eugene},extra:s.extra};
 }
-function restoreAll(obj){
- if(!obj||typeof obj!=='object'||!obj.data||typeof obj.data!=='object')throw new Error('That file is not a Work Planet backup.');
- const keys=Object.keys(obj.data).filter(k=>/^airron/.test(k)&&k!==BACKUP_KEY&&typeof obj.data[k]==='string');
- if(!keys.length)throw new Error('That backup is empty.');
- wj('airron.workplanet.backup.prerestore.v1',{at:new Date().toISOString(),data:snapshotAll()});
- keys.forEach(k=>{try{localStorage.setItem(k,obj.data[k])}catch{}});
+/* Turn any backup file into {salem:{},eugene:{},extra:{},legacy}. A v1 file has no site tag, so it goes into the site that is open. */
+function backupParts(obj){
+ const R=RAWAPI();
+ const okKey=k=>/^airron/.test(k)&&!(R?R.skip(k):false)&&k!==BACKUP_KEY;
+ const clean=m=>{const o={};if(m&&typeof m==='object')Object.keys(m).forEach(k=>{if(okKey(k)&&typeof m[k]==='string')o[k]=m[k]});return o};
+ if(!obj||typeof obj!=='object')throw new Error('That file is not a Work Planet backup.');
+ if(obj.sites&&typeof obj.sites==='object'){
+  const extra={};if(obj.extra&&typeof obj.extra==='object')((R&&R.extraKeys)||[]).forEach(k=>{if(typeof obj.extra[k]==='string')extra[k]=obj.extra[k]});
+  return {salem:clean(obj.sites.salem),eugene:clean(obj.sites.eugene),extra,legacy:false};
+ }
+ if(obj.data&&typeof obj.data==='object'){
+  const out={salem:{},eugene:{},extra:{},legacy:true};out[SITE.id==='eugene'?'eugene':'salem']=clean(obj.data);return out;
+ }
+ throw new Error('That file is not a Work Planet backup.');
+}
+function localGet(site,k){const R=RAWAPI();if(R)return R.get(site,k);return site==='salem'||site===SITE.id?raw(k):null}
+/* What restoring would do: per site, keys that are new here, identical, or different. Writes nothing. */
+function planRestore(obj){
+ const parts=backupParts(obj);
+ const plan={legacy:parts.legacy,sites:{},add:0,same:0,diff:0,total:0};
+ ['salem','eugene','extra'].forEach(site=>{
+  const r={add:[],same:[],diff:[]};
+  Object.keys(parts[site]).forEach(k=>{
+   const v=parts[site][k],cur=localGet(site,k);
+   (cur==null?r.add:cur===v?r.same:r.diff).push(k);
+  });
+  plan.sites[site]=r;plan.add+=r.add.length;plan.same+=r.same.length;plan.diff+=r.diff.length;
+ });
+ plan.total=plan.add+plan.same+plan.diff;plan.parts=parts;
+ return plan;
+}
+/* Additive by default: keys that are new are added, keys that already exist are kept as they are here.
+   Only with {replace:true} are differing keys swapped for the backup's version. A full copy of what is here
+   is saved first; if that copy cannot be saved, nothing is touched. */
+function restoreAll(obj,opts){
+ const R=RAWAPI(),replace=!!(opts&&opts.replace);
+ const plan=planRestore(obj);
+ if(!plan.total)throw new Error('That backup is empty.');
+ if(!R&&(plan.sites.eugene.add.length+plan.sites.eugene.diff.length)&&SITE.id!=='eugene')throw new Error('This page cannot restore Eugene.');
+ const snap=backupAll();
+ const had=raw(PRE_KEY);
+ if(had!=null){try{localStorage.setItem(PRE_PREV,had)}catch{}}
+ if(!wj(PRE_KEY,snap)){
+  try{localStorage.removeItem(PRE_PREV)}catch{}
+  if(!wj(PRE_KEY,snap)){if(had!=null)try{localStorage.setItem(PRE_KEY,had)}catch{}throw new Error('There is not enough room on this phone to save a safety copy first, so nothing was changed. Back up and clear some space.')}
+ }
+ let added=0,replaced=0,kept=0,failed=0;
+ ['salem','eugene','extra'].forEach(site=>{
+  const r=plan.sites[site],vals=plan.parts[site];
+  const put=(k,v)=>R?R.set(site,k,v):(()=>{try{localStorage.setItem(k,v);return true}catch{return false}})();
+  r.add.forEach(k=>{put(k,vals[k])?added++:failed++});
+  r.diff.forEach(k=>{if(replace){put(k,vals[k])?replaced++:failed++}else kept++});
+ });
  ready=false;M=null;
- return keys.length;
+ return {added,replaced,kept,failed,same:plan.same};
 }
+function preRestoreFile(){const b=rj(PRE_KEY);return b&&(b.sites||b.data)?b:null}
 
 function firstVisitDate(name){
  const ls=rj(LOGSHEET_KEY);if(!ls||!Array.isArray(ls.buildings))return '';
@@ -761,7 +816,7 @@ const API={
  isHoliday,holidayName,isVisit,scheduledWalk,hourPT,isEvening,onChange,noteChange,buildingAdded,
  logPacketStart(name){init();const b=findBy(M.buildings,name);return buildingAdded(b)||''},
  logPacketDates(name,today){return packetDatesFor(name,today)},
- logVisit,hasVisit,unlogVisit,backupAll,restoreAll,
+ logVisit,hasVisit,unlogVisit,backupAll,restoreAll,planRestore,preRestoreFile,
  /* Supplies: raw copy of every key, taken once before the supplies data is first created */
  supplyBackup(){if(raw(SUPPLIES_BACKUP))return true;return wj(SUPPLIES_BACKUP,{at:new Date().toISOString(),note:'Raw copy of every Work Planet key, taken before the Supplies tool was first used.',data:snapshotAll()})},
  hasSafetyBackup(){return !!raw(BACKUP_KEY)},
