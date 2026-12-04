@@ -43,3 +43,8 @@ details.t9v-b summary{cursor:pointer;font-weight:700;min-height:32px;display:fle
 .t9v-link{display:block;margin:6px auto 18px;background:none;border:0;color:#007440;font:inherit;font-weight:600;text-decoration:underline;min-height:44px;cursor:pointer}
 .t9v-foot{max-width:640px;margin:0 auto;padding:6px 18px calc(env(safe-area-inset-bottom,0px) + 22px);color:#4a4a4a;font-size:.78rem;border-top:1px solid #e3efe8}
 .t9v [hidden]{display:none !important}
+
+.t9v-tabs{display:flex;gap:8px;margin:0 0 14px;position:sticky;top:0;z-index:2;background:#fff;padding:6px 0}
+.t9v-tabs button{flex:1;min-height:46px;border:1px solid #007440;border-radius:10px;background:#fff;color:#007440;font:inherit;font-weight:700;cursor:pointer}
+.t9v-tabs button[aria-selected="true"]{background:#007440;color:#fff}
+.t9v-sup{border-top:1px solid #e3efe8;padding-top:6px;margin-top:6px}

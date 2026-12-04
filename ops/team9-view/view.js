@@ -25,11 +25,53 @@ function show(loggedIn){$('login').hidden=loggedIn;$('app').hidden=!loggedIn}
 function lockOut(msg){
  pw='';try{sessionStorage.removeItem(PW_KEY)}catch{}
  clearInterval(timer);timer=null;lastGood=null;
- $('content').replaceChildren();$('updated').textContent='';$('note').hidden=true;
+ $('content').replaceChildren();$('sheets').replaceChildren();$('updated').textContent='';$('note').hidden=true;
  show(false);$('login-err').textContent=msg||'';$('pw').value='';
 }
 function card(title,cls){const c=el('section','t9v-card'+(cls?' '+cls:''));if(title)c.append(el('h2','',title));return c}
 
+function timesheetBlock(hc,list,total,emptyText){
+ if(list&&list.length){
+  list.forEach(t=>{
+   hc.append(el('h3','',shortDate(t.date)));
+   if(t.sites&&t.sites.length){
+    const tb=el('table','t9v-table');
+    const hr=el('tr');['Site','In','Out'].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
+    t.sites.forEach(s=>{const r=el('tr');r.append(el('td','',s.site),el('td','',s.in),el('td','',s.out));tb.append(r)});
+    hc.append(tb);
+   }
+   if(t.crew&&t.crew.length){
+    const tb=el('table','t9v-table');
+    const hr=el('tr');[['Crew',''],['Start',''],['Finish',''],['Hours','n']].forEach(([x,c])=>hr.append(el('th',c,x)));tb.append(hr);
+    t.crew.forEach(c=>{const r=el('tr');r.append(el('td','',c.name),el('td','',c.start),el('td','',c.finish),el('td','n',fmtH(c.hours)));tb.append(r)});
+    hc.append(tb);
+    hc.append(el('p','t9v-muted','Crew total: '+fmtH(t.totalCrewHours)));
+   }
+  });
+  hc.append(el('p','t9v-total','Total crew hours shown: '+fmtH(total)));
+ }else hc.append(el('p','t9v-muted',emptyText||'No timesheets yet.'));
+}
+function supplyBlock(su,sp){
+ su.append(el('p','t9v-muted',[sp.sheet?'Sheet '+sp.sheet:'',sp.site?'Site: '+sp.site:'',sp.date?'Date: '+sp.date:''].filter(Boolean).join(' · ')));
+ const ul=el('ul','t9v-list');sp.items.forEach(i=>{const li=el('li');li.append(el('span','',i.item),el('span','t9v-name',i.qty?'× '+i.qty:''));ul.append(li)});su.append(ul);
+}
+function renderSheets(snap){
+ const out=[];
+ const list=snap.teamSheets||[];
+ if(!list.length){const c=card('Team Sheets');c.append(el('p','t9v-muted','No Team Sheets shared yet.'));return [c]}
+ list.forEach(t=>{
+  const c=card('Team Sheets · '+t.name+(t.label&&t.label!==t.name?' ('+t.label+')':''));
+  if(t.sites&&t.sites.length){c.append(el('h3','','Sites'));c.append(el('p','t9v-muted',t.sites.join(' · ')))}
+  if(t.members&&t.members.length){c.append(el('h3','','Crew'));c.append(el('p','t9v-muted',t.members.join(' · ')))}
+  c.append(el('h3','','Timesheet hours · last 7 days'));
+  timesheetBlock(c,t.timesheets,t.weekTotal,'No timesheets yet.');
+  c.append(el('h3','','Supply sheets'));
+  if(t.supplySheets&&t.supplySheets.length)t.supplySheets.forEach(sp=>{const b=el('div','t9v-sup');supplyBlock(b,sp);c.append(b)});
+  else c.append(el('p','t9v-muted','No open supply sheets.'));
+  out.push(c);
+ });
+ return out;
+}
 function render(snap,updatedAt){
  const out=[];
  /* status */
@@ -78,38 +120,19 @@ function render(snap,updatedAt){
  out.push(vc);
  /* hours */
  const hc=card('Timesheet hours · last 7 days');
- if(snap.timesheets&&snap.timesheets.length){
-  snap.timesheets.forEach(t=>{
-   hc.append(el('h3','',shortDate(t.date)));
-   if(t.sites&&t.sites.length){
-    const tb=el('table','t9v-table');
-    const hr=el('tr');['Site','In','Out'].forEach(x=>hr.append(el('th','',x)));tb.append(hr);
-    t.sites.forEach(s=>{const r=el('tr');r.append(el('td','',s.site),el('td','',s.in),el('td','',s.out));tb.append(r)});
-    hc.append(tb);
-   }
-   if(t.crew&&t.crew.length){
-    const tb=el('table','t9v-table');
-    const hr=el('tr');[['Crew',''],['Start',''],['Finish',''],['Hours','n']].forEach(([x,c])=>hr.append(el('th',c,x)));tb.append(hr);
-    t.crew.forEach(c=>{const r=el('tr');r.append(el('td','',c.name),el('td','',c.start),el('td','',c.finish),el('td','n',fmtH(c.hours)));tb.append(r)});
-    hc.append(tb);
-    hc.append(el('p','t9v-muted','Crew total: '+fmtH(t.totalCrewHours)));
-   }
-  });
-  hc.append(el('p','t9v-total','Total crew hours shown: '+fmtH(snap.weekTotal)));
- }else hc.append(el('p','t9v-muted','No timesheets yet.'));
+ timesheetBlock(hc,snap.timesheets,snap.weekTotal,'No timesheets yet.');
  out.push(hc);
  /* supply */
  const su=card('Supply request');
- if(snap.supply&&snap.supply.items&&snap.supply.items.length){
-  su.append(el('p','t9v-muted',[snap.supply.site?'Site: '+snap.supply.site:'',snap.supply.date?'Date: '+snap.supply.date:''].filter(Boolean).join(' · ')));
-  const ul=el('ul','t9v-list');snap.supply.items.forEach(i=>{const li=el('li');li.append(el('span','',i.item),el('span','t9v-name',i.qty?'× '+i.qty:''));ul.append(li)});su.append(ul);
- }else su.append(el('p','t9v-muted','No open supply request.'));
+ if(snap.supply&&snap.supply.items&&snap.supply.items.length)supplyBlock(su,snap.supply);
+ else su.append(el('p','t9v-muted','No open supply request.'));
  out.push(su);
  /* buildings */
  const bc=card('Team 9 buildings'+(snap.buildings?' · '+snap.buildings.length:''));
  const ul=el('ul','t9v-list');(snap.buildings||[]).forEach(b=>{const li=el('li');li.append(el('span','t9v-name',b.name),el('span','t9v-muted',(b.days||[]).join(' ')||'—'));ul.append(li)});
  bc.append(ul);out.push(bc);
  $('content').replaceChildren(...out);
+ $('sheets').replaceChildren(...renderSheets(snap));
 }
 
 async function refresh(){
@@ -124,7 +147,7 @@ async function refresh(){
   if(!r.body.snapshot){
    lastGood=null;
    const c=card('Nothing shared right now');c.append(el('p','t9v-muted','Sharing is off or nothing has been published yet. This page will fill in when it is.'));
-   $('content').replaceChildren(c);$('updated').textContent='Last updated: not yet';$('note').hidden=true;return;
+   $('content').replaceChildren(c);$('sheets').replaceChildren();$('updated').textContent='Last updated: not yet';$('note').hidden=true;return;
   }
   lastGood=r.body;
   render(r.body.snapshot,r.body.updatedAt);
@@ -151,6 +174,16 @@ $('login').addEventListener('submit',async e=>{
   else $('login-err').textContent=r.status===401?'That password was not accepted.':'Can’t check right now. Try again.';
  }catch{$('login-err').textContent='No connection. Try again.'}
 });
+function pick(which){
+ const t=which==='sheets';
+ $('content').hidden=t;$('sheets').hidden=!t;
+ $('tab-team').setAttribute('aria-selected',String(!t));$('tab-sheets').setAttribute('aria-selected',String(t));
+ try{sessionStorage.setItem('t9v-tab',which)}catch{}
+ window.scrollTo(0,0);
+}
+$('tab-team').addEventListener('click',()=>pick('team'));
+$('tab-sheets').addEventListener('click',()=>pick('sheets'));
+try{if(sessionStorage.getItem('t9v-tab')==='sheets')pick('sheets')}catch{}
 $('lock').addEventListener('click',()=>lockOut(''));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pw)refresh()});
 if(pw)begin();else show(false);

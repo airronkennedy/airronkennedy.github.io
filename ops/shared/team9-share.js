@@ -1,10 +1,11 @@
 /* Work Planet: "Share with boss".
-   Builds a read-only, Team 9-only snapshot from the data on this device and uploads it so a boss
+   Builds a read-only snapshot (Team 9 tracker data plus Team Sheets) from the data on this device and uploads it so a boss
    can open /ops/team9-view/ on their own phone behind the tracker password.
    - Publishing only READS local data. It never writes, changes or deletes anything in your Work Planet keys.
    - Included: today's route and status, the weekly schedule, Team 9 buildings, recent Daily Log Sheet visits
      and remarks, timesheet hours (last 7 days), the current supply request.
-   - Never included: other teams, timesheet notes, signatures, the Management Assistant, backups, your initials list.
+   - Team Sheets (every team's sites, crew, last 7 filed days, supply sheets) have their own section.
+   - Never included: timesheet notes, signatures, the Management Assistant, backups, your initials list.
    - The only thing saved on this device is the share setting (key wp.share.team9.v1: on/off, the tracker
      password you typed, last publish time). It is not an "airron*" key, so it is not part of backups. */
 (() => {
@@ -49,8 +50,8 @@ function team9Buildings(){
 }
 function sheetYmd(sheet){const st=S();return sheet&&st&&st.parseDate?st.parseDate(sheet['sheet-date']||''):null}
 function sheetIsTeam9(sheet){const t=trim(sheet&&sheet.team);return !t||/\b9\b/.test(t)}
-function timesheetOf(ymd,sheet){
- if(!sheet||!sheetIsTeam9(sheet))return null;
+function timesheetOf(ymd,sheet,anyTeam){
+ if(!sheet||(!anyTeam&&!sheetIsTeam9(sheet)))return null;
  const sites=[],crew=[];
  for(let i=0;i<9;i++){const s=trim(sheet['site-'+i]);if(s)sites.push({site:s,in:trim(sheet['in-'+i]),out:trim(sheet['out-'+i]),hours:hours(sheet['in-'+i],sheet['out-'+i])})}
  for(let i=0;i<12;i++){const n=trim(sheet['name-'+i]);if(!n)continue;
@@ -60,8 +61,8 @@ function timesheetOf(ymd,sheet){
  const total=Math.round(crew.reduce((a,c)=>a+(c.hours||0),0)*100)/100;
  return {date:ymd,sites,crew,totalCrewHours:total,filledBy:trim(sheet['filled-by'])};
 }
-function supplyOf(sheet){
- if(!sheet||trim(sheet['supply-team'])&&!/\b9\b/.test(trim(sheet['supply-team'])))return null;
+function supplyOf(sheet,anyTeam){
+ if(!sheet||(!anyTeam&&trim(sheet['supply-team'])&&!/\b9\b/.test(trim(sheet['supply-team']))))return null;
  const items=[];
  for(let i=0;i<18;i++){
   let choice=trim(sheet['supply-choice-'+i]),free=trim(sheet['supply-'+i]);
@@ -71,6 +72,25 @@ function supplyOf(sheet){
  if(!items.length)return null;
  let site=trim(sheet['supply-site']);if(site==='__other')site=trim(sheet['supply-site-other']);
  return {site,date:trim(sheet['supply-date']),team:trim(sheet['supply-team']),items};
+}
+/* Team Sheets (/ops/teams/): every team's sites, members, last 7 filed days and its four supply sheets. Notes and signatures are left out. */
+function teamSheets(today){
+ const NS='airron.workplanet.teams.v1.',cfg=rj(NS+'index');
+ if(!cfg||!Array.isArray(cfg.teams))return [];
+ const out=cfg.teams.map(t=>{
+  const working=rj(NS+t.id+'.sheet'),archive=rj(NS+t.id+'.archive')||{},slots=rj(NS+t.id+'.slots');
+  const days={};
+  Object.keys(archive).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).forEach(k=>{const x=timesheetOf(k,archive[k],true);if(x)days[k]=x});
+  const wy=sheetYmd(working);if(wy){const x=timesheetOf(wy,working,true);if(x)days[wy]=x}
+  const timesheets=Object.keys(days).filter(k=>k<=today).sort().reverse().slice(0,MAX_DAYS).map(k=>days[k]);
+  const supplySheets=[];
+  ((slots&&Array.isArray(slots.slots))?slots.slots:[]).slice(0,4).forEach((d,i)=>{const x=supplyOf(d,true);if(x){x.sheet=i+1;supplySheets.push(x)}});
+  if(!supplySheets.length){const x=supplyOf(working,true);if(x){x.sheet=1;supplySheets.push(x)}}
+  return {name:trim(t.name)||'Team',label:trim(t.label),sites:(t.sites||[]).map(x=>trim(x&&x.name)).filter(Boolean),members:(t.members||[]).map(m=>trim(typeof m==='string'?m:(m&&m.name))).filter(Boolean),
+   timesheets,weekTotal:Math.round(timesheets.reduce((a,x)=>a+x.totalCrewHours,0)*100)/100,supplySheets};
+ });
+ out.sort((a,b)=>(/\b9\b/.test(b.name+' '+b.label)?1:0)-(/\b9\b/.test(a.name+' '+a.label)?1:0));
+ return out;
 }
 function build(){
  const st=S();if(!st)return null;
@@ -107,7 +127,7 @@ function build(){
  const weekTotal=Math.round(timesheets.reduce((a,t)=>a+t.totalCrewHours,0)*100)/100;
  return {v:1,team:tname,date:today,dateLabel:longDate(today),holiday,status,route,tomorrow,schedule,
   buildings:blds.map(b=>({name:b.name,days:(b.days||[]).slice().sort().map(d=>DAYS[d].slice(0,3))})),
-  visits,timesheets,weekTotal,supply:supplyOf(working)};
+  visits,timesheets,weekTotal,supply:supplyOf(working),teamSheets:teamSheets(today)};
 }
 function hashOf(o){const s=JSON.stringify(o);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)+':'+s.length}
 
@@ -182,7 +202,7 @@ function mountUi(){
  const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  const ptTime=iso=>{try{return new Date(iso).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true})+' PT'}catch{return ''}};
  const h=el('h2','wph-section','Share with boss');h.id='share-h';
- const lead=el('p','wph-share-lead','Your boss gets a read-only copy of Team 9 on their own phone: today’s route, the schedule, buildings, recent visits, timesheet hours and supply requests. Other teams and your notes are never included. Nothing can be edited from their phone.');
+ const lead=el('p','wph-share-lead','Your boss gets a read-only copy on their own phone: Team 9’s route, schedule, buildings, recent visits, timesheet hours and supply requests, plus your Team Sheets. Your notes and signatures are never included. Nothing can be edited from their phone.');
  const row=el('div','wph-share-row');
  const label=el('label','wph-switch');const cb=document.createElement('input');cb.type='checkbox';cb.id='share-toggle';cb.setAttribute('role','switch');
  const lt=el('span','','Share Team 9 with boss');label.append(cb,lt);
