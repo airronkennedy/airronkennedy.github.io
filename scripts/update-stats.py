@@ -54,7 +54,7 @@ PLANET_ORDER = [
     "Airron's Quest",
     "Commander Wall",
     "Work Planet",
-    "Team Task Tracker",
+    "Timesheet/Supply Sheet",
     "Weston's Planet",
     "Christmas Planet",
     "Riftstrike",
@@ -283,7 +283,7 @@ def planet_for(path: str) -> str | None:
     if p == "/ops" or p.startswith("/ops/"):
         return "Work Planet"
     if p == "/tracker" or p.startswith("/tracker/"):
-        return "Team Task Tracker"
+        return "Timesheet/Supply Sheet"
     if p == "/weston" or p.startswith("/weston/"):
         return "Weston's Planet"
     if p == "/christmas" or p.startswith("/christmas/"):
