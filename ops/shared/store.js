@@ -26,6 +26,7 @@ const LOG_SEED_THROUGH='2026-12-03';
 const LOG_SEED_BACKUP='airron.workplanet.backup.prelogseed.v1';
 const REACTIVE_SEED='reactive-v1';
 const REACTIVE_BACKUP='airron.workplanet.backup.prereactive.v1';
+const SUPPLIES_BACKUP='airron.workplanet.backup.presupplies.v1';
 const CHANGE_EVT='workplanet-change';
 /* Page-1 start dates from the Dec 3, 2026 printed Team 9 log sheets (10 scheduled days before that Thursday). */
 const LOG_SEED_STARTS={BLM:'2026-11-19',GDB:'2026-11-19',DHSA:'2026-10-29',MPFSY:'2026-09-24',OLCC:'2026-09-24'};
@@ -80,7 +81,7 @@ const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2
 const clone=o=>JSON.parse(JSON.stringify(o));
 function raw(k){try{return localStorage.getItem(k)}catch{return null}}
 function rj(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?null:v}catch{return null}}
-const SKIP_NOTIFY={};[BACKUP_KEY,LOG_SEED_BACKUP,REACTIVE_BACKUP,'airron.workplanet.backup.prerestore.v1'].forEach(k=>SKIP_NOTIFY[k]=1);
+const SKIP_NOTIFY={};[BACKUP_KEY,LOG_SEED_BACKUP,REACTIVE_BACKUP,SUPPLIES_BACKUP,'airron.workplanet.backup.prerestore.v1'].forEach(k=>SKIP_NOTIFY[k]=1);
 const changeListeners=[];
 let notifyDepth=0,notifyPending=false;
 function notify(detail){
@@ -179,7 +180,7 @@ function addS(item,unit,cat,opts){
 }
 
 /* ---------- backup (raw copy of every airron* key) ---------- */
-function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP&&k!==REACTIVE_BACKUP)out.push(k)}}catch{}return out.sort()}
+function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP&&k!==REACTIVE_BACKUP&&k!==SUPPLIES_BACKUP)out.push(k)}}catch{}return out.sort()}
 function snapshotAll(){const data={};allKeys().forEach(k=>{const v=raw(k);if(v!=null)data[k]=v});return data}
 function safetyBackup(){
  if(raw(BACKUP_KEY))return true;
@@ -697,6 +698,8 @@ const API={
  logPacketStart(name){init();const b=findBy(M.buildings,name);return buildingAdded(b)||''},
  logPacketDates(name,today){return packetDatesFor(name,today)},
  logVisit,hasVisit,unlogVisit,backupAll,restoreAll,
+ /* Supplies: raw copy of every key, taken once before the supplies data is first created */
+ supplyBackup(){if(raw(SUPPLIES_BACKUP))return true;return wj(SUPPLIES_BACKUP,{at:new Date().toISOString(),note:'Raw copy of every Work Planet key, taken before the Supplies tool was first used.',data:snapshotAll()})},
  hasSafetyBackup(){return !!raw(BACKUP_KEY)},
  safetyBackupFile(){const b=rj(BACKUP_KEY);return b?{app:'Work Planet',kind:'full-backup',v:1,at:b.at,data:b.data}:null}
 };

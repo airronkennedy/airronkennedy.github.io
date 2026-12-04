@@ -89,3 +89,5 @@ body[data-workplanet] .wph-share h2.wph-section{margin:0 0 8px}
 .wph-share-err{margin:0;color:#a11;font-weight:600;min-height:1em}
 .wph-share-status{margin:12px 0 0;font-size:.9rem;color:#4a4a4a;word-break:break-word}
 .wph-share-status.is-error{color:#a11;font-weight:600}
+
+.wph-supply{display:block;margin-top:2px;font-size:14px;font-weight:650;color:var(--wp-green,#007440);text-decoration:underline}
