@@ -1,3 +1,2 @@
-# Work Planet (/ops/) is a private internal tool.
 User-agent: *
-Disallow: /ops/
+Allow: /

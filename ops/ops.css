@@ -1,3 +1,0 @@
-body[data-workplanet]:not(.unlocked) main,body[data-workplanet]:not(.unlocked) footer{visibility:hidden}
-.building-name{font-size:clamp(32px,6vw,56px);font-weight:600;color:#007440;margin:10px 0 14px;line-height:1.15}
-.building-name.is-empty{font-size:clamp(20px,3vw,28px);color:#4a4a4a;font-weight:500}

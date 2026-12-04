@@ -11,7 +11,7 @@ var PLANETS = [
   { id: 'cinder',   label: 'Christmas Planet', url: '/christmas/', color: '#b8323f', show: true },
   { id: 'tidewell', label: "Weston's Planet", url: '/weston/', color: '#3f7fa8', show: true },
   { id: 'aurelian', label: 'Experience Planet', url: 'work/', color: '#d8b46a', show: true },
-  { id: 'verdigris',label: 'Work Planet', url: '/ops/', color: '#4f9a8a', show: true },
+  { id: 'verdigris',label: 'Work Planet', url: 'https://work-planet.pages.dev/', color: '#4f9a8a', show: true },
   { id: 'umbra',    label: 'Stats Planet', url: '/stats/', color: '#7a5aa6', show: true },
   { id: 'ember',    label: 'Games Planet', url: '/games/', color: '#e25a2a', show: true },
   { id: 'carmine',  label: 'Signal Planet', url: '/signal/', color: '#d4568a', show: true },
