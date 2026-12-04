@@ -73,6 +73,21 @@ function supplyOf(sheet,anyTeam){
  let site=trim(sheet['supply-site']);if(site==='__other')site=trim(sheet['supply-site-other']);
  return {site,date:trim(sheet['supply-date']),team:trim(sheet['supply-team']),items};
 }
+/* Supplies (expected / count / bring from warehouse) for Team 9 buildings; read straight from the shared supplies key. */
+function suppliesOf(today){
+ const st=S();if(!st)return {route:[],buildings:[]};
+ const d=rj('airron.workplanet.supplies.v1');if(!d||!d.lists)return {route:[],buildings:[]};
+ const num=v=>{const n=Number(v);return v===''||v==null||!isFinite(n)?null:n};
+ const bringOf=x=>{const m=num(x.bring);if(m!=null)return m;const p=num(x.par),c=num(x.count);return p!=null&&c!=null?Math.max(Math.round((p-c)*100)/100,0):null};
+ const names=new Set(team9Buildings().map(b=>low(b.name))),bs=st.buildings(),all=[];
+ Object.keys(d.lists).forEach(id=>{
+  const b=bs.find(x=>x.id===id);if(!b||b.inactive||!names.has(low(b.name)))return;
+  const items=((d.lists[id]||{}).items||[]).map(x=>({item:trim(x.item).slice(0,80),unit:trim(x.unit).slice(0,12),par:num(x.par),count:num(x.count),bring:bringOf(x)})).filter(x=>x.item);
+  if(items.length)all.push({name:b.name,items});
+ });
+ const route=st.scheduledOn(today).map(n=>{const b=all.find(x=>low(x.name)===low(n));return b?{name:b.name,bring:b.items.filter(i=>(i.bring||0)>0)}:null}).filter(x=>x&&x.bring.length);
+ return {route,buildings:all};
+}
 /* Team Sheets (/ops/teams/): every team's sites, members, last 7 filed days and its four supply sheets. Notes and signatures are left out. */
 function teamSheets(today){
  const NS='airron.workplanet.teams.v1.',cfg=rj(NS+'index');
@@ -127,7 +142,7 @@ function build(){
  const weekTotal=Math.round(timesheets.reduce((a,t)=>a+t.totalCrewHours,0)*100)/100;
  return {v:1,team:tname,date:today,dateLabel:longDate(today),holiday,status,route,tomorrow,schedule,
   buildings:blds.map(b=>({name:b.name,days:(b.days||[]).slice().sort().map(d=>DAYS[d].slice(0,3))})),
-  visits,timesheets,weekTotal,supply:supplyOf(working),teamSheets:teamSheets(today)};
+  visits,timesheets,weekTotal,supply:supplyOf(working),supplies:suppliesOf(today),teamSheets:teamSheets(today)};
 }
 function hashOf(o){const s=JSON.stringify(o);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)+':'+s.length}
 

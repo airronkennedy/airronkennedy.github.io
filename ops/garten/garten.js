@@ -239,6 +239,18 @@ function supplyCard(){
    all.push({id:uid(),date:r.date,team:r.team||'Team 9',site:r.site,items:r.items.join('\n'),status:'Requested',signature:false,notes:'From the Team Task Tracker supply request',src:r.src});
    wr('orders',all);toast('Added to Orders');render()}}},'Add to Orders')));
 }
+/* Supplies to bring (shared supplies data, see /ops/supplies/) */
+function supplyNeeds(){const SP=window.WPSupplies;if(!SP||!SP.routeNeeds)return [];try{return SP.routeNeeds().filter(s=>s.needs.length)}catch{return []}}
+function supplyLine(name){const SP=window.WPSupplies;if(!SP||!SP.byName)return null;const b=SP.byName(name);if(!b)return null;const nd=SP.needs(b.id);if(!nd.length)return null;
+ return h('a',{class:'gp-supply','data-supplies':name,href:'/ops/supplies/#b/'+encodeURIComponent(b.id)},'Bring: '+nd.map(n=>n.qty+' '+(n.unit?n.unit+' ':'')+n.item).join(', '))}
+function supplyNeedCard(){
+ const list=supplyNeeds();if(!list.length)return null;
+ const SP=window.WPSupplies,ymd=todayStr();
+ const todo=list.filter(s=>!rows('orders').some(o=>o.src==='supplies:'+ymd+':'+s.id&&o.items===SP.ordersText(s.id)));
+ return h('section',{class:'gp-block gp-connect','data-supply-need':'1'},h('h3',{},'Supplies to bring from the warehouse'),
+  h('p',{class:'gp-body'},list.map(s=>s.name+': '+s.needs.map(n=>n.qty+' '+(n.unit?n.unit+' ':'')+n.item).join(', ')).join('\n')),
+  h('div',{class:'gp-bar'},todo.length?h('button',{type:'button',class:'gp-btn primary','data-supply-order':'1',on:{click:()=>{todo.forEach(s=>SP.addToOrders(s.id));toast('Added to Orders');render()}}},'Add to Orders'):h('span',{class:'gp-chip ok'},'In Orders'),
+   h('a',{class:'gp-btn',href:'/ops/supplies/'},'Open Supplies \u2192')))}
 function lowCard(){
  const lows=rows('inventory').filter(low);if(!lows.length)return null;
  if(rows('orders').some(o=>o.status!=='Delivered'&&String(o.src||'').startsWith('low:')))return null;
@@ -341,7 +353,7 @@ function render(){
  else if(id==='laundry')p.append(h('h2',{},'Laundry'),h('p',{class:'gp-hint'},'Microfiber cloths and mop-heads: counts against par, plus a drop-off / pickup log.'),...viewList('laundryStock'),...viewList('laundryLog'));
  else if(id==='hours')p.append(...viewHours());
  else if(id==='setup')p.append(...viewSetup());
- else p.append(h('h2',{},DEFS[id].title),h('p',{class:'gp-hint'},DEFS[id].hint),...[id==='orders'?supplyCard():null,(id==='orders'||id==='inventory')?lowCard():null].filter(Boolean),...viewList(id));
+ else p.append(h('h2',{},DEFS[id].title),h('p',{class:'gp-hint'},DEFS[id].hint),...[id==='orders'?supplyCard():null,id==='orders'?supplyNeedCard():null,(id==='orders'||id==='inventory')?lowCard():null].filter(Boolean),...viewList(id));
 }
 const listFns={};
 function viewList(id,noBar){
@@ -500,7 +512,7 @@ function viewTodayRoute(){
   h('h3',{},"Today's route · "+items.length+' building'+(items.length===1?'':'s')),
   h('p',{class:'gp-meta'},hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.')),
   h('ul',{class:'gp-wk gp-routelist'},items.map(x=>h('li',{},
-   h('div',{class:'gp-routemain'},h('strong',{},x.name),(x.logged&&!x.timed&&!x.holiday)?null:h('span',{},status(x))),
+   h('div',{class:'gp-routemain'},h('strong',{},x.name),(x.logged&&!x.timed&&!x.holiday)?null:h('span',{},status(x)),supplyLine(x.name)),
    x.logged?h('span',{class:'gp-chip ok'},'Logged'):x.holiday?h('span',{class:'gp-chip warn'},'Holiday'):h('button',{type:'button',class:'gp-btn','data-log':x.name,on:{click:()=>doLog([x.name])}},'Log visit')
   ))),
   leftover.length>1?h('div',{class:'gp-bar'},h('button',{type:'button',class:'gp-btn primary','data-logrest':'1',on:{click:()=>doLog(leftover.map(x=>x.name))}},'Log the rest of today’s route')):null,
@@ -521,7 +533,7 @@ function viewToday(){
  out.push(...viewTodayRoute());
  out.push(h('p',{class:'gp-hint'},'Shift: 12:30 PM – 8:30 PM. This list resets every day. Tap Edit list to change the items.'),
   h('p',{class:'gp-progress'},`${done} of ${total} done`,h('progress',{max:String(total||1),value:String(done),'aria-label':'Checklist progress'})));
- const sc=supplyCard(),lc2=lowCard();if(sc)out.push(sc);if(lc2)out.push(lc2);
+ const sc=supplyCard(),lc2=lowCard(),sn=supplyNeedCard();if(sc)out.push(sc);if(sn)out.push(sn);if(lc2)out.push(lc2);
  const onClock=rows('hours').some(r=>r.in&&!r.out);
  out.push(h('section',{class:'gp-block gp-quickadd','aria-label':'Quick add'},h('h3',{},'Quick add'),
   h('div',{class:'gp-bar'},
@@ -589,6 +601,7 @@ function shiftReport(){
  sec('Open supply orders',rows('orders').filter(r=>r.status!=='Delivered').map(r=>`${r.site||'Order'}: ${r.status||'Requested'}`));
  sec('Equipment not ready',rows('equipment').filter(r=>r.status&&r.status!=='Ready').map(r=>`${r.item}: ${r.status}${r.notes?' – '+r.notes:''}`));
  sec('Vehicle checks',today('vehicles').map(r=>[r.vehicle,r.fuel&&'fuel '+r.fuel,r.service&&'SERVICE NEEDED',(r.notes||'').trim()].filter(Boolean).join(', ')));
+ sec('Supplies to bring from the warehouse (route)',supplyNeeds().map(s=>s.name+': '+s.needs.map(n=>n.qty+' '+(n.unit?n.unit+' ':'')+n.item).join(', ')));
  sec('Low stock',rows('inventory').filter(low).map(r=>`${r.item}: ${r.onHand}${r.unit?' '+r.unit:''} on hand (reorder at ${r.reorderPoint})`));
  sec('Laundry under par',rows('laundryStock').filter(lowPar).map(r=>`${r.item}: ${r.clean} clean, par ${r.par}`));
  sec('Laundry drop-off / pickup',today('laundryLog').map(r=>`${r.action||'Drop-off'}: ${r.item||''}${num(r.qty)!=null?' x'+r.qty:''}`));
