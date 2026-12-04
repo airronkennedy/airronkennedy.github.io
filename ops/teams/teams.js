@@ -7,7 +7,7 @@ const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.WPStore
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* Teams, sites and members live in one index; the supply item library is shared by all teams. */
 let cfg=rd(NS+'index',null);
-{const want=new URLSearchParams(location.search).get('team');const ix=rd(NS+'index',null);if(want&&ix&&Array.isArray(ix.teams)&&ix.teams.some(t=>t.id===want)&&ix.active!==want){ix.active=want;wr(NS+'index',ix);cfg=ix}}
+{const want=new URLSearchParams(location.search).get('team');if(want){try{history.replaceState(null,'',location.pathname+location.hash)}catch{}}const ix=rd(NS+'index',null);if(want&&ix&&Array.isArray(ix.teams)&&ix.teams.some(t=>t.id===want)&&ix.active!==want){ix.active=want;wr(NS+'index',ix);cfg=ix}}
 if(!cfg||!Array.isArray(cfg.teams)||!cfg.teams.length){cfg={teams:[{id:'t'+uid(),name:'Team 1',label:'',members:[],sites:[]}],active:''};wr(NS+'index',cfg)}
 let library=rd(NS+'library',null);
 if(!Array.isArray(library)){library=(window.TEAM_SUPPLY_CATALOG||[]).map(x=>({item:x.item,unit:x.unit,cat:x.cat}));wr(NS+'library',library)}
