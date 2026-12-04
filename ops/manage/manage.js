@@ -210,13 +210,24 @@ function customView(){
 function download(name,text){const a=h('a',{href:URL.createObjectURL(new Blob([text],{type:'application/json'})),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600)}
 function backupView(){
  const ini=h('input',{type:'text',value:S.initials(),maxlength:'6','aria-label':'Your initials',autocapitalize:'characters',autocomplete:'off',placeholder:'e.g. AK'});
+ const SN={salem:'Salem',eugene:'Eugene',extra:'Settings'};
+ const count=(pl,k)=>['salem','eugene','extra'].filter(x=>pl.sites[x][k].length).map(x=>`${SN[x]}: ${pl.sites[x][k].length}`).join('\n');
  const file=h('input',{type:'file',accept:'application/json,.json',hidden:true,on:{change:async e=>{
-  const f=e.target.files[0];if(!f)return;
-  try{const obj=JSON.parse(await f.text());
-   if(!confirm('Restore this backup? It replaces the Work Planet data on this device with the backup. A copy of what is here now is kept first.'))return;
-   const n=S.restoreAll(obj);toast(`Restored ${n} saved lists`);setTimeout(()=>location.reload(),900);
-  }catch(err){alert(err.message||'That file could not be read.')}
-  e.target.value='';}}});
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+   const obj=JSON.parse(await f.text());
+   const pl=S.planRestore(obj);
+   if(!pl.total)throw new Error('That backup is empty.');
+   if(!pl.add&&!pl.diff){alert('Everything in this backup is already here. Nothing to add.');return}
+   if(pl.add&&!confirm(`Add what is new from this backup?${pl.legacy?`\n\nThis is an older backup, so it goes into ${(S.SITE&&S.SITE.name)||'this site'}.`:''}\n\nNew lists:\n${count(pl,'add')}\n\nNothing here is overwritten. A copy of what is on this device is saved first.`))return;
+   let replace=false;
+   if(pl.diff)replace=confirm(`${pl.diff} list${pl.diff===1?' is':'s are'} different here than in the backup:\n${count(pl,'diff')}\n\nOK = replace them with the backup versions (on a new phone or domain, tap OK).\nCancel = keep what is here.\n\nA copy of what is on this device is saved first.`);
+   if(!pl.add&&!replace)return;
+   const r=S.restoreAll(obj,{replace});
+   toast(`Added ${r.added}${r.replaced?`, replaced ${r.replaced}`:''}${r.kept?`, kept ${r.kept} as is`:''}${r.failed?`, ${r.failed} failed`:''}`);
+   if(r.failed)alert(`${r.failed} list${r.failed===1?'':'s'} could not be saved (storage is full). Everything else was restored. The copy from before is under "Copy from before the last restore".`);
+   setTimeout(()=>location.reload(),r.failed?400:1200);
+  }catch(err){alert(err.message||'That file could not be read.')}}}});
  const day=new Date().toISOString().slice(0,10);
  return [h('h2',{},'Backup & me'),
   h('div',{class:'mg-card'},h('h3',{},'Your initials'),
@@ -225,6 +236,8 @@ function backupView(){
    h('div',{class:'mg-stack'},
     h('button',{type:'button',class:'mg-btn primary big',on:{click:()=>{download(`work-planet-backup-${day}.json`,JSON.stringify(S.backupAll()));localStorage.setItem('airron.workplanet.lastFullBackup',new Date().toISOString());toast('Backup saved')}}},'Back up everything'),
     h('button',{type:'button',class:'mg-btn big',on:{click:()=>file.click()}},'Restore from a backup'),file)),
+  S.preRestoreFile&&S.preRestoreFile()?h('div',{class:'mg-card'},h('h3',{},'Copy from before the last restore'),
+   h('button',{type:'button',class:'mg-btn big',on:{click:()=>{const f=S.preRestoreFile();if(f)download(`work-planet-before-restore-${day}.json`,JSON.stringify(f))}}},'Download that copy')):null,
   S.hasSafetyBackup()?h('div',{class:'mg-card'},h('h3',{},'Copy from before the update'),
    h('button',{type:'button',class:'mg-btn big',on:{click:()=>{const f=S.safetyBackupFile();if(f)download(`work-planet-before-update-${day}.json`,JSON.stringify(f))}}},'Download that copy')):null];
 }

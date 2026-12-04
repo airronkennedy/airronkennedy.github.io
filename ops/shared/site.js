@@ -158,12 +158,39 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 
+/* ---------- raw access to BOTH sites' keys (for whole-app backup and restore) ----------
+   Reads and writes the real storage keys, so a backup taken while one site is open still holds both sites.
+   Salem = the original "airron…" keys. Eugene = "wp.eugene." + the same key. */
+const BK_SKIP=/^airron\.workplanet\.backup\.(premigration|prelogseed|prereactive|presupplies|presites|prerestore|prerestore\.prev)\.v1$/;
+const EXTRA_KEYS=['wp.supplies.ini'];
+const RAW={
+ skip:k=>BK_SKIP.test(String(k)),
+ isData:k=>isWP(k)&&!BK_SKIP.test(String(k)),
+ extraKeys:EXTRA_KEYS.slice(),
+ real(site,k){if(site==='extra')return k;const s=SITES[site];return s?s.prefix+k:null},
+ get(site,k){const r=RAW.real(site,k);if(r==null||!LS||!og)return null;try{return og.get.call(LS,r)}catch{return null}},
+ set(site,k,v){const r=RAW.real(site,k);if(r==null||!LS||!og)return false;try{og.set.call(LS,r,v);return true}catch{return false}},
+ snapshot(){
+  const out={salem:{},eugene:{},extra:{}};if(!LS||!og)return out;
+  try{const n=og.len.get.call(LS);for(let i=0;i<n;i++){
+   const k=og.key.call(LS,i);if(!k)continue;
+   let v=null;try{v=og.get.call(LS,k)}catch{}if(v==null)continue;
+   if(isWP(k)){if(!BK_SKIP.test(k))out.salem[k]=v}
+   else if(k.startsWith(SITES.eugene.prefix)){const b=k.slice(SITES.eugene.prefix.length);if(isWP(b)&&!BK_SKIP.test(b))out.eugene[b]=v}
+   else if(EXTRA_KEYS.indexOf(k)>=0)out.extra[k]=v;
+  }}catch{}
+  const sort=o=>Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{});
+  return {salem:sort(out.salem),eugene:sort(out.eugene),extra:sort(out.extra)};
+ }
+};
+
 window.WPSite={
  id:cur.id,name:cfg.name,teams:cfg.teams,cfg:Object.assign({},cfg),chosen:cur.chosen,
  isSalem:cur.id==='salem',isEugene:cur.id==='eugene',
  SITES:JSON.parse(JSON.stringify(SITES)),SITE_KEY,
  list(){return Object.values(SITES).map(s=>Object.assign({},s))},
  choose,keyCount,pickedThisSession,markPicked,
+ raw:RAW,
  /* the real storage key a tool key lives under for a site (for diagnostics/tests) */
  storageKey(k,id){const s=SITES[id||cur.id];return (s&&s.prefix&&isWP(k))?s.prefix+k:k}
 };
