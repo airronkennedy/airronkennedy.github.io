@@ -71,3 +71,21 @@ body[data-workplanet] a.wph-backup{font-weight:600}
 .wph-ini-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .wph-ini-bar button{min-height:44px;padding:8px 14px;border:2px solid var(--wp-green);border-radius:12px;background:#fff;color:var(--wp-green);font:650 15px system-ui,-apple-system,sans-serif;cursor:pointer}
 .wph-ini-bar button.primary{background:var(--wp-green);color:#fff}
+
+/* Share with boss */
+.wph-share{margin:34px 0 8px;padding:14px;border:1px solid var(--wp-green-line);border-radius:12px;background:#fff}
+body[data-workplanet] .wph-share h2.wph-section{margin:0 0 8px}
+.wph-share-lead{margin:0 0 12px;font-size:.95rem;line-height:1.45;color:#4a4a4a}
+.wph-share-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.wph-switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600;color:#1a1a1a;cursor:pointer}
+.wph-switch input{width:22px;height:22px;accent-color:#007440}
+.wph-share-btn{min-height:44px;padding:0 16px;border:1px solid #007440;border-radius:10px;background:#fff;color:#007440;font:inherit;font-weight:600;cursor:pointer}
+.wph-share-btn.primary{background:#007440;color:#fff}
+.wph-share-btn:disabled{opacity:.5;cursor:default}
+.wph-share-form{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
+.wph-share-form[hidden]{display:none}
+.wph-share-form label{font-weight:600;font-size:.92rem}
+.wph-share-form input{min-height:44px;padding:0 12px;border:1px solid #c5ddd0;border-radius:10px;font:inherit;background:#fff;color:#1a1a1a}
+.wph-share-err{margin:0;color:#a11;font-weight:600;min-height:1em}
+.wph-share-status{margin:12px 0 0;font-size:.9rem;color:#4a4a4a;word-break:break-word}
+.wph-share-status.is-error{color:#a11;font-weight:600}
