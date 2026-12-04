@@ -6,7 +6,7 @@
     <title>Team 9 · View only</title>
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="theme-color" content="#007440" />
-    <link rel="stylesheet" href="/ops/team9-view/view.css?v=20261203s" />
+    <link rel="stylesheet" href="/ops/team9-view/view.css?v=20261203t" />
   </head>
   <body class="t9v">
     <header class="t9v-head">
@@ -27,7 +27,12 @@
 
       <div id="app" hidden>
         <p class="t9v-note" id="note" role="status" hidden></p>
+        <div class="t9v-tabs" role="tablist" aria-label="Sections">
+          <button type="button" role="tab" id="tab-team" aria-selected="true">Team 9</button>
+          <button type="button" role="tab" id="tab-sheets" aria-selected="false">Team Sheets</button>
+        </div>
         <div id="content"></div>
+        <div id="sheets" hidden></div>
         <button type="button" class="t9v-link" id="lock">Lock this page</button>
       </div>
     </main>
@@ -35,6 +40,6 @@
     <footer class="t9v-foot">
       <p>Garten name and logo are trademarks of Garten Services, Inc. Personal internal-use tool; not an official Garten product.</p>
     </footer>
-    <script src="/ops/team9-view/view.js?v=20261203s"></script>
+    <script src="/ops/team9-view/view.js?v=20261203t"></script>
   </body>
 </html>
