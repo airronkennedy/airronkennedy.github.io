@@ -208,6 +208,7 @@ function render(){
  const tl=site.defaultTeam||'Team 9';
  tiles.push(stat(tl+(n===1?' building':' buildings'),n?String(n):'—',n?'on the list':(site.id==='eugene'?'add buildings on the Teams hub':'add buildings in Daily Log Sheets or the tracker')));
  const k=$('wph-kicker');if(k)k.textContent=site.name+' · '+tl+' · Where we’re at';
+ const tlink=$('wph-teams-link');if(tlink)tlink.textContent=site.name+' teams ('+(site.teams||'')+')';
  stats.replaceChildren(...tiles);
  renderRoute();
  $('wph-fine').textContent='Read from the tools on this device. Nothing is uploaded. Updated '+timeNow()+'.';
