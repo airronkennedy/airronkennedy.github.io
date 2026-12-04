@@ -7,6 +7,7 @@ const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(window.WPStore
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* Teams, sites and members live in one index; the supply item library is shared by all teams. */
 let cfg=rd(NS+'index',null);
+{const want=new URLSearchParams(location.search).get('team');const ix=rd(NS+'index',null);if(want&&ix&&Array.isArray(ix.teams)&&ix.teams.some(t=>t.id===want)&&ix.active!==want){ix.active=want;wr(NS+'index',ix);cfg=ix}}
 if(!cfg||!Array.isArray(cfg.teams)||!cfg.teams.length){cfg={teams:[{id:'t'+uid(),name:'Team 1',label:'',members:[],sites:[]}],active:''};wr(NS+'index',cfg)}
 let library=rd(NS+'library',null);
 if(!Array.isArray(library)){library=(window.TEAM_SUPPLY_CATALOG||[]).map(x=>({item:x.item,unit:x.unit,cat:x.cat}));wr(NS+'library',library)}
@@ -170,10 +171,23 @@ function applySupply(d){
  renderLines();
 }
 
+/* Every change is filed under the sheet's date (no Save button). */
+function worthFiling(d){return Object.entries(d||{}).some(([k,v])=>!/^(sheet-date|team|site-\d+)$/.test(k)&&String(v||'').trim())}
+function autoFile(){
+ const ymd=parseDate(document.getElementById('sheet-date').value);if(!ymd)return;
+ const data=timesheetSnapshot();
+ if(!archive[ymd]&&!worthFiling(data))return;
+ if(JSON.stringify(archive[ymd])===JSON.stringify(data))return;
+ const isNew=!archive[ymd];
+ archive[ymd]=data;drafts[ymd]=data;currentDay=ymd;
+ try{localStorage.setItem(archiveKey,JSON.stringify(archive));localStorage.setItem(draftsKey,JSON.stringify(drafts))}catch{storageOK=false}
+ if(isNew)setTimeout(refreshDayList,0);
+}
 function save(message){
  try{
   const data=snapshot();
   localStorage.setItem(storageKey,JSON.stringify(data));
+  autoFile();
   if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(storageKey);
   slots[activeSlot]=supplySnap();
   localStorage.setItem(slotsKey,JSON.stringify({slots,active:activeSlot}));
@@ -260,7 +274,6 @@ document.getElementById('two-up').onchange=applyPrintSize;
 document.getElementById('print').onclick=()=>{document.activeElement?.blur();applyPrintSize();window.print()};
 document.getElementById('zoom').onclick=()=>{const zoomed=document.body.classList.toggle('paper-enlarged');const button=document.getElementById('zoom');button.setAttribute('aria-pressed',String(zoomed));button.textContent=zoomed?'Fit paper':'Enlarge paper'};
 window.addEventListener('beforeprint',applyPrintSize);
-document.getElementById('save').onclick=fileSheet;
 document.getElementById('filed-days').addEventListener('change',e=>{const ymd=e.target.value||todayYmd();openFiledDay(ymd)});
 document.getElementById('clear').onclick=()=>{if(confirm(`Clear this ${active==='timesheet'?'timesheet':`supply request (sheet ${activeSlot+1} of 4)`} on this device? This cannot be undone.`)){
   if(active==='timesheet'){
@@ -277,7 +290,6 @@ document.getElementById('clear').onclick=()=>{if(confirm(`Clear this ${active===
    syncCopy();refreshSlotTabs();
   }
 }};
-document.getElementById('lock').onclick=()=>{try{sessionStorage.removeItem('airron-workplanet-unlocked-v1')}catch{}location.reload()};
 /* ---- Teams: picker, 4-up sheet slots, hand-off to the Garten trackers (added for the multi-team template) ---- */
 const teamPicker=document.getElementById('team-picker'),slotTeamSel=document.getElementById('slot-team');
 function fillTeamSelect(sel,val){sel.replaceChildren();cfg.teams.forEach(t=>sel.add(makeOption(t.id,t.name||'Team')));sel.value=val}

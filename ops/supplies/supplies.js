@@ -66,8 +66,8 @@ function routeSheet(opts) {
 /* ---------- views ---------- */
 function card(b, today) {
   const its = SP.items(b.id), nb = SP.needs(b.id).length;
-  const sub = its.length ? its.length + (its.length === 1 ? ' item' : ' items') + (nb ? ' \u00b7 <b>' + nb + ' to bring</b>' : ' \u00b7 nothing to bring') : 'No supplies set up yet';
-  return '<li><button type="button" class="sp-card' + (today ? ' today' : '') + '" data-act="open" data-id="' + esc(b.id) + '"><span class="n">' + esc(b.name) + '</span><span class="s">' + sub + '</span></button></li>';
+  const sub = its.length ? its.length + (its.length === 1 ? ' item' : ' items') + (nb ? ' \u00b7 <b>' + nb + ' to bring</b>' : '') : '';
+  return '<li><button type="button" class="sp-card' + (today ? ' today' : '') + '" data-act="open" data-id="' + esc(b.id) + '"><span class="n">' + esc(b.name) + '</span>' + (sub ? '<span class="s">' + sub + '</span>' : '') + '</button></li>';
 }
 function cardsHtml(list, today, group) {
   if (!group) return list.map(b => card(b, today)).join('');
@@ -92,8 +92,8 @@ function home() {
     vt.built.map(t => '<button type="button" class="sp-chip" data-act="filter" data-team="' + t.n + '" aria-pressed="' + (vt.f === String(t.n) ? 'true' : 'false') + '">' + esc(t.name) + '</button>').join('') +
     '</div>' : '';
   root.innerHTML = filterBar +
-    '<button type="button" class="sp-btn primary" data-act="route"' + (routeNeedCount ? '' : ' disabled') + '>All of today\u2019s route (' + routeNeedCount + (routeNeedCount === 1 ? ' stop' : ' stops') + ' with supplies)</button>' +
-    '<label class="sp-chk"><input type="checkbox" id="sp-ini"> Put my initials on the lines</label>' +
+    (routeNeedCount ? '<button type="button" class="sp-btn primary" data-act="route">Warehouse sheets for today (' + routeNeedCount + (routeNeedCount === 1 ? ' stop' : ' stops') + ')</button>' +
+    '<label class="sp-chk"><input type="checkbox" id="sp-ini"> Put my initials on the lines</label>' : '') +
     (route.length ? '<h2 class="sp-h2">Today\u2019s route</h2><ul class="sp-cards">' + cardsHtml(route, true, group) + '</ul>' : '') +
     '<h2 class="sp-h2">' + (route.length ? 'Other buildings' : 'Buildings') + '</h2>' +
     (others.length ? '<ul class="sp-cards">' + cardsHtml(others, false, group) + '</ul>' : (all.length ? '' : '<div class="sp-empty"><a href="/ops/teams-hub/">Add first building</a></div>'));
@@ -111,12 +111,12 @@ function building(b) {
   root.innerHTML = '<div class="sp-bhead"><button type="button" class="sp-linkbtn" style="text-align:left" data-act="home">\u2190 All buildings</button></div>' +
     '<h2 class="sp-title">' + esc(b.name) + ' supplies</h2>' +
 
-    '<button type="button" class="sp-btn primary" data-act="make"' + (nb ? '' : ' disabled') + '>Make warehouse sheet (' + nb + (nb === 1 ? ' line' : ' lines') + ')</button>' +
+    (nb ? '<button type="button" class="sp-btn primary" data-act="make">Make warehouse sheet (' + nb + (nb === 1 ? ' line' : ' lines') + ')</button>' +
     '<label class="sp-chk"><input type="checkbox" id="sp-ini"> Put my initials on the lines</label>' +
-    '<div class="sp-two"><button type="button" class="sp-btn sm" data-act="blank">Blank form</button><button type="button" class="sp-btn sm" data-act="order"' + (nb ? '' : ' disabled') + '>Add to supply request</button></div>' +
-    '<h2 class="sp-h2">Items</h2>' + (rows || '<div class="sp-empty">No items yet.</div>') +
-    '<div class="sp-add"><strong>Add an item</strong><input class="sp-in" id="a-item" list="a-lib" placeholder="Item (for example Toilet paper)" autocomplete="off"><datalist id="a-lib">' + lib + '</datalist>' +
-    '<div class="sp-two"><input class="sp-in" id="a-unit" list="a-units" placeholder="Unit (cs, ea, roll\u2026)" autocomplete="off"><input class="sp-in" id="a-par" inputmode="decimal" placeholder="Expected (optional)"></div>' +
+    '<div class="sp-two"><button type="button" class="sp-btn sm" data-act="blank">Blank form</button><button type="button" class="sp-btn sm" data-act="order">Add to supply request</button></div>' : '<div class="sp-two"><button type="button" class="sp-btn sm" data-act="blank">Blank form</button></div>') +
+    '<h2 class="sp-h2">Items</h2>' + rows +
+    '<div class="sp-add"><strong>Add an item</strong><input class="sp-in" id="a-item" list="a-lib" placeholder="Item" autocomplete="off"><datalist id="a-lib">' + lib + '</datalist>' +
+    '<div class="sp-two"><input class="sp-in" id="a-unit" list="a-units" placeholder="Unit" autocomplete="off"><input class="sp-in" id="a-par" inputmode="decimal" placeholder="Expected"></div>' +
     '<datalist id="a-units"><option value="cs"><option value="ea"><option value="roll"><option value="gal"><option value="bx"><option value="pkg."></datalist>' +
     '<button type="button" class="sp-btn" data-act="add">Add item</button></div>';
 }

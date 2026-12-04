@@ -91,6 +91,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-testid="l
 if(document.body.dataset.stats)open(()=>{document.body.classList.add('unlocked');window.dispatchEvent(new Event('stats-unlocked'))},'stats');
 if(document.body.dataset.signal)open(()=>{document.body.classList.add('unlocked');window.dispatchEvent(new Event('signal-unlocked'))},'signal');
 if(document.body.dataset.christmas)open(()=>{document.body.classList.add('unlocked')},'christmas');
-if(document.body.dataset.workplanet)open(()=>{document.body.classList.add('unlocked');window.dispatchEvent(new Event('workplanet-unlocked'))},'workplanet');
-if(document.body.dataset.tracker)open(()=>{document.getElementById('tracker-app').hidden=false;document.body.classList.add('unlocked');window.dispatchEvent(new Event('tracker-unlocked'))},'tracker');
+const showTracker=()=>{const a=document.getElementById('tracker-app');if(a)a.hidden=false};
+/* A Work Planet page that is also the timesheet (/tracker/) uses the one Work Planet password. */
+if(document.body.dataset.workplanet)open(()=>{if(document.body.dataset.tracker)showTracker();document.body.classList.add('unlocked');window.dispatchEvent(new Event('workplanet-unlocked'));if(document.body.dataset.tracker)window.dispatchEvent(new Event('tracker-unlocked'))},'workplanet');
+else if(document.body.dataset.tracker)open(()=>{showTracker();document.body.classList.add('unlocked');window.dispatchEvent(new Event('tracker-unlocked'))},'tracker');
 })();

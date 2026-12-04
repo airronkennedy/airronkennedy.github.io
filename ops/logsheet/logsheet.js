@@ -233,6 +233,13 @@ const view = { name: 'home', id: '', y: 0, m: 0 };
 function setMonth(y, m) { const d = new Date(y, m, 1, 12); view.y = d.getFullYear(); view.m = d.getMonth(); }
 function route() {
   const h = location.hash.replace(/^#/, '');
+  const byName = /^n\/(.+)$/.exec(h);
+  if (byName) {
+    let nm = ''; try { nm = decodeURIComponent(byName[1]).toLowerCase(); } catch (e) { nm = byName[1].toLowerCase(); }
+    const hit = S.buildings.find(x => String(x.name || '').toLowerCase() === nm);
+    try { history.replaceState(null, '', hit ? '#b/' + hit.id : location.pathname); } catch (e) {}
+    return route();
+  }
   const m = /^b\/(.+)$/.exec(h);
   if (m && bById(m[1])) {
     if (view.id !== m[1] || view.name !== 'building') { const n = new Date(); setMonth(n.getFullYear(), n.getMonth()); }
@@ -248,10 +255,15 @@ function render() {
   window.scrollTo(0, 0);
 }
 function lastVisit(b) { const v = b.entries.filter(isVisit); return v.length ? v[v.length - 1].date : ''; }
+function routeOrder() {
+  try { const st = window.WPStore; if (!st || st.readOnly) return []; return st.scheduledOn(st.todayYmd()).map(n => String(n).toLowerCase()); } catch (e) { return []; }
+}
 function homeHTML() {
-  const cards = S.buildings.map(b => {
+  const ro = routeOrder(), rank = b => { const i = ro.indexOf(String(b.name || '').toLowerCase()); return i < 0 ? 999 : i; };
+  const list = S.buildings.map((b, i) => ({ b, i })).sort((x, y) => (rank(x.b) - rank(y.b)) || (x.i - y.i)).map(x => x.b);
+  const cards = list.map(b => {
     const n = b.entries.filter(isVisit).length;
-    return '<li class="ls-bitem"><button type="button" class="ls-bcard" data-act="open" data-id="' + esc(b.id) + '"><span class="ls-bname">' + esc(b.name) + '</span><span class="ls-bsub">' + (n ? n + (n === 1 ? ' visit' : ' visits') + ' · last ' + esc(niceDate(lastVisit(b))) : 'No visits yet') + '</span></button><button type="button" class="ls-more" data-act="bmenu" data-id="' + esc(b.id) + '" aria-label="Rename or delete ' + esc(b.name) + '">⋯</button></li>';
+    return '<li class="ls-bitem"><button type="button" class="ls-bcard" data-act="open" data-id="' + esc(b.id) + '"><span class="ls-bname">' + esc(b.name) + '</span><span class="ls-bsub">' + [ro.includes(String(b.name || '').toLowerCase()) ? 'Today' : '', n ? (ro.includes(String(b.name || '').toLowerCase()) ? 'last ' : 'Last ') + esc(niceDate(lastVisit(b))) : ''].filter(Boolean).join(' · ') + '</span></button></li>';
   }).join('');
   return '<div class="ls-bar"><h2 class="ls-title">Your buildings</h2><button type="button" class="ls-icon" data-act="settings" aria-label="Settings">⚙</button></div>' +
     (S.buildings.length ? '<ul class="ls-bcards">' + cards + '</ul>' : '') +
@@ -358,8 +370,7 @@ function fillSheet() {
     } catch (e) { return []; }
   })();
   const f = { p: 'shown', from: '', to: '', days: new Set(sched), all: true, ini: myInitials(b) };
-  const sh = sheet('Fill past visits', '<p class="ls-p">' + (sched.length ? 'The weekdays from this building’s weekly route are already selected. Change them if you need to.' : 'Tap the weekdays you went.') + ' It adds every one of those days in the period, all duties done, with your initials.</p>' +
-    '<div class="ls-sub">1. Which dates?</div><div class="ls-chiprow" id="f-per">' + periods.map(p => '<button type="button" class="ls-pill" data-p="' + p[0] + '" aria-pressed="' + (p[0] === 'shown') + '">' + esc(p[1]) + '</button>').join('') + '</div>' +
+  const sh = sheet('Fill past visits', '<div class="ls-sub first">1. Which dates?</div><div class="ls-chiprow" id="f-per">' + periods.map(p => '<button type="button" class="ls-pill" data-p="' + p[0] + '" aria-pressed="' + (p[0] === 'shown') + '">' + esc(p[1]) + '</button>').join('') + '</div>' +
     '<div class="ls-two" id="f-custom" hidden><div class="ls-field"><label for="f-from">From</label><input id="f-from" type="date" /></div><div class="ls-field"><label for="f-to">To</label><input id="f-to" type="date" /></div></div>' +
     '<div class="ls-sub">2. Which days of the week did we go?</div><div class="ls-dayrow" id="f-days">' + DOW.map((n, i) => '<button type="button" class="ls-dpill" data-d="' + i + '" aria-pressed="false">' + n + '</button>').join('') + '</div>' +
     '<div class="ls-chiprow sm">' + (sched.length ? '<button type="button" class="ls-pill" data-preset="sched" aria-pressed="true">Use schedule</button>' : '') + '<button type="button" class="ls-pill" data-preset="wk">Mon–Fri</button><button type="button" class="ls-pill" data-preset="all">Every day</button><button type="button" class="ls-pill" data-preset="none">Clear</button></div>' +
@@ -385,7 +396,7 @@ function fillSheet() {
     const c = calc(), prev = sh.q('#f-prev'), go = sh.q('#f-go');
     if (c.dates.length) {
       const shown = c.dates.slice(0, 10).map(d => { const x = fromISO(d); return DOW[x.getDay()] + ' ' + (x.getMonth() + 1) + '/' + x.getDate(); }).join(', ');
-      prev.innerHTML = '<strong>Will add ' + c.dates.length + (c.dates.length === 1 ? ' visit' : ' visits') + '</strong><span>' + esc(shown) + (c.dates.length > 10 ? ', and ' + (c.dates.length - 10) + ' more' : '') + (c.skipped ? '. ' + c.skipped + ' already marked, skipped' : '') + '. You can undo, or tap any day afterward to fix it.</span>';
+      prev.innerHTML = '<strong>Will add ' + c.dates.length + (c.dates.length === 1 ? ' visit' : ' visits') + '</strong><span>' + esc(shown) + (c.dates.length > 10 ? ', and ' + (c.dates.length - 10) + ' more' : '') + (c.skipped ? '. ' + c.skipped + ' already marked, skipped' : '') + '</span>';
       go.disabled = false; go.textContent = 'Add ' + c.dates.length + (c.dates.length === 1 ? ' visit' : ' visits');
     } else { prev.innerHTML = '<span>' + esc(c.msg) + '</span>'; go.disabled = true; go.textContent = 'Add visits'; }
     return c;
@@ -415,18 +426,18 @@ function printSheet() {
   const b = bById(view.id), now = new Date(), ny = now.getFullYear(), nm = now.getMonth(), last = new Date(ny, nm - 1, 1, 12);
   const opts = [];
   const pack = packetEntries(b);
-  if (pack && pack.length) opts.push(['packet', 'Route packet', 'today in the middle, like the paper sheets; scheduled days (including upcoming) print with duties filled in; holidays left blank; printing does not mark days done in your saved log', '', '']);
+  if (pack && pack.length) opts.push(['packet', 'Route packet', 'like the paper sheets', '', '']);
   const cm = [ny, nm], lm = [last.getFullYear(), last.getMonth()];
   opts.push(['this', 'This month', MONTHS[nm] + ' ' + ny, monthStart(ny, nm), monthEnd(ny, nm)]);
   opts.push(['last', 'Last month', MONTHS[lm[1]] + ' ' + lm[0], monthStart(lm[0], lm[1]), monthEnd(lm[0], lm[1])]);
   const onScreenOther = !((view.y === cm[0] && view.m === cm[1]) || (view.y === lm[0] && view.m === lm[1]));
   if (onScreenOther) opts.push(['shown', MONTHS[view.m] + ' ' + view.y, 'month on screen', monthStart(view.y, view.m), monthEnd(view.y, view.m)]);
-  opts.push(['custom', 'Pick dates', 'choose a start and end', '', '']);
-  opts.push(['all', 'Everything', 'every saved day for this building (no upcoming)', '', '']);
+  opts.push(['custom', 'Pick dates', 'start and end', '', '']);
+  opts.push(['all', 'Everything', 'every saved day', '', '']);
   let sel = pack && pack.length ? 'packet' : (onScreenOther ? 'shown' : (monthCount(b, ny, nm) || !monthCount(b, lm[0], lm[1]) ? (view.y === lm[0] && view.m === lm[1] && monthCount(b, lm[0], lm[1]) ? 'last' : 'this') : 'last'));
   const cf = { from: monthStart(view.y, view.m), to: monthEnd(view.y, view.m) };
   const share = canShareFiles();
-  const sh = sheet('Print sheet', '<p class="ls-p">' + esc(b.name) + '. Which days should the sheet cover?</p><div class="ls-radios" id="p-opts"></div>' +
+  const sh = sheet('Print ' + esc(b.name), '<div class="ls-radios" id="p-opts"></div>' +
     '<div class="ls-two" id="p-custom" hidden><div class="ls-field"><label for="p-from">From</label><input id="p-from" type="date" value="' + cf.from + '" /></div><div class="ls-field"><label for="p-to">To</label><input id="p-to" type="date" value="' + cf.to + '" /></div></div>' +
     '<div class="ls-preview" id="p-sum" role="status" aria-live="polite"></div>' +
     '<div class="ls-actions"><button type="button" class="ls-btn big primary" id="p-print">Print</button><button type="button" class="ls-btn big" id="p-dl">Download PDF</button>' + (share ? '<button type="button" class="ls-btn big" id="p-share">Share / Save to Files</button>' : '') + '<button type="button" class="ls-linkbtn" id="p-blank">Print a blank form instead</button></div>');
@@ -436,7 +447,7 @@ function printSheet() {
     sh.q('#p-custom').hidden = sel !== 'custom';
     const l = list(), per = officialForm().rows || 20, pages = Math.max(1, Math.ceil(l.length / per));
     const logged = l.filter(isVisit).length;
-    sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' date' : ' dates') + (logged !== l.length ? ' (' + logged + ' logged)' : '') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong><span>' + per + ' rows per page.' + (sel === 'packet' ? ' Today sits in the middle when there is enough history. Upcoming scheduled days print pre-filled; they stay not-done in your saved log until you log them. Holidays stay blank.' : ' More visits than rows makes extra pages by itself.') + '</span>' : '<span>No visits in that period. Go back and mark some days first.</span>';
+    sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' date' : ' dates') + (logged !== l.length ? ' (' + logged + ' logged)' : '') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong>' : '<span>No visits in that period.</span>';
     ['#p-print', '#p-dl', '#p-share'].forEach(s => { const e = sh.q(s); if (e) e.disabled = !l.length; });
   };
   draw();
@@ -450,9 +461,7 @@ function printSheet() {
 
 /* ---------- settings + backup ---------- */
 function settingsSheet() {
-  const sh = sheet('Settings', '<div class="ls-sub first">The printed form</div>' +
-    '<p class="ls-p">Every print matches the official Garten Services Daily Log Sheet: letter size, 20 rows, the real title and footnote, no building line and no logo. Buildings are identified only by the file name (for example BLM-Daily-Log-Thu-2026-12-03.pdf) and by packet order. Printing never changes your saved log — upcoming scheduled days can appear pre-filled on the paper and still stay not-done on this phone.</p>' +
-    '<div class="ls-sub">Backup</div><p class="ls-meta">Logs live only on this phone. Export a backup file to keep a copy or move everything to another device.</p>' +
+  const sh = sheet('Backup', '' +
     '<div class="ls-actions"><button type="button" class="ls-btn big" id="bk-export">Export backup</button><label class="ls-btn big ls-file">Import backup<input type="file" id="bk-import" accept=".json,application/json" /></label></div>' +
     '<p class="ls-msg" id="bk-msg" role="status" aria-live="polite"></p>' +
     '<div class="ls-actions"><button type="button" class="ls-btn big primary" data-close>Done</button></div>', () => { if (view.name) render0Safe(); });

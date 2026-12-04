@@ -54,3 +54,10 @@
 .th-dlg .th-cancel{border-color:var(--g-line)}
 .th-del{margin-top:14px;width:100%;min-height:44px;border:0;background:none;color:#8a2c22;text-decoration:underline;font-size:15px;cursor:pointer}
 .th-toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:40;padding:14px 16px;border-radius:12px;background:var(--g-deep);color:#fff;font:600 15px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.th-links{gap:8px;margin-top:12px}
+.th-links a{flex:1 1 0;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--g);border-radius:12px;text-decoration:none;background:#fff}
+.th-links a:first-child{background:var(--g);color:#fff}
+.th-addteam{margin:22px 0 0}
+.th-addteam h2{margin:0 0 10px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--g)}
+.th-chips{display:flex;flex-wrap:wrap;gap:8px}
+.th-chip{min-height:44px;padding:8px 14px;border:1px solid var(--g-line);border-radius:99px;background:#fff;color:var(--g);font:650 15px system-ui,-apple-system,sans-serif;cursor:pointer}
