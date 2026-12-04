@@ -689,6 +689,17 @@ function ensureSiteTeam(n){
  init();const t=storeTeamFor(n);if(t)return t.id;
  const nt={id:'t'+uid(''),name:'Team '+n};M.teams.push(nt);syncAll();return nt.id;
 }
+/* Route for one team only. Unlike the old scheduledOn fallback, buildings on other teams are never mixed in. */
+function scheduledOnFor(ymd,teamId){
+ const date=typeof ymd==='number'?'':(ymd||todayYmd());
+ const dow=typeof ymd==='number'?ymd:dowOf(date);if(dow==null||!teamId)return[];
+ const p=(M.plans[teamId]||{})[dow]||[];
+ const ok=n=>{const b=findBy(M.buildings,n);if(!b||b.inactive||b.team!==teamId)return false;
+  const added=buildingAdded(b);return !date||!added||added<=date};
+ const out=[];p.forEach(n=>{if(ok(n)&&!out.some(x=>low(x)===low(n)))out.push(findBy(M.buildings,n).name)});
+ M.buildings.filter(b=>ok(b.name)&&(b.days||[]).includes(dow)&&!out.some(n=>low(n)===low(b.name))).forEach(b=>out.push(b.name));
+ return out;
+}
 
 /* ---------- public API (used by Manage and the tools) ---------- */
 const API={
@@ -700,15 +711,10 @@ const API={
  teams(){init();return clone(M.teams)},
  defaultTeamId(){init();return (defaultTeam()||{}).id||''},
  buildings(teamId){init();return clone(teamId?M.buildings.filter(b=>b.team===teamId):M.buildings)},
- scheduledOn(ymd,teamId){init();const date=typeof ymd==='number'?'':(ymd||todayYmd());
-  const dow=typeof ymd==='number'?ymd:dowOf(date);if(dow==null)return[];
-  const tid=teamId||defaultTeam().id;const p=(M.plans[tid]||{})[dow]||[];
-  const ok=n=>{const b=findBy(M.buildings,n);if(!b||b.inactive||(teamId&&b.team!==tid))return false;
-   const added=buildingAdded(b);return !date||!added||added<=date};
-  const out=[];p.forEach(n=>{if(ok(n)&&!out.some(x=>low(x)===low(n)))out.push(findBy(M.buildings,n).name)});
-  /* buildings with this day set but not yet in the plan (added in Manage) go at the end */
-  M.buildings.filter(b=>ok(b.name)&& (b.days||[]).includes(dow)&&!out.some(n=>low(n)===low(b.name))).forEach(b=>out.push(b.name));
-  return out},
+ scheduledOn(ymd,teamId){init();return scheduledOnFor(ymd,teamId||defaultTeam().id)},
+ /* One team's route. Always limited to that team, so Salem Team 9 (and the boss view) stay Team 9 only. */
+ scheduledByTeam(ymd){init();return siteTeams().map(t=>({n:t.n,name:t.name,teamId:t.teamId,mine:!!t.mine,stops:t.teamId?scheduledOnFor(ymd,t.teamId):[]}))},
+ buildingsByTeam(){init();return siteTeams().map(t=>({n:t.n,name:t.name,teamId:t.teamId,mine:!!t.mine,buildings:t.teamId?clone(M.buildings.filter(b=>b.team===t.teamId&&!b.inactive)):[]}))},
  setBuildingDays(id,days){init();const b=M.buildings.find(x=>x.id===id);if(!b)return false;
   days=[...new Set((days||[]).map(Number).filter(d=>d>=0&&d<=6))].sort();
   b.days=days;if(days.length)b.inactive=false;
