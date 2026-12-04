@@ -23,9 +23,6 @@ let openSet=new Set();try{openSet=new Set(JSON.parse(sessionStorage.getItem(OPEN
 const saveOpen=()=>{try{sessionStorage.setItem(OPEN_KEY,JSON.stringify([...openSet]))}catch{}};
 
 document.getElementById('th-title').textContent=SITE.name+' teams';
-document.getElementById('th-lede').textContent=SITE.id==='salem'
- ?SITE.teams+' teams. Team 9 is yours, with everything you have saved. Tap a team to see and manage it.'
- :SITE.teams+' teams. Add each team’s buildings and the days they’re cleaned, then the route, logs and supplies follow.';
 
 function lastVisits(){
  const out={};let ls=null;try{ls=JSON.parse(localStorage.getItem(LOGSHEET_KEY)||'null')}catch{}
@@ -54,7 +51,6 @@ function render(){
  const sum=el('ul','th-sum');sum.setAttribute('aria-label','All teams today');
  [[tot.teams+' of '+teams.length,'Teams set up'],[String(tot.blds),'Buildings'],[tot.logged+' / '+tot.stops,'Stops logged today'],[String(tot.need),'Supplies to bring']].forEach(([v,l])=>{const li=el('li');li.append(el('b','',v),el('span','',l));sum.append(li)});
  frag.append(sum);
- if(!tot.blds)frag.append(el('p','th-emptynote','Start here: tap a team, then “Add first building”. Add the days it’s cleaned and it shows up on today’s route, the log sheets and Supplies.'));
  const list=el('ul','th-list');
  rows.forEach(({t,d})=>list.append(card(t,d,today)));
  frag.append(list);
@@ -83,7 +79,7 @@ function card(t,d,today){
   facts.append(fact('Log',d.lastAll?'Last visit logged '+fmtDate(d.lastAll):'No visits logged yet'));
   li.append(facts);
  }else{
-  li.append(el('p','th-emptynote','No buildings yet. Add the first building and the days it’s cleaned.'));
+  li.append(el('p','th-emptynote','No buildings yet.'));
  }
  if(open||!d.blds.length){
   const body=el('div','th-body');
@@ -121,7 +117,7 @@ function findSiteBuilding(name){return S.buildings().find(b=>low(b.name)===low(n
 function teamNameOf(id){const t=S.teams().find(x=>x.id===id);return t?t.name:'another team'}
 function editBuilding(t,b){
  const isNew=!b;
- const d=dialog(isNew?'Add a building to '+t.name:'Edit '+b.name,isNew?'Type the building name, then tap the days it’s cleaned. It starts on today’s route from today forward.':'Change the name or the days it’s cleaned. Logged visits stay with it.');
+ const d=dialog(isNew?'Add a building to '+t.name:'Edit '+b.name);
  const lab=el('label','f','Building name');lab.htmlFor='th-bname';
  const inp=el('input');inp.type='text';inp.id='th-bname';inp.autocomplete='off';inp.maxLength=60;inp.value=b?b.name:'';inp.setAttribute('autocapitalize','characters');
  const dl=el('label','f','Cleaned on');
@@ -151,7 +147,7 @@ function editBuilding(t,b){
  const cancel=btn('th-btn sm th-cancel','Cancel',()=>d.close());
  d.append(lab,inp,dl,quick,grid,err,save,cancel);
  if(!isNew){
-  d.append(btn('th-del','Not cleaned anymore (keeps its history)',()=>{
+  d.append(btn('th-del','Not cleaned anymore',()=>{
    if(!confirm('Take '+b.name+' off '+t.name+'’s route? Its logged visits and supplies are kept, and you can turn it back on in Manage.'))return;
    S.setBuildingInactive(b.id,true);toast(b.name+' is off the route. History kept.');d.close();
   }));
@@ -159,7 +155,7 @@ function editBuilding(t,b){
  paint();d.showModal();if(isNew)inp.focus();
 }
 function editLead(t){
- const d=dialog(t.name+' lead','Who leads this team? Shown on the team card.');
+ const d=dialog(t.name+' lead');
  const lab=el('label','f','Team lead');lab.htmlFor='th-lead';
  const inp=el('input');inp.type='text';inp.id='th-lead';inp.autocomplete='off';inp.maxLength=60;inp.value=t.lead||'';
  const save=btn('th-btn primary','Save',()=>{S.saveSiteTeam(t.n,{lead:inp.value});toast('Saved.');d.close()});

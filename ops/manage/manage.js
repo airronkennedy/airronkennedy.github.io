@@ -90,7 +90,7 @@ function peopleOrPlaces(kind){
   h('p',{},todaySites.join(' → '))):null;
  const scheduled=items.filter(x=>!x.inactive&&(x.days||[]).length).length;
  return [h('h2',{},isB?'Buildings':'Crew'),
-  h('p',{class:'mg-hint'},isB?`${items.filter(x=>!x.inactive).length} building${items.length===1?'':'s'}${teamName?' for '+teamName:''}${scheduled?` · ${scheduled} on the weekly route`:''}. Tap the weekday chips to change the schedule. They show up in the timesheet, Daily Log Sheets and the Management Assistant.`:`${items.length} on ${teamName||'the team'}. Names show up as suggestions on the timesheet and on Team Sheets.`),
+  h('p',{class:'mg-hint'},isB?`${items.filter(x=>!x.inactive).length} building${items.length===1?'':'s'}${teamName?' for '+teamName:''}${scheduled?` · ${scheduled} on the weekly route`:''}`:`${items.length} on ${teamName||'the team'}`),
   chips,todayCard,list,addBar(isB?'New building name':'New crew name',v=>{isB?S.addBuilding(v,state.team):S.addCrew(v,state.team);toast('Added '+v);render()})];
 }
 
@@ -107,7 +107,7 @@ function teamsView(){
     if(!confirm(`Remove ${t.name}? Its buildings and crew move to ${teams.find(x=>x.id!==t.id&&/team\s*9\b/i.test(x.name))?.name||'your main team'}. Filed sheets are kept.`))return;
     S.removeTeam(t.id);toast('Removed');render()}}},'Remove'):null);
  }));
- return [h('h2',{},'Teams'),h('p',{class:'mg-hint'},'Each team gets its own buildings, crew and sheets on Team Sheets. Add more teams as you take them on.'),list,
+ return [h('h2',{},'Teams'),list,
   addBar('New team name, e.g. Team 4',v=>{const t=S.addTeam(v);if(t)state.team=t.id;toast('Added '+v);render()})];
 }
 
@@ -137,7 +137,7 @@ function suppliesView(){
  const iI=h('input',{type:'text',placeholder:'Item name','aria-label':'New item name',autocomplete:'off'}),
   iU=h('input',{type:'text',placeholder:'Unit (EA, QT, CS/6)','aria-label':'New item unit',autocomplete:'off'}),
   iC=h('input',{type:'text',placeholder:'Category','aria-label':'New item category',list:'mg-cats',autocomplete:'off',value:state.lastCat||''});
- return [h('h2',{},'Supply items'),h('p',{class:'mg-hint'},`${all.length} items. Used by supply requests on the tracker and Team Sheets, and by Inventory in the Management Assistant.`),
+ return [h('h2',{},'Supply items'),h('p',{class:'mg-hint'},`${all.length} items`),
   search,h('datalist',{id:'mg-cats'},cats.map(c=>h('option',{value:c}))),...groups,
   shown.length?null:h('p',{class:'mg-empty'},'No items match.'),
   h('div',{class:'mg-card'},h('h3',{},'Add an item'),h('div',{class:'mg-stack'},iI,iU,iC,
@@ -148,10 +148,10 @@ function suppliesView(){
 const BLOCKS=[['pm','Afternoon'],['eve','Evening']];
 function checklistView(){
  const c=S.checklist();
- if(!c||!Array.isArray(c.items))return [h('h2',{},'Checklist'),h('p',{class:'mg-hint'},'The daily checklist is set up the first time you open the Management Assistant. Open it once, then come back here to change the items.'),
+ if(!c||!Array.isArray(c.items))return [h('h2',{},'Checklist'),
   h('a',{class:'mg-btn primary big',href:'/ops/garten/'},'Open Management Assistant')];
  const save=()=>{S.saveChecklist(c);render()};
- const out=[h('h2',{},'Checklist'),h('p',{class:'mg-hint'},'The items on your daily checklist in the Management Assistant. Checks reset every day; the items stay.')];
+ const out=[h('h2',{},'Checklist')];
  BLOCKS.forEach(([b,label])=>{
   const items=c.items.filter(i=>i.block===b);
   out.push(h('p',{class:'mg-cat'},label));
@@ -174,7 +174,7 @@ const fid=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function customView(){
  const list=S.custom();
  const save=()=>{S.saveCustom(list);render()};
- const out=[h('h2',{},'Custom sections'),h('p',{class:'mg-hint'},'Add your own tracker, like Key log, Site walk or Callbacks. Each one shows up as its own tab in the Management Assistant with the fields you pick.')];
+ const out=[h('h2',{},'Custom sections')];
  if(state.open){
   const c=list.find(x=>x.id===state.open);
   if(c){
@@ -202,7 +202,7 @@ function customView(){
  out.push(h('ul',{class:'mg-list'},list.length?list.map(c=>h('li',{class:'mg-row'},h('span',{class:'mg-name'},c.name,h('small',{},c.fields.map(f=>f.label).join(' · '))),
   h('button',{type:'button',class:'mg-btn primary',on:{click:()=>{state.open=c.id;state.editing='';render()}}},'Edit'))):h('li',{class:'mg-empty'},'No custom sections yet.')));
  out.push(addBar('New section name, e.g. Key log',v=>{const c={id:'s'+Date.now().toString(36),name:v,fields:[{id:fid(),label:'Date',type:'date'},{id:fid(),label:'Building',type:'text'},{id:fid(),label:'Notes',type:'longtext'}]};list.push(c);state.open=c.id;save();toast('Section added')}));
- out.push(h('p',{class:'mg-hint'},'New sections start with Date, Building and Notes. Add, rename or remove fields after.'));
+ 
  return out;
 }
 
@@ -219,13 +219,13 @@ function backupView(){
   e.target.value='';}}});
  const day=new Date().toISOString().slice(0,10);
  return [h('h2',{},'Backup & me'),
-  h('div',{class:'mg-card'},h('h3',{},'Your initials'),h('p',{},'Used when you log a visit from the timesheet.'),
+  h('div',{class:'mg-card'},h('h3',{},'Your initials'),
    h('div',{class:'mg-add',style:'margin:0'},ini,h('button',{type:'button',class:'mg-btn primary',on:{click:()=>{S.setInitials(ini.value);toast('Saved')}}},'Save'))),
-  h('div',{class:'mg-card'},h('h3',{},'Back up everything'),h('p',{},'One file with every Work Planet tool: timesheets, supply requests, Team Sheets, Daily Log Sheets, the Management Assistant and these lists. Save it to Files or email it to yourself.'),
+  h('div',{class:'mg-card'},h('h3',{},'Back up everything'),
    h('div',{class:'mg-stack'},
     h('button',{type:'button',class:'mg-btn primary big',on:{click:()=>{download(`work-planet-backup-${day}.json`,JSON.stringify(S.backupAll()));localStorage.setItem('airron.workplanet.lastFullBackup',new Date().toISOString());toast('Backup saved')}}},'Back up everything'),
     h('button',{type:'button',class:'mg-btn big',on:{click:()=>file.click()}},'Restore from a backup'),file)),
-  S.hasSafetyBackup()?h('div',{class:'mg-card'},h('h3',{},'Copy from before the update'),h('p',{},'Your data exactly as it was before the tools were connected. Kept on this device in case you ever need it.'),
+  S.hasSafetyBackup()?h('div',{class:'mg-card'},h('h3',{},'Copy from before the update'),
    h('button',{type:'button',class:'mg-btn big',on:{click:()=>{const f=S.safetyBackupFile();if(f)download(`work-planet-before-update-${day}.json`,JSON.stringify(f))}}},'Download that copy')):null];
 }
 

@@ -136,7 +136,7 @@ function save(message){
   localStorage.setItem(storageKey,JSON.stringify(data));
   if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(storageKey);
   maybeSyncStatus();
-  status.textContent=message||'Saved on this device only — not shared with your team.';
+  status.textContent=message||'Saved.';
  }catch{storageOK=false;status.textContent='Saving is unavailable in this browser. Print a copy before leaving.'}
 }
 if(!storageOK)status.textContent='Saving is unavailable in this browser. Print a copy before leaving.';
@@ -180,7 +180,7 @@ function fileSheet(){
   return;
  }
  if(ymd===todayYmd()&&window.WorkStatus)WorkStatus.syncFromTracker(snapshot());
- save(`Filed for ${formatLong(ymd)} on this device only — not shared with your team.`);
+ save(`Filed for ${formatLong(ymd)}.`);
  refreshDayList();
 }
 const tabs=[...document.querySelectorAll('[data-sheet]')];
@@ -217,7 +217,7 @@ document.getElementById('clear').onclick=()=>{if(confirm(`Clear this ${active===
    document.getElementById('sheet-date').value=formatLong(ymd);
    delete drafts[ymd];
    persist(draftsKey,drafts);
-   const kept=archive[ymd]?`Timesheet cleared. The filed copy for ${formatLong(ymd)} is unchanged until you Save. Stored on this device only — not shared with your team.`:'Timesheet cleared. Saved on this device only — not shared with your team.';
+   const kept=archive[ymd]?`Timesheet cleared. The filed copy for ${formatLong(ymd)} is unchanged until you Save.`:'Timesheet cleared.';
    save(kept);
   }else{
    document.getElementById('supply').querySelectorAll('input,select').forEach(el=>el.value='');

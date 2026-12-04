@@ -91,12 +91,12 @@ function home() {
     '<button type="button" class="sp-chip" data-act="filter" data-team="all" aria-pressed="' + (vt.f === 'all' ? 'true' : 'false') + '">All teams</button>' +
     vt.built.map(t => '<button type="button" class="sp-chip" data-act="filter" data-team="' + t.n + '" aria-pressed="' + (vt.f === String(t.n) ? 'true' : 'false') + '">' + esc(t.name) + '</button>').join('') +
     '</div>' : '';
-  root.innerHTML = '<p class="sp-hint">Set what each building should have, count what is there, and see what to bring from the warehouse.</p>' + filterBar +
+  root.innerHTML = filterBar +
     '<button type="button" class="sp-btn primary" data-act="route"' + (routeNeedCount ? '' : ' disabled') + '>All of today\u2019s route (' + routeNeedCount + (routeNeedCount === 1 ? ' stop' : ' stops') + ' with supplies)</button>' +
     '<label class="sp-chk"><input type="checkbox" id="sp-ini"> Put my initials on the lines</label>' +
     (route.length ? '<h2 class="sp-h2">Today\u2019s route</h2><ul class="sp-cards">' + cardsHtml(route, true, group) + '</ul>' : '') +
     '<h2 class="sp-h2">' + (route.length ? 'Other buildings' : 'Buildings') + '</h2>' +
-    (others.length ? '<ul class="sp-cards">' + cardsHtml(others, false, group) + '</ul>' : (all.length ? '<p class="sp-hint">All your buildings are on today\u2019s route.</p>' : '<div class="sp-empty">No buildings yet. Add one on the <a href="/ops/teams-hub/">Teams hub</a> or in <a href="/ops/manage/">Manage</a> and it shows up here by itself.</div>'));
+    (others.length ? '<ul class="sp-cards">' + cardsHtml(others, false, group) + '</ul>' : (all.length ? '' : '<div class="sp-empty"><a href="/ops/teams-hub/">Add first building</a></div>'));
 }
 function building(b) {
   const its = SP.items(b.id), nb = SP.needs(b.id).length;
@@ -110,11 +110,11 @@ function building(b) {
   const lib = ST.supplies().map(s => '<option value="' + esc(s.item) + '" data-unit="' + esc(s.unit || '') + '">').join('');
   root.innerHTML = '<div class="sp-bhead"><button type="button" class="sp-linkbtn" style="text-align:left" data-act="home">\u2190 All buildings</button></div>' +
     '<h2 class="sp-title">' + esc(b.name) + ' supplies</h2>' +
-    '<p class="sp-hint">Bring = expected \u2212 count (never below 0), or type your own amount. Blank numbers are fine.</p>' +
+
     '<button type="button" class="sp-btn primary" data-act="make"' + (nb ? '' : ' disabled') + '>Make warehouse sheet (' + nb + (nb === 1 ? ' line' : ' lines') + ')</button>' +
     '<label class="sp-chk"><input type="checkbox" id="sp-ini"> Put my initials on the lines</label>' +
     '<div class="sp-two"><button type="button" class="sp-btn sm" data-act="blank">Blank form</button><button type="button" class="sp-btn sm" data-act="order"' + (nb ? '' : ' disabled') + '>Add to supply request</button></div>' +
-    '<h2 class="sp-h2">Items</h2>' + (rows || '<div class="sp-empty">No items yet. Add what this building needs below.</div>') +
+    '<h2 class="sp-h2">Items</h2>' + (rows || '<div class="sp-empty">No items yet.</div>') +
     '<div class="sp-add"><strong>Add an item</strong><input class="sp-in" id="a-item" list="a-lib" placeholder="Item (for example Toilet paper)" autocomplete="off"><datalist id="a-lib">' + lib + '</datalist>' +
     '<div class="sp-two"><input class="sp-in" id="a-unit" list="a-units" placeholder="Unit (cs, ea, roll\u2026)" autocomplete="off"><input class="sp-in" id="a-par" inputmode="decimal" placeholder="Expected (optional)"></div>' +
     '<datalist id="a-units"><option value="cs"><option value="ea"><option value="roll"><option value="gal"><option value="bx"><option value="pkg."></datalist>' +
@@ -135,7 +135,7 @@ const wantIni = () => { const c = $('sp-ini'); return !!(c && c.checked); };
 function ensureIni() {
   if (!wantIni()) return true;
   if (SP.initials()) return true;
-  const v = (window.prompt('Your initials for the form (saved once):', '') || '').trim();
+  const v = (window.prompt('Your initials', '') || '').trim();
   if (!v) { toast('No initials added.'); return false; }
   SP.setInitials(v); if (ST.setInitials && !ST.initials()) ST.setInitials(v); return true;
 }

@@ -254,8 +254,8 @@ function homeHTML() {
     return '<li class="ls-bitem"><button type="button" class="ls-bcard" data-act="open" data-id="' + esc(b.id) + '"><span class="ls-bname">' + esc(b.name) + '</span><span class="ls-bsub">' + (n ? n + (n === 1 ? ' visit' : ' visits') + ' · last ' + esc(niceDate(lastVisit(b))) : 'No visits yet') + '</span></button><button type="button" class="ls-more" data-act="bmenu" data-id="' + esc(b.id) + '" aria-label="Rename or delete ' + esc(b.name) + '">⋯</button></li>';
   }).join('');
   return '<div class="ls-bar"><h2 class="ls-title">Your buildings</h2><button type="button" class="ls-icon" data-act="settings" aria-label="Settings">⚙</button></div>' +
-    (S.buildings.length ? '<p class="ls-hint">Tap a building to mark the days you went and print its sheet.</p><ul class="ls-bcards">' + cards + '</ul>' : '<div class="ls-empty"><p><strong>Start here.</strong> Add the first building you clean.</p></div>') +
-    '<button type="button" class="ls-btn big primary wide" data-act="addb">+ Add building</button>' +
+    (S.buildings.length ? '<ul class="ls-bcards">' + cards + '</ul>' : '') +
+    '<button type="button" class="ls-btn big primary wide" data-act="addb">' + (S.buildings.length ? '+ Add building' : '+ Add first building') + '</button>' +
     '<button type="button" class="ls-linkbtn" data-act="blank">Print a blank form</button>';
 }
 function monthCount(b, y, m) { return inRange(b.entries, monthStart(y, m), monthEnd(y, m)).filter(isVisit).length; }
@@ -277,7 +277,6 @@ function buildingHTML() {
     '<div class="ls-month"><button type="button" class="ls-arrow" data-act="prev" aria-label="Previous month">‹</button><button type="button" class="ls-mtitle" data-act="pickmonth">' + MONTHS[view.m] + ' ' + view.y + ' <span aria-hidden="true">▾</span></button><button type="button" class="ls-arrow" data-act="next" aria-label="Next month">›</button></div>' +
     '<p class="ls-count" id="ls-count">' + countText(n) + (isNow ? '' : ' · <button type="button" class="ls-inl" data-act="today">Back to today</button>') + '</p>' +
     '<div class="ls-cal" id="ls-cal"><div class="ls-dows" aria-hidden="true">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="ls-grid" role="group" aria-label="' + MONTHS[view.m] + ' ' + view.y + '">' + cells + '</div></div>' +
-    '<p class="ls-hint">Tap a day we went. A green ring is on the route but not logged yet; a gold dash is a holiday left blank. Swipe to change month.</p>' +
     '<p class="ls-hint"><a class="ls-supplies-link" href="' + suppliesHref(b) + '">Supplies for ' + esc(b.name) + ' →</a></p>' +
     '<div class="ls-sticky"><button type="button" class="ls-btn big" data-act="fill">Fill past visits</button><button type="button" class="ls-btn big primary" data-act="print">Print sheet</button></div>';
 }

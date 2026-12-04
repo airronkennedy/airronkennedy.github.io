@@ -107,7 +107,7 @@ function optButtons(onPick,showCounts,hereLabel){
  const wrap=el('div','wps-opts');
  Object.values(SITES).forEach(s=>{
   const b=el('button','wps-opt'+(s.id===cur.id&&cur.chosen?' is-current':''));b.type='button';b.dataset.site=s.id;
-  b.append(el('b','',s.name),el('span','',s.blurb+(s.id==='salem'?' · Team 9 and everything saved so far':' · your new site')));
+  b.append(el('b','',s.name),el('span','',s.blurb));
   if(showCounts&&s.id===cur.id&&cur.chosen)b.append(el('small','',hereLabel||'Last used'));
   b.addEventListener('click',()=>onPick(s.id));
   wrap.append(b);
@@ -130,8 +130,7 @@ function mountPicker(){
  ensureCss();
  const box=el('section','wps-pick');box.id='wps-pick';box.setAttribute('aria-labelledby','wps-pick-h');
  const h=el('h2','','Which site?');h.id='wps-pick-h';
- const p=el('p','',cur.chosen?'Tap a site to go in. Last time you used '+cfg.name+'.':'Tap a site to go in.');
- box.append(h,p,optButtons(id=>{
+ box.append(h,optButtons(id=>{
   if(id===cur.id){
    if(!cur.chosen){try{og.set.call(LS,SITE_KEY,JSON.stringify({active:id,at:new Date().toISOString()}))}catch{};cur.chosen=true}
    markPicked(id);document.body.classList.remove('wps-picking');box.remove();window.scrollTo(0,0);

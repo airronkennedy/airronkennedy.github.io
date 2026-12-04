@@ -16,7 +16,7 @@ if(window.WPSite&&!window.WPSite.isSalem){
  const note=()=>{const box=document.getElementById('wph-share');if(!box)return;
   const h=document.createElement('h2');h.className='wph-section';h.id='share-h';h.textContent='Share with boss';
   const p=document.createElement('p');p.className='wph-share-lead';
-  p.textContent='Share with boss sends Salem Team 9 only. Nothing from '+window.WPSite.name+' is uploaded. Choose Salem when you open Work Planet to turn it on or off.';
+  p.textContent='Salem Team 9 only.';
   box.replaceChildren(h,p)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',note);else note();
  return;
@@ -227,7 +227,6 @@ function mountUi(){
  const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  const ptTime=iso=>{try{return new Date(iso).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true})+' PT'}catch{return ''}};
  const h=el('h2','wph-section','Share with boss');h.id='share-h';
- const lead=el('p','wph-share-lead','Your boss gets a read-only copy on their own phone: Team 9’s route, schedule, buildings, recent visits, timesheet hours and supply requests, plus your Team Sheets. Your notes and signatures are never included. Nothing can be edited from their phone.');
  const row=el('div','wph-share-row');
  const label=el('label','wph-switch');const cb=document.createElement('input');cb.type='checkbox';cb.id='share-toggle';cb.setAttribute('role','switch');
  const lt=el('span','','Share Team 9 with boss');label.append(cb,lt);
@@ -235,21 +234,21 @@ function mountUi(){
  const copy=el('button','wph-share-btn','Copy boss link');copy.type='button';copy.id='share-copy';
  row.append(label,pub,copy);
  const form=el('form','wph-share-form');form.hidden=true;form.setAttribute('autocomplete','off');
- const pl=el('label','','Tracker password (the same one the Team Task Tracker uses)');pl.setAttribute('for','share-pw');
+ const pl=el('label','','Tracker password');pl.setAttribute('for','share-pw');
  const pw=document.createElement('input');pw.type='password';pw.id='share-pw';pw.autocomplete='off';pw.setAttribute('autocapitalize','off');
  const go=el('button','wph-share-btn primary','Turn on sharing');go.type='submit';
  const cancel=el('button','wph-share-btn','Cancel');cancel.type='button';
  const ferr=el('p','wph-share-err');ferr.setAttribute('role','alert');
  form.append(pl,pw,go,cancel,ferr);
  const stat=el('p','wph-share-status');stat.id='share-status';stat.setAttribute('aria-live','polite');
- box.replaceChildren(h,lead,row,form,stat);
+ box.replaceChildren(h,row,form,stat);
  function paint(){
   const s=api.status();
   cb.checked=s.enabled;pub.disabled=!s.enabled||s.busy;copy.disabled=!s.enabled;
   if(s.error)stat.textContent=s.error;
   else if(s.busy)stat.textContent='Publishing…';
-  else if(s.enabled)stat.textContent='Sharing is on'+(s.lastAt?'. Last published '+ptTime(s.lastAt)+'.':'.')+' It updates itself when you change something. Boss link: airronkennedy.com/ops/team9-view/';
-  else stat.textContent='Sharing is off. Nothing is uploaded.';
+  else if(s.enabled)stat.textContent='Sharing is on'+(s.lastAt?'. Last published '+ptTime(s.lastAt)+'.':'.');
+  else stat.textContent='Sharing is off.';
   stat.classList.toggle('is-error',!!s.error);
  }
  cb.addEventListener('change',()=>{
