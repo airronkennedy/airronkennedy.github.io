@@ -702,4 +702,11 @@ const API={
 };
 window.WPStore=API;
 init();
+/* Share with boss: when it is switched on (setting key wp.share.team9.v1), load the publisher so any tool keeps the boss view current. */
+try{
+ const sh=JSON.parse(localStorage.getItem('wp.share.team9.v1')||'null');
+ if(sh&&sh.enabled&&!window.Team9Share&&!document.querySelector('script[src*="team9-share.js"]')){
+  const sc=document.createElement('script');sc.src='/ops/shared/team9-share.js?v=20261203s';sc.async=true;(document.head||document.documentElement).appendChild(sc);
+ }
+}catch{}
 })();
