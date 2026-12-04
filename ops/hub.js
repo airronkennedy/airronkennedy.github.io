@@ -137,7 +137,7 @@ function ensureInitials(){
   if(have||askedIni)return resolve(have||'');
   askedIni=true;
   const dlg=document.createElement('dialog');dlg.id='wp-ini-dialog';dlg.className='wph-ini';
-  dlg.innerHTML='<form method="dialog" class="wph-ini-form"><h3>Your initials</h3><p>Saved on this phone for Daily Log Sheets. Asked once.</p><input id="wp-ini-input" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Your initials" /><div class="wph-ini-bar"><button type="submit" class="primary" id="wp-ini-save" value="ok">Save</button><button type="submit" value="skip">Skip for now</button></div></form>';
+  dlg.innerHTML='<form method="dialog" class="wph-ini-form"><h3>Your initials</h3><input id="wp-ini-input" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Your initials" /><div class="wph-ini-bar"><button type="submit" class="primary" id="wp-ini-save" value="ok">Save</button><button type="submit" value="skip">Skip for now</button></div></form>';
   document.body.append(dlg);
   const input=dlg.querySelector('#wp-ini-input');
   dlg.addEventListener('close',()=>{const v=(input.value||'').trim().toUpperCase().slice(0,6);if(v&&S.setInitials)S.setInitials(v);dlg.remove();resolve(v||(S.initials&&S.initials())||'')},{once:true});
@@ -177,12 +177,12 @@ function renderRoute(){
  const kids=[];
  if(evening&&leftover.length){
   const ban=el('div','wph-eod');ban.setAttribute('data-eod-banner','1');ban.setAttribute('role','status');
-  ban.append(el('strong','','Still unlogged tonight'),el('p','',leftover.map(x=>x.name).join(', ')+'. Log them before you go, or skip any stop you didn’t visit.'));
+  ban.append(el('strong','','Still unlogged tonight'),el('p','',leftover.map(x=>x.name).join(', ')));
   kids.push(ban);
  }
  if(route.length){
   const h3=el('h3','',"Today's route · "+items.length+' building'+(items.length===1?'':'s'));
-  const meta=el('p','wph-route-meta',hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.'));
+  const meta=el('p','wph-route-meta',hol?hol+' — left blank':(leftover.length?(leftover.length+' not logged'):'Every stop is logged.'));
   const ul=el('ul','wph-routelist');
   const addItem=(ul,x)=>{
    const li=document.createElement('li');
@@ -243,9 +243,9 @@ function render(){
  building.classList.toggle('is-empty',!name);
  chip.hidden=!state;chip.textContent=state;
  chip.classList.toggle('is-live',state==='On site now');
- if(name&&!prog.sites&&trim(status.date))sub.textContent='From the timesheet dated '+status.date.trim()+'. Nothing on today’s timesheet yet.';
- else if(prog.sites)sub.textContent='From today’s team timesheet.';
- else sub.textContent='Enter a site on today’s team timesheet and it shows up here.';
+ if(name&&!prog.sites&&trim(status.date))sub.textContent='From the timesheet dated '+status.date.trim()+'.';
+ else if(prog.sites)sub.textContent='';
+ else sub.textContent='';
 
  const vt=viewOf(todayYmd());
  const n=vt.buildingCount||buildingCount();
@@ -256,14 +256,14 @@ function render(){
  const site=(window.WPStore&&window.WPStore.SITE)||{name:'Salem',defaultTeam:'Team 9'};
  const tl=site.defaultTeam||'Team 9';
  const bLabel=(vt.blds.length<=1)?((vt.blds[0]?vt.blds[0].name:tl)+(n===1?' building':' buildings')):(n===1?'Building':'Buildings');
- const bNote=n?(vt.blds.length>1?vt.blds.map(t=>t.buildings.length+' on '+t.name).join(' · '):'on the list'):(site.id==='eugene'?'add buildings on the Teams hub':'add buildings in Daily Log Sheets or the tracker');
+ const bNote=n?(vt.blds.length>1?vt.blds.map(t=>t.buildings.length+' on '+t.name).join(' · '):''):'';
  tiles.push(stat(bLabel,n?String(n):'—',bNote));
- const k=$('wph-kicker');if(k)k.textContent=site.name+' · '+tl+' · Where we’re at';
+ const k=$('wph-kicker');if(k)k.textContent=site.name+' · '+tl;
  const tlink=$('wph-teams-link');if(tlink)tlink.textContent=site.name+' teams ('+(site.teams||'')+')';
  renderFilter(vt);
  stats.replaceChildren(...tiles);
  renderRoute();
- $('wph-fine').textContent='Read from the tools on this device. Nothing is uploaded. Updated '+timeNow()+'.';
+ const fine=$('wph-fine');if(fine)fine.remove();
 }
 function safeRender(){if(document.querySelector('dialog[open]'))return;render()}
 render();

@@ -178,7 +178,7 @@ function syncCustomDefs(){
   const key='c_'+c.id;
   const fs=c.fields.map(f=>T(f.id,f.label||'Field',FIELD_TYPES[f.type]||'text',f.type==='date'?{def:todayStr}:(f.type||'text')==='text'&&/building|site/i.test(f.label||'')?{list:'dl-sites'}:{}));
   const first=fs.find(f=>f.type==='text')||fs[0],date=fs.find(f=>f.type==='date');
-  DEFS[key]={title:c.name,hint:'Your own section. Change its fields in Manage (⚙ on the Work Planet hub).',fields:fs,
+  DEFS[key]={title:c.name,hint:'',fields:fs,
    title_:r=>(first.type==='date'?fmtLong(r[first.k]):first.type==='bool'?(r[first.k]?'Yes':'No'):r[first.k])||c.name,
    sub:r=>date&&date!==first?fmtDate(r[date.k]):'',
    chips:r=>fs.filter(f=>f!==first&&f.type==='bool').map(f=>({t:f.label+(r[f.k]?': yes':': no'),c:r[f.k]?'ok':''})),
@@ -293,7 +293,7 @@ function viewWeek(){
  const multi=teams.length>1;
  const when=arr=>arr.map(d=>dayNames[(dparse(d)||{getDay:()=>0}).getDay()]).join(', ');
  if(check.length)out.push(h('section',{class:'gp-block gp-connect'},h('h3',{},`On the schedule, no visit logged yet (${check.length})`),
-  h('p',{class:'gp-meta'},'These were on this week’s route and don’t have a visit logged yet. Routes can change, so this is just a check.'),
+  h('p',{class:'gp-meta'},'On this week’s route, not logged yet.'),
   h('ul',{class:'gp-wk'},check.sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,'scheduled '+when(x.onRoute),x.days.length?'visited '+when(x.days):'','check: '+when(x.missed)].filter(Boolean).join(' · ')))))));
  out.push(h('section',{class:'gp-block'},h('h3',{},`Visited (${visited.filter(x=>x.days.length).length})`),
   visited.filter(x=>x.days.length).length?h('ul',{class:'gp-wk'},visited.filter(x=>x.days.length).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,x.onRoute.length?'route '+when(x.onRoute):'not on this week’s route',x.days.map(d=>fmtDate(d).split(',')[0]).join(', ')].filter(Boolean).join(' · '))))):h('p',{class:'gp-empty'},'No visits logged yet this week.'),
@@ -379,7 +379,7 @@ function viewList(id,noBar){
 }
 function relist(id){const el=document.querySelector(`[data-list="${id}"]`);if(el&&listFns[id])el.replaceChildren(...listFns[id]())}
 function listBody(id,list,total){
- if(!list.length)return [h('p',{class:'gp-empty'},total?'No rows match.':'Nothing here yet. Tap + Add to log your first entry.')];
+ if(!list.length)return [h('p',{class:'gp-empty'},total?'No rows match.':'Nothing here yet.')];
  const d=DEFS[id];
  return list.map(r=>{
   const chips=d.chips(r);
@@ -461,7 +461,7 @@ function ensureInitials(){
   if(have||askedIni)return resolve(have||'');
   askedIni=true;
   const dlg=document.createElement('dialog');dlg.id='wp-ini-dialog';dlg.className='gp-ini';
-  dlg.innerHTML='<form method="dialog" class="gp-ini-form"><h3>Your initials</h3><p>Saved on this phone for Daily Log Sheets. Asked once.</p><input id="wp-ini-input" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Your initials" /><div class="gp-bar"><button type="submit" class="gp-btn primary" id="wp-ini-save" value="ok">Save</button><button type="submit" class="gp-btn" value="skip">Skip for now</button></div></form>';
+  dlg.innerHTML='<form method="dialog" class="gp-ini-form"><h3>Your initials</h3><input id="wp-ini-input" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" aria-label="Your initials" /><div class="gp-bar"><button type="submit" class="gp-btn primary" id="wp-ini-save" value="ok">Save</button><button type="submit" class="gp-btn" value="skip">Skip for now</button></div></form>';
   document.body.append(dlg);
   const input=dlg.querySelector('#wp-ini-input');
   dlg.addEventListener('close',()=>{const v=(input.value||'').trim().toUpperCase().slice(0,6);if(v&&WPS.setInitials)WPS.setInitials(v);dlg.remove();resolve(v||(WPS.initials&&WPS.initials())||'')},{once:true});
@@ -510,7 +510,7 @@ function viewTodayRoute(){
  if(evening&&leftover.length)out.push(h('div',{class:'gp-eod','data-eod-banner':'1',role:'status'},h('strong',{},'Still unlogged tonight'),h('p',{},leftover.map(x=>x.name).join(', ')+'. Log them before you go, or skip any stop you didn’t visit.')));
  out.push(h('section',{class:'gp-block gp-connect gp-route','aria-label':"Today's route"},
   h('h3',{},"Today's route · "+items.length+' building'+(items.length===1?'':'s')),
-  h('p',{class:'gp-meta'},hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.')),
+  h('p',{class:'gp-meta'},hol?hol+' — left blank':(leftover.length?(leftover.length+' not logged'):'Every stop is logged.')),
   h('ul',{class:'gp-wk gp-routelist'},items.map(x=>h('li',{},
    h('div',{class:'gp-routemain'},h('strong',{},x.name),(x.logged&&!x.timed&&!x.holiday)?null:h('span',{},status(x)),supplyLine(x.name)),
    x.logged?h('span',{class:'gp-chip ok'},'Logged'):x.holiday?h('span',{class:'gp-chip warn'},'Holiday'):h('button',{type:'button',class:'gp-btn','data-log':x.name,on:{click:()=>doLog([x.name])}},'Log visit')
@@ -625,7 +625,7 @@ function viewReport(){
    h('button',{type:'button',class:'gp-btn',on:{click:()=>{location.href=`sms:${(ct.phone||'').replace(/[^\d+]/g,'')}?&body=${encodeURIComponent(text.value)}`}}},'Text'),
    h('button',{type:'button',class:'gp-btn',on:{click:()=>{text.value=shiftReport();toast('Refreshed')}}},'Refresh')),
   text,
-  h('section',{class:'gp-block'},h('h3',{},'Send to'),h('p',{class:'gp-meta'},'Optional. Fills in the Email and Text buttons. Saved on this device only.'),
+  h('section',{class:'gp-block'},h('h3',{},'Send to'),
    h('div',{class:'gp-field'},h('label',{for:'ct-email'},'Manager email'),h('input',{type:'text',id:'ct-email',inputmode:'email',autocomplete:'off',value:ct.email||'',on:{change:e=>{ct.email=e.target.value.trim();saveCt()}}})),
    h('div',{class:'gp-field'},h('label',{for:'ct-phone'},'Manager phone'),h('input',{type:'text',id:'ct-phone',inputmode:'tel',autocomplete:'off',value:ct.phone||'',on:{change:e=>{ct.phone=e.target.value.trim();saveCt()}}})))];
 }
