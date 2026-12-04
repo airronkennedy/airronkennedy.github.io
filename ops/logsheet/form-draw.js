@@ -7,11 +7,16 @@
     marginR: 50,
     dateW: 56,
     secW: 78,
-    titleSize: 12,
-    titleLeading: 13,
-    titleTop: 22,          // baseline of line 1
-    titleTableGap: 2,      // from title line 2 baseline to table top
+    // Type sizes from cap-height / page-width on the official photo (Helvetica-Bold cap ≈ 0.729 em).
+    titleSize: 14,
+    titleLeading: 17,
+    titleTop: 20,          // baseline of line 1
+    titleTableGap: 8,      // from title line 2 baseline to table top
     headerH: 40,
+    headerSize: 15,        // DATE, REMARKS, SECURITY CHECK
+    headerLeading: 17,     // SECURITY / CHECK
+    dateHeaderPadX: 5,
+    dateHeaderPadTop: 6,
     footerGap: 6,
     footerSize: 12,
     footerLeading: 13.5,
@@ -25,7 +30,7 @@
     title: 'DAILY LOG SHEET',
     footer1: 'NOTE: THE "SECURITY CHECK" COLUMN MUST BE INITIALED NIGHTLY. THIS SIGNIFIES',
     footer2: 'THAT ALL BUILDING SECURITY REQUIREMENTS HAVE BEEN DOUBLE CHECKED.',
-    rows: 22,
+    rows: 20,              // counted on the original photo (not 22)
     dateFormat: 'M/D/YYYY',
     duties: 'All duties completed (restrooms, wipe downs, vacuum, mop, trash)'
   };
@@ -96,20 +101,19 @@
     doc.line(L.cx[2], top, L.cx[2], bot);
     for (let r = 1; r < nRows; r++) doc.line(L.x, top + hh + r * rh, L.x + L.w, top + hh + r * rh);
 
-    // Header text
+    // Header text. DATE is larger, top-left in its cell. REMARKS is vertically
+    // centered in the header. SECURITY / CHECK is a two-line block, centered.
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11.5);
-    // SECURITY CHECK is two centered lines, block vertically centered in the header
+    const headFs = F.headerSize, headLh = F.headerLeading;
+    doc.setFontSize(headFs);
+    const dateBase = top + F.dateHeaderPadTop + headFs * 0.72;
+    doc.text('DATE', L.cx[0] + F.dateHeaderPadX, dateBase);
+    doc.text('REMARKS', (L.cx[1] + L.cx[2]) / 2, top + hh / 2 + headFs * 0.35, { align: 'center' });
     const secLines = ['SECURITY', 'CHECK'];
-    const secFs = 11.5, secLh = 12.5;
-    const secBlock = secLines.length * secLh;
-    const secStart = top + (hh - secBlock) / 2 + secFs * 0.78;
+    const secBlock = (secLines.length - 1) * headLh + headFs * 0.72;
+    const secStart = top + (hh - secBlock) / 2 + headFs * 0.72;
     const secCx = (L.cx[2] + L.cx[3]) / 2;
-    secLines.forEach((t, i) => doc.text(t, secCx, secStart + i * secLh, { align: 'center' }));
-    // DATE left, same baseline as SECURITY (first line). REMARKS centered on that baseline.
-    const headBase = secStart;
-    doc.text('DATE', L.cx[0] + 3.5, headBase);
-    doc.text('REMARKS', (L.cx[1] + L.cx[2]) / 2, headBase, { align: 'center' });
+    secLines.forEach((t, i) => doc.text(t, secCx, secStart + i * headLh, { align: 'center' }));
 
     // Body fill-in
     chunk.slice(0, nRows).forEach((e, r) => {

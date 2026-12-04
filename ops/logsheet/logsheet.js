@@ -4,7 +4,7 @@
 'use strict';
 const KEY = 'airron.workplanet.logsheet.v1';
 const DUTIES = 'All duties completed (restrooms, wipe downs, vacuum, mop, trash)';
-const DEFAULTS = { company: 'GARTEN SERVICES, INC', title: 'DAILY LOG SHEET', footer: 'Please initial security check nightly.', rows: 22, rowHeight: '', dateFormat: 'M/D/YYYY', showBuilding: true, blankRows: true };
+const DEFAULTS = { company: 'GARTEN SERVICES, INC', title: 'DAILY LOG SHEET', footer: 'Please initial security check nightly.', rows: 20, rowHeight: '', dateFormat: 'M/D/YYYY', showBuilding: true, blankRows: true };
 const DATE_FORMATS = [['M/D/YYYY', '12/3/2026'], ['MM/DD/YYYY', '12/03/2026'], ['MM/DD/YY', '12/03/26'], ['Mon D, YYYY', 'Dec 3, 2026'], ['Ddd M/D/YYYY', 'Thu 12/3/2026'], ['Ddd M/D', 'Thu 12/3']];
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -64,8 +64,19 @@ function schedDaysFor(b) {
 }
 function packetEntries(b) {
   if (!window.WPStore || !window.WPStore.logPacketDates) return null;
-  const dates = window.WPStore.logPacketDates(b.name);
+  let dates = window.WPStore.logPacketDates(b.name);
   if (!dates.length) return null;
+  const per = officialForm().rows || 20;
+  const today = (window.WPStore && window.WPStore.todayYmd) ? window.WPStore.todayYmd() : todayISO();
+  let i = dates.indexOf(today);
+  if (i < 0) {
+    i = -1;
+    dates.forEach((d, k) => { if (d <= today) i = k; });
+    if (i < 0) i = 0;
+  }
+  const beforeN = Math.min(i, Math.floor((per - 1) / 2));
+  const start = Math.max(0, i - beforeN);
+  dates = dates.slice(start, start + per * 2);
   const map = new Map(b.entries.map(e => [e.date, e]));
   return dates.map(d => map.get(d) || { date: d, all: false, remarks: '', initials: '', holiday: holidayName(d) || undefined });
 }
@@ -112,7 +123,7 @@ const inRange = (list, from, to) => list.filter(e => (!from || e.date >= from) &
 
 const PG = { w: 612, h: 792, m: 54 };
 let measureDoc = null;
-function officialForm(){ return (window.LogSheetForm && window.LogSheetForm.FORM) ? window.LogSheetForm.FORM : { rows: 22, duties: 'All duties completed (restrooms, wipe downs, vacuum, mop, trash)', dateFormat: 'M/D/YYYY' }; }
+function officialForm(){ return (window.LogSheetForm && window.LogSheetForm.FORM) ? window.LogSheetForm.FORM : { rows: 20, duties: 'All duties completed (restrooms, wipe downs, vacuum, mop, trash)', dateFormat: 'M/D/YYYY' }; }
 function geometry(){
   const F = officialForm();
   if (window.LogSheetForm && window.LogSheetForm.layout) {
@@ -136,7 +147,7 @@ function decorateForPrint(list, fillScheduled){
 function buildPDF(entries, buildingName, blank, fillScheduled){
   const jsPDF = window.jspdf.jsPDF;
   const list = blank ? [] : decorateForPrint(entries, !!fillScheduled);
-  const per = officialForm().rows || 22;
+  const per = officialForm().rows || 20;
   const groups = [];
   if (blank || !list.length) groups.push([]);
   else { for (let i = 0; i < list.length; i += per) groups.push(list.slice(i, i + per)); }
@@ -422,7 +433,7 @@ function printSheet() {
   const draw = () => {
     sh.q('#p-opts').innerHTML = opts.map(o => { const rows = o[0] === 'packet' ? (pack || []) : o[0] === 'custom' ? inRange(b.entries, cf.from, cf.to) : o[0] === 'all' ? b.entries.slice() : inRange(b.entries, o[3], o[4]); const n = o[0] === 'packet' ? rows.length : rows.filter(isVisit).length; const kind = o[0] === 'packet' ? ' dates' : (n === 1 ? ' visit' : ' visits'); return '<button type="button" class="ls-radio" role="radio" aria-checked="' + (o[0] === sel) + '" data-o="' + o[0] + '"><span class="r-t">' + esc(o[1]) + '</span><span class="r-s">' + esc(o[2]) + ' · ' + n + kind + '</span></button>'; }).join('');
     sh.q('#p-custom').hidden = sel !== 'custom';
-    const l = list(), per = officialForm().rows || 22, pages = Math.max(1, Math.ceil(l.length / per));
+    const l = list(), per = officialForm().rows || 20, pages = Math.max(1, Math.ceil(l.length / per));
     const logged = l.filter(isVisit).length;
     sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' date' : ' dates') + (logged !== l.length ? ' (' + logged + ' logged)' : '') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong><span>' + per + ' rows per page.' + (sel === 'packet' ? ' Today sits in the middle when there is enough history. Upcoming scheduled days print pre-filled; they stay not-done in your saved log until you log them. Holidays stay blank.' : ' More visits than rows makes extra pages by itself.') + '</span>' : '<span>No visits in that period. Go back and mark some days first.</span>';
     ['#p-print', '#p-dl', '#p-share'].forEach(s => { const e = sh.q(s); if (e) e.disabled = !l.length; });
@@ -439,7 +450,7 @@ function printSheet() {
 /* ---------- settings + backup ---------- */
 function settingsSheet() {
   const sh = sheet('Settings', '<div class="ls-sub first">The printed form</div>' +
-    '<p class="ls-p">Every print matches the official Garten Services Daily Log Sheet: letter size, 22 rows, the real title and footnote, no building line and no logo. Buildings are identified only by the file name (for example BLM-Daily-Log-Thu-2026-12-03.pdf) and by packet order. Printing never changes your saved log — upcoming scheduled days can appear pre-filled on the paper and still stay not-done on this phone.</p>' +
+    '<p class="ls-p">Every print matches the official Garten Services Daily Log Sheet: letter size, 20 rows, the real title and footnote, no building line and no logo. Buildings are identified only by the file name (for example BLM-Daily-Log-Thu-2026-12-03.pdf) and by packet order. Printing never changes your saved log — upcoming scheduled days can appear pre-filled on the paper and still stay not-done on this phone.</p>' +
     '<div class="ls-sub">Backup</div><p class="ls-meta">Logs live only on this phone. Export a backup file to keep a copy or move everything to another device.</p>' +
     '<div class="ls-actions"><button type="button" class="ls-btn big" id="bk-export">Export backup</button><label class="ls-btn big ls-file">Import backup<input type="file" id="bk-import" accept=".json,application/json" /></label></div>' +
     '<p class="ls-msg" id="bk-msg" role="status" aria-live="polite"></p>' +
