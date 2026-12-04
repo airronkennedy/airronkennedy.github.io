@@ -28,6 +28,14 @@ const REACTIVE_SEED='reactive-v1';
 const REACTIVE_BACKUP='airron.workplanet.backup.prereactive.v1';
 const SUPPLIES_BACKUP='airron.workplanet.backup.presupplies.v1';
 const CHANGE_EVT='workplanet-change';
+/* Site context (Salem / Eugene) from /ops/shared/site.js. Salem keeps every Team 9 seed and default exactly as before;
+   Eugene starts empty (no Team 9 buildings, route, printed-log seed or Salem inventory) with "Team 1" as its first team. */
+const SITE=(window.WPSite&&window.WPSite.cfg)||{id:'salem',name:'Salem',teams:10,defaultTeam:'Team 9',myTeam:9,seeds:true};
+const SEEDS=SITE.seeds!==false;
+const DEFAULT_TEAM=SITE.defaultTeam||'Team 9';
+const DEFAULT_TEAM_RE=new RegExp('team\\s*'+(DEFAULT_TEAM.match(/\d+/)||['9'])[0]+'\\b','i');
+const SITES_BACKUP='airron.workplanet.backup.presites.v1';
+const ROSTER_KEY='airron.workplanet.siteteams.v1';
 /* Page-1 start dates from the Dec 3, 2026 printed Team 9 log sheets (10 scheduled days before that Thursday). */
 const LOG_SEED_STARTS={BLM:'2026-11-19',GDB:'2026-11-19',DHSA:'2026-10-29',MPFSY:'2026-09-24',OLCC:'2026-09-24'};
 const HOLIDAYS={'2026-11-26':'Thanksgiving','2026-12-24':'Christmas Eve','2026-12-25':'Christmas'};
@@ -81,7 +89,7 @@ const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2
 const clone=o=>JSON.parse(JSON.stringify(o));
 function raw(k){try{return localStorage.getItem(k)}catch{return null}}
 function rj(k){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?null:v}catch{return null}}
-const SKIP_NOTIFY={};[BACKUP_KEY,LOG_SEED_BACKUP,REACTIVE_BACKUP,SUPPLIES_BACKUP,'airron.workplanet.backup.prerestore.v1'].forEach(k=>SKIP_NOTIFY[k]=1);
+const SKIP_NOTIFY={};[BACKUP_KEY,LOG_SEED_BACKUP,REACTIVE_BACKUP,SUPPLIES_BACKUP,SITES_BACKUP,'airron.workplanet.backup.prerestore.v1'].forEach(k=>SKIP_NOTIFY[k]=1);
 const changeListeners=[];
 let notifyDepth=0,notifyPending=false;
 function notify(detail){
@@ -145,9 +153,9 @@ function normalize(m){
 let M=null;
 function load(){M=normalize(rj(KEY));return M}
 function persist(){return wj(KEY,M)}
-const defaultTeam=()=>M.teams.find(t=>/team\s*9\b/i.test(t.name))||M.teams[0]||null;
+const defaultTeam=()=>M.teams.find(t=>DEFAULT_TEAM_RE.test(t.name))||M.teams[0]||null;
 function ensureTeam9(){
- if(!M.teams.length)M.teams.push({id:'t'+uid(''),name:'Team 9'});
+ if(!M.teams.length)M.teams.push({id:'t'+uid(''),name:DEFAULT_TEAM});
  return defaultTeam();
 }
 const findBy=(list,name,field)=>list.find(x=>low(x[field||'name'])===low(name));
@@ -180,7 +188,7 @@ function addS(item,unit,cat,opts){
 }
 
 /* ---------- backup (raw copy of every airron* key) ---------- */
-function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP&&k!==REACTIVE_BACKUP&&k!==SUPPLIES_BACKUP)out.push(k)}}catch{}return out.sort()}
+function allKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^airron/.test(k)&&k!==BACKUP_KEY&&k!==LOG_SEED_BACKUP&&k!==REACTIVE_BACKUP&&k!==SUPPLIES_BACKUP&&k!==SITES_BACKUP)out.push(k)}}catch{}return out.sort()}
 function snapshotAll(){const data={};allKeys().forEach(k=>{const v=raw(k);if(v!=null)data[k]=v});return data}
 function safetyBackup(){
  if(raw(BACKUP_KEY))return true;
@@ -193,17 +201,17 @@ function migrate(){
  /* Teams from Team Sheets keep their ids so the two stay linked. An untouched auto-created "Team 1" becomes Team 9. */
  const ti=rj(TEAMS_NS+'index');
  if(ti&&Array.isArray(ti.teams)&&ti.teams.length){
-  const only=ti.teams.length===1&&/^team 1$/i.test(trim(ti.teams[0].name))&&!(ti.teams[0].sites||[]).length&&!(ti.teams[0].members||[]).length;
+  const only=SEEDS&&ti.teams.length===1&&/^team 1$/i.test(trim(ti.teams[0].name))&&!(ti.teams[0].sites||[]).length&&!(ti.teams[0].members||[]).length;
   if(only){t9.id=ti.teams[0].id}
   else{
    M.teams=[];
    ti.teams.forEach(t=>M.teams.push({id:t.id,name:trim(t.name)||'Team'}));
-   if(!M.teams.some(t=>/team\s*9\b/i.test(t.name)))M.teams.unshift({id:'t'+uid(''),name:'Team 9'});
+   if(SEEDS&&!M.teams.some(t=>/team\s*9\b/i.test(t.name)))M.teams.unshift({id:'t'+uid(''),name:'Team 9'});
   }
  }
  const T9=defaultTeam().id;
- TEAM9_BUILDINGS.forEach(n=>addB(n,T9));
- if(window.TRACKER_SUPPLIES&&typeof window.TRACKER_SUPPLIES==='object')Object.keys(window.TRACKER_SUPPLIES).forEach(n=>addB(n,T9));
+ if(SEEDS)TEAM9_BUILDINGS.forEach(n=>addB(n,T9));
+ if(SEEDS&&window.TRACKER_SUPPLIES&&typeof window.TRACKER_SUPPLIES==='object')Object.keys(window.TRACKER_SUPPLIES).forEach(n=>addB(n,T9));
  /* Names typed on Team 9 timesheets (working sheet + every filed day). */
  const sheets=[rj(TRACKER_KEY)];const arch=rj(ARCHIVE_KEY);if(arch&&typeof arch==='object')Object.keys(arch).forEach(d=>sheets.push(arch[d]));
  sheets.forEach(s=>{if(!s||typeof s!=='object')return;
@@ -440,12 +448,16 @@ function init(){
  const first=!M.migrated;
  if(first){
   if(!safetyBackup()){ // could not take the safety copy: do not touch anything
-   M=normalize(null);ensureTeam9();TEAM9_BUILDINGS.forEach(n=>addB(n,defaultTeam().id));
+   M=normalize(null);ensureTeam9();if(SEEDS)TEAM9_BUILDINGS.forEach(n=>addB(n,defaultTeam().id));
    ready=true;API.readOnly=true;augmentTracker();return M;
   }
   migrate();
  }
- try{seedSchedule();syncAll();mergeLandIntoBLM();retireSDS();syncAll();seedLogSheets();seedAddedDates()}catch(e){console.warn('Work Planet store sync skipped',e)}
+ try{
+  if(SEEDS){seedSchedule();syncAll();mergeLandIntoBLM();retireSDS();syncAll();seedLogSheets();seedAddedDates()}
+  else{syncAll();seedAddedDates()}
+ }catch(e){console.warn('Work Planet store sync skipped',e)}
+ try{seedSites()}catch(e){console.warn('Work Planet site setup skipped',e)}
  ready=true;return M;
 }
 
@@ -467,6 +479,7 @@ function retireSDS(){
  M.buildings.forEach(b=>{if(/^sds$/.test(low(b.name))){b.inactive=true;b.days=[];pullFromPlans(b.name)}});
 }
 function daysFromPlan(name){
+ if(!SEEDS)return [];
  return Object.keys(TEAM9_PLAN).filter(d=>TEAM9_PLAN[d].some(n=>low(n)===low(name))).map(Number).sort();
 }
 function seedSchedule(){
@@ -625,7 +638,7 @@ function seedAddedDates(){
  }
  M.buildings.forEach(b=>{
   if(b.added&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(b.added))return;
-  const k=Object.keys(LOG_SEED_STARTS).find(n=>low(n)===low(b.name));
+  const k=SEEDS?Object.keys(LOG_SEED_STARTS).find(n=>low(n)===low(b.name)):null;
   const created=typeof M.created==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(M.created)?M.created.slice(0,10):'';
   const early=(created&&created<todayYmd())?created:'2026-01-01';
   b.added=(k&&LOG_SEED_STARTS[k])||firstVisitDate(b.name)||early;
@@ -634,9 +647,54 @@ function seedAddedDates(){
  persist();
 }
 
+/* ---------- sites (Salem / Eugene) and the teams hub roster ----------
+   Additive and idempotent: the first time this runs for a site it saves a raw copy of every key of that site
+   under SITES_BACKUP (never overwritten), then creates the roster key. No existing key is changed. */
+function seedSites(){
+ if(rj(ROSTER_KEY))return;
+ if(!raw(SITES_BACKUP)){
+  if(!wj(SITES_BACKUP,{at:new Date().toISOString(),site:SITE.id,note:'Raw copy of every Work Planet key, taken before the Salem / Eugene split.',data:snapshotAll()}))return;
+ }
+ const n=Math.max(1,Number(SITE.teams)||1),teams=[];
+ for(let i=1;i<=n;i++)teams.push({n:i,lead:'',note:''});
+ wj(ROSTER_KEY,{v:1,site:SITE.id,created:new Date().toISOString(),teams});
+}
+function rosterRaw(){const r=rj(ROSTER_KEY);return r&&Array.isArray(r.teams)?r:{v:1,site:SITE.id,teams:[]}}
+/* The store team that backs hub team number n ("Team n"); Salem Team 9 is your existing team. */
+function storeTeamFor(n){
+ const re=new RegExp('^\\s*team\\s*0*'+n+'\\s*$','i');
+ let t=M.teams.find(x=>re.test(x.name));
+ if(!t&&SITE.myTeam===n)t=defaultTeam();
+ if(!t){const loose=new RegExp('team\\s*0*'+n+'\\b','i');t=M.teams.find(x=>loose.test(x.name))}
+ return t||null;
+}
+function siteTeams(){
+ init();const r=rosterRaw(),n=Math.max(Number(SITE.teams)||0,r.teams.length);const out=[];
+ for(let i=1;i<=n;i++){
+  const e=r.teams.find(x=>x&&x.n===i)||{n:i,lead:'',note:''};
+  const t=storeTeamFor(i);
+  out.push({n:i,name:'Team '+i,lead:trim(e.lead),note:trim(e.note),teamId:t?t.id:'',teamName:t?t.name:'',mine:SITE.myTeam===i});
+ }
+ return out;
+}
+function saveSiteTeam(n,patch){
+ init();const r=rosterRaw();let e=r.teams.find(x=>x&&x.n===n);
+ if(!e){e={n,lead:'',note:''};r.teams.push(e);r.teams.sort((a,b)=>a.n-b.n)}
+ if(patch&&'lead' in patch)e.lead=trim(patch.lead).slice(0,60);
+ if(patch&&'note' in patch)e.note=trim(patch.note).slice(0,200);
+ return wj(ROSTER_KEY,r);
+}
+/* Make sure hub team n has a store team (created only when you add its first building). */
+function ensureSiteTeam(n){
+ init();const t=storeTeamFor(n);if(t)return t.id;
+ const nt={id:'t'+uid(''),name:'Team '+n};M.teams.push(nt);syncAll();return nt.id;
+}
+
 /* ---------- public API (used by Manage and the tools) ---------- */
 const API={
- KEY,BACKUP_KEY,DUTIES,readOnly:false,LOG_SEED,LOG_SEED_THROUGH,LOG_SEED_STARTS,HOLIDAYS,
+ KEY,BACKUP_KEY,DUTIES,SITE:Object.assign({},SITE),SITES_BACKUP,ROSTER_KEY,
+ site(){return Object.assign({},SITE)},
+ siteTeams,saveSiteTeam,ensureSiteTeam,readOnly:false,LOG_SEED,LOG_SEED_THROUGH,LOG_SEED_STARTS,HOLIDAYS,
  init,todayYmd,parseDate,
  get(){init();return clone(M)},
  teams(){init();return clone(M.teams)},
@@ -708,8 +766,8 @@ init();
 /* Share with boss: when it is switched on (setting key wp.share.team9.v1), load the publisher so any tool keeps the boss view current. */
 try{
  const sh=JSON.parse(localStorage.getItem('wp.share.team9.v1')||'null');
- if(sh&&sh.enabled&&!window.Team9Share&&!document.querySelector('script[src*="team9-share.js"]')){
-  const sc=document.createElement('script');sc.src='/ops/shared/team9-share.js?v=20261203v';sc.async=true;(document.head||document.documentElement).appendChild(sc);
+ if(SITE.id==='salem'&&sh&&sh.enabled&&!window.Team9Share&&!document.querySelector('script[src*="team9-share.js"]')){
+  const sc=document.createElement('script');sc.src='/ops/shared/team9-share.js?v=20261203st';sc.async=true;(document.head||document.documentElement).appendChild(sc);
  }
 }catch{}
 })();

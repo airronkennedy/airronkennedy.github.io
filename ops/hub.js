@@ -204,7 +204,10 @@ function render(){
  const today=(window.WPStore&&!window.WPStore.readOnly&&window.WPStore.scheduledOn)?window.WPStore.scheduledOn(todayYmd()):[];
  const tiles=[];
  tiles.push(stat(today.length===1?'Today':'Today',today.length?String(today.length):'0',today.length?today.join(' · ')+' scheduled':'no buildings scheduled today'));
- tiles.push(stat(n===1?'Team 9 building':'Team 9 buildings',n?String(n):'—',n?'on the list':'add buildings in Daily Log Sheets or the tracker'));
+ const site=(window.WPStore&&window.WPStore.SITE)||{name:'Salem',defaultTeam:'Team 9'};
+ const tl=site.defaultTeam||'Team 9';
+ tiles.push(stat(tl+(n===1?' building':' buildings'),n?String(n):'—',n?'on the list':(site.id==='eugene'?'add buildings on the Teams hub':'add buildings in Daily Log Sheets or the tracker')));
+ const k=$('wph-kicker');if(k)k.textContent=site.name+' · '+tl+' · Where we’re at';
  stats.replaceChildren(...tiles);
  renderRoute();
  $('wph-fine').textContent='Read from the tools on this device. Nothing is uploaded. Updated '+timeNow()+'.';
