@@ -519,24 +519,8 @@
    "count": 11
   },
   {
-   "name": "/ops",
-   "count": 9
-  },
-  {
-   "name": "/tracker",
-   "count": 6
-  },
-  {
-   "name": "/ops/garten",
-   "count": 3
-  },
-  {
    "name": "/quest",
    "count": 3
-  },
-  {
-   "name": "/ops/teams",
-   "count": 2
   },
   {
    "name": "/work/projects/airronbot.html?r=recruiter",
@@ -627,14 +611,6 @@
   {
    "name": "Commander Wall",
    "count": 16
-  },
-  {
-   "name": "Work Planet",
-   "count": 14
-  },
-  {
-   "name": "Timesheet/Supply Sheet",
-   "count": 6
   },
   {
    "name": "Weston's Planet",
@@ -1013,20 +989,8 @@
    ],
    "pages": [
     {
-     "name": "/ops",
-     "count": 3
-    },
-    {
      "name": "/",
      "count": 2
-    },
-    {
-     "name": "/ops/garten",
-     "count": 1
-    },
-    {
-     "name": "/ops/teams",
-     "count": 1
     },
     {
      "name": "/commanders",
@@ -1034,10 +998,6 @@
     },
     {
      "name": "/arena",
-     "count": 1
-    },
-    {
-     "name": "/tracker",
      "count": 1
     }
    ],
@@ -1052,14 +1012,6 @@
     },
     {
      "name": "Commander Wall",
-     "count": 1
-    },
-    {
-     "name": "Work Planet",
-     "count": 5
-    },
-    {
-     "name": "Timesheet/Supply Sheet",
      "count": 1
     }
    ],
@@ -1479,24 +1431,8 @@
      "count": 5
     },
     {
-     "name": "/ops",
-     "count": 5
-    },
-    {
      "name": "/weston",
      "count": 5
-    },
-    {
-     "name": "/ops/garten",
-     "count": 3
-    },
-    {
-     "name": "/ops/teams",
-     "count": 2
-    },
-    {
-     "name": "/tracker",
-     "count": 2
     },
     {
      "name": "/work",
@@ -1523,14 +1459,6 @@
     {
      "name": "Commander Wall",
      "count": 12
-    },
-    {
-     "name": "Work Planet",
-     "count": 10
-    },
-    {
-     "name": "Timesheet/Supply Sheet",
-     "count": 2
     },
     {
      "name": "Weston's Planet",
@@ -1933,24 +1861,8 @@
      "count": 11
     },
     {
-     "name": "/ops",
-     "count": 9
-    },
-    {
-     "name": "/tracker",
-     "count": 6
-    },
-    {
-     "name": "/ops/garten",
-     "count": 3
-    },
-    {
      "name": "/quest",
      "count": 3
-    },
-    {
-     "name": "/ops/teams",
-     "count": 2
     },
     {
      "name": "/work/projects/airronbot.html?r=recruiter",
@@ -2041,14 +1953,6 @@
     {
      "name": "Commander Wall",
      "count": 16
-    },
-    {
-     "name": "Work Planet",
-     "count": 14
-    },
-    {
-     "name": "Timesheet/Supply Sheet",
-     "count": 6
     },
     {
      "name": "Weston's Planet",
@@ -2584,24 +2488,8 @@
      "count": 11
     },
     {
-     "name": "/ops",
-     "count": 9
-    },
-    {
-     "name": "/tracker",
-     "count": 6
-    },
-    {
-     "name": "/ops/garten",
-     "count": 3
-    },
-    {
      "name": "/quest",
      "count": 3
-    },
-    {
-     "name": "/ops/teams",
-     "count": 2
     },
     {
      "name": "/work/projects/airronbot.html?r=recruiter",
@@ -2692,14 +2580,6 @@
     {
      "name": "Commander Wall",
      "count": 16
-    },
-    {
-     "name": "Work Planet",
-     "count": 14
-    },
-    {
-     "name": "Timesheet/Supply Sheet",
-     "count": 6
     },
     {
      "name": "Weston's Planet",

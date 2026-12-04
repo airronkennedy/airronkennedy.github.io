@@ -1,8 +1,6 @@
 (() => {
 'use strict';
 const LOCKS={
- tracker:{key:'airron-tracker-unlocked-v1',hash:'92050f605d973135e2ece407e1fc70f01300880e406afa1e85ea2b337e958086',guard:()=>!!document.body.dataset.tracker,
-  html:`<div class="orbit-symbol" aria-hidden="true">♄</div><h2 id="lock-title">Timesheet/Supply Sheet</h2>`,cls:'orbit-lock',err:'Wrong password.'},
  christmas:{key:'airron-christmas-unlocked-v1',hash:'7bde906661fb5217560b095c4e4482f7ed8d601b35e3169d13ae5d391e31e94d',guard:()=>!!document.body.dataset.christmas,
   html:`<div class="orbit-symbol" aria-hidden="true">🎄</div><h2 id="lock-title">Christmas Planet</h2>`,cls:'orbit-lock xmas-lock',err:'Wrong password.'}
 ,
@@ -11,9 +9,6 @@ const LOCKS={
 ,
  signal:{key:'airron-signal-unlocked-v1',hash:'cdb93ea019ec70635587e837820aa0e4dde24ed985dcc50e84240e2afa177e90',guard:()=>!!document.body.dataset.signal,
   html:`<div class="orbit-symbol" aria-hidden="true">✺</div><h2 id="lock-title">Signal Planet</h2>`,cls:'orbit-lock',err:'Wrong password.'}
-,
- workplanet:{key:'airron-workplanet-unlocked-v1',hash:'af2aa14a0dd1c45603625794d73e3cad49e717cb10f0482f498f688ffaf51164',guard:()=>!!document.body.dataset.workplanet,
-  html:`<div class="orbit-symbol" aria-hidden="true">◎</div><h2 id="lock-title">Work Planet</h2>`,cls:'orbit-lock',err:'Wrong password.'}
 };
 // SHA-256 fallback for HTTP, where Web Crypto is unavailable. UTF-8 bytes in, digest bytes out.
 function sha256(bytes){
@@ -59,7 +54,7 @@ async function digestCode(value){
 }
 function isUnlocked(L){try{return sessionStorage.getItem(L.key)==='yes'}catch{return false}}
 function remember(L){try{sessionStorage.setItem(L.key,'yes')}catch{}}
-window.TrackerLock={open:(cb)=>open(cb,'tracker'),openLock:open};
+window.TrackerLock={open:(cb)=>open(cb,'christmas'),openLock:open};
 const dialogs={};
 function open(onSuccess,name='tracker'){
  const L=LOCKS[name];let dialog=dialogs[name];
@@ -84,15 +79,10 @@ function open(onSuccess,name='tracker'){
  if(L.guard())dialog.addEventListener('cancel',e=>{e.preventDefault();location.href='/'},{once:true});
  dialog.showModal();input.focus();
 }
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-testid="link-planet-verdigris"]');if(a){e.preventDefault();open(()=>{location.href=a.href},'workplanet')}
- const x=e.target.closest('a[data-testid="link-planet-cinder"]');if(x){e.preventDefault();open(()=>{location.href=x.href},'christmas')}
+document.addEventListener('click',e=>{const x=e.target.closest('a[data-testid="link-planet-cinder"]');if(x){e.preventDefault();open(()=>{location.href=x.href},'christmas')}
  const st=e.target.closest('a[data-testid="link-planet-umbra"]');if(st){e.preventDefault();open(()=>{location.href=st.href},'stats')}
  const sg=e.target.closest('a[data-testid="link-planet-carmine"]');if(sg){e.preventDefault();open(()=>{location.href=sg.href},'signal')}});
 if(document.body.dataset.stats)open(()=>{document.body.classList.add('unlocked');window.dispatchEvent(new Event('stats-unlocked'))},'stats');
 if(document.body.dataset.signal)open(()=>{document.body.classList.add('unlocked');window.dispatchEvent(new Event('signal-unlocked'))},'signal');
 if(document.body.dataset.christmas)open(()=>{document.body.classList.add('unlocked')},'christmas');
-const showTracker=()=>{const a=document.getElementById('tracker-app');if(a)a.hidden=false};
-/* A Work Planet page that is also the timesheet (/tracker/) uses the one Work Planet password. */
-if(document.body.dataset.workplanet)open(()=>{if(document.body.dataset.tracker)showTracker();document.body.classList.add('unlocked');window.dispatchEvent(new Event('workplanet-unlocked'));if(document.body.dataset.tracker)window.dispatchEvent(new Event('tracker-unlocked'))},'workplanet');
-else if(document.body.dataset.tracker)open(()=>{showTracker();document.body.classList.add('unlocked');window.dispatchEvent(new Event('tracker-unlocked'))},'tracker');
 })();
