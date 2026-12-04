@@ -8,7 +8,8 @@
      tool that reads or writes an "airron…" key is transparently pointed at the Eugene copy, so every
      tool (and any new tool) works for both sites without knowing about sites at all.
    - The active site is remembered in "wp.site.v1" (not an airron key, so backups and restores never touch it).
-   - Switching sites reloads the page, so a page never mixes the two. */
+   - The site is chosen only on the opening Which site? picker (/ops/). There is no in-app switch control.
+   - Changing sites (from that picker) reloads the page, so a page never mixes the two. */
 (() => {
 'use strict';
 if(window.WPSite)return;
@@ -61,7 +62,7 @@ if(cfg.prefix&&LS&&og){
  window.addEventListener('storage',e=>{if(e&&e.key&&e.key.startsWith(SITES.eugene.prefix))e.stopImmediatePropagation()},true);
 }
 
-/* ---------- choose / switch ---------- */
+/* ---------- choose (opening picker only) ---------- */
 function pickedThisSession(){try{return sessionStorage.getItem(PICKED_KEY)===cur.id}catch{return false}}
 function markPicked(id){try{sessionStorage.setItem(PICKED_KEY,id||cur.id)}catch{}}
 function choose(id,opts){
@@ -79,16 +80,12 @@ function keyCount(id){
  return n;
 }
 
-/* ---------- UI: switch chip on every page, picker on the hub ---------- */
+/* ---------- UI: plain site label on every page, picker on the hub ---------- */
 const CSS=`
-.wps-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;padding:8px 16px;border:2px solid #007440;border-radius:99px;background:#fff;color:#007440;font:700 15px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;cursor:pointer;letter-spacing:.01em}
-.wps-chip:hover,.wps-chip:focus-visible{background:#e8f5ee}
-.wps-chip .wps-dot{width:10px;height:10px;border-radius:50%;background:#007440}
-.wps-chip .wps-sw{font-weight:600;color:#005c33;text-decoration:underline;text-underline-offset:3px}
-.wps-dlg{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90vh;overflow:auto;border:0;border-radius:18px;padding:22px 18px 18px;width:min(92vw,420px);background:#fff;color:#1a1a1a;box-shadow:0 18px 60px rgba(0,0,0,.25);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
-.wps-dlg::backdrop{background:rgba(0,40,20,.45)}
-.wps-dlg h2,.wps-pick h2{margin:0 0 6px;font-size:22px;color:#007440;font-weight:700;text-transform:none;letter-spacing:0}
-.wps-dlg p,.wps-pick p{margin:0 0 14px;color:#4a4a4a;font-size:15px;line-height:1.4}
+.wps-label{display:inline-flex;align-items:center;gap:8px;min-height:32px;margin:0 0 12px;padding:4px 14px;border:1px solid #c5ddd0;border-radius:99px;background:#fff;color:#007440;font:700 15px/1.2 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:.01em;pointer-events:none;user-select:none}
+.wps-label .wps-dot{width:10px;height:10px;border-radius:50%;background:#007440}
+.wps-pick h2{margin:0 0 6px;font-size:22px;color:#007440;font-weight:700;text-transform:none;letter-spacing:0}
+.wps-pick p{margin:0 0 14px;color:#4a4a4a;font-size:15px;line-height:1.4}
 .wps-opts{display:flex;flex-direction:column;gap:12px}
 .wps-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:96px;padding:18px 20px;border:2px solid #007440;border-radius:16px;background:#fff;color:#007440;text-align:left;cursor:pointer;font-family:inherit}
 .wps-opt b{font-size:28px;line-height:1.1;font-weight:750}
@@ -97,7 +94,6 @@ const CSS=`
 .wps-opt.is-current{background:#007440;color:#fff}
 .wps-opt.is-current span,.wps-opt.is-current small{color:#fff}
 .wps-opt:focus-visible{outline:3px solid #92610A;outline-offset:2px}
-.wps-close{margin-top:14px;width:100%;min-height:48px;border:1px solid #c5ddd0;border-radius:12px;background:#fff;color:#007440;font:600 16px/1 inherit;cursor:pointer}
 .wps-pick{max-width:560px;margin:8px auto 24px;padding:24px 18px;border:1px solid #c5ddd0;border-top:6px solid #007440;border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(0,116,64,.08)}
 .wps-pick .wps-opt{min-height:120px}
 .wps-pick .wps-opt b{font-size:34px}
@@ -118,29 +114,15 @@ function optButtons(onPick,showCounts,hereLabel){
  });
  return wrap;
 }
-let dlg=null;
-function openSwitch(){
- ensureCss();
- if(!dlg){
-  dlg=el('dialog','wps-dlg');dlg.setAttribute('aria-labelledby','wps-dlg-h');
-  const h=el('h2','','Switch site');h.id='wps-dlg-h';
-  const p=el('p','','Each site keeps its own buildings, logs, supplies and teams. Nothing is shared between them.');
-  const close=el('button','wps-close','Stay in '+cfg.name);close.type='button';close.addEventListener('click',()=>dlg.close());
-  dlg.append(h,p,optButtons(id=>{if(id===cur.id){markPicked(id);dlg.close()}else choose(id)},true,'You are here now'),close);
-  document.body.append(dlg);
- }
- if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
-}
-function mountChip(){
- if(document.getElementById('wps-chip')||document.body.dataset.noSite)return;
+function mountLabel(){
+ if(document.getElementById('wps-site')||document.body.dataset.noSite)return;
  const header=document.querySelector('header.top, header.mission-header');if(!header)return;
  ensureCss();
- const b=el('button','wps-chip');b.type='button';b.id='wps-chip';b.setAttribute('aria-label','Site: '+cfg.name+'. Switch site');
- b.append(el('span','wps-dot'),el('span','',cfg.name),el('span','wps-sw','Switch'));
- b.addEventListener('click',openSwitch);
+ const b=el('p','wps-label');b.id='wps-site';b.setAttribute('aria-label','Site: '+cfg.name);
+ b.append(el('span','wps-dot'),el('span','',cfg.name));
  const brand=header.querySelector('.wp-brand-slot');
  if(brand)brand.insertAdjacentElement('afterend',b);else header.insertAdjacentElement('afterbegin',b);
- /* brand.js inserts the logo later; keep the chip right under it */
+ /* brand.js inserts the logo later; keep the label right under it */
  window.addEventListener('workplanet-unlocked',()=>{const s=header.querySelector('.wp-brand-slot');if(s&&s.nextElementSibling!==b)s.insertAdjacentElement('afterend',b)});
 }
 function mountPicker(){
@@ -148,7 +130,7 @@ function mountPicker(){
  ensureCss();
  const box=el('section','wps-pick');box.id='wps-pick';box.setAttribute('aria-labelledby','wps-pick-h');
  const h=el('h2','','Which site?');h.id='wps-pick-h';
- const p=el('p','',cur.chosen?'Tap a site to go in. Last time you used '+cfg.name+'.':'Tap a site to go in. You can switch any time with the site button at the top of every page.');
+ const p=el('p','',cur.chosen?'Tap a site to go in. Last time you used '+cfg.name+'.':'Tap a site to go in.');
  box.append(h,p,optButtons(id=>{
   if(id===cur.id){
    if(!cur.chosen){try{og.set.call(LS,SITE_KEY,JSON.stringify({active:id,at:new Date().toISOString()}))}catch{};cur.chosen=true}
@@ -171,7 +153,7 @@ window.addEventListener('storage',e=>{
 });
 function boot(){
  if(!document.body)return;
- if(document.body.dataset.workplanet||document.body.dataset.tracker)mountChip();
+ if(document.body.dataset.workplanet||document.body.dataset.tracker)mountLabel();
  if(document.body.dataset.sitePicker&&!pickedThisSession())mountPicker();
  document.documentElement.dataset.site=cur.id;
 }
@@ -182,7 +164,7 @@ window.WPSite={
  isSalem:cur.id==='salem',isEugene:cur.id==='eugene',
  SITES:JSON.parse(JSON.stringify(SITES)),SITE_KEY,
  list(){return Object.values(SITES).map(s=>Object.assign({},s))},
- choose,openSwitch,keyCount,pickedThisSession,markPicked,
+ choose,keyCount,pickedThisSession,markPicked,
  /* the real storage key a tool key lives under for a site (for diagnostics/tests) */
  storageKey(k,id){const s=SITES[id||cur.id];return (s&&s.prefix&&isWP(k))?s.prefix+k:k}
 };
