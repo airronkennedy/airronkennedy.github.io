@@ -127,6 +127,17 @@ function render(snap,updatedAt){
  if(snap.supply&&snap.supply.items&&snap.supply.items.length)supplyBlock(su,snap.supply);
  else su.append(el('p','t9v-muted','No open supply request.'));
  out.push(su);
+ /* supplies to bring from the warehouse */
+ const sp2=card('Supplies to bring today');
+ const sps=snap.supplies||{route:[],buildings:[]};
+ if(sps.route&&sps.route.length){sps.route.forEach(s=>{sp2.append(el('h3','',s.name));const ul=el('ul','t9v-list');s.bring.forEach(i=>{const li=el('li');li.append(el('span','',i.item),el('span','t9v-name','\u00d7 '+i.bring+(i.unit?' '+i.unit:'')));ul.append(li)});sp2.append(ul)})}
+ else sp2.append(el('p','t9v-muted','Nothing to bring for today\u2019s route.'));
+ const withPar=(sps.buildings||[]).filter(b=>b.items.some(i=>i.par!=null||i.count!=null));
+ if(withPar.length){const dt=el('details','t9v-b'),sm=el('summary');sm.textContent='Expected vs counted · '+withPar.length+' building'+(withPar.length===1?'':'s');dt.append(sm);
+  withPar.forEach(b=>{dt.append(el('h3','',b.name));const tb=el('table','t9v-table');const hr=el('tr');[['Item',''],['Expected','n'],['Count','n'],['Bring','n']].forEach(([x,c])=>hr.append(el('th',c,x)));tb.append(hr);
+   b.items.forEach(i=>{const r=el('tr');r.append(el('td','',i.item+(i.unit?' ('+i.unit+')':'')),el('td','n',i.par==null?'':String(i.par)),el('td','n',i.count==null?'':String(i.count)),el('td','n',i.bring==null?'':String(i.bring)));tb.append(r)});dt.append(tb)});
+  sp2.append(dt)}
+ out.push(sp2);
  /* buildings */
  const bc=card('Team 9 buildings'+(snap.buildings?' · '+snap.buildings.length:''));
  const ul=el('ul','t9v-list');(snap.buildings||[]).forEach(b=>{const li=el('li');li.append(el('span','t9v-name',b.name),el('span','t9v-muted',(b.days||[]).join(' ')||'—'));ul.append(li)});
