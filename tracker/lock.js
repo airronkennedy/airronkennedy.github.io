@@ -2,18 +2,18 @@
 'use strict';
 const LOCKS={
  tracker:{key:'airron-tracker-unlocked-v1',hash:'92050f605d973135e2ece407e1fc70f01300880e406afa1e85ea2b337e958086',guard:()=>!!document.body.dataset.tracker,
-  html:`<div class="orbit-symbol" aria-hidden="true">♄</div><h2 id="lock-title">Team Task Tracker</h2><p>Your crew’s private orbit.<br>Enter the access code to continue.</p>`,cls:'orbit-lock',err:'That code did not unlock this orbit. Try again.'},
+  html:`<div class="orbit-symbol" aria-hidden="true">♄</div><h2 id="lock-title">Team Task Tracker</h2>`,cls:'orbit-lock',err:'Wrong password.'},
  christmas:{key:'airron-christmas-unlocked-v1',hash:'7bde906661fb5217560b095c4e4482f7ed8d601b35e3169d13ae5d391e31e94d',guard:()=>!!document.body.dataset.christmas,
-  html:`<div class="orbit-symbol" aria-hidden="true">🎄</div><h2 id="lock-title">Christmas Planet</h2><p>Family gifts live here.<br>Enter the password to land.</p>`,cls:'orbit-lock xmas-lock',err:'Not quite. Check the password and try again.'}
+  html:`<div class="orbit-symbol" aria-hidden="true">🎄</div><h2 id="lock-title">Christmas Planet</h2>`,cls:'orbit-lock xmas-lock',err:'Wrong password.'}
 ,
  stats:{key:'airron-stats-unlocked-v1',hash:'6160de6cdc9e54417c48904e9a2f65cdcb5122be6d59d089f2764b038af4f7c5',guard:()=>!!document.body.dataset.stats,
-  html:`<div class="orbit-symbol" aria-hidden="true">✦</div><h2 id="lock-title">Stats Planet</h2><p>Mission control for visitors.<br>Enter the password to land.</p>`,cls:'orbit-lock',err:'That code did not unlock this orbit. Try again.'}
+  html:`<div class="orbit-symbol" aria-hidden="true">✦</div><h2 id="lock-title">Stats Planet</h2>`,cls:'orbit-lock',err:'Wrong password.'}
 ,
  signal:{key:'airron-signal-unlocked-v1',hash:'cdb93ea019ec70635587e837820aa0e4dde24ed985dcc50e84240e2afa177e90',guard:()=>!!document.body.dataset.signal,
-  html:`<div class="orbit-symbol" aria-hidden="true">✺</div><h2 id="lock-title">Signal Planet</h2><p>The creative loop lives here.<br>Enter the password to land.</p>`,cls:'orbit-lock',err:'That code did not unlock this orbit. Try again.'}
+  html:`<div class="orbit-symbol" aria-hidden="true">✺</div><h2 id="lock-title">Signal Planet</h2>`,cls:'orbit-lock',err:'Wrong password.'}
 ,
  workplanet:{key:'airron-workplanet-unlocked-v1',hash:'af2aa14a0dd1c45603625794d73e3cad49e717cb10f0482f498f688ffaf51164',guard:()=>!!document.body.dataset.workplanet,
-  html:`<div class="orbit-symbol" aria-hidden="true">◎</div><h2 id="lock-title">Work Planet</h2><p>Crew operations live here.<br>Enter the access code to continue.</p>`,cls:'orbit-lock',err:'That code did not unlock this orbit. Try again.'}
+  html:`<div class="orbit-symbol" aria-hidden="true">◎</div><h2 id="lock-title">Work Planet</h2>`,cls:'orbit-lock',err:'Wrong password.'}
 };
 // SHA-256 fallback for HTTP, where Web Crypto is unavailable. UTF-8 bytes in, digest bytes out.
 function sha256(bytes){
@@ -67,7 +67,7 @@ function open(onSuccess,name='tracker'){
  if(!dialog){
  dialog=dialogs[name]=document.createElement('dialog');dialog.className=L.cls;
  dialog.setAttribute('aria-labelledby','lock-title');
- dialog.innerHTML=L.html+`<form><label for="orbit-code">ACCESS CODE</label><input id="orbit-code" type="password" autocomplete="off" required><button class="lock-submit" type="submit">Unlock orbit →</button><p class="lock-error" role="status" aria-live="polite"></p></form><button class="lock-cancel" type="button">← Back to orbit</button><small>Casual access lock only. Do not enter sensitive information.</small>`;
+ dialog.innerHTML=L.html+`<form><label for="orbit-code">Password</label><input id="orbit-code" type="password" autocomplete="off" required><button class="lock-submit" type="submit">Unlock</button><p class="lock-error" role="status" aria-live="polite"></p></form><button class="lock-cancel" type="button">Back</button>`;
  document.body.append(dialog);
  dialog.querySelector('.lock-cancel').onclick=()=>{if(L.guard()){location.href='/'}else{dialog.close()}};
  }
@@ -79,7 +79,7 @@ function open(onSuccess,name='tracker'){
  const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
  if(actual===L.hash){remember(L);if(name==='stats'){try{sessionStorage.setItem('airron-stats-code',input.value)}catch{}}input.value='';dialog.close();onSuccess()}
  else{error.textContent=L.err;input.select()}
- }catch{error.textContent='The access check could not finish. Please try again.'}
+ }catch{error.textContent='Couldn’t check. Try again.'}
  };
  if(L.guard())dialog.addEventListener('cancel',e=>{e.preventDefault();location.href='/'},{once:true});
  dialog.showModal();input.focus();
