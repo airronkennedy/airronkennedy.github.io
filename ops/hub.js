@@ -147,6 +147,8 @@ function renderRoute(){
    const strong=el('strong','',x.name);
    const detail=x.holiday?(hol+' — left blank'):x.logged?'':'Not logged yet';
    if(detail){main.append(strong,el('span','',detail))}else main.append(strong);
+   const SP=window.WPSupplies,sb=SP&&SP.byName?SP.byName(x.name):null,nd=sb?SP.needs(sb.id):[];
+   if(nd.length){const a=document.createElement('a');a.className='wph-supply';a.href='/ops/supplies/#b/'+encodeURIComponent(sb.id);a.setAttribute('data-supplies',x.name);a.textContent='Bring: '+nd.map(n=>n.qty+' '+(n.unit?n.unit+' ':'')+n.item).join(', ');main.append(a)}
    li.append(main);
    if(x.logged)li.append(el('span','wph-chipok','Logged'));
    else if(x.holiday)li.append(el('span','wph-chipok','Holiday'));

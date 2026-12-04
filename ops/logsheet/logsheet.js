@@ -278,6 +278,7 @@ function buildingHTML() {
     '<p class="ls-count" id="ls-count">' + countText(n) + (isNow ? '' : ' · <button type="button" class="ls-inl" data-act="today">Back to today</button>') + '</p>' +
     '<div class="ls-cal" id="ls-cal"><div class="ls-dows" aria-hidden="true">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => '<span>' + x + '</span>').join('') + '</div><div class="ls-grid" role="group" aria-label="' + MONTHS[view.m] + ' ' + view.y + '">' + cells + '</div></div>' +
     '<p class="ls-hint">Tap a day we went. A green ring is on the route but not logged yet; a gold dash is a holiday left blank. Swipe to change month.</p>' +
+    '<p class="ls-hint"><a class="ls-supplies-link" href="' + suppliesHref(b) + '">Supplies for ' + esc(b.name) + ' →</a></p>' +
     '<div class="ls-sticky"><button type="button" class="ls-btn big" data-act="fill">Fill past visits</button><button type="button" class="ls-btn big primary" data-act="print">Print sheet</button></div>';
 }
 const countText = n => n ? n + (n === 1 ? ' visit' : ' visits') + ' this month' : 'No visits marked this month';
@@ -410,6 +411,7 @@ function fillSheet() {
 }
 
 /* ---------- print sheet ---------- */
+function suppliesHref(b) { try { const m = window.WPStore.buildings().find(x => (x.name || '').toLowerCase() === (b.name || '').toLowerCase()); return '/ops/supplies/' + (m ? '#b/' + encodeURIComponent(m.id) : ''); } catch (e) { return '/ops/supplies/'; } }
 function printSheet() {
   const b = bById(view.id), now = new Date(), ny = now.getFullYear(), nm = now.getMonth(), last = new Date(ny, nm - 1, 1, 12);
   const opts = [];
