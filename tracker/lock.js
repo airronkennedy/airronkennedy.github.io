@@ -2,7 +2,7 @@
 'use strict';
 const LOCKS={
  tracker:{key:'airron-tracker-unlocked-v1',hash:'92050f605d973135e2ece407e1fc70f01300880e406afa1e85ea2b337e958086',guard:()=>!!document.body.dataset.tracker,
-  html:`<div class="orbit-symbol" aria-hidden="true">♄</div><h2 id="lock-title">Team Task Tracker</h2>`,cls:'orbit-lock',err:'Wrong password.'},
+  html:`<div class="orbit-symbol" aria-hidden="true">♄</div><h2 id="lock-title">Timesheet/Supply Sheet</h2>`,cls:'orbit-lock',err:'Wrong password.'},
  christmas:{key:'airron-christmas-unlocked-v1',hash:'7bde906661fb5217560b095c4e4482f7ed8d601b35e3169d13ae5d391e31e94d',guard:()=>!!document.body.dataset.christmas,
   html:`<div class="orbit-symbol" aria-hidden="true">🎄</div><h2 id="lock-title">Christmas Planet</h2>`,cls:'orbit-lock xmas-lock',err:'Wrong password.'}
 ,

@@ -232,11 +232,11 @@ function supplyCard(){
  const r=trackerSupply();if(!r)return null;
  const have=rows('orders').some(o=>o.src===r.src);
  if(have)return null;
- return h('section',{class:'gp-block gp-connect'},h('h3',{},'Supply request on the Team Task Tracker'),
+ return h('section',{class:'gp-block gp-connect'},h('h3',{},'Supply request on the Timesheet/Supply Sheet'),
   h('p',{class:'gp-meta'},`${r.site||'No site picked'} · ${r.items.length} item${r.items.length===1?'':'s'} · ${fmtDate(r.date)}`),
   h('p',{class:'gp-body'},r.items.join('\n')),
   h('div',{class:'gp-bar'},h('button',{type:'button',class:'gp-btn primary',on:{click:()=>{const all=rows('orders');
-   all.push({id:uid(),date:r.date,team:r.team||'Team 9',site:r.site,items:r.items.join('\n'),status:'Requested',signature:false,notes:'From the Team Task Tracker supply request',src:r.src});
+   all.push({id:uid(),date:r.date,team:r.team||'Team 9',site:r.site,items:r.items.join('\n'),status:'Requested',signature:false,notes:'From the Timesheet/Supply Sheet supply request',src:r.src});
    wr('orders',all);toast('Added to Orders');render()}}},'Add to Orders')));
 }
 /* Supplies to bring (shared supplies data, see /ops/supplies/) */
@@ -302,7 +302,7 @@ function viewWeek(){
   h('p',{class:'gp-meta'},'On the list, but not scheduled these days. No action needed.'),
   h('ul',{class:'gp-wk'},other.sort((a,b)=>a.name.localeCompare(b.name)).map(x=>h('li',{},h('strong',{},x.name),h('span',{},[multi&&x.team,x.last?'last visit '+fmtDate(x.last):'no visits on record'].filter(Boolean).join(' · ')))))));
  /* hours from timesheets (crew START / FINISH) */
- const sets=[{name:'Team 9 · Team Task Tracker',days:sheets},...teamSheetSets()];
+ const sets=[{name:'Team 9 · Timesheet/Supply Sheet',days:sheets},...teamSheetSets()];
  sets.forEach(set=>{
   const per={};let open=0,daysWorked=0;
   Object.keys(set.days).filter(inWk).forEach(d=>{const crew=sheetCrew(set.days[d]);if(crew.length)daysWorked++;crew.forEach(c=>{const k=lc(c.name);const nm=(WPS?WPS.crew().find(m=>lc(m.name)===k):null);per[k]=per[k]||{name:nm?nm.name:c.name,mins:0,days:0,open:0};if(c.mins!=null){per[k].mins+=c.mins;per[k].days++}if(c.open){open++;per[k].open++}})});

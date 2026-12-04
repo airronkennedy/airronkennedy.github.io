@@ -62,7 +62,7 @@ function render(){
   ),
   h('section',{},
    h('h3',{},'Bring in the original tracker'),
-   h('p',{class:'ts-note'},'Copies filed timesheets and the working supply sheet from the original Team Task Tracker on this device into the team above. The original is not changed.'),
+   h('p',{class:'ts-note'},'Copies filed timesheets and the working supply sheet from the original Timesheet/Supply Sheet on this device into the team above. The original is not changed.'),
    h('button',{type:'button',on:{click:importOld}},'Copy from original tracker')
   ),
   h('div',{class:'ts-foot'},

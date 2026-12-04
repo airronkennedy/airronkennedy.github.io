@@ -174,7 +174,7 @@ async function publish(force){
  try{
   const r=await call({action:'publish',password:state.pw,snapshot:Object.assign({},snap,{publishedAt:new Date().toISOString()})});
   if(r.status===200&&r.body.ok){state.lastAt=r.body.updatedAt||new Date().toISOString();state.lastHash=h;saveState(state);lastError='';return true}
-  lastError=r.status===401?'The tracker password was not accepted. Turn sharing off and on again.':(r.status===429?'Too many wrong tries. Try again in a few minutes.':'Could not publish. Will retry.');
+  lastError=r.status===401?'The Timesheet/Supply Sheet password was not accepted. Turn sharing off and on again.':(r.status===429?'Too many wrong tries. Try again in a few minutes.':'Could not publish. Will retry.');
   if(r.status!==401&&r.status!==429)scheduleRetry();
   return false;
  }catch{lastError='No connection. Will retry.';scheduleRetry();return false}
@@ -186,7 +186,7 @@ function schedule(){
  clearTimeout(timer);timer=setTimeout(()=>publish(false),DEBOUNCE_MS);
 }
 async function enable(pw){
- pw=String(pw||'');if(!pw)return {ok:false,error:'Enter the tracker password.'};
+ pw=String(pw||'');if(!pw)return {ok:false,error:'Enter the Timesheet/Supply Sheet password.'};
  const snap=build();if(!snap)return {ok:false,error:'Work Planet is not ready yet. Reload and try again.'};
  busy=true;emit();
  try{
@@ -234,7 +234,7 @@ function mountUi(){
  const copy=el('button','wph-share-btn','Copy boss link');copy.type='button';copy.id='share-copy';
  row.append(label,pub,copy);
  const form=el('form','wph-share-form');form.hidden=true;form.setAttribute('autocomplete','off');
- const pl=el('label','','Tracker password');pl.setAttribute('for','share-pw');
+ const pl=el('label','','Timesheet/Supply Sheet password');pl.setAttribute('for','share-pw');
  const pw=document.createElement('input');pw.type='password';pw.id='share-pw';pw.autocomplete='off';pw.setAttribute('autocapitalize','off');
  const go=el('button','wph-share-btn primary','Turn on sharing');go.type='submit';
  const cancel=el('button','wph-share-btn','Cancel');cancel.type='button';
