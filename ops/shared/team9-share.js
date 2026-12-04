@@ -16,7 +16,7 @@ if(window.WPSite&&!window.WPSite.isSalem){
  const note=()=>{const box=document.getElementById('wph-share');if(!box)return;
   const h=document.createElement('h2');h.className='wph-section';h.id='share-h';h.textContent='Share with boss';
   const p=document.createElement('p');p.className='wph-share-lead';
-  p.textContent='Share with boss sends Salem Team 9 only. Nothing from '+window.WPSite.name+' is uploaded. Switch to Salem to turn it on or off.';
+  p.textContent='Share with boss sends Salem Team 9 only. Nothing from '+window.WPSite.name+' is uploaded. Choose Salem when you open Work Planet to turn it on or off.';
   box.replaceChildren(h,p)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',note);else note();
  return;
