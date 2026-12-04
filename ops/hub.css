@@ -101,3 +101,24 @@ body[data-workplanet] a.wph-tool.wph-teams:hover{background:var(--wp-green-soft)
 .wph-routelist > li.wph-tgroup{display:block;padding:12px 0 2px;border-top:1px solid var(--wp-green-line)}
 .wph-routelist > li.wph-tgroup:first-child{border-top:0;padding-top:0}
 .wph-tgroup h4{margin:0 0 2px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--wp-green)}
+
+/* 2026-12-04: route is the whole status card; one button per stop */
+.wph-status .wph-route{margin:14px 0 0;padding:0;border:0;border-radius:0;background:none}
+.wph-route .wph-routelist li{padding:12px 0;min-height:52px}
+.wph-route .wph-routelist li:first-child{padding-top:4px}
+body[data-workplanet] a.wph-stopname{font-size:18px;font-weight:700;color:#0a2e1c;text-decoration:none}
+body[data-workplanet] a.wph-stopname:hover{text-decoration:underline}
+.wph-routelist li.is-done a.wph-stopname{color:var(--wp-muted);font-weight:600}
+.wph-route .wph-routelist li > button{min-width:84px;min-height:48px;font-size:16px}
+.wph-route .wph-chipok{min-width:84px;text-align:center;padding:10px 0;border-color:var(--wp-green-line);font-size:16px}
+.wph-route button.wph-rest{width:100%;margin-top:12px;background:var(--wp-green);color:#fff;min-height:50px}
+.wph-route .wph-tomorrow{margin-top:14px}
+.wph-route .wph-tomorrow h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--wp-green)}
+.wph-route a.wph-eodlink{margin-top:12px;width:100%;justify-content:center}
+body[data-workplanet] h2.wph-now{font-size:clamp(26px,6vw,40px)}
+.wph-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+body[data-workplanet] a.wph-tool{min-height:76px;padding:14px 12px;font-size:clamp(16px,4.2vw,20px)}
+body[data-workplanet] a.wph-tool.wph-teams{grid-column:1/-1;min-height:56px}
+.wph-gearrow{margin-top:14px}
+body[data-workplanet] button.wph-gear{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--wp-green);border-radius:99px;background:var(--wp-green);color:#fff;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+body[data-workplanet] button.wph-gear[hidden]{display:none}

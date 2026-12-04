@@ -773,7 +773,7 @@ init();
 try{
  const sh=JSON.parse(localStorage.getItem('wp.share.team9.v1')||'null');
  if(SITE.id==='salem'&&sh&&sh.enabled&&!window.Team9Share&&!document.querySelector('script[src*="team9-share.js"]')){
-  const sc=document.createElement('script');sc.src='/ops/shared/team9-share.js?v=20261203ns';sc.async=true;(document.head||document.documentElement).appendChild(sc);
+  const sc=document.createElement('script');sc.src='/ops/shared/team9-share.js?v=20261204s';sc.async=true;(document.head||document.documentElement).appendChild(sc);
  }
 }catch{}
 })();

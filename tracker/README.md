@@ -17,3 +17,8 @@ Static, dependency-free forms for the existing GitHub Pages site.
 Edit `supplies.js` to add buildings and `{item, unit}` entries. All photographed items, including shaded rows, are retained; stock counts and handwritten quantities are excluded. OCB's trash-liners-only note is shown on screen without deleting its reference items.
 
 The Supply Request has a building selector plus Other site, 18 item selectors with quantity fields, and an Other/type-item fallback per line. Switching buildings preserves unavailable selections as custom text. Existing browser-saved free-text requests migrate to Other fields. Printed lines contain only item, unit, and entered quantity; untouched lines remain blank rules. Timesheet SITE cells offer the same building names while allowing arbitrary text.
+
+## 2026-12-04
+- `/tracker/` now carries `data-workplanet` and opens with the Work Planet password (one password for every Work Planet page). Direct visits on pages without `data-workplanet` still use the tracker lock.
+- Save and Lock buttons removed. Every change is filed under the sheet's date automatically. Clear also clears that day's filed copy (it still asks first).
+- Times tapped on the Work Planet hub (In / Out) land on this sheet and show up here, also when the page is already open in another tab.

@@ -14,7 +14,7 @@ function h(tag,attrs,...kids){
  return e;
 }
 function toast(msg){const t=document.getElementById('mg-toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
-const TABS=[['buildings','Buildings'],['crew','Crew'],['teams','Teams'],['supplies','Supply items'],['checklist','Checklist'],['custom','Custom sections'],['backup','Backup & me']];
+const TABS=[['buildings','Buildings'],['crew','Crew'],['teams','Teams'],['supplies','Supply items'],['checklist','Checklist'],['custom','Custom sections'],['backup','Backup & me']].concat(S.SITE&&S.SITE.id==='salem'?[['boss','Boss view']]:[]);
 const state={tab:(location.hash||'').slice(1)||'buildings',team:'',editing:'',q:''};
 if(!TABS.some(t=>t[0]===state.tab))state.tab='buildings';
 function setTab(t){state.tab=t;state.editing='';history.replaceState(null,'','#'+t);render()}
@@ -229,6 +229,13 @@ function backupView(){
    h('button',{type:'button',class:'mg-btn big',on:{click:()=>{const f=S.safetyBackupFile();if(f)download(`work-planet-before-update-${day}.json`,JSON.stringify(f))}}},'Download that copy')):null];
 }
 
+/* ---------- boss view (share a read-only Team 9 page) ---------- */
+let bossBox=null;
+function bossView(){
+ if(!bossBox){bossBox=h('section',{class:'wph-share mg-card',id:'wph-share'});if(window.Team9Share&&window.Team9Share.mount)window.Team9Share.mount(bossBox)}
+ return [bossBox];
+}
+
 function render(){
  renderTabs();
  let kids;
@@ -239,6 +246,7 @@ function render(){
   case 'checklist':kids=checklistView();break;
   case 'custom':kids=customView();break;
   case 'backup':kids=backupView();break;
+  case 'boss':kids=bossView();break;
   default:kids=peopleOrPlaces('buildings');
  }
  view.replaceChildren(...kids.flat().filter(Boolean));

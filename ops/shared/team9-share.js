@@ -221,15 +221,17 @@ function start(){
 }
 if(S())start();else window.addEventListener('load',start);
 
-/* ---------- control on the hub ---------- */
-function mountUi(){
- const box=document.getElementById('wph-share');if(!box)return;
+/* ---------- control (Manage > Boss view) ---------- */
+let uiPaint=null;
+api.onStatus(()=>{if(uiPaint)uiPaint()});
+function mountUi(target){
+ const box=target&&target.nodeType?target:document.getElementById('wph-share');if(!box)return;
  const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
  const ptTime=iso=>{try{return new Date(iso).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true})+' PT'}catch{return ''}};
- const h=el('h2','wph-section','Share with boss');h.id='share-h';
+ const h=el('h2','wph-section','Boss view');h.id='share-h';
  const row=el('div','wph-share-row');
  const label=el('label','wph-switch');const cb=document.createElement('input');cb.type='checkbox';cb.id='share-toggle';cb.setAttribute('role','switch');
- const lt=el('span','','Share Team 9 with boss');label.append(cb,lt);
+ const lt=el('span','','Share Team 9');label.append(cb,lt);
  const pub=el('button','wph-share-btn','Publish now');pub.type='button';pub.id='share-publish';
  const copy=el('button','wph-share-btn','Copy boss link');copy.type='button';copy.id='share-copy';
  row.append(label,pub,copy);
@@ -266,7 +268,8 @@ function mountUi(){
   try{await navigator.clipboard.writeText(VIEW_URL);stat.textContent='Boss link copied: '+VIEW_URL}
   catch{stat.textContent='Boss link: '+VIEW_URL}
  });
- api.onStatus(paint);paint();
+ uiPaint=()=>{if(box.isConnected)paint()};paint();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountUi);else mountUi();
+api.mount=mountUi;
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>mountUi());else mountUi();
 })();

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/tracker/lock.css?v=20261110a" />
     <link rel="stylesheet" href="/ops/ops.css?v=20261110a" />
     <link rel="stylesheet" href="/ops/brand.css?v=20261203wp" />
-    <link rel="stylesheet" href="/ops/hub.css?v=20261203at" />
+    <link rel="stylesheet" href="/ops/hub.css?v=20261204s" />
     <script src="/ops/shared/site.js?v=20261204b"></script>
   </head>
   <body class="subpage" data-workplanet="1" data-site-picker="1">
@@ -26,34 +26,22 @@
           <p class="wph-kicker" id="wph-kicker">Team 9</p>
           <p class="wph-date" id="wph-date"></p>
         </div>
-        <h2 id="status-heading" class="wph-now" aria-live="polite"><span id="wph-building">—</span> <span class="wph-chip" id="wph-chip" hidden></span></h2>
-        <p class="wph-sub" id="wph-sub"></p>
-        <ul class="wph-stats" id="wph-stats" aria-label="Today at a glance"></ul>
+        <h2 id="status-heading" class="wph-now" aria-live="polite"><span id="wph-building"></span> <span class="wph-chip" id="wph-chip" hidden></span></h2>
+        <div class="wph-tfilter" id="wph-tfilter" role="group" aria-label="Team" hidden></div>
         <div class="wph-route" id="wph-route" hidden></div>
-        <div class="actions">
-          <a class="button" href="/tracker/">Open Timesheet/Supply Sheet →</a>
-        </div>
       </section>
 
-      <div class="wph-sectionrow">
-        <h2 class="wph-section">Your tools</h2>
-        <div class="wph-gearrow">
-          <a class="wph-gear" href="/ops/manage/" aria-label="Manage buildings, crew, teams and lists">⚙ Manage</a>
-          <a class="wph-gear wph-backup" href="/ops/manage/#backup">Back up everything</a>
-        </div>
-      </div>
       <nav class="wph-tools" aria-label="Tools">
-        <a class="wph-tool wph-teams" id="wph-teams-link" href="/ops/teams-hub/">Teams</a>
-        <div class="wph-toolwrap">
-          <a class="wph-tool" href="/tracker/">Timesheet/Supply Sheet</a>
-          <a class="wph-tool-sub" href="/ops/teams/">Team Sheets</a>
-        </div>
+        <a class="wph-tool" href="/tracker/">Timesheet/Supply Sheet</a>
         <a class="wph-tool" href="/ops/logsheet/">Daily Log Sheets</a>
-        <a class="wph-tool" href="/ops/garten/">Management Assistant</a>
         <a class="wph-tool" href="/ops/supplies/">Supplies</a>
+        <a class="wph-tool" href="/ops/garten/">Management Assistant</a>
+        <a class="wph-tool wph-teams" href="/ops/teams-hub/">Teams</a>
       </nav>
-
-      <section class="wph-share" id="wph-share" aria-labelledby="share-h"></section>
+      <div class="wph-gearrow">
+        <button type="button" class="wph-gear" id="wph-backup" hidden>Back up</button>
+        <a class="wph-gear" href="/ops/manage/">⚙ Manage</a>
+      </div>
     </main>
     <footer>
       <div>
@@ -63,13 +51,12 @@
     </footer>
     <script src="/tracker/supplies.js?v=20261108b"></script>
     <script src="/ops/teams/catalog.js?v=20261201a"></script>
-    <script src="/ops/shared/store.js?v=20261203ns"></script>
+    <script src="/ops/shared/store.js?v=20261204s"></script>
     <script src="/ops/shared/supplies.js?v=20261203at"></script>
     <script src="/tracker/status.js?v=20261110b"></script>
-    <script src="/ops/hub.js?v=20261204b"></script>
-    <script src="/ops/shared/team9-share.js?v=20261204c"></script>
+    <script src="/ops/hub.js?v=20261204s"></script>
     <script src="/ops/brand.js?v=20261203wp"></script>
-    <script src="/tracker/lock.js?v=20261204c"></script>
+    <script src="/tracker/lock.js?v=20261204s"></script>
     <script data-goatcounter="https://airronkennedy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script defer src="/js/orbit-track.js?v=20261125a"></script>
   </body>

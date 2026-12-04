@@ -43,64 +43,59 @@ function fact(k,v){const li=el('li');li.append(el('span','k',k));const s=el('spa
 function render(){
  if(document.querySelector('dialog[open]'))return;
  const today=S.todayYmd(),holiday=S.holidayName(today),last=lastVisits();
- const teams=S.siteTeams();
- const rows=teams.map(t=>({t,d:teamData(t,today,last)}));
- const tot={teams:rows.filter(r=>r.d.blds.length).length,blds:rows.reduce((a,r)=>a+r.d.blds.length,0),stops:rows.reduce((a,r)=>a+r.d.stops.length,0),logged:rows.reduce((a,r)=>a+r.d.logged.length,0),need:rows.reduce((a,r)=>a+r.d.need,0)};
+ const rows=S.siteTeams().map(t=>({t,d:teamData(t,today,last)}));
+ const set=rows.filter(r=>r.d.blds.length).sort((a,b)=>(b.t.mine-a.t.mine)||(a.t.n-b.t.n));
+ const empty=rows.filter(r=>!r.d.blds.length);
  const frag=document.createDocumentFragment();
- frag.append(el('p','th-date',new Date().toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',weekday:'long',month:'long',day:'numeric'})+(holiday?' · '+holiday+' (left blank)':'')));
- const sum=el('ul','th-sum');sum.setAttribute('aria-label','All teams today');
- [[tot.teams+' of '+teams.length,'Teams set up'],[String(tot.blds),'Buildings'],[tot.logged+' / '+tot.stops,'Stops logged today'],[String(tot.need),'Supplies to bring']].forEach(([v,l])=>{const li=el('li');li.append(el('b','',v),el('span','',l));sum.append(li)});
- frag.append(sum);
+ frag.append(el('p','th-date',new Date().toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',weekday:'long',month:'long',day:'numeric'})+(holiday?' · '+holiday:'')));
  const list=el('ul','th-list');
- rows.forEach(({t,d})=>list.append(card(t,d,today)));
+ set.forEach(({t,d})=>list.append(card(t,d,today)));
  frag.append(list);
+ if(empty.length){
+  const box=el('section','th-addteam');box.setAttribute('aria-label','Add a team');
+  box.append(el('h2','','Add a team'));
+  const chips=el('div','th-chips');
+  empty.forEach(({t})=>chips.append(btn('th-chip','+ '+t.name,()=>editBuilding(t,null))));
+  box.append(chips);frag.append(box);
+ }
  app.replaceChildren(frag);
 }
+function timesheetHref(t){return (t.mine||t.teamId===S.defaultTeamId())?'/tracker/':'/ops/teams/?team='+encodeURIComponent(t.teamId)}
 
 function card(t,d,today){
- const li=el('li','th-card'+(d.blds.length?'':' is-empty')+(t.mine?' is-mine':''));li.id='team-'+t.n;
+ const li=el('li','th-card'+(t.mine?' is-mine':''));li.id='team-'+t.n;
  const open=openSet.has(t.n);
  const head=btn('th-head','',()=>{if(openSet.has(t.n))openSet.delete(t.n);else openSet.add(t.n);saveOpen();render();const c=document.getElementById('team-'+t.n);if(c&&openSet.has(t.n))c.scrollIntoView({block:'nearest'})});
  head.setAttribute('aria-expanded',open?'true':'false');
- const nm=el('span');const title=el('span','th-name',t.name);nm.append(title);
+ const nm=el('span');nm.append(el('span','th-name',t.name));
  if(t.mine)nm.append(el('span','th-badge','Your team'));
- nm.append(el('span','th-lead',t.lead?'Lead: '+t.lead:(d.blds.length?d.blds.length+(d.blds.length===1?' building':' buildings'):'Not set up yet')));
+ nm.append(el('span','th-lead',t.lead?'Lead: '+t.lead:d.blds.length+(d.blds.length===1?' building':' buildings')));
  head.append(nm,el('span','th-caret',open?'▾':'▸'));
  li.append(head);
- if(d.blds.length){
-  const facts=el('ul','th-facts');
-  facts.append(fact('Buildings',d.blds.map(b=>b.name).join(', ')));
-  if(d.stops.length){
-   const s=el('span');d.stops.forEach((n,i)=>{if(i)s.append(', ');const ok=d.logged.some(x=>low(x)===low(n));s.append(el('span',ok?'th-ok':'th-open',n+(ok?' ✓':'')))});
-   s.append(' · '+d.logged.length+' of '+d.stops.length+' logged');
-   facts.append(fact('Today',s));
-  }else facts.append(fact('Today','No stops scheduled'));
-  facts.append(fact('Supplies',d.need?d.need+(d.need===1?' item':' items')+' to bring ('+d.needB+(d.needB===1?' building':' buildings')+')':'Nothing to bring'));
-  facts.append(fact('Log',d.lastAll?'Last visit logged '+fmtDate(d.lastAll):'No visits logged yet'));
-  li.append(facts);
- }else{
-  li.append(el('p','th-emptynote','No buildings yet.'));
- }
- if(open||!d.blds.length){
+ const facts=el('ul','th-facts');
+ if(d.stops.length){
+  const s=el('span');d.stops.forEach((n,i)=>{if(i)s.append(', ');const ok=d.logged.some(x=>low(x)===low(n));s.append(el('span',ok?'th-ok':'th-open',n+(ok?' ✓':'')))});
+  facts.append(fact('Today',s));
+ }else facts.append(fact('Today','—'));
+ if(d.need)facts.append(fact('Bring',d.need+(d.need===1?' item':' items')));
+ if(d.lastAll)facts.append(fact('Last log',fmtDate(d.lastAll)));
+ li.append(facts);
+ const links=el('div','th-links');
+ [['Timesheet',timesheetHref(t)],['Log sheets','/ops/logsheet/'],['Supplies','/ops/supplies/']].forEach(([x,h])=>{const a=el('a','',x);a.href=h;links.append(a)});
+ li.append(links);
+ if(open){
   const body=el('div','th-body');
-  if(d.blds.length){
-   const ul=el('ul','th-blds');
-   d.blds.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(b=>{
-    const r=el('li');const bb=btn('th-bld','',()=>editBuilding(t,b));
-    const l=el('span');l.append(el('b','',b.name),el('small','',daysText(b.days)));
-    bb.append(l,el('span','e','Edit'));bb.setAttribute('aria-label','Edit '+b.name);r.append(bb);ul.append(r);
-   });
-   body.append(ul);
-  }
-  const row=el('div',d.blds.length?'th-row2':'');
-  row.append(btn('th-btn primary'+(d.blds.length?' sm':''),d.blds.length?'+ Add building':'+ Add first building',()=>editBuilding(t,null)));
-  if(d.blds.length||open)row.append(btn('th-btn sm',t.lead?'Team lead: '+t.lead:'Set team lead',()=>editLead(t)));
+  const ul=el('ul','th-blds');
+  d.blds.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(b=>{
+   const r=el('li');const bb=btn('th-bld','',()=>editBuilding(t,b));
+   const l=el('span');l.append(el('b','',b.name),el('small','',daysText(b.days)));
+   bb.append(l,el('span','e','Edit'));bb.setAttribute('aria-label','Edit '+b.name);r.append(bb);ul.append(r);
+  });
+  body.append(ul);
+  const row=el('div','th-row2');
+  row.append(btn('th-btn primary sm','+ Add building',()=>editBuilding(t,null)));
+  row.append(btn('th-btn sm',t.lead?'Lead: '+t.lead:'Set team lead',()=>editLead(t)));
   body.append(row);
-  if(d.blds.length){
-   const links=el('div','th-links');
-   [['Daily Log Sheets','/ops/logsheet/'],['Supplies','/ops/supplies/'],['Team Sheets','/ops/teams/'],['Manage','/ops/manage/']].forEach(([x,h])=>{const a=el('a','',x);a.href=h;links.append(a)});
-   body.append(links);
-  }
   li.append(body);
  }
  return li;
@@ -148,8 +143,8 @@ function editBuilding(t,b){
  d.append(lab,inp,dl,quick,grid,err,save,cancel);
  if(!isNew){
   d.append(btn('th-del','Not cleaned anymore',()=>{
-   if(!confirm('Take '+b.name+' off '+t.name+'’s route? Its logged visits and supplies are kept, and you can turn it back on in Manage.'))return;
-   S.setBuildingInactive(b.id,true);toast(b.name+' is off the route. History kept.');d.close();
+   if(!confirm('Take '+b.name+' off '+t.name+'?'))return;
+   S.setBuildingInactive(b.id,true);toast(b.name+' removed');d.close();
   }));
  }
  paint();d.showModal();if(isNew)inp.focus();

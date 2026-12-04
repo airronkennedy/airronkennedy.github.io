@@ -13,6 +13,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function warn(){const w=document.getElementById('gp-memwarn');if(w)w.hidden=!memOnly}
 /* ---------- helpers ---------- */
 function h(tag,attrs,...kids){
+ if(tag==='p'&&attrs&&attrs.class==='gp-hint')return null;
  const e=document.createElement(tag);
  Object.entries(attrs||{}).forEach(([k,v])=>{
   if(k==='class')e.className=v;else if(k==='on')Object.entries(v).forEach(([n,f])=>e.addEventListener(n,f));
@@ -345,15 +346,16 @@ function render(){
  refreshDatalists();dl('dl-teams',teamNames());
  renderTabs();renderBackupNag();
  const p=document.getElementById('panel');p.replaceChildren();p.setAttribute('aria-labelledby','tab-'+state.tab);
+ const put=(...xs)=>p.append(...xs.flat().filter(x=>x!=null&&x!==false));
  const id=state.tab;
- if(id==='today')p.append(...viewToday());
- else if(id==='report')p.append(...viewReport());
- else if(id==='week')p.append(...viewWeek());
- else if(id==='start')p.append(...viewStart());
- else if(id==='laundry')p.append(h('h2',{},'Laundry'),h('p',{class:'gp-hint'},'Microfiber cloths and mop-heads: counts against par, plus a drop-off / pickup log.'),...viewList('laundryStock'),...viewList('laundryLog'));
- else if(id==='hours')p.append(...viewHours());
- else if(id==='setup')p.append(...viewSetup());
- else p.append(h('h2',{},DEFS[id].title),h('p',{class:'gp-hint'},DEFS[id].hint),...[id==='orders'?supplyCard():null,id==='orders'?supplyNeedCard():null,(id==='orders'||id==='inventory')?lowCard():null].filter(Boolean),...viewList(id));
+ if(id==='today')put(...viewToday());
+ else if(id==='report')put(...viewReport());
+ else if(id==='week')put(...viewWeek());
+ else if(id==='start')put(...viewStart());
+ else if(id==='laundry')put(h('h2',{},'Laundry'),h('p',{class:'gp-hint'},'Microfiber cloths and mop-heads: counts against par, plus a drop-off / pickup log.'),...viewList('laundryStock'),...viewList('laundryLog'));
+ else if(id==='hours')put(...viewHours());
+ else if(id==='setup')put(...viewSetup());
+ else put(h('h2',{},DEFS[id].title),h('p',{class:'gp-hint'},DEFS[id].hint),...[id==='orders'?supplyCard():null,id==='orders'?supplyNeedCard():null,(id==='orders'||id==='inventory')?lowCard():null].filter(Boolean),...viewList(id));
 }
 const listFns={};
 function viewList(id,noBar){
@@ -530,7 +532,6 @@ function viewToday(){
  const total=c.items.length,done=c.items.filter(i=>c.done[i.id]).length;
  const out=[h('h2',{},'Today'),
   h('p',{class:'gp-date'},fmtLong(todayStr()))];
- out.push(...viewTodayRoute());
  out.push(h('p',{class:'gp-hint'},'Shift: 12:30 PM – 8:30 PM. This list resets every day. Tap Edit list to change the items.'),
   h('p',{class:'gp-progress'},`${done} of ${total} done`,h('progress',{max:String(total||1),value:String(done),'aria-label':'Checklist progress'})));
  const sc=supplyCard(),lc2=lowCard(),sn=supplyNeedCard();if(sc)out.push(sc);if(sn)out.push(sn);if(lc2)out.push(lc2);
@@ -543,13 +544,13 @@ function viewToday(){
    h('button',{type:'button',class:'gp-btn',on:{click:()=>go('report')}},'End-of-shift report →'))));
  [['pm','Afternoon block','Admin, communication routing, receiving and processing, inventory, supply orders, repairs, manager support'],['eve','Evening block','Deliveries, vehicle and equipment readiness, laundry, field support, fill-in custodial']].forEach(([b,label,sub])=>{
   const items=c.items.filter(i=>i.block===b);
-  out.push(h('section',{class:'gp-block'},h('h3',{},label),h('p',{class:'gp-meta'},sub),
+  out.push(h('section',{class:'gp-block'},h('h3',{},label),
    h('ul',{class:'gp-checks'},items.map(i=>state.edit?
     h('li',{},h('input',{type:'text','aria-label':'Item text',value:i.text,on:{change:e=>{i.text=e.target.value.trim()||i.text;wr('checklist',c)}}}),h('button',{type:'button',class:'gp-btn danger','aria-label':'Delete item',on:{click:()=>{c.items=c.items.filter(x=>x!==i);wr('checklist',c);render()}}},'×')):
     h('li',{},h('label',{class:'gp-chk'},h('input',{type:'checkbox',checked:!!c.done[i.id],on:{change:e=>{if(e.target.checked)c.done[i.id]=true;else delete c.done[i.id];wr('checklist',c);render();document.querySelector('.gp-progress').scrollIntoView?.({block:'nearest'})}}}),h('span',{},i.text))))),
    state.edit?h('div',{class:'gp-add'},h('input',{type:'text',id:'add-'+b,'aria-label':'New '+label+' item',placeholder:'Add an item',autocomplete:'off'}),h('button',{type:'button',class:'gp-btn',on:{click:()=>{const el=document.getElementById('add-'+b),v=el.value.trim();if(!v)return;c.items.push({id:uid(),block:b,text:v});wr('checklist',c);render()}}},'Add')):null));
  });
- out.push(h('div',{class:'gp-field'},h('label',{for:'shift-note'},'Shift notes (cleared tomorrow)'),h('textarea',{id:'shift-note',rows:'3',on:{input:e=>{c.note=e.target.value;wr('checklist',c)}}},c.note||'')));
+ out.push(h('div',{class:'gp-field'},h('label',{for:'shift-note'},'Shift notes'),h('textarea',{id:'shift-note',rows:'3',on:{input:e=>{c.note=e.target.value;wr('checklist',c)}}},c.note||'')));
  out.push(h('div',{class:'gp-bar'},
   h('button',{type:'button',class:'gp-btn',on:{click:()=>{state.edit=!state.edit;render()}}},state.edit?'Done editing':'Edit list'),
   h('button',{type:'button',class:'gp-btn',on:{click:()=>{c.done={};wr('checklist',c);render()}}},'Uncheck all'),
@@ -754,7 +755,6 @@ function importAll(e){
 app.append(
  h('p',{class:'gp-warn',id:'gp-memwarn',hidden:true},'This browser is blocking storage, so changes are lost when you leave. Export a backup before closing.'),
  h('p',{class:'gp-warn gp-backup',id:'gp-backup',hidden:true}),
- h('p',{class:'gp-links'},h('a',{class:'gp-btn',href:'/ops/teams/'},'Team timesheet & supply sheets →')),
  h('div',{id:'gp-tabs',class:'gp-tabs',role:'tablist','aria-label':'Trackers'}),
  h('div',{id:'panel',class:'gp-panel',role:'tabpanel'}));
 const hash=location.hash.slice(1);

@@ -16,7 +16,7 @@ const siteWrap=document.createElement('span');siteWrap.className='site-field';
 siteInput.replaceWith(siteWrap);siteWrap.append(site);
 const siteOther=document.createElement('input');siteOther.id='supply-site-other';siteOther.setAttribute('aria-label','Other site name');siteOther.placeholder='Type site';siteOther.hidden=true;siteWrap.append(siteOther);
 const sitePrint=document.createElement('span');sitePrint.className='site-print';siteWrap.append(sitePrint);
-const note=document.createElement('p');note.className='site-note';note.hidden=true;note.textContent='OCB: Currently only providing trash liners. The complete photographed list is retained for reference.';document.querySelector('.control-deck').append(note);
+const note=document.createElement('p');note.className='site-note';note.hidden=true;note.textContent='OCB: trash liners only.';document.querySelector('.control-deck').append(note);
 const supplyRows=[];
 for(let i=0;i<18;i++){
  const free=document.getElementById(`supply-${i}`),row=document.createElement('div');row.className='supply-row';
@@ -130,10 +130,23 @@ function maybeSyncStatus(){
  const data=snapshot();
  if(String(WorkStatus.deriveFromTracker(data).building||'').trim())WorkStatus.syncFromTracker(data);
 }
+/* Every change is filed under the sheet's date (no Save button). A sheet with only the date, team and route sites is not filed until something else is typed. */
+function worthFiling(d){return Object.entries(d||{}).some(([k,v])=>!/^(sheet-date|team|site-\d+)$/.test(k)&&String(v||'').trim())}
+function autoFile(){
+ const ymd=parseDate(document.getElementById('sheet-date').value);if(!ymd)return;
+ const data=timesheetSnapshot();
+ if(!archive[ymd]&&!worthFiling(data))return;
+ if(JSON.stringify(archive[ymd])===JSON.stringify(data))return;
+ const isNew=!archive[ymd];
+ archive[ymd]=data;drafts[ymd]=data;currentDay=ymd;
+ try{localStorage.setItem(archiveKey,JSON.stringify(archive));localStorage.setItem(draftsKey,JSON.stringify(drafts))}catch{storageOK=false}
+ if(isNew)setTimeout(refreshDayList,0);
+}
 function save(message){
  try{
   const data=snapshot();
   localStorage.setItem(storageKey,JSON.stringify(data));
+  autoFile();
   if(window.WPStore&&window.WPStore.noteChange)window.WPStore.noteChange(storageKey);
   maybeSyncStatus();
   status.textContent=message||'Saved.';
@@ -208,7 +221,6 @@ document.getElementById('two-up').onchange=applyPrintSize;
 document.getElementById('print').onclick=()=>{document.activeElement?.blur();applyPrintSize();window.print()};
 document.getElementById('zoom').onclick=()=>{const zoomed=document.body.classList.toggle('paper-enlarged');const button=document.getElementById('zoom');button.setAttribute('aria-pressed',String(zoomed));button.textContent=zoomed?'Fit paper':'Enlarge paper'};
 window.addEventListener('beforeprint',applyPrintSize);
-document.getElementById('save').onclick=fileSheet;
 document.getElementById('filed-days').addEventListener('change',e=>{const ymd=e.target.value||todayYmd();openFiledDay(ymd)});
 document.getElementById('clear').onclick=()=>{if(confirm(`Clear this ${active==='timesheet'?'timesheet':'supply request'} on this device? This cannot be undone.`)){
   if(active==='timesheet'){
@@ -227,7 +239,19 @@ document.getElementById('clear').onclick=()=>{if(confirm(`Clear this ${active===
    syncCopy();
   }
 }};
-document.getElementById('lock').onclick=()=>{try{sessionStorage.removeItem('airron-tracker-unlocked-v1')}catch{}location.reload()};
+/* Team number on a blank sheet */
+{const t=document.getElementById('team'),site=(window.WPStore&&window.WPStore.SITE)||{};if(t&&!String(t.value||'').trim()&&site.myTeam)t.value=String(site.myTeam)}
+/* Times tapped on the Work Planet home in another tab show up here. */
+function reloadFromStorage(){
+ let w={},a={};try{w=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};a=JSON.parse(localStorage.getItem(archiveKey)||'{}')||{}}catch{return}
+ archive=a&&typeof a==='object'?a:archive;
+ const here=parseDate(document.getElementById('sheet-date').value);
+ if(parseDate(w['sheet-date'])!==here)return;
+ timesheetFields.forEach(el=>{if(el!==document.activeElement&&typeof w[el.id]==='string'&&el.value!==w[el.id])el.value=w[el.id]});
+ renderLines();refreshDayList();
+}
+window.addEventListener('storage',e=>{if(e.key===storageKey||e.key===archiveKey)reloadFromStorage()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reloadFromStorage()});
 renderLines();
 refreshDayList();
 save(status.textContent);
