@@ -112,109 +112,64 @@ const inRange = (list, from, to) => list.filter(e => (!from || e.date >= from) &
 
 const PG = { w: 612, h: 792, m: 54 };
 let measureDoc = null;
-function footerLines(doc, s) {
-  const t = clean(s.footer || '').trim(); if (!t) return [];
-  doc.setFont('helvetica', 'italic'); doc.setFontSize(10.5);
-  return doc.splitTextToSize(t, PG.w - 2 * PG.m);
-}
-/* Geometry shared by the PDF and the settings note. footerN = lines in the bottom note. */
-function geometry(s, footerN) {
-  if (footerN == null) { measureDoc = measureDoc || new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' }); footerN = footerLines(measureDoc, s).length; }
-  const top = s.showBuilding ? 128 : 110, headH = 24, bottom = PG.h - PG.m;
-  const footH = footerN ? footerN * 13 + 14 : 0;
-  const avail = bottom - top - headH - footH;
-  const auto = avail / s.rows;
-  let rowH = auto, clamped = false;
-  if (s.rowHeight !== '') { rowH = Number(s.rowHeight); if (rowH > auto) { rowH = auto; clamped = true; } }
-  return { top, headH, rowH, clamped, avail };
-}
-function clean(t) { return String(t == null ? '' : t).replace(/[^\n\x20-\x7E\xA0-\xFF\u2018\u2019\u201C\u201D\u2013\u2014\u2022\u2026]/g, ''); }
-function fit(doc, text, w, h, maxFs, minFs) {
-  let lines = [], lh = 0;
-  for (let fs = maxFs; fs >= minFs; fs -= 0.5) {
-    doc.setFontSize(fs); lines = doc.splitTextToSize(text, w); lh = fs * 1.18;
-    if (lines.length * lh <= h) return { lines, fs, lh, cut: false };
+function officialForm(){ return (window.LogSheetForm && window.LogSheetForm.FORM) ? window.LogSheetForm.FORM : { rows: 22, duties: 'All duties completed (restrooms, wipe downs, vacuum, mop, trash)', dateFormat: 'M/D/YYYY' }; }
+function geometry(){
+  const F = officialForm();
+  if (window.LogSheetForm && window.LogSheetForm.layout) {
+    const L = window.LogSheetForm.layout(F);
+    return { top: L.tableTop, headH: F.headerH, rowH: L.rowH, clamped: false, avail: L.tableBot - L.tableTop - F.headerH };
   }
-  const fs = minFs; doc.setFontSize(fs); lh = fs * 1.18;
-  const max = Math.max(1, Math.floor(h / lh)); lines = doc.splitTextToSize(text, w).slice(0, max);
-  let last = lines[lines.length - 1];
-  while (last.length > 1 && doc.getTextWidth(last + '…') > w) last = last.slice(0, -1);
-  lines[lines.length - 1] = last.replace(/\s+$/, '') + '...';
-  return { lines, fs, lh, cut: true };
+  return { top: 40, headH: 40, rowH: 29.5, clamped: false, avail: 650 };
 }
-function buildPDF(entries, buildingName, blank) {
-  const s = S.settings, doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter', orientation: 'portrait', compress: true });
-  const fl = footerLines(doc, s), g = geometry(s, fl.length), per = s.rows;
-  const list = blank ? [] : entries;
-  let pages = Math.max(1, Math.ceil(list.length / per)), cuts = 0;
-  const X = PG.m, W = PG.w - 2 * PG.m, cw = [100, 296, 108], cx = [X, X + cw[0], X + cw[0] + cw[1], X + W];
-  for (let p = 0; p < pages; p++) {
-    if (p) doc.addPage();
-    const chunk = list.slice(p * per, p * per + per);
-    const nRows = (blank || s.blankRows) ? per : Math.max(chunk.length, 1);
-    doc.setTextColor(0); doc.setDrawColor(0);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
-    doc.text(clean(s.company), PG.w / 2, 78, { align: 'center' });
-    doc.setFontSize(14); doc.text(clean(s.title), PG.w / 2, 100, { align: 'center' });
-    if (s.showBuilding) {
-      doc.setFontSize(11); doc.setFont('helvetica', 'bold'); doc.text('Building:', X, 120);
-      const lw = doc.getTextWidth('Building: ');
-      doc.setFont('helvetica', 'normal');
-      if (blank) { doc.setLineWidth(0.5); doc.line(X + lw, 122, X + 300, 122); }
-      else doc.text(clean(buildingName), X + lw, 120);
-    }
-    const top = g.top, hh = g.headH, rh = g.rowH, tbottom = top + hh + nRows * rh;
-    doc.setLineWidth(1); doc.rect(X, top, W, tbottom - top);
-    doc.setLineWidth(0.6); doc.line(X, top + hh, X + W, top + hh);
-    doc.setLineWidth(0.8); doc.line(cx[1], top, cx[1], tbottom); doc.line(cx[2], top, cx[2], tbottom);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5);
-    ['DATE', 'REMARKS', 'SECURITY CHECK'].forEach((t, i) => doc.text(t, (cx[i] + cx[i + 1]) / 2, top + hh / 2 + 3.8, { align: 'center' }));
-    doc.setLineWidth(0.5);
-    for (let r = 1; r < nRows; r++) { const y = top + hh + r * rh; doc.line(X, y, X + W, y); }
-    chunk.forEach((e, r) => {
-      const y0 = top + hh + r * rh;
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
-      doc.text(clean(fmtDate(e.date, s.dateFormat)), cx[0] + 7, y0 + rh / 2 + 3.9);
-      const txt = clean(e.remarks).trim();
-      if (txt) {
-        const f = fit(doc, txt, cw[1] - 14, rh - 5, 10.5, 6);
-        if (f.cut) cuts++;
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(f.fs);
-        const startY = y0 + (rh - f.lines.length * f.lh) / 2 + f.fs * 0.85;
-        f.lines.forEach((ln, i) => doc.text(ln, cx[1] + 7, startY + i * f.lh));
-      }
-      const ini = clean(e.initials).trim();
-      if (ini) { doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(12); doc.text(ini, (cx[2] + cx[3]) / 2, y0 + rh / 2 + 4.2, { align: 'center' }); }
-    });
-    if (fl.length) {
-      doc.setFont('helvetica', 'italic'); doc.setFontSize(10.5);
-      fl.forEach((ln, i) => doc.text(ln, PG.w / 2, tbottom + 20 + i * 13, { align: 'center' }));
-    }
-    if (pages > 1) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110); doc.text('Page ' + (p + 1) + ' of ' + pages, PG.w - PG.m, PG.h - 26, { align: 'right' }); }
-  }
-  doc.setProperties({ title: clean(s.company) + ' - ' + clean(s.title) + (blank ? ' (blank)' : ' - ' + clean(buildingName)), creator: 'Airron Kennedy Work Planet' });
-  return { doc, cuts, pages };
+/* Print-only: never writes to the saved log. Holidays stay date-only. Saved remarks win. Packet (and all-duties visits with no remarks) show the official duties line, including future dates. */
+function decorateForPrint(list, fillScheduled){
+  const duties = officialForm().duties;
+  return (list || []).map(e => {
+    const hol = e.holiday || holidayName(e.date);
+    if (hol) return { date: e.date, remarks: '', initials: '', holiday: hol };
+    const saved = String(e.remarks || '').trim();
+    const remarks = saved || (fillScheduled || e.all ? duties : '');
+    const initials = isVisit(e) ? String(e.initials || '').trim() : '';
+    return { date: e.date, remarks, initials };
+  });
+}
+function buildPDF(entries, buildingName, blank, fillScheduled){
+  const jsPDF = window.jspdf.jsPDF;
+  const list = blank ? [] : decorateForPrint(entries, !!fillScheduled);
+  const per = officialForm().rows || 22;
+  const groups = [];
+  if (blank || !list.length) groups.push([]);
+  else { for (let i = 0; i < list.length; i += per) groups.push(list.slice(i, i + per)); }
+  const doc = window.LogSheetForm.buildOfficialPDF(jsPDF, groups, { building: blank ? '' : (buildingName || '') });
+  return { doc, cuts: 0, pages: groups.length };
 }
 const slug = t => String(t).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'building';
 /* ---------- printing ---------- */
-function makeOutput(list, b) {
-  if (!list) return { ...buildPDF([], '', true), name: 'Garten-Daily-Log-Sheet-BLANK.pdf' };
+function todayStamp(){
+  const ymd = (window.WPStore && window.WPStore.todayYmd) ? window.WPStore.todayYmd() : (function(){ const n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); })();
+  const d = fromISO(ymd);
+  const w = d ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()] : '';
+  return { ymd, w };
+}
+function makeOutput(list, b, fillScheduled) {
+  if (!list) return { ...buildPDF([], '', true, false), name: 'Garten-Daily-Log-Sheet-BLANK.pdf' };
   if (!list.length) { toast('No visits in that period.'); return null; }
-  const r = buildPDF(list, b.name, false);
-  return { ...r, name: 'Garten-Daily-Log-' + slug(b.name) + '-' + list[0].date + (list.length > 1 ? '_to_' + list[list.length - 1].date : '') + '.pdf' };
+  const r = buildPDF(list, b.name, false, fillScheduled);
+  const st = todayStamp();
+  return { ...r, name: slug(b.name) + '-Daily-Log-' + (st.w ? st.w + '-' : '') + st.ymd + '.pdf' };
 }
 function afterBuild(r) { if (r.cuts) toast(r.cuts + ' remark' + (r.cuts === 1 ? ' was' : 's were') + ' too long and got shortened on the PDF.'); }
-function doDownload(list, b) { const r = makeOutput(list, b); if (!r) return; r.doc.save(r.name); afterBuild(r); }
-function doPrint(list, b) {
-  const r = makeOutput(list, b); if (!r) return;
+function doDownload(list, b, fillScheduled) { const r = makeOutput(list, b, fillScheduled); if (!r) return; r.doc.save(r.name); afterBuild(r); }
+function doPrint(list, b, fillScheduled) {
+  const r = makeOutput(list, b, fillScheduled); if (!r) return;
   r.doc.autoPrint();
   const url = URL.createObjectURL(r.doc.output('blob'));
   const w = window.open(url, '_blank');
   if (!w) toast('Your browser blocked the pop-up. Tap Download PDF, then print the file.');
   setTimeout(() => URL.revokeObjectURL(url), 120000); afterBuild(r);
 }
-async function doShare(list, b) {
-  const r = makeOutput(list, b); if (!r) return;
+async function doShare(list, b, fillScheduled) {
+  const r = makeOutput(list, b, fillScheduled); if (!r) return;
   const file = new File([r.doc.output('blob')], r.name, { type: 'application/pdf' });
   try { await navigator.share({ files: [file], title: r.name }); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing did not work here. Use Download PDF.'); }
 }
@@ -448,7 +403,7 @@ function printSheet() {
   const b = bById(view.id), now = new Date(), ny = now.getFullYear(), nm = now.getMonth(), last = new Date(ny, nm - 1, 1, 12);
   const opts = [];
   const pack = packetEntries(b);
-  if (pack && pack.length) opts.push(['packet', 'Route packet', 'today in the middle, like the paper sheets; holidays left blank; upcoming days listed until you log them', '', '']);
+  if (pack && pack.length) opts.push(['packet', 'Route packet', 'today in the middle, like the paper sheets; scheduled days (including upcoming) print with duties filled in; holidays left blank; printing does not mark days done in your saved log', '', '']);
   const cm = [ny, nm], lm = [last.getFullYear(), last.getMonth()];
   opts.push(['this', 'This month', MONTHS[nm] + ' ' + ny, monthStart(ny, nm), monthEnd(ny, nm)]);
   opts.push(['last', 'Last month', MONTHS[lm[1]] + ' ' + lm[0], monthStart(lm[0], lm[1]), monthEnd(lm[0], lm[1])]);
@@ -467,52 +422,29 @@ function printSheet() {
   const draw = () => {
     sh.q('#p-opts').innerHTML = opts.map(o => { const rows = o[0] === 'packet' ? (pack || []) : o[0] === 'custom' ? inRange(b.entries, cf.from, cf.to) : o[0] === 'all' ? b.entries.slice() : inRange(b.entries, o[3], o[4]); const n = o[0] === 'packet' ? rows.length : rows.filter(isVisit).length; const kind = o[0] === 'packet' ? ' dates' : (n === 1 ? ' visit' : ' visits'); return '<button type="button" class="ls-radio" role="radio" aria-checked="' + (o[0] === sel) + '" data-o="' + o[0] + '"><span class="r-t">' + esc(o[1]) + '</span><span class="r-s">' + esc(o[2]) + ' · ' + n + kind + '</span></button>'; }).join('');
     sh.q('#p-custom').hidden = sel !== 'custom';
-    const l = list(), per = S.settings.rows, pages = Math.max(1, Math.ceil(l.length / per));
+    const l = list(), per = officialForm().rows || 22, pages = Math.max(1, Math.ceil(l.length / per));
     const logged = l.filter(isVisit).length;
-    sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' date' : ' dates') + (logged !== l.length ? ' (' + logged + ' logged)' : '') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong><span>' + per + ' rows per page.' + (sel === 'packet' ? ' Today sits in the middle when there is enough history. Holidays and days after today stay blank until you log them.' : ' More visits than rows makes extra pages by itself.') + '</span>' : '<span>No visits in that period. Go back and mark some days first.</span>';
+    sh.q('#p-sum').innerHTML = l.length ? '<strong>' + l.length + (l.length === 1 ? ' date' : ' dates') + (logged !== l.length ? ' (' + logged + ' logged)' : '') + ' → ' + pages + (pages === 1 ? ' page' : ' pages') + '</strong><span>' + per + ' rows per page.' + (sel === 'packet' ? ' Today sits in the middle when there is enough history. Upcoming scheduled days print pre-filled; they stay not-done in your saved log until you log them. Holidays stay blank.' : ' More visits than rows makes extra pages by itself.') + '</span>' : '<span>No visits in that period. Go back and mark some days first.</span>';
     ['#p-print', '#p-dl', '#p-share'].forEach(s => { const e = sh.q(s); if (e) e.disabled = !l.length; });
   };
   draw();
   sh.q('#p-opts').onclick = e => { const t = e.target.closest('[data-o]'); if (!t) return; sel = t.dataset.o; draw(); };
   sh.q('#p-from').onchange = e => { cf.from = e.target.value; draw(); }; sh.q('#p-to').onchange = e => { cf.to = e.target.value; draw(); };
-  sh.q('#p-print').onclick = () => doPrint(list(), b);
-  sh.q('#p-dl').onclick = () => doDownload(list(), b);
-  if (share) sh.q('#p-share').onclick = () => doShare(list(), b);
+  sh.q('#p-print').onclick = () => doPrint(list(), b, sel === 'packet');
+  sh.q('#p-dl').onclick = () => doDownload(list(), b, sel === 'packet');
+  if (share) sh.q('#p-share').onclick = () => doShare(list(), b, sel === 'packet');
   sh.q('#p-blank').onclick = () => doPrint(null, b);
 }
 
 /* ---------- settings + backup ---------- */
 function settingsSheet() {
-  const s = S.settings;
-  const sh = sheet('Settings', '<div class="ls-sub first">The form</div>' +
-    '<div class="ls-field"><label for="s-company">Company name</label><input id="s-company" type="text" autocomplete="off" /></div>' +
-    '<div class="ls-field"><label for="s-footer">Note at the bottom</label><textarea id="s-footer" rows="2"></textarea></div>' +
-    '<div class="ls-field"><label for="s-rows">Rows per page (5 to 40)</label><input id="s-rows" type="number" inputmode="numeric" min="5" max="40" /></div>' +
-    '<details class="ls-more-opts"><summary>More form options</summary>' +
-    '<div class="ls-field"><label for="s-title">Title</label><input id="s-title" type="text" autocomplete="off" /></div>' +
-    '<div class="ls-field"><label for="s-rh">Row height in points (blank = fill the page)</label><input id="s-rh" type="number" inputmode="decimal" min="12" max="80" step="0.5" placeholder="auto" /></div><p class="ls-meta" id="s-rhnote"></p>' +
-    '<div class="ls-field"><label for="s-date">Date format</label><select id="s-date"></select></div>' +
-    '<label class="ls-check"><input type="checkbox" id="s-showb" /> <span>Print the building name above the table</span></label>' +
-    '<label class="ls-check"><input type="checkbox" id="s-blank" /> <span>Leave blank rows for handwriting</span></label>' +
-    '<button type="button" class="ls-btn" id="s-reset">Reset form settings</button></details>' +
+  const sh = sheet('Settings', '<div class="ls-sub first">The printed form</div>' +
+    '<p class="ls-p">Every print matches the official Garten Services Daily Log Sheet: letter size, 22 rows, the real title and footnote, no building line and no logo. Buildings are identified only by the file name (for example BLM-Daily-Log-Thu-2026-12-03.pdf) and by packet order. Printing never changes your saved log — upcoming scheduled days can appear pre-filled on the paper and still stay not-done on this phone.</p>' +
     '<div class="ls-sub">Backup</div><p class="ls-meta">Logs live only on this phone. Export a backup file to keep a copy or move everything to another device.</p>' +
     '<div class="ls-actions"><button type="button" class="ls-btn big" id="bk-export">Export backup</button><label class="ls-btn big ls-file">Import backup<input type="file" id="bk-import" accept=".json,application/json" /></label></div>' +
     '<p class="ls-msg" id="bk-msg" role="status" aria-live="polite"></p>' +
     '<div class="ls-actions"><button type="button" class="ls-btn big primary" data-close>Done</button></div>', () => { if (view.name) render0Safe(); });
   const $s = id => sh.q('#' + id);
-  $s('s-date').innerHTML = DATE_FORMATS.map(f => '<option value="' + f[0] + '">' + f[1] + '</option>').join('');
-  const fill = () => { $s('s-company').value = s.company; $s('s-title').value = s.title; $s('s-footer').value = s.footer; $s('s-rows').value = s.rows; $s('s-rh').value = s.rowHeight; $s('s-date').value = s.dateFormat; $s('s-showb').checked = s.showBuilding; $s('s-blank').checked = s.blankRows; note(); };
-  const note = () => { const g = geometry(S.settings); $s('s-rhnote').textContent = 'Row height used: ' + g.rowH.toFixed(1) + ' pt' + (S.settings.rowHeight === '' ? ' (auto, fills the page).' : g.clamped ? ' (too tall for ' + S.settings.rows + ' rows, shrunk to fit).' : ' (your setting).'); };
-  fill();
-  $s('s-company').oninput = e => { s.company = e.target.value; save(); };
-  $s('s-title').oninput = e => { s.title = e.target.value; save(); };
-  $s('s-footer').oninput = e => { s.footer = e.target.value; save(); note(); };
-  $s('s-rows').onchange = e => { const n = parseInt(e.target.value, 10); if (n >= 5 && n <= 40) s.rows = n; e.target.value = s.rows; save(); note(); };
-  $s('s-rh').onchange = e => { const h = parseFloat(e.target.value); s.rowHeight = h >= 12 && h <= 80 ? h : ''; e.target.value = s.rowHeight; save(); note(); };
-  $s('s-date').onchange = e => { s.dateFormat = e.target.value; save(); };
-  $s('s-showb').onchange = e => { s.showBuilding = e.target.checked; save(); note(); };
-  $s('s-blank').onchange = e => { s.blankRows = e.target.checked; save(); };
-  $s('s-reset').onclick = async () => { if (!await confirmBox('Reset form settings?', 'Company, title, note, rows, spacing and date format go back to the original form. Your buildings and visits are not touched.', 'Reset settings')) return; Object.assign(S.settings, DEFAULTS); save(); fill(); };
   $s('bk-export').onclick = () => exportJSON($s('bk-msg'));
   $s('bk-import').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importJSON(f, $s('bk-msg')); };
 }
