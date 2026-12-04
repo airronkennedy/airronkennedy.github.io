@@ -1,7 +1,9 @@
 /* Work Planet hub: "Team 9 · Where we're at" panel.
    Shows the current location from today's timesheet, today's scheduled route (one-tap
    "Log visit" / "Log the rest", always asks first, never overwrites existing visits),
-   and how many Team 9 buildings are on the list. Nothing is uploaded. */
+   and how many buildings are on the list. Today's count and route cover every team
+   in the site; a team filter appears when more than one team has buildings. When only
+   Team 9 has buildings (Salem today), the panel looks and acts as it always has. */
 (() => {
 'use strict';
 const TZ='America/Los_Angeles';
@@ -46,7 +48,45 @@ function addSitesFromSheet(set,sheet){
  if(!sheet||typeof sheet!=='object')return;
  for(let i=0;i<9;i++)addName(set,sheet['site-'+i]);
 }
-/* Unique Team 9 buildings from the lists already on this device, plus the tracker catalog. */
+
+/* Team filter (session only, default All teams). Hidden when just one team has buildings, so Salem Team 9 stays unchanged. */
+function filterKey(){return 'wp.view.team.'+(((window.WPStore&&window.WPStore.SITE)||{}).id||'salem')}
+function readFilter(){try{const v=sessionStorage.getItem(filterKey());if(v==='all'||/^[0-9]+$/.test(v))return v}catch{}return 'all'}
+function writeFilter(v){try{sessionStorage.setItem(filterKey(),v)}catch{}}
+function teamsWithBuildings(){
+ const S=window.WPStore;
+ if(S&&S.buildingsByTeam)return S.buildingsByTeam().filter(t=>t.buildings.length);
+ if(S&&!S.readOnly){try{const b=S.buildings(S.defaultTeamId()).filter(x=>!x.inactive);return b.length?[{n:9,name:'Team 9',teamId:S.defaultTeamId(),mine:true,buildings:b}]:[]}catch{}}
+ return [];
+}
+function routeByTeam(ymd){
+ const S=window.WPStore;
+ if(S&&S.scheduledByTeam)return S.scheduledByTeam(ymd);
+ return [{n:9,name:'Team 9',mine:true,stops:(S&&S.scheduledOn)?S.scheduledOn(ymd):[]}];
+}
+function viewOf(ymd){
+ const built=teamsWithBuildings();
+ const showFilter=built.length>1;
+ let f=readFilter();
+ if(!showFilter)f='all';
+ else if(f!=='all'&&!built.some(t=>String(t.n)===f)){f='all'}
+ const routes=routeByTeam(ymd).filter(t=>t.stops.length&&(f==='all'||String(t.n)===f));
+ const blds=f==='all'?built:built.filter(t=>String(t.n)===f);
+ const stops=[];routes.forEach(t=>t.stops.forEach(n=>{if(!stops.some(x=>x.toLowerCase()===n.toLowerCase()))stops.push(n)}));
+ return {f,showFilter,built,routes,blds,stops,buildingCount:blds.reduce((n,t)=>n+t.buildings.length,0)};
+}
+function renderFilter(vt){
+ let box=$('wph-tfilter');
+ if(!box){const stats=$('wph-stats');if(!stats||!stats.parentNode)return;box=document.createElement('div');box.id='wph-tfilter';box.className='wph-tfilter';box.setAttribute('role','group');box.setAttribute('aria-label','Team');stats.parentNode.insertBefore(box,stats)}
+ if(!vt.showFilter){box.hidden=true;box.replaceChildren();return}
+ box.hidden=false;
+ const chip=(id,label)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',vt.f===id?'true':'false');b.addEventListener('click',()=>{writeFilter(id);render()});return b};
+ const kids=[chip('all','All teams')];
+ vt.built.forEach(t=>kids.push(chip(String(t.n),t.name)));
+ box.replaceChildren(...kids);
+}
+
+/* Unique buildings from the lists already on this device, plus the tracker catalog (fallback if the store is not ready). */
 function buildingCount(){
  if(window.WPStore&&!window.WPStore.readOnly){try{return window.WPStore.buildings(window.WPStore.defaultTeamId()).filter(b=>!b.inactive).length}catch{}}
  const set=new Map();
@@ -118,10 +158,13 @@ function renderRoute(){
  if(!S||S.readOnly||!S.scheduledOn){box.hidden=true;box.replaceChildren();return}
  const ymd=todayYmd();
  const evening=S.isEvening&&S.isEvening();
- const route=S.scheduledOn(ymd);
+ const vt=viewOf(ymd);
+ const route=vt.stops;
  const hol=S.isHoliday&&S.isHoliday(ymd)?(S.holidayName(ymd)||'Holiday'):'';
- const items=route.map(name=>({name,logged:!!S.hasVisit(name,ymd),holiday:!!hol}));
+ const groups=vt.routes.map(t=>({team:t,items:t.stops.map(name=>({name,logged:!!S.hasVisit(name,ymd),holiday:!!hol}))}));
+ const items=groups.reduce((a,g)=>a.concat(g.items),[]);
  const leftover=items.filter(x=>!x.logged&&!x.holiday);
+ const showGroups=vt.showFilter&&groups.length>1;
  if(!route.length&&!evening){box.hidden=true;box.replaceChildren();return}
  const doLog=async(names)=>{
   const ini=await ensureInitials();
@@ -141,7 +184,7 @@ function renderRoute(){
   const h3=el('h3','',"Today's route · "+items.length+' building'+(items.length===1?'':'s'));
   const meta=el('p','wph-route-meta',hol?hol+' is left blank on the log sheets. No visit is expected tonight.':(leftover.length?(leftover.length+' not logged on a Daily Log Sheet yet. Routes can change, so skip any stop you didn’t go to.'):'Every stop is logged.'));
   const ul=el('ul','wph-routelist');
-  items.forEach(x=>{
+  const addItem=(ul,x)=>{
    const li=document.createElement('li');
    const main=el('div','wph-routemain');
    const strong=el('strong','',x.name);
@@ -158,7 +201,9 @@ function renderRoute(){
     li.append(btn);
    }
    ul.append(li);
-  });
+  };
+  if(showGroups)groups.forEach(g=>{const sub=el('li','wph-tgroup');sub.append(el('h4','',g.team.name));const inner=el('ul','wph-routelist');g.items.forEach(x=>addItem(inner,x));sub.append(inner);ul.append(sub)});
+  else items.forEach(x=>addItem(ul,x));
   const actions=el('div','wph-route-actions');
   if(leftover.length>1){
    const rest=document.createElement('button');rest.type='button';rest.className='primary';rest.textContent='Log the rest of today’s route';rest.setAttribute('data-logrest','1');
@@ -172,10 +217,12 @@ function renderRoute(){
   kids.push(h3,meta,ul,actions,links);
  }
  if(evening){
-  const tom=S.scheduledOn(addDaysYmd(ymd,1));
+  const tomV=viewOf(addDaysYmd(ymd,1));
+  const tom=tomV.stops;
+  const tomNote=tomV.routes.length>1?tomV.routes.map(t=>t.name+': '+t.stops.join(' · ')).join(' · '):(tom.join(' · '));
   const sec=el('section','wph-tomorrow');sec.setAttribute('data-tomorrow','1');sec.setAttribute('aria-label',"Tomorrow's route");
   sec.append(el('h3','',"Tomorrow's route"+(tom.length?(' · '+tom.length+' building'+(tom.length===1?'':'s')):'')),
-   el('p','wph-route-meta',tom.length?tom.join(' · '):'Nothing scheduled tomorrow.'));
+   el('p','wph-route-meta',tom.length?tomNote:'Nothing scheduled tomorrow.'));
   kids.push(sec);
  }
  box.replaceChildren(...kids);
@@ -200,15 +247,20 @@ function render(){
  else if(prog.sites)sub.textContent='From today’s team timesheet.';
  else sub.textContent='Enter a site on today’s team timesheet and it shows up here.';
 
- const n=buildingCount();
- const today=(window.WPStore&&!window.WPStore.readOnly&&window.WPStore.scheduledOn)?window.WPStore.scheduledOn(todayYmd()):[];
+ const vt=viewOf(todayYmd());
+ const n=vt.buildingCount||buildingCount();
+ const today=vt.stops;
+ const todayNote=vt.routes.length>1?vt.routes.map(t=>t.name+': '+t.stops.join(' · ')).join(' · ')+' scheduled':(today.length?today.join(' · ')+' scheduled':'no buildings scheduled today');
  const tiles=[];
- tiles.push(stat(today.length===1?'Today':'Today',today.length?String(today.length):'0',today.length?today.join(' · ')+' scheduled':'no buildings scheduled today'));
+ tiles.push(stat('Today',today.length?String(today.length):'0',today.length?todayNote:'no buildings scheduled today'));
  const site=(window.WPStore&&window.WPStore.SITE)||{name:'Salem',defaultTeam:'Team 9'};
  const tl=site.defaultTeam||'Team 9';
- tiles.push(stat(tl+(n===1?' building':' buildings'),n?String(n):'—',n?'on the list':(site.id==='eugene'?'add buildings on the Teams hub':'add buildings in Daily Log Sheets or the tracker')));
+ const bLabel=(vt.blds.length<=1)?((vt.blds[0]?vt.blds[0].name:tl)+(n===1?' building':' buildings')):(n===1?'Building':'Buildings');
+ const bNote=n?(vt.blds.length>1?vt.blds.map(t=>t.buildings.length+' on '+t.name).join(' · '):'on the list'):(site.id==='eugene'?'add buildings on the Teams hub':'add buildings in Daily Log Sheets or the tracker');
+ tiles.push(stat(bLabel,n?String(n):'—',bNote));
  const k=$('wph-kicker');if(k)k.textContent=site.name+' · '+tl+' · Where we’re at';
  const tlink=$('wph-teams-link');if(tlink)tlink.textContent=site.name+' teams ('+(site.teams||'')+')';
+ renderFilter(vt);
  stats.replaceChildren(...tiles);
  renderRoute();
  $('wph-fine').textContent='Read from the tools on this device. Nothing is uploaded. Updated '+timeNow()+'.';

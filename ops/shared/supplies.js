@@ -24,6 +24,8 @@ function save(d) {
 }
 function buildings() { try { return S().buildings(S().defaultTeamId()).filter(b => !b.inactive); } catch (e) { return []; } }
 function allBuildings() { try { return S().buildings().filter(b => !b.inactive); } catch (e) { return []; } }
+/* Buildings for one team, or every team in the site when teamId is omitted. */
+function buildingsFor(teamId) { if (teamId) { try { return S().buildings(teamId).filter(b => !b.inactive); } catch (e) { return []; } } return allBuildings(); }
 function byName(name) { return allBuildings().find(b => low(b.name) === low(name)) || null; }
 function byId(id) { return allBuildings().find(b => b.id === id) || null; }
 function listOf(d, bid, create) {
@@ -79,7 +81,24 @@ function todayRoute(ymd) {
   let names = []; try { names = S().scheduledOn(ymd || S().todayYmd()); } catch (e) {}
   return names.map(n => byName(n)).filter(Boolean);
 }
+/* Today's stops for every team (or one team). Used by the Supplies page; todayRoute() stays default-team so Management Assistant and the boss view stay Team 9. */
+function todayRouteFor(ymd, teamId) {
+  const date = ymd || (S() ? S().todayYmd() : '');
+  let names = [];
+  try {
+    if (teamId) names = S().scheduledOn(date, teamId);
+    else if (S().scheduledByTeam) S().scheduledByTeam(date).forEach(t => (t.stops || []).forEach(n => { if (!names.some(x => low(x) === low(n))) names.push(n); }));
+    else names = S().scheduledOn(date);
+  } catch (e) {}
+  return names.map(n => {
+    const b = byName(n);
+    if (!b) return null;
+    const t = (S().siteTeams ? S().siteTeams() : []).find(x => x.teamId && x.teamId === b.team);
+    return Object.assign({}, b, { teamN: t ? t.n : 0, teamName: t ? t.name : '' });
+  }).filter(Boolean);
+}
 function routeNeeds(ymd) { return todayRoute(ymd).map(b => ({ id: b.id, name: b.name, needs: needs(b.id) })); }
+function routeNeedsFor(ymd, teamId) { return todayRouteFor(ymd, teamId).map(b => ({ id: b.id, name: b.name, teamN: b.teamN, teamName: b.teamName, needs: needs(b.id) })); }
 function summary() {          // compact view for the boss snapshot and reports
   const d = read(); if (!d) return [];
   return Object.keys(d.lists).map(bid => {
@@ -104,5 +123,5 @@ function addToOrders(bid) {
   rows.push({ id: uid(), date: ymd, team: '', site: b.name, items: text, status: 'Requested', signature: false, notes: 'From Supplies: bring from warehouse', src });
   try { localStorage.setItem(ORDERS_KEY, JSON.stringify(rows)); S().noteChange(ORDERS_KEY); return 'added'; } catch (e) { return 'error'; }
 }
-window.WPSupplies = { addToOrders, ordersText, KEY, num, items, needs, add, update, remove, restore, clearBring, bringOf, isManual, initials, setInitials, sheetLines, todayRoute, routeNeeds, summary, totals, buildings, byName, byId, read };
+window.WPSupplies = { addToOrders, ordersText, KEY, num, items, needs, add, update, remove, restore, clearBring, bringOf, isManual, initials, setInitials, sheetLines, todayRoute, todayRouteFor, routeNeeds, routeNeedsFor, summary, totals, buildings, buildingsFor, allBuildings, byName, byId, read };
 })();

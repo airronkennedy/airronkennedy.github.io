@@ -17,6 +17,26 @@ const todayYmd = () => ST.todayYmd();
 const stamp = () => { const y = todayYmd(), p = y.split('-').map(Number); return DOW[new Date(p[0], p[1] - 1, p[2], 12).getDay()] + '-' + y; };
 const slug = t => String(t).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'building';
 const fmtN = n => n == null ? '' : String(n);
+function filterKey(){ return 'wp.view.team.' + (((ST && ST.SITE) || {}).id || 'salem'); }
+function readFilter(){ try { const v = sessionStorage.getItem(filterKey()); if (v === 'all' || /^[0-9]+$/.test(v)) return v; } catch (e) {} return 'all'; }
+function writeFilter(v){ try { sessionStorage.setItem(filterKey(), v); } catch (e) {} }
+function teamsWithBuildings(){
+  if (ST && ST.buildingsByTeam) return ST.buildingsByTeam().filter(t => t.buildings.length);
+  return [];
+}
+function teamOf(b){
+  const t = (ST && ST.siteTeams ? ST.siteTeams() : []).find(x => x.teamId && b && x.teamId === b.team);
+  return t || { n: 0, name: '' };
+}
+function viewOf(){
+  const built = teamsWithBuildings();
+  const show = built.length > 1;
+  let f = readFilter();
+  if (!show) f = 'all';
+  else if (f !== 'all' && !built.some(t => String(t.n) === f)) f = 'all';
+  const teamId = (f !== 'all' && show) ? (built.find(t => String(t.n) === f) || {}).teamId : '';
+  return { f, show, built, teamId };
+}
 
 /* ---------- PDFs ---------- */
 function pagesFor(b, opts) {
@@ -35,7 +55,8 @@ function blankSheet(b) {
   save(doc, slug(b.name) + '-Supplies-BLANK.pdf');
 }
 function routeSheet(opts) {
-  const stops = SP.todayRoute().filter(b => SP.needs(b.id).length);
+  const vt = viewOf();
+  const stops = (SP.todayRouteFor ? SP.todayRouteFor(todayYmd(), vt.teamId || undefined) : SP.todayRoute()).filter(b => SP.needs(b.id).length);
   if (!stops.length) { toast('No supplies needed on today\u2019s route yet.'); return; }
   let pages = []; stops.forEach(b => { pages = pages.concat(pagesFor(b, opts)); });
   const doc = SF.buildPDF(window.jspdf.jsPDF, pages, {});
@@ -48,16 +69,34 @@ function card(b, today) {
   const sub = its.length ? its.length + (its.length === 1 ? ' item' : ' items') + (nb ? ' \u00b7 <b>' + nb + ' to bring</b>' : ' \u00b7 nothing to bring') : 'No supplies set up yet';
   return '<li><button type="button" class="sp-card' + (today ? ' today' : '') + '" data-act="open" data-id="' + esc(b.id) + '"><span class="n">' + esc(b.name) + '</span><span class="s">' + sub + '</span></button></li>';
 }
+function cardsHtml(list, today, group) {
+  if (!group) return list.map(b => card(b, today)).join('');
+  const order = [];
+  list.forEach(b => { const n = b.teamN || teamOf(b).n; if (!order.includes(n)) order.push(n); });
+  return order.map(n => {
+    const ts = list.filter(b => (b.teamN || teamOf(b).n) === n);
+    const name = (ts[0] && (ts[0].teamName || teamOf(ts[0]).name)) || ('Team ' + n);
+    return '<li class="sp-tg">' + esc(name) + '</li>' + ts.map(b => card(b, today)).join('');
+  }).join('');
+}
 function home() {
-  const all = SP.buildings(), route = SP.todayRoute(), rid = new Set(route.map(b => b.id));
+  const vt = viewOf();
+  const all = (SP.buildingsFor ? SP.buildingsFor(vt.teamId || undefined) : SP.buildings()).map(b => Object.assign({}, b, { teamN: teamOf(b).n, teamName: teamOf(b).name }));
+  const route = (SP.todayRouteFor ? SP.todayRouteFor(todayYmd(), vt.teamId || undefined) : SP.todayRoute());
+  const rid = new Set(route.map(b => b.id));
   const routeNeedCount = route.filter(b => SP.needs(b.id).length).length;
   const others = all.filter(b => !rid.has(b.id));
-  root.innerHTML = '<p class="sp-hint">Set what each building should have, count what is there, and see what to bring from the warehouse.</p>' +
+  const group = vt.show && vt.f === 'all';
+  const filterBar = vt.show ? '<div class="sp-tfilter" role="group" aria-label="Team">' +
+    '<button type="button" class="sp-chip" data-act="filter" data-team="all" aria-pressed="' + (vt.f === 'all' ? 'true' : 'false') + '">All teams</button>' +
+    vt.built.map(t => '<button type="button" class="sp-chip" data-act="filter" data-team="' + t.n + '" aria-pressed="' + (vt.f === String(t.n) ? 'true' : 'false') + '">' + esc(t.name) + '</button>').join('') +
+    '</div>' : '';
+  root.innerHTML = '<p class="sp-hint">Set what each building should have, count what is there, and see what to bring from the warehouse.</p>' + filterBar +
     '<button type="button" class="sp-btn primary" data-act="route"' + (routeNeedCount ? '' : ' disabled') + '>All of today\u2019s route (' + routeNeedCount + (routeNeedCount === 1 ? ' stop' : ' stops') + ' with supplies)</button>' +
     '<label class="sp-chk"><input type="checkbox" id="sp-ini"> Put my initials on the lines</label>' +
-    (route.length ? '<h2 class="sp-h2">Today\u2019s route</h2><ul class="sp-cards">' + route.map(b => card(b, true)).join('') + '</ul>' : '') +
+    (route.length ? '<h2 class="sp-h2">Today\u2019s route</h2><ul class="sp-cards">' + cardsHtml(route, true, group) + '</ul>' : '') +
     '<h2 class="sp-h2">' + (route.length ? 'Other buildings' : 'Buildings') + '</h2>' +
-    (others.length ? '<ul class="sp-cards">' + others.map(b => card(b, false)).join('') + '</ul>' : (all.length ? '<p class="sp-hint">All your buildings are on today\u2019s route.</p>' : '<div class="sp-empty">No buildings yet. Add one in <a href="/ops/manage/">Manage</a> and it shows up here by itself.</div>'));
+    (others.length ? '<ul class="sp-cards">' + cardsHtml(others, false, group) + '</ul>' : (all.length ? '<p class="sp-hint">All your buildings are on today\u2019s route.</p>' : '<div class="sp-empty">No buildings yet. Add one on the <a href="/ops/teams-hub/">Teams hub</a> or in <a href="/ops/manage/">Manage</a> and it shows up here by itself.</div>'));
 }
 function building(b) {
   const its = SP.items(b.id), nb = SP.needs(b.id).length;
@@ -106,6 +145,7 @@ root.addEventListener('click', e => {
   const a = t.dataset.act, b = view.id ? SP.byId(view.id) : null;
   if (a === 'open') { view = { name: 'building', id: t.dataset.id }; render(); window.scrollTo(0, 0); }
   else if (a === 'home') { view = { name: 'home', id: '' }; render(); }
+  else if (a === 'filter') { writeFilter(t.dataset.team || 'all'); render(); }
   else if (a === 'route') { if (ensureIni()) routeSheet({ initials: wantIni() }); }
   else if (a === 'make' && b) { if (ensureIni()) makeSheet(b, { initials: wantIni() }); }
   else if (a === 'blank' && b) blankSheet(b);
