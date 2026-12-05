@@ -12,8 +12,10 @@
    ========================================================================== */
 'use strict';
 
-const ANALYZER_VERSION = 1;
-const SR = 22050, N = 1024, HOP = 441, FPS = SR / HOP; // 50 frames per second
+const ANALYZER_VERSION = 2;
+const SR = 22050, N = 1024, HOP = 256, FPS = SR / HOP; // ~86 frames per second
+const fr = (sec) => Math.max(1, Math.round(sec * FPS));   // seconds -> frames
+const NB = 32;                                              // spectrum bands for the visuals
 
 /* ---------- maths helpers ---------- */
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -40,7 +42,7 @@ function norm01(a, lo = 2, hi = 99.5) {
   for (let i = 0; i < a.length; i++) out[i] = clamp((a[i] - L) / d, 0, 1);
   return out;
 }
-const toInts = (a) => Array.from(a, (v) => Math.round(clamp(v, 0, 1) * 99));
+const toBytes = (a) => Uint8Array.from(a, (v) => Math.round(clamp(v, 0, 1) * 255));
 const r3 = (v) => Math.round(v * 1000) / 1000;
 const r2 = (v) => Math.round(v * 100) / 100;
 
@@ -225,13 +227,22 @@ function analyze(x, progress, dbg) {
   const fAll = new Float32Array(nF), fKick = new Float32Array(nF), fSnare = new Float32Array(nF), fHat = new Float32Array(nF);
 
   /* section features: 24 log bands + 12-pitch chroma, pooled every 0.5 s */
-  const SEG = 25, nSeg = Math.ceil(nF / SEG), DIMS = 36;
+  const SEG = fr(0.5), SEGT = SEG / FPS, nSeg = Math.ceil(nF / SEG), DIMS = 36;
   const feat = new Float32Array(nSeg * DIMS);
   const edges = []; for (let i = 0; i <= 24; i++) edges.push(bin(40 * Math.pow(10000 / 40, i / 24)));
   const chromaOf = new Int8Array(nb).fill(-1);
   for (let k = bin(80); k <= bin(4000); k++) chromaOf[k] = ((Math.round(12 * Math.log2((k * binHz) / 440) + 69) % 12) + 12) % 12;
 
   const kLo = [bin(30), bin(150)], kMid = [bin(150), bin(2000)], kHi = [bin(2000), bin(10000)];
+  /* the visuals' spectrum: 32 log-spaced bands, 30 Hz - 10.5 kHz, as dB per frame */
+  const vEdges = []; for (let i = 0; i <= NB; i++) vEdges.push(30 * Math.pow(10500 / 30, i / NB));
+  const vLo = new Int32Array(NB), vHi = new Int32Array(NB);
+  for (let b = 0; b < NB; b++) { vLo[b] = Math.max(1, Math.floor(vEdges[b] / binHz)); vHi[b] = Math.max(vLo[b] + 1, Math.floor(vEdges[b + 1] / binHz)); }
+  const bandDb = new Float32Array(nF * NB);
+  const chromaRaw = new Float32Array(nF * 12);
+  const pc = new Int8Array(nb).fill(-1);
+  for (let k = bin(65); k <= bin(2100); k++) pc[k] = ((Math.round(12 * Math.log2((k * binHz) / 440) + 69) % 12) + 12) % 12;
+  const centroid = new Float32Array(nF);
   const kSnA = [bin(180), bin(420)], kSnB = [bin(1500), bin(5000)], kHat = [bin(6000), bin(10500)];
 
   for (let f = 0; f < nF; f++) {
@@ -252,6 +263,10 @@ function analyze(x, progress, dbg) {
       }
     }
     prev.set(logm);
+    for (let b = 0; b < NB; b++) { let e = 0; for (let k = vLo[b]; k < vHi[b]; k++) e += mag[k] * mag[k]; bandDb[f * NB + b] = 10 * Math.log10(e / (vHi[b] - vLo[b]) + 1e-9); }
+    let cw = 0, cm = 0;
+    for (let k = 1; k < nb; k++) { if (pc[k] >= 0) chromaRaw[f * 12 + pc[k]] += mag[k]; cw += mag[k] * k; cm += mag[k]; }
+    centroid[f] = cm > 0 ? Math.log2(1 + (cw / cm) * binHz / 100) : 0;
     rms[f] = Math.sqrt(tot / nb); eLow[f] = Math.sqrt(lo); eMid[f] = Math.sqrt(mi); eHigh[f] = Math.sqrt(hi);
     fAll[f] = fa; fKick[f] = fk; fSnare[f] = fs; fHat[f] = fh;
     const s = Math.floor(f / SEG) * DIMS;
@@ -262,20 +277,35 @@ function analyze(x, progress, dbg) {
   if (nF > 0) { fAll[0] = fKick[0] = fSnare[0] = fHat[0] = 0; }
 
   /* curves (0..1) */
-  const E = norm01(movingAvg(rms, 7));
-  const LOW = norm01(movingAvg(eLow, 3)), MID = norm01(movingAvg(eMid, 3)), HIGH = norm01(movingAvg(eHigh, 3));
+  const E = norm01(movingAvg(rms, fr(0.14)));
+  const LOW = norm01(movingAvg(eLow, fr(0.06))), MID = norm01(movingAvg(eMid, fr(0.06))), HIGH = norm01(movingAvg(eHigh, fr(0.06)));
   const onsetRaw = new Float32Array(nF);
-  const fAvg = movingAvg(fAll, 25);
+  const fAvg = movingAvg(fAll, fr(0.5));
   for (let i = 0; i < nF; i++) onsetRaw[i] = Math.max(0, fAll[i] - fAvg[i]);
   const ON = norm01(onsetRaw, 5, 99.5);
+  /* each band uses its own full range across the song, so quiet instruments still move the lights */
+  const bands = new Uint8Array(nF * NB), col = new Float32Array(nF);
+  for (let b = 0; b < NB; b++) {
+    for (let f = 0; f < nF; f++) col[f] = bandDb[f * NB + b];
+    const lo = percentile(col, 12), hi = percentile(col, 99.7), d = Math.max(6, hi - lo);
+    for (let f = 0; f < nF; f++) bands[f * NB + b] = Math.round(clamp((col[f] - lo) / d, 0, 1) * 255);
+  }
+  const chroma = new Uint8Array(nF * 12);
+  for (let f = 0; f < nF; f++) {
+    let mx = 0; for (let c = 0; c < 12; c++) mx = Math.max(mx, chromaRaw[f * 12 + c]);
+    if (mx > 0) for (let c = 0; c < 12; c++) chroma[f * 12 + c] = Math.round((chromaRaw[f * 12 + c] / mx) * 255);
+  }
+  const loudDb = new Float32Array(nF); for (let f = 0; f < nF; f++) loudDb[f] = 20 * Math.log10(rms[f] + 1e-6);
+  const LOUD = norm01(movingAvg(loudDb, fr(0.03)), 3, 99.7);
+  const CENT = norm01(movingAvg(centroid, fr(0.1)), 3, 97);
   progress(0.68);
 
   /* drum hits */
-  const sub = (a) => { const m = movingAvg(a, 25), o = new Float32Array(a.length); for (let i = 0; i < a.length; i++) o[i] = Math.max(0, a[i] - m[i]); return o; };
+  const sub = (a) => { const m = movingAvg(a, fr(0.5)), o = new Float32Array(a.length); for (let i = 0; i < a.length; i++) o[i] = Math.max(0, a[i] - m[i]); return o; };
   const kickSig = sub(fKick), snareSig = sub(fSnare), hatSig = sub(fHat);
-  const kicks = pickEvents(kickSig, { gap: 6, k: 1.2, win: 50, floorPct: 55 });
-  const snares = pickEvents(snareSig, { gap: 6, k: 1.3, win: 50, floorPct: 60 });
-  const hats = pickEvents(hatSig, { gap: 3, k: 1.0, win: 40, floorPct: 55 });
+  const kicks = pickEvents(kickSig, { gap: fr(0.12), k: 1.2, win: fr(1), floorPct: 55 });
+  const snares = pickEvents(snareSig, { gap: fr(0.12), k: 1.3, win: fr(1), floorPct: 60 });
+  const hats = pickEvents(hatSig, { gap: fr(0.06), k: 1.0, win: fr(0.8), floorPct: 55 });
   progress(0.72);
 
   /* tempo and beats run on a drum-weighted onset curve, so busy hi-hats can't fool the tempo */
@@ -304,10 +334,10 @@ function analyze(x, progress, dbg) {
   /* beat confidence: periodicity here and onset at the beat versus around it */
   const around = movingAvg(beatSm, FPS * 4);
   let conf = beatFrames.map((f) => {
-    let pk = 0; for (let j = Math.max(0, f - 2); j <= Math.min(nF - 1, f + 2); j++) pk = Math.max(pk, beatSm[j]);
+    let pk = 0; for (let j = Math.max(0, f - 3); j <= Math.min(nF - 1, f + 3); j++) pk = Math.max(pk, beatSm[j]);
     const ratio = pk / (around[f] + 1e-6);
     let c = 0.55 * clamp(strength[f] / 0.32, 0, 1) + 0.45 * clamp(ratio / 2.4, 0, 1);
-    let drum = 0; for (let j = Math.max(0, f - 2); j <= Math.min(nF - 1, f + 2); j++) drum = Math.max(drum, zK[j], zS[j]);
+    let drum = 0; for (let j = Math.max(0, f - 3); j <= Math.min(nF - 1, f + 3); j++) drum = Math.max(drum, zK[j], zS[j]);
     c *= clamp(drum / 1.5, 0.35, 1);              // no drum near the beat: trust it less
     if (E[f] < 0.06) c *= E[f] / 0.06;
     return c;
@@ -333,12 +363,12 @@ function analyze(x, progress, dbg) {
   progress(0.93);
 
   const cands = [];
-  for (let s = 2; s < nSeg - 2; s++) if (nov[s] > 0.15 && nov[s] >= nov[s - 1] && nov[s] >= nov[s + 1] && nov[s] >= nov[s - 2] && nov[s] >= nov[s + 2]) cands.push({ t: s * 0.5, w: nov[s] });
+  for (let s = 2; s < nSeg - 2; s++) if (nov[s] > 0.15 && nov[s] >= nov[s - 1] && nov[s] >= nov[s + 1] && nov[s] >= nov[s - 2] && nov[s] >= nov[s + 2]) cands.push({ t: s * SEGT, w: nov[s] });
   for (let s = 6; s < nSeg - 6; s++) {
     let b = 0, a = 0; for (let k = 1; k <= 6; k++) { b += segE[s - k]; a += segE[s + k - 1]; }
     const j = (a - b) / 6;
     let isMax = true; for (let k = -3; k <= 3; k++) { if (!k) continue; const q = s + k; let bb = 0, aa = 0; for (let m = 1; m <= 6; m++) { bb += segE[q - m] || 0; aa += segE[q + m - 1] || 0; } if (Math.abs((aa - bb) / 6) > Math.abs(j)) isMax = false; }
-    if (Math.abs(j) > 0.2 && isMax) cands.push({ t: s * 0.5, w: 1 + Math.abs(j), jump: j });
+    if (Math.abs(j) > 0.2 && isMax) cands.push({ t: s * SEGT, w: 1 + Math.abs(j), jump: j });
   }
   cands.sort((p, q) => q.w - p.w);
   const MIN_LEN = 7, MAX_LEN = 28;
@@ -378,7 +408,7 @@ function analyze(x, progress, dbg) {
     const f0 = Math.floor(a * FPS), f1 = Math.max(f0 + 1, Math.floor(b * FPS));
     let e = 0, l = 0, h = 0; for (let f = f0; f < Math.min(nF, f1); f++) { e += E[f]; l += LOW[f]; h += HIGH[f]; }
     const cnt = Math.max(1, Math.min(nF, f1) - f0);
-    const s0 = Math.floor(a * 2), s1 = Math.max(s0 + 1, Math.floor(b * 2));
+    const s0 = Math.floor(a / SEGT), s1 = Math.max(s0 + 1, Math.floor(b / SEGT));
     const v = new Float32Array(DIMS);
     for (let s = s0; s < Math.min(nSeg, s1); s++) for (let d = 0; d < DIMS; d++) v[d] += fcopy[s * DIMS + d];
     const hits = kicks.filter((k) => k[0] >= a && k[0] < b).length + snares.filter((k) => k[0] >= a && k[0] < b).length;
@@ -388,7 +418,7 @@ function analyze(x, progress, dbg) {
 
   /* bars: 3 or 4 beats. A song-wide choice first, then a section may differ only on strong evidence. */
   const pos = new Array(beats.length).fill(0), bar = new Array(beats.length).fill(0);
-  const lowAt = beatFrames.map((f) => { let m = 0; for (let j = Math.max(0, f - 2); j <= Math.min(nF - 1, f + 2); j++) m = Math.max(m, zK[j] + 0.4 * zS[j]); return m; });
+  const lowAt = beatFrames.map((f) => { let m = 0; for (let j = Math.max(0, f - 3); j <= Math.min(nF - 1, f + 3); j++) m = Math.max(m, zK[j] + 0.4 * zS[j]); return m; });
   const meterScore = (idx, g, ph) => {
     let on = 0, no = 0, off = 0, nf = 0;
     idx.forEach((k, j) => { if ((j - ph + g * 64) % g === 0) { on += lowAt[k]; no++; } else { off += lowAt[k]; nf++; } });
@@ -443,10 +473,11 @@ function analyze(x, progress, dbg) {
     conf: conf.map((c) => Math.round(clamp(c, 0, 1) * 99)),
     pos, bar,
     musicStart: r3(musicStart),
-    accents: pickEvents(onsetRaw, { gap: 12, k: 2.2, win: 200, floorPct: 90 }).filter((a) => a[1] > 0.45),
+    accents: pickEvents(onsetRaw, { gap: fr(0.24), k: 2.2, win: fr(4), floorPct: 90 }).filter((a) => a[1] > 0.45),
     kicks, snares, hats,
     curveRate: FPS,
-    energy: toInts(E), low: toInts(LOW), mid: toInts(MID), high: toInts(HIGH), onset: toInts(ON),
+    energy: toBytes(E), low: toBytes(LOW), mid: toBytes(MID), high: toBytes(HIGH), onset: toBytes(ON),
+    loud: toBytes(LOUD), cent: toBytes(CENT), bands, nb: NB, chroma, scale: 255,
     sections: sections.map((s) => ({ start: s.start, end: s.end, energy: r2(s.energy), label: s.label, meter: s.meter || 4 })),
     acts
   };
@@ -454,11 +485,12 @@ function analyze(x, progress, dbg) {
 
 /* ---------- pick a scene for each section ---------- */
 const NAMES = { prologue: 'Lights Down', ignition: '', marquee: 'Marquee', lanterns: 'Lanterns', ribbons: 'Prism Ribbons', crystal: 'Crystal Rain',
-  kaleido: 'Kaleidoscope', rings: 'Pulse', grid: 'Neon Horizon', aurora: 'Aurora', beams: 'Searchlights', embers: 'Embers', finale: 'Grand Finale', nova: '' };
+  kaleido: 'Kaleidoscope', rings: 'Pulse', grid: 'Neon Horizon', aurora: 'Aurora', beams: 'Searchlights', embers: 'Embers', finale: 'Grand Finale', nova: '',
+  tunnel: 'Tunnel', swarm: 'Swarm' };
 const POOLS = {
-  calm: ['lanterns', 'aurora', 'crystal', 'embers', 'kaleido'],
-  mid: ['ribbons', 'kaleido', 'crystal', 'beams', 'aurora', 'lanterns'],
-  loud: ['marquee', 'grid', 'rings', 'beams', 'ribbons', 'kaleido']
+  calm: ['lanterns', 'aurora', 'crystal', 'embers', 'swarm'],
+  mid: ['ribbons', 'swarm', 'kaleido', 'crystal', 'beams', 'aurora', 'lanterns'],
+  loud: ['marquee', 'tunnel', 'grid', 'rings', 'beams', 'kaleido', 'ribbons']
 };
 function roman(n) { const m = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of m) while (n >= v) { s += r; n -= v; } return s; }
 
@@ -497,7 +529,7 @@ function chooseScenes(sections, duration, E) {
         let sc = -k * 0.6 - 4 * (used[c] || 0);
         if (c === prev) sc -= 100;
         if (c === prev2) sc -= 3;
-        if (s.low > 0.55 && (c === 'rings' || c === 'grid')) sc += 3;
+        if (s.low > 0.55 && (c === 'rings' || c === 'grid' || c === 'tunnel')) sc += 3;
         if (s.high > 0.5 && (c === 'crystal' || c === 'kaleido')) sc += 3;
         if (c === 'embers' && s.start < duration * 0.5) sc -= 4;
         if (c === 'lanterns' && s.start > duration * 0.7) sc -= 2;
@@ -538,7 +570,8 @@ if (typeof self !== 'undefined' && typeof self.postMessage === 'function' && typ
     try {
       const pcm = new Float32Array(e.data.pcm);
       const timeline = analyze(pcm, (p) => self.postMessage({ type: 'progress', p }));
-      self.postMessage({ type: 'done', timeline });
+      const xfer = ['energy', 'low', 'mid', 'high', 'onset', 'loud', 'cent', 'bands', 'chroma'].map((k) => timeline[k].buffer);
+      self.postMessage({ type: 'done', timeline }, xfer);
     } catch (err) {
       self.postMessage({ type: 'error', message: String((err && err.message) || err) });
     }
