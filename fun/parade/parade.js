@@ -13,15 +13,15 @@
 
 const PARADE_TL = window.PARADE_TIMELINE;
 const R = window.LightGL;
-const { S, layout, overlay } = window.LightScenes;
+const { S, layout, overlay, footlights } = window.LightScenes;
 const $ = (s) => document.querySelector(s);
 const cv = $('#show');
 const qs = new URLSearchParams(location.search);
 const PREVIEW = qs.has('preview') ? (parseFloat(qs.get('preview')) || 0) : null;
 const STILL = qs.has('still');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ANALYZER_URL = '/fun/parade/analyzer.js?v=20261205c';
-const ANALYZER_VERSION = 2;
+const ANALYZER_URL = '/fun/parade/analyzer.js?v=20261205d';
+const ANALYZER_VERSION = 3;
 
 const prefs = {
   get(k, d) { try { const v = localStorage.getItem('light-parade-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
@@ -62,17 +62,30 @@ const evT = (e) => e[0];
    SHOW STATE
    ========================================================================== */
 let TL = null, ACTS = PARADE_ACTS, DURATION = 1, BEATS = [], ACC = [], KICKS = [], SNARES = [], HATS = [], CONF = null, POS = null, BAR = null;
-let B0 = 0, FPS = 86, NF = 1, HOUSE_INTRO = false, actLoud = [];
+let B0 = 0, FPS = 86, NF = 1, HOUSE_INTRO = false, actLoud = [], COFF = 0;
+let NON = new Float32Array(0), NOFF = new Float32Array(0), NP_ = new Uint8Array(0), NV = new Uint8Array(0), CHORDS = [], ONSETS = [];
 function setShow(tl, acts, houseIntro) {
   TL = tl; ACTS = acts; DURATION = tl.duration; BEATS = tl.beats; ACC = tl.accents || []; KICKS = tl.kicks || []; SNARES = tl.snares || []; HATS = tl.hats || [];
   CONF = tl.conf || null; POS = tl.pos || null; BAR = tl.bar || null; HOUSE_INTRO = !!houseIntro;
-  FPS = tl.curveRate; NF = tl.loud.length;
+  FPS = tl.curveRate; NF = tl.loud.length; COFF = tl.curveOffset || 0;
+  NON = tl.noteOn || new Float32Array(0); NOFF = tl.noteOff || new Float32Array(0); NP_ = tl.notePitch || new Uint8Array(0); NV = tl.noteVel || new Uint8Array(0);
+  CHORDS = tl.chords || []; ONSETS = tl.onsets || [];
+  /* the song's playing range, so note lights use the whole width */
+  if (NP_.length) { const ps = Array.from(NP_).sort((a, b) => a - b); F.pLo = Math.max(24, ps[Math.floor(ps.length * 0.02)] - 2); F.pHi = Math.min(100, ps[Math.floor(ps.length * 0.98)] + 2); if (F.pHi - F.pLo < 24) F.pHi = F.pLo + 24; }
+  F.notes = { on: NON, off: NOFF, pitch: NP_, vel: NV, n: NON.length };
   B0 = lastIndex(BEATS, (tl.musicStart || 0) + 0.01, (x) => x);
   actLoud = ACTS.map((a, i) => { const e = i + 1 < ACTS.length ? ACTS[i + 1].t : DURATION; let s = 0, n = 0; for (let f = Math.floor(a.t * FPS); f < Math.min(NF, Math.floor(e * FPS)); f += 4) { s += tl.loud[f]; n++; } return n ? s / n / 255 : 0; });
   resetState();
 }
 function mergeParade(an) {
-  return Object.assign({}, an, { beats: PARADE_TL.beats, conf: null, pos: null, bar: null, musicStart: PARADE_TL.musicStart, accents: PARADE_TL.accents });
+  /* the parade keeps its hand-checked beat grid, each beat nudged onto the exact attack it belongs to */
+  const on = an.onsets || [];
+  const beats = PARADE_TL.beats.map((t) => {
+    let best = t, bs = 0;
+    for (let i = lastIndex(on, t - 0.04, evT) + 1; i < on.length && on[i][0] <= t + 0.04; i++) { const sc = on[i][1] * Math.exp(-Math.pow((on[i][0] - t) / 0.02, 2)); if (sc > bs && on[i][1] >= 0.25) { bs = sc; best = on[i][0]; } }
+    return best;
+  });
+  return Object.assign({}, an, { beats, conf: null, pos: null, bar: null, musicStart: PARADE_TL.musicStart, accents: PARADE_TL.accents });
 }
 
 /* ==========================================================================
@@ -86,20 +99,27 @@ const F = {
   kicks: [], snares: [], hats: [], accents: [], beatNow: false, downNow: false,
   beatF: 0, bp: 0, bb: 0, bar: 0, bi: 0, conf: 1, period: 0.5, pulse: 0, down: 0,
   hue: 0.08, act: null, actT: 0, actP: 0, actStartBeat: 0, build: 0, breath: 0,
+  notes: { on: new Float32Array(0), off: new Float32Array(0), pitch: new Uint8Array(0), vel: new Uint8Array(0), n: 0 }, notesNow: [], active: [], pLo: 36, pHi: 84,
+  chord: -1, chordQ: -1, chordNow: false, onsetsNow: [],
   ahead(kind, horizon) {
     const list = kind === 'kicks' ? KICKS : kind === 'snares' ? SNARES : kind === 'hats' ? HATS : ACC;
     const out = []; let i = lastIndex(list, F.t, evT) + 1;
     while (i < list.length && list[i][0] <= F.t + horizon) out.push(list[i++]);
     return out;
   },
-  bandAt(b, time) { const f = clamp(Math.floor(time * FPS), 0, NF - 1); return TL.bands[f * 32 + b] / 255; }
+  bandAt(b, time) { const f = clamp(Math.floor((time - COFF) * FPS), 0, NF - 1); return TL.bands[f * 32 + b] / 255; },
+  /* first note index starting at or after time */
+  noteFrom(time) { let lo = 0, hi = NON.length; while (lo < hi) { const m = (lo + hi) >> 1; if (NON[m] < time) lo = m + 1; else hi = m; } return lo; }
 };
 let lastFi = -1, hueX = Math.cos(0.5), hueY = Math.sin(0.5), flashV = 0, lastFlash = -9;
-let pK = -2, pS = -2, pH = -2, pA = -2, pB = -2;
+let pK = -2, pS = -2, pH = -2, pA = -2, pB = -2, pN = -1, pC = -2, pO = -2;
 const specBytes = new Uint8Array(32), histBytes = new Uint8Array(32 * 128), chromaBytes = new Uint8Array(12);
 function resetState() {
   lastFi = -1; F.b.fill(0); F.att.fill(0); F.slowB.fill(0); F.d.fill(0); F.dLo.fill(0); F.dHi.fill(1); flashV = 0;
   pK = lastIndex(KICKS, F.t, evT); pS = lastIndex(SNARES, F.t, evT); pH = lastIndex(HATS, F.t, evT); pA = lastIndex(ACC, F.t, evT); pB = lastIndex(BEATS, F.t, (x) => x);
+  pN = F.noteFrom(F.t + 1e-6) - 1; pC = lastIndex(CHORDS, F.t, evT); pO = lastIndex(ONSETS, F.t, evT);
+  /* notes already sounding at this moment */
+  F.active = []; for (let i = F.noteFrom(F.t - 12); i <= pN; i++) if (NOFF[i] > F.t) F.active.push(i);
 }
 function flash(v) { if (gentle) return; if (F.t - lastFlash < 0.34 && F.t >= lastFlash) return; lastFlash = F.t; flashV = Math.max(flashV, v); }
 function newEvents(list, prev, out) {
@@ -112,7 +132,7 @@ const env = (list, t, decay) => { const i = lastIndex(list, t, evT); return i < 
 
 function updateState(t, dt) {
   F.t = t; F.dt = dt; F.g = gentle ? 0.45 : 1;
-  const bands = TL.bands, fi = clamp(Math.floor(t * FPS), 0, NF - 1);
+  const bands = TL.bands, fi = clamp(Math.floor((t - COFF) * FPS), 0, NF - 1);
   const from = lastFi >= 0 && fi >= lastFi && fi - lastFi < 12 ? lastFi + 1 : fi;
   /* peak-hold across every analysis frame since the last screen frame, so no hit is ever skipped */
   for (let b = 0; b < 32; b++) { let m = 0; for (let f = from; f <= fi; f++) m = Math.max(m, bands[f * 32 + b]); F.raw[b] = m / 255; }
@@ -141,6 +161,17 @@ function updateState(t, dt) {
   F.loud = Math.max(L / 255, F.loud * Math.exp(-dt * 6));
   F.cent = TL.cent[fi] / 255;
   F.on = TL.onset[fi] / 255 * F.g;
+  /* notes that started since the last frame, and the ones still sounding */
+  F.notesNow.length = 0;
+  const ni = F.noteFrom(t + 1e-6) - 1;
+  if (ni > pN && ni - pN < 200) for (let k = Math.max(0, pN + 1); k <= ni; k++) { F.notesNow.push(k); F.active.push(k); }
+  pN = ni;
+  if (F.active.length) F.active = F.active.filter((k) => NOFF[k] > t);
+  /* chord: the colour locks to it */
+  const ci = lastIndex(CHORDS, t, evT);
+  F.chordNow = ci !== pC && ci >= 0; pC = ci;
+  if (ci >= 0) { F.chord = CHORDS[ci][1]; F.chordQ = CHORDS[ci][2]; } else { F.chord = -1; F.chordQ = -1; }
+  pO = newEvents(ONSETS, pO, F.onsetsNow);
   /* hits */
   pK = newEvents(KICKS, pK, F.kicks); pS = newEvents(SNARES, pS, F.snares); pH = newEvents(HATS, pH, F.hats); pA = newEvents(ACC, pA, F.accents);
   F.kick = env(KICKS, t, 9) * F.g; F.snare = env(SNARES, t, 7) * F.g; F.hat = env(HATS, t, 16) * F.g;
@@ -163,7 +194,8 @@ function updateState(t, dt) {
   let x = 0, y = 0, tot = 0;
   for (let f = Math.max(0, fi - 20); f <= fi; f++) for (let c = 0; c < 12; c++) { const w = TL.chroma[f * 12 + c] / 255, w2 = w * w; const a = (mod(c * 7, 12) / 12) * Math.PI * 2; x += Math.cos(a) * w2; y += Math.sin(a) * w2; tot += w2; }
   if (tot > 0) { x /= tot; y /= tot; }                       // a clear chord pulls hard, noise barely moves it
-  const k = 1 - Math.exp(-dt / 0.4);
+  if (F.chord >= 0) { const a = (mod(F.chord * 7, 12) / 12 + (F.chordQ === 1 ? 0.04 : 0)) * Math.PI * 2; x = Math.cos(a); y = Math.sin(a); }
+  const k = 1 - Math.exp(-dt / (F.chord >= 0 ? 0.12 : 0.4));
   hueX += (x - hueX) * k; hueY += (y - hueY) * k;
   const m = Math.hypot(hueX, hueY) || 1; hueX /= m; hueY /= m;
   F.hue = mod(Math.atan2(hueY, hueX) / (Math.PI * 2), 1);
@@ -230,6 +262,8 @@ function render(t, dt, live) {
   frameU.u_fade = fadeK; frameU.u_actT = F.actT;
   S[act.id].draw(F, fadeK);
   overlay(F, act.id === 'embers' || act.id === 'prologue' ? 0.4 : 1);
+  if (!S[act.id].ownNotes) footlights(F, fadeK * (act.id === 'prologue' ? 0.6 : 1));
+  if (prev && !S[prev.id].ownNotes && S[act.id].ownNotes) footlights(F, 1 - fadeK);
   if (HOUSE_INTRO && t < 3.5) R.light(F.CX, F.CY, Math.max(F.W, F.H) * 1.1, 1, 0.7, 0.4, 0.55 * (1 - smooth(t / 3)), 0);
 
   flashV *= Math.exp(-(live ? dt : 0.016) * 7);
@@ -314,7 +348,7 @@ function runAnalyzer(pcm, onProgress) {
   return new Promise((res, rej) => {
     let w;
     try { w = new Worker(ANALYZER_URL); } catch { rej(new Error('This browser can’t run the analyzer.')); return; }
-    w.onmessage = (e) => { const m = e.data; if (m.type === 'progress') onProgress(m.p); else if (m.type === 'done') { w.terminate(); res(m.timeline); } else { w.terminate(); rej(new Error(m.message || 'Analysis failed.')); } };
+    w.onmessage = (e) => { const m = e.data; if (m.type === 'progress') onProgress(m.p, m.stage); else if (m.type === 'done') { w.terminate(); res(m.timeline); } else { w.terminate(); rej(new Error(m.message || 'Analysis failed.')); } };
     w.onerror = (e) => { w.terminate(); rej(new Error(e.message || 'Analysis failed.')); };
     w.postMessage({ pcm: pcm.buffer }, [pcm.buffer]);
   });
@@ -325,7 +359,7 @@ async function analyzeBuffer(buf, onProgress) {
   if (pcm.length / 22050 > 20 * 60) throw new Error('That song is over 20 minutes. Try something shorter.');
   if (pcm.length / 22050 < 10) throw new Error('That clip is under 10 seconds. Try a full song.');
   onProgress(0.04, 'Listening…');
-  return runAnalyzer(pcm, (p) => onProgress(p, p < 0.66 ? 'Mapping every band of the spectrum…' : p < 0.9 ? 'Finding the beat and the sections…' : 'Choreographing…'));
+  return runAnalyzer(pcm, (p, stage) => onProgress(p, stage || 'Listening…'));
 }
 function progressUI(box) {
   return (p, label) => { box.hidden = false; box.querySelector('.fill').style.width = Math.round(clamp(p || 0, 0, 1) * 100) + '%'; box.querySelector('.label').textContent = label || ''; };
@@ -368,7 +402,7 @@ async function useParade(rec, fresh) {
   if (!rec.analysis || rec.analysis.v !== ANALYZER_VERSION) {
     const bar = progressUI($('#parade-progress'));
     try {
-      rec.analysis = await analyzeBuffer(rec.buf, (p, l) => bar(p, l === 'Listening…' ? 'Getting the lights ready…' : l));
+      rec.analysis = await analyzeBuffer(rec.buf, (p, l) => bar(p, l));
       await idb(STORE, 'readwrite', (st) => st.put(rec, KEY));
     } catch (e) { $('#parade-progress').hidden = true; $('#song-error').textContent = (e && e.message) || 'Couldn’t read that file.'; $('#song-error').hidden = false; return; }
     $('#parade-progress').hidden = true;
@@ -447,7 +481,8 @@ function describe(tl) {
   const [lo, hi] = tl.tempoRange || [0, 0];
   const tempo = !tl.bpm ? 'free tempo' : Math.abs(hi - lo) > 8 ? `${lo}–${hi} BPM` : `~${Math.round(tl.bpm)} BPM`;
   const odd = (tl.sections || []).some((s) => s.meter === 3) ? ' · 3/4 parts' : '';
-  return `${fmt(tl.duration)} · ${tempo}${odd} · ${scenes} scenes`;
+  const nn = tl.noteOn ? tl.noteOn.length : 0;
+  return `${fmt(tl.duration)} · ${tempo}${odd} · ${nn.toLocaleString()} notes · ${scenes} scenes`;
 }
 function renderLibrary() {
   const ul = $('#library'); ul.textContent = '';
@@ -587,7 +622,8 @@ if (!glOk) {
   for (const id of ['#gl-error-p', '#gl-error-a']) { const el = $(id); if (el) el.hidden = false; }
 }
 function toTyped(tl) {
-  for (const k of ['energy', 'low', 'mid', 'high', 'onset', 'loud', 'cent', 'bands', 'chroma']) if (tl[k] && !ArrayBuffer.isView(tl[k])) tl[k] = Uint8Array.from(tl[k]);
+  for (const k of ['energy', 'low', 'mid', 'high', 'onset', 'loud', 'cent', 'bands', 'chroma', 'notePitch', 'noteVel']) if (tl[k] && !ArrayBuffer.isView(tl[k])) tl[k] = Uint8Array.from(tl[k]);
+  for (const k of ['noteOn', 'noteOff']) if (tl[k] && !ArrayBuffer.isView(tl[k])) tl[k] = Float32Array.from(tl[k]);
   return tl;
 }
 if (PREVIEW !== null) {

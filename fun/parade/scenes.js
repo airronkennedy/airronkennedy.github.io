@@ -29,6 +29,16 @@ const WHITE = [1, 1, 1];
 function lerpC(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
 function L(x, y, r, c, a, shape, rot) { R.light(x, y, r, c[0], c[1], c[2], a, shape, rot); }
 const bandFor = (i, n) => Math.min(31, Math.floor((i * 32) / n));
+/* every pitch class has its own colour, arranged around the circle of fifths so harmony looks like harmony */
+const pcHue = (p) => (((p % 12) * 7) % 12) / 12;
+const noteColour = (p, F) => hsl(pcHue(p) + 0.04 * Math.sin(F.hue * TAU), 0.9, p < 48 ? 0.5 : 0.6);
+const noteX = (p, F, margin) => margin + clamp((p - F.pLo) / Math.max(12, F.pHi - F.pLo), 0, 1) * (F.W - 2 * margin);
+const noteEnv = (i, F) => {                                    // attack flash, then a held glow while the note sounds
+  const nt = F.notes, age = F.t - nt.on[i];
+  if (age < 0) return 0;
+  const held = F.t < nt.off[i] ? 0.45 : 0.45 * Math.exp(-(F.t - nt.off[i]) * 10);
+  return (nt.vel[i] / 255) * (Math.exp(-age * 7) * 0.9 + held);
+};
 
 /* ---------- size-dependent layouts ---------- */
 let lw = 0, lh = 0, stars = [], frame = [], frameSp = 26, grid = null;
@@ -126,10 +136,31 @@ S.ignition = {
 S.marquee = {
   fb: () => ({ decay: 0.45 }),
   seed: 0,
+  ownNotes: false,
+  /* piano roll in bulbs: each column a slice of the keyboard, each row half a beat, newest at the bottom */
+  roll(F, A) {
+    const g = grid, nt = F.notes, slot = (F.period || 0.5) / 2, cols = g.cols, rows = g.rows;
+    const lit = new Float32Array(cols * rows), hue = new Float32Array(cols * rows);
+    for (let i = F.noteFrom(F.t - rows * slot - 4); i < nt.n && nt.on[i] <= F.t; i++) {
+      if (nt.off[i] < F.t - rows * slot) continue;
+      const c = clamp(Math.round(((nt.pitch[i] - F.pLo) / Math.max(12, F.pHi - F.pLo)) * (cols - 1)), 0, cols - 1);
+      const r0 = Math.max(0, Math.floor((F.t - Math.min(F.t, nt.off[i])) / slot)), r1 = Math.min(rows - 1, Math.floor((F.t - nt.on[i]) / slot));
+      for (let r = r0; r <= r1; r++) { const k = (rows - 1 - r) * cols + c; const v = (nt.vel[i] / 255) * (r === r1 ? 1.25 : 0.8); if (v > lit[k]) { lit[k] = v; hue[k] = pcHue(nt.pitch[i]); } }
+    }
+    for (const p of g.pts) {
+      const k = p.j * cols + p.i, v = lit[k];
+      L(p.x, p.y, g.cell * 0.42, [0.45, 0.4, 0.38], 0.55 * A, 4);
+      if (v > 0.02) {
+        const newest = p.j === rows - 1 ? 0.35 * F.pulse : 0;
+        L(p.x, p.y, g.cell * (0.5 + 0.15 * v), lerpC(hsl(hue[k], 0.9, 0.58), WHITE, newest), Math.min(1.3, v * (0.8 + 0.4 * F.loud) + newest) * A, 3);
+      }
+    }
+  },
   draw(F, A) {
     const g = grid, cell = g.cell, cols = g.cols, rows = g.rows;
     const ci = (cols - 1) / 2, cj = (rows - 1) / 2;
-    const mode = mod(Math.floor(Math.max(0, F.bi) / 32), 4);
+    const mode = mod(Math.floor(Math.max(0, F.bi) / 32), F.notes.n ? 5 : 4);
+    if (mode === 4) { this.roll(F, A); drawFrame(F, A, 'chase', false, F.kick * 0.6); return; }
     if (F.snares.length) this.seed = (Math.random() * 97) | 0;
     const pump = 0.25 * F.kick + 0.15 * F.down;
     for (const p of g.pts) {
@@ -178,6 +209,7 @@ S.lanterns = {
     if (!this.items.length) this.enter(F);
     if (F.kicks.length) for (const o of this.items) { const dx = o.x - F.CX, dy = o.y - F.CY, d = Math.hypot(dx, dy) || 1, k = F.kicks[0] * 420 / (0.6 + d / F.MIN); o.vx += (dx / d) * k; o.vy += (dy / d) * k; }
     if (F.snares.length) for (let k = 0; k < 3; k++) this.items[(Math.random() * this.items.length) | 0].ring = 1;
+    for (const i of F.notesNow) { const pc = F.notes.pitch[i] % 12; for (let k = pc; k < this.items.length; k += 12) { const o = this.items[k]; o.note = Math.max(o.note || 0, F.notes.vel[i] / 255); o.noteHue = pcHue(F.notes.pitch[i]); } }
     const rise = 18 + 90 * F.loud;
     for (const o of this.items) {
       o.hy -= rise * F.dt; o.hx += Math.sin(F.t * 0.5 + o.ph) * 12 * F.dt;
@@ -185,8 +217,9 @@ S.lanterns = {
       o.vx += (o.hx - o.x) * 9 * F.dt; o.vy += (o.hy - o.y) * 9 * F.dt;               // spring home
       o.vx *= Math.exp(-F.dt * 3.5); o.vy *= Math.exp(-F.dt * 3.5);
       o.x += o.vx * F.dt; o.y += o.vy * F.dt;
-      const lv = F.d[o.band] * (0.3 + 0.7 * F.b[o.band]), at = F.att[o.band];
-      const c = hsl(F.hue + o.band / 40 + 0.5, 0.75, 0.6);
+      o.note = (o.note || 0) * Math.exp(-F.dt * 4);
+      const lv = F.d[o.band] * (0.3 + 0.7 * F.b[o.band]), at = Math.max(F.att[o.band], o.note);
+      const c = o.note > 0.1 ? hsl(o.noteHue, 0.85, 0.6) : hsl(F.hue + o.band / 40 + 0.5, 0.75, 0.6);
       const r = o.r * F.MIN * (0.7 + 0.8 * lv + 0.6 * at);
       L(o.x, o.y, r * 2.6, c, (0.08 + 0.5 * lv + 1.1 * at) * A);
       L(o.x, o.y, r * 0.9, lerpC(c, WHITE, at * 0.7), (0.15 + 0.6 * lv + 1.3 * at) * A, 3);
@@ -524,7 +557,10 @@ S.finale = {
       if (this.planned.has(key) || te - this.lastBurst < 0.16) continue;
       this.planned.add(key); this.lastBurst = te;
       const flight = clamp(te - F.t, 0.18, 0.75);
-      this.rockets.push({ x: rnd(0.12, 0.88) * F.W, ty: rnd(0.12, 0.48) * F.H, t0: te - flight, te, s, hue: F.hue + Math.random() * 0.6 });
+      let hue = F.hue + Math.random() * 0.6, x = rnd(0.12, 0.88) * F.W;
+      const ni = F.noteFrom(te - 0.03);
+      if (ni < F.notes.n && F.notes.on[ni] <= te + 0.03) { hue = pcHue(F.notes.pitch[ni]); x = noteX(F.notes.pitch[ni], F, F.W * 0.12); }   // the note that lands with this hit
+      this.rockets.push({ x, ty: rnd(0.12, 0.48) * F.H, t0: te - flight, te, s, hue });
     }
     this.rockets = this.rockets.filter((r) => {
       if (F.t >= r.te) { this.burst(r.x, r.ty, r.s, r.hue); return false; }
@@ -590,7 +626,7 @@ S.tunnel = {
         float lit = v * v * (0.25 + 1.6 * rings + 0.5 * spokes * u_high);
         vec3 col = hsv(u_hue + band * 0.35 + z * 0.02, 0.85, 1.0) * lit * smoothstep(0.02, 0.15, r);
         col += vec3(1.0) * exp(-r * 30.0) * (0.5 + 2.0 * u_kick);
-        gl_FragColor = vec4(col * u_fade * (0.5 + 0.8 * u_loud), 1.0);
+        gl_FragColor = vec4(col * u_fade * (0.35 + 0.6 * u_loud), 1.0);
       }`, { u_p0: [this.dist, F.t * 0.02 + F.beatF * 0.01, 0, 0] });
   }
 };
@@ -631,6 +667,67 @@ S.swarm = {
   }
 };
 
+/* Keys: every note the analyzer found, as a waterfall of light rising from a keyboard line. */
+S.keys = {
+  ownNotes: true,
+  fb: () => ({ decay: 0.3 }),
+  rings: [],
+  enter() { this.rings = []; },
+  draw(F, A) {
+    const nt = F.notes, keyY = F.H * (F.W > F.H ? 0.84 : 0.86), speed = F.H * 0.26, span = keyY / speed;
+    const m = Math.max(14, F.W * 0.04), keyW = (F.W - 2 * m) / Math.max(12, F.pHi - F.pLo);
+    R.layer('keysbg', `
+      void main(){
+        float y = v_uv.y; float ky = u_p0.x;
+        vec3 c = hsv(u_hue, 0.7, 1.0);
+        vec3 col = c * 0.05 * exp(-abs(y - ky) * 6.0) * (0.6 + 1.5 * u_loud);
+        col += c * 0.25 * exp(-pow((y - ky) * 90.0, 2.0)) * (0.4 + 0.6 * u_kick);
+        float lane = abs(fract((v_uv.x - u_p0.y) / u_p0.z) - 0.5);
+        col += vec3(0.05, 0.05, 0.08) * smoothstep(0.48, 0.5, lane) * step(ky, y) * 0.5;
+        float fb = fract((y - ky) * u_p0.w - u_bp); float bd = min(fb, 1.0 - fb);
+        float beatLine = exp(-bd * bd * 3000.0) * step(ky, y);
+        col += c * 0.08 * beatLine;
+        gl_FragColor = vec4(col * u_fade, 1.0);
+      }`, { u_p0: [1 - keyY / F.H, m / F.W, keyW / F.W, F.H / (speed * (F.period || 0.5))] });
+    /* falling history: notes from the last few seconds rise above the line */
+    for (let i = F.noteFrom(F.t - span - 4); i < nt.n && nt.on[i] <= F.t; i++) {
+      const top = keyY - (F.t - nt.on[i]) * speed, bot = Math.min(keyY, keyY - (F.t - nt.off[i]) * speed);
+      if (bot < 0 || top > keyY) continue;
+      const x = noteX(nt.pitch[i], F, m), c = noteColour(nt.pitch[i], F), v = nt.vel[i] / 255;
+      const sounding = F.t < nt.off[i];
+      const w = Math.max(5, keyW * (nt.pitch[i] < 48 ? 1.1 : 0.9));
+      const fade = sounding ? 1 : 0.35 + 0.65 * Math.exp(-(F.t - nt.off[i]) * 1.5);
+      R.strip([x, Math.max(0, top), x, bot], w * 2.6, c[0], c[1], c[2], (0.12 + 0.3 * v) * fade * A);          // glow
+      R.strip([x, Math.max(0, top), x, bot], w, c[0], c[1], c[2], (0.55 + 0.9 * v) * fade * A);                 // body
+      if (top > 0) L(x, top, w * 0.9, lerpC(c, WHITE, 0.6), (0.5 + 0.8 * v) * fade * A, 0);                        // the attack, riding up
+      if (sounding) { const e = noteEnv(i, F); L(x, keyY, w * 1.6 + 14 * v, c, (0.6 + 1.2 * e) * A, 3); L(x, keyY - w * 3, w * 5, c, 0.35 * e * A, 0); }
+    }
+    for (const i of F.notesNow) { const x = noteX(nt.pitch[i], F, m), v = nt.vel[i] / 255; this.rings.push({ x, t0: F.t, c: noteColour(nt.pitch[i], F), v }); }
+    this.rings = this.rings.filter((r) => { const age = F.t - r.t0; if (age > 0.45) return false; L(r.x, keyY, 6 + age * 120 * (0.5 + r.v), r.c, r.v * (1 - age / 0.45) * 1.4 * A, 1); L(r.x, keyY, 8 + 26 * r.v, WHITE, r.v * Math.exp(-age * 14) * A, 2); return true; });
+    for (let p = Math.ceil(F.pLo); p <= F.pHi; p++) L(noteX(p, F, m), keyY, Math.max(3, keyW * 0.55), [0.5, 0.45, 0.42], 0.5 * A, 4);
+  }
+};
+
+/* Footlights: a row of small bulbs along the bottom of every scene, one per pitch; every note lights its bulb. */
+const sparks = [];
+function footlights(F, A) {
+  if (A <= 0.01 || !F.notes.n) return;
+  const nt = F.notes, m = Math.max(14, F.W * 0.04), y = F.H - Math.max(frameSp * 1.9, F.H * 0.04);
+  const step = (F.W - 2 * m) / Math.max(12, F.pHi - F.pLo), r = Math.max(3, Math.min(8, step * 0.48));
+  for (const i of F.active) {
+    const e = noteEnv(i, F); if (e < 0.02) continue;
+    const x = noteX(nt.pitch[i], F, m), c = noteColour(nt.pitch[i], F);
+    L(x, y, r * (2.4 + 2.4 * e), c, (0.45 + 1.3 * e) * A, 3);
+    R.strip([x, y, x, y - (30 + 140 * e) * (F.H / 800)], r * 2.2, c[0], c[1], c[2], 0.35 * e * A);    // a little beam of light up from the bulb
+  }
+  for (const i of F.notesNow) { const v = nt.vel[i] / 255; sparks.push({ x: noteX(nt.pitch[i], F, m), y, t0: F.t, v, c: noteColour(nt.pitch[i], F) }); }
+  for (let k = sparks.length - 1; k >= 0; k--) {
+    const sp = sparks[k], age = F.t - sp.t0;
+    if (age > 0.4 || age < 0) { sparks.splice(k, 1); continue; }
+    L(sp.x, sp.y - age * 90 * (0.6 + sp.v), r * (1.2 + 2 * sp.v), lerpC(sp.c, WHITE, 0.4), sp.v * (1 - age / 0.4) * A, 2);
+  }
+}
+
 /* Lobby: a calm loop behind the menu. */
 S.idle = {
   fb: () => ({ decay: 0 }),
@@ -658,5 +755,5 @@ function overlay(F, k) {
   }
 }
 
-return { S, layout, overlay, hsl };
+return { S, layout, overlay, footlights, hsl };
 })();
