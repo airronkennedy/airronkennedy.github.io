@@ -11,7 +11,7 @@
     <meta property="og:url" content="https://airronkennedy.com/fun/parade/" />
     <meta property="og:image" content="https://airronkennedy.com/fun/thumbs/light-parade.jpg?v=20261205a" />
     <meta name="theme-color" content="#000000" />
-    <link rel="stylesheet" href="/fun/parade/parade.css?v=20261205b" />
+    <link rel="stylesheet" href="/fun/parade/parade.css?v=20261205c" />
   </head>
   <body>
     <canvas id="show" aria-hidden="true"></canvas>
@@ -35,10 +35,12 @@
           <input id="song-file" type="file" accept="audio/*,.m4a,.mp3,.aac,.wav" hidden />
           <p class="note">Pick your copy of the parade audio (the 5:06 recording). It stays on this device, so after this the show starts with one tap.</p>
           <p class="note err" id="song-error" hidden></p>
+          <p class="note err" id="gl-error-p" hidden>This browser can’t run the light engine (it needs WebGL). Try Safari or Chrome.</p>
         </div>
 
         <div id="ready" hidden>
-          <button id="begin" class="btn primary" type="button">Begin the show</button>
+          <button id="begin" class="btn primary" type="button" disabled>Begin the show</button>
+          <div id="parade-progress" class="progress" hidden role="status"><div class="track"><div class="fill"></div></div><span class="label">Getting the lights ready…</span></div>
           <p class="note"><span id="song-note"></span></p>
           <p class="note small">Song: <span id="song-name"></span> · <button id="swap" class="link" type="button">use a different file</button></p>
         </div>
@@ -53,6 +55,7 @@
           </div>
           <div id="any-progress" class="progress" hidden role="status"><div class="track"><div class="fill"></div></div><span class="label">Listening…</span></div>
           <p class="note err" id="any-error" hidden></p>
+          <p class="note err" id="gl-error-a" hidden>This browser can’t run the light engine (it needs WebGL). Try Safari or Chrome.</p>
           <ul id="library" class="library" aria-label="Your songs"></ul>
           <p class="note small" id="library-empty">No songs yet. Songs and their light maps stay on this device.</p>
         </div>
@@ -94,7 +97,9 @@
     </section>
 
     <script src="/fun/parade/timeline.js?v=20261205a"></script>
-    <script src="/fun/parade/parade.js?v=20261205b"></script>
+    <script src="/fun/parade/gl.js?v=20261205c"></script>
+    <script src="/fun/parade/scenes.js?v=20261205c"></script>
+    <script src="/fun/parade/parade.js?v=20261205c"></script>
     <script data-goatcounter="https://airronkennedy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script defer src="/js/orbit-track.js?v=20261125a"></script>
   </body>
