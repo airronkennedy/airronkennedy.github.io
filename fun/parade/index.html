@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Light Parade · Fun Projects Planet · Airron Kennedy</title>
-    <meta name="description" content="A five-minute light show in fourteen scenes, choreographed beat for beat to the Electrical Parade theme." />
+    <meta name="description" content="A choreographed light show: the Electrical Parade version, or any song you bring, choreographed automatically." />
     <meta property="og:title" content="Light Parade · Airron Kennedy" />
     <meta property="og:description" content="A choreographed light show, timed beat for beat to the Electrical Parade theme." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://airronkennedy.com/fun/parade/" />
     <meta property="og:image" content="https://airronkennedy.com/fun/thumbs/light-parade.jpg?v=20261205a" />
     <meta name="theme-color" content="#000000" />
-    <link rel="stylesheet" href="/fun/parade/parade.css?v=20261205a" />
+    <link rel="stylesheet" href="/fun/parade/parade.css?v=20261205b" />
   </head>
   <body>
     <canvas id="show" aria-hidden="true"></canvas>
@@ -21,7 +21,14 @@
       <div class="lobby-body">
         <p class="eyebrow">Fun Projects <span>Planet</span></p>
         <h1 id="lp-title">Light Parade</h1>
-        <p class="lede">A five-minute light show in fourteen scenes, choreographed beat for beat to the Electrical Parade theme.</p>
+        <p class="lede">A choreographed light show. Watch the Electrical Parade version, or bring any song and the lights choreograph themselves to it.</p>
+
+        <div class="tabs" role="tablist" aria-label="Show">
+          <button id="tab-parade" role="tab" type="button" aria-selected="true" aria-controls="panel-parade">Parade show</button>
+          <button id="tab-any" role="tab" type="button" aria-selected="false" aria-controls="panel-any">Any song</button>
+        </div>
+
+        <div id="panel-parade" role="tabpanel" aria-labelledby="tab-parade">
 
         <div id="needs-song" hidden>
           <label class="btn primary" for="song-file">Load the song</label>
@@ -34,6 +41,20 @@
           <button id="begin" class="btn primary" type="button">Begin the show</button>
           <p class="note"><span id="song-note"></span></p>
           <p class="note small">Song: <span id="song-name"></span> · <button id="swap" class="link" type="button">use a different file</button></p>
+        </div>
+        </div>
+
+        <div id="panel-any" role="tabpanel" aria-labelledby="tab-any" hidden>
+          <p class="note">Add a song and it gets its own show. It finds the beat even when the tempo moves, picks out kicks, snares and hi-hats, spots where the song changes and chooses scenes to match.</p>
+          <div class="any-actions">
+            <label id="any-add" class="btn" for="any-file">Add a song</label>
+            <input id="any-file" type="file" accept="audio/*,.m4a,.mp3,.aac,.wav,.flac,.ogg" hidden />
+            <button id="any-begin" class="btn primary" type="button" disabled>Begin the show</button>
+          </div>
+          <div id="any-progress" class="progress" hidden role="status"><div class="track"><div class="fill"></div></div><span class="label">Listening…</span></div>
+          <p class="note err" id="any-error" hidden></p>
+          <ul id="library" class="library" aria-label="Your songs"></ul>
+          <p class="note small" id="library-empty">No songs yet. Songs and their light maps stay on this device.</p>
         </div>
 
         <div class="opts">
@@ -73,7 +94,7 @@
     </section>
 
     <script src="/fun/parade/timeline.js?v=20261205a"></script>
-    <script src="/fun/parade/parade.js?v=20261205a"></script>
+    <script src="/fun/parade/parade.js?v=20261205b"></script>
     <script data-goatcounter="https://airronkennedy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
     <script defer src="/js/orbit-track.js?v=20261125a"></script>
   </body>

@@ -10,7 +10,8 @@
 (() => {
 'use strict';
 
-const TL = window.PARADE_TIMELINE;
+const PARADE_TL = window.PARADE_TIMELINE;
+let TL = PARADE_TL;
 const $ = (s) => document.querySelector(s);
 const cv = $('#show');
 const ctx = cv.getContext('2d', { alpha: false });
@@ -30,8 +31,8 @@ let showTitles = prefs.get('titles', true);
 let gentle = prefs.get('gentle', reduceMotion);
 
 /* ---------- the running order ---------- */
-const ACTS = [
-  { t: 0,       id: 'prologue', n: 'Prologue',  name: 'Lights Down',   fade: 0 },
+const PARADE_ACTS = [
+  { t: 0,       id: 'prologue', n: 'Prologue',  name: 'Lights Down',   fade: 0, house: true },
   { t: 34.4,    id: 'ignition', n: '',          name: '',              fade: 0.25 },
   { t: 38.429,  id: 'marquee',  n: 'Act I',     name: 'Marquee',       fade: 0.35 },
   { t: 95.318,  id: 'lanterns', n: 'Act II',    name: 'Lanterns',      fade: 1.2 },
@@ -46,10 +47,9 @@ const ACTS = [
   { t: 286.883, id: 'finale',   n: 'Finale',    name: 'Grand Finale',  fade: 0.6 },
   { t: 301.4,   id: 'nova',     n: '',          name: '',              fade: 0.8 }
 ];
-const DURATION = TL.duration;
-const BEATS = TL.beats;
-const ACC = TL.accents;
-const MUSIC = TL.musicStart;
+/* The show being played: the parade, or a timeline the analyzer built for any song. */
+let ACTS = PARADE_ACTS, DURATION = TL.duration, BEATS = TL.beats, ACC = TL.accents, MUSIC = TL.musicStart;
+let KICKS = [], SNARES = [], HATS = [], CONF = null, POS = null, BAR = null, HOUSE_INTRO = false;
 
 /* ---------- small helpers ---------- */
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -64,8 +64,13 @@ function lastIndex(arr, t, get) {
 }
 const beatAt = (t) => lastIndex(BEATS, t, (x) => x);
 const accentAt = (t) => lastIndex(ACC, t, (a) => a[0]);
-const B0 = beatAt(MUSIC + 0.01);
-const BEAMS_START = beatAt(237.13) - B0;
+let B0 = beatAt(MUSIC + 0.01);
+function setShow(tl, acts, houseIntro) {
+  TL = tl; ACTS = acts; DURATION = tl.duration; BEATS = tl.beats; ACC = tl.accents || []; MUSIC = tl.musicStart || 0;
+  KICKS = tl.kicks || []; SNARES = tl.snares || []; HATS = tl.hats || [];
+  CONF = tl.conf || null; POS = tl.pos || null; BAR = tl.bar || null; HOUSE_INTRO = !!houseIntro;
+  B0 = beatAt(MUSIC + 0.01);
+}
 function curve(arr, t) {
   const x = t * TL.curveRate, i = Math.floor(x);
   if (i <= 0) return arr[0] / 99;
@@ -163,7 +168,8 @@ function ensureLayout() {
 }
 
 /* ---------- per-frame musical state ---------- */
-const F = { t: 0, dt: 0, E: 0, L: 0, M: 0, Hh: 0, bi: 0, bp: 0, bb: 0, bar: 0, beatF: 0, pulse: 0, down: 0, actT: 0, actP: 0, flash: 0 };
+const F = { t: 0, dt: 0, E: 0, L: 0, M: 0, Hh: 0, bi: 0, bp: 0, bb: 0, bar: 0, beatF: 0, pulse: 0, down: 0, actT: 0, actP: 0, flash: 0,
+  kick: 0, snare: 0, hat: 0, on: 0, conf: 1, period: 0.5, act: null };
 let lastFlashAt = -9;
 function flash(amount) {
   if (gentle) return;
@@ -171,18 +177,26 @@ function flash(amount) {
   lastFlashAt = F.t;
   F.flash = Math.max(F.flash, amount);
 }
+/* hit envelopes: strength of the latest kick / snare / hat, fading with time */
+function env(list, t, decay) { const i = lastIndex(list, t, (e) => e[0]); return i < 0 ? 0 : list[i][1] * Math.exp(-(t - list[i][0]) * decay); }
 function updateState(t, dt) {
   F.t = t; F.dt = dt;
   F.E = curve(TL.energy, t); F.L = curve(TL.low, t); F.M = curve(TL.mid, t); F.Hh = curve(TL.high, t);
   const i = beatAt(t);
   const bt = i >= 0 ? BEATS[i] : 0;
-  const nx = i + 1 < BEATS.length ? BEATS[i + 1] : bt + 60 / TL.bpm;
+  const nx = i + 1 < BEATS.length ? BEATS[i + 1] : bt + (i > 0 ? bt - BEATS[i - 1] : 0.5);
+  F.period = Math.max(0.2, nx - bt);
   F.bp = i >= 0 ? clamp((t - bt) / (nx - bt), 0, 1) : 0;
   F.bi = i - B0;
-  F.bb = mod(F.bi, 4);
-  F.bar = Math.floor(F.bi / 4);
+  if (POS && i >= 0) { F.bb = POS[i]; F.bar = BAR[i]; } else { F.bb = mod(F.bi, 4); F.bar = Math.floor(F.bi / 4); }
   F.beatF = F.bi + F.bp;
-  F.pulse = gentle ? 0.55 * Math.exp(-F.bp * 2.2) : Math.exp(-F.bp * 4.5);
+  /* how much to trust the beat grid here; where it's weak, the drums and onsets drive the pulse */
+  F.conf = CONF ? (i >= 0 ? CONF[i] / 99 : 0) : 1;
+  const g = gentle ? 0.6 : 1;
+  F.kick = env(KICKS, t, 7) * g; F.snare = env(SNARES, t, 6) * g; F.hat = env(HATS, t, 14) * g;
+  F.on = TL.onset ? curve(TL.onset, t) * g : 0;
+  const beatEnv = gentle ? 0.55 * Math.exp(-F.bp * 2.2) : Math.exp(-F.bp * 4.5);
+  F.pulse = F.conf * beatEnv + (1 - F.conf) * Math.max(F.kick, F.snare * 0.8, F.on * 0.7);
   F.down = F.bb === 0 ? F.pulse : 0;
 }
 
@@ -190,7 +204,7 @@ function updateState(t, dt) {
 function drawStars(k) {
   for (const s of stars) {
     s.flare *= Math.exp(-F.dt * 3);
-    const b = (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(F.t * s.sp + s.tw))) * k + s.flare;
+    const b = (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(F.t * s.sp + s.tw))) * k + s.flare + (s.tw > 5 ? F.hat * 0.6 : 0);
     glow(s.x * W, s.y * H, s.r * 3.2 + s.flare * 14, s.h, s.s, 72, b * 0.85);
   }
 }
@@ -236,11 +250,11 @@ const S = {};
 S.prologue = {
   trail: 1,
   draw() {
-    const p = clamp(F.t / 34, 0, 1);
-    const house = 1 - smooth(F.t / 7);              // house lights going down
+    const p = F.actP;
+    const house = F.act && F.act.house ? 1 - smooth(F.actT / 7) : 0;   // house lights going down
     if (house > 0.01) { glow(CX, CY, Math.max(W, H) * 1.1, 38, 60, 45, 0.55 * house); glow(CX, H * 0.15, Math.max(W, H) * 0.7, 40, 40, 60, 0.35 * house); }
     drawStars((0.35 + 0.5 * p + F.M * 0.6) * (1 - 0.6 * house));
-    const hg = (0.12 + 0.5 * p) * (0.55 + 0.9 * F.M);
+    const hg = (0.12 + 0.5 * p) * (0.55 + 0.9 * F.M) + 0.35 * F.kick;
     glow(CX, H * 1.08, Math.max(W, H) * 0.85, 32, 90, 48, hg * 0.55);
     glow(CX, H * 1.02, W * 0.55, 18, 100, 55, hg * 0.4);
     for (const m of motes) {
@@ -249,7 +263,8 @@ S.prologue = {
       glow(x, y, 3 + 3 * F.M, m.h, 90, 60, (0.15 + 0.5 * F.M) * (0.3 + 0.7 * p) * (y / H));
     }
   },
-  onAccent(s) { if (stars.length) { const st = stars[(Math.random() * stars.length) | 0]; st.flare = 0.6 * s; } }
+  onAccent(s) { if (stars.length) { const st = stars[(Math.random() * stars.length) | 0]; st.flare = 0.6 * s; } },
+  onSnare(s) { if (stars.length) { const st = stars[(Math.random() * stars.length) | 0]; st.flare = Math.max(st.flare, 0.4 * s); } }
 };
 
 /* Ignition: three power surges, then the marquee frame lights bulb by bulb. */
@@ -270,12 +285,13 @@ S.ignition = {
 /* Act I, Marquee: a giant bulb sign with a new pattern every eight bars. */
 S.marquee = {
   trail: 1,
+  seed: 0,
   draw() {
     const g = grid, cell = g.cell;
     const phrase = mod(Math.floor(Math.max(0, F.bi) / 32), 4);
     const pattern = [0, 2, 1, 3][phrase];
     const ci = (g.cols - 1) / 2, cj = (g.rows - 1) / 2;
-    const lift = 0.5 + 0.6 * F.E;
+    const lift = 0.5 + 0.6 * F.E + 0.35 * F.kick;
     for (const b of g.pts) {
       let v = 0, c;
       if (pattern === 0) {          // diagonal waves rolling across
@@ -300,6 +316,7 @@ S.marquee = {
         c = pal(b.j + F.bar);
       }
       v = clamp(v * lift + 0.14 * F.down, 0, 1);
+      if (F.snare > 0.05 && (b.i * 7 + b.j * 13 + this.seed) % 9 === 0) v = Math.max(v, F.snare);   // snare sparkle
       glow(b.x, b.y, cell * 0.13, 30, 15, 35, 0.4);                    // dark glass
       if (v > 0.02) {
         glow(b.x, b.y, cell * (0.38 + 0.3 * v), c[0], c[1], c[2], v * 0.95);
@@ -308,7 +325,8 @@ S.marquee = {
     }
     drawFrame(0.9, 'chase');
   },
-  onBeat() { if (mod(F.bi, 32) === 0 && F.bi >= 0) flash(0.14); }
+  onBeat() { if (mod(F.bi, 32) === 0 && F.bi >= 0) flash(0.14); },
+  onSnare() { this.seed = (this.seed + 4) % 9; }
 };
 
 /* Act II, Lanterns: soft orbs drifting upward, each breathing on its own beat. */
@@ -329,13 +347,16 @@ S.lanterns = {
       o.y -= o.vy * F.dt;
       if (o.y < -0.15) { o.y = 1.15; o.x = Math.random(); }
       const x = (o.x + Math.sin(F.t * 0.4 + o.ph) * 0.03) * W, y = o.y * H;
-      const hit = F.bb === o.beat ? F.pulse : 0;
-      const b = 0.3 + 0.45 * F.E + 0.55 * hit;
+      o.spark = (o.spark || 0) * Math.exp(-F.dt * 5);
+      const hit = Math.max(F.bb === o.beat ? F.pulse : 0, o.spark);
+      const b = 0.3 + 0.45 * F.E + 0.55 * hit + 0.15 * F.on;
       const r = o.r * MIN;
       glow(x, y, r * 2.4, o.h, 70, 55, b * 0.35);
       glow(x, y, r * (0.8 + 0.25 * hit), o.h, 60, 66, b * 0.75);
     }
-  }
+  },
+  onKick(s) { for (let k = 0; k < 3; k++) { const o = this.items[(Math.random() * this.items.length) | 0]; if (o) o.spark = Math.max(o.spark || 0, s); } },
+  onSnare(s) { const o = this.items[(Math.random() * this.items.length) | 0]; if (o) o.spark = Math.max(o.spark || 0, 0.8 * s); }
 };
 
 /* Act III, Prism Ribbons: five bands of light weaving with the bass. */
@@ -343,7 +364,7 @@ S.ribbons = {
   trail: 0.45,
   draw() {
     const hues = [330, 200, 48, 280, 150];
-    const amp = H * (0.05 + 0.11 * F.L) * (1 + 0.5 * F.pulse);
+    const amp = H * (0.05 + 0.11 * F.L) * (1 + 0.5 * F.pulse + 0.6 * F.kick);
     const step = W / 56;
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     for (let k = 0; k < 5; k++) {
@@ -357,12 +378,12 @@ S.ribbons = {
       }
       ctx.strokeStyle = hsla(h, 90, 55, 0.12); ctx.lineWidth = 22; ctx.stroke();
       ctx.strokeStyle = hsla(h, 90, 62, 0.35); ctx.lineWidth = 7; ctx.stroke();
-      ctx.strokeStyle = hsla(h, 60, 86, 0.85 * (0.5 + 0.5 * F.E)); ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.strokeStyle = hsla(h, 60, 86, Math.min(1, 0.85 * (0.5 + 0.5 * F.E) + 0.4 * F.snare)); ctx.lineWidth = 1.8 + 1.5 * F.snare; ctx.stroke();
       /* glints running along the ribbon, one lap every two bars */
       for (let g = 0; g < 3; g++) {
         const x = mod((F.beatF / 8 + g / 3 + k * 0.13), 1) * W;
         const y = base + Math.sin(x * freq + F.t * sp + k) * amp + Math.sin(x * 0.017 - F.t * 0.8 + k * 2) * amp * 0.35;
-        glow(x, y, 10 + 18 * F.pulse, h, 80, 70, 0.8);
+        glow(x, y, 10 + 18 * F.pulse + 14 * F.hat, h, 80, 70, 0.8);
       }
     }
   },
@@ -379,7 +400,7 @@ S.crystal = {
     this.bits.push({ x, y, vx, vy, s: big ? rnd(3, 6) : rnd(1.4, 3.6), h, sat: h === 0 ? 0 : 70, ph: Math.random() * TAU, life: 0, max: rnd(2.5, 5) });
   },
   draw() {
-    const rate = (40 + 260 * F.Hh) * (0.35 + 0.65 * F.E);
+    const rate = (40 + 260 * F.Hh) * (0.35 + 0.65 * F.E) + 260 * F.hat;
     this.acc += rate * F.dt;
     while (this.acc > 1 && this.bits.length < 420) { this.acc--; this.spark(Math.random() * W, -10, rnd(-8, 8), rnd(0.1, 0.3) * H, false); }
     this.acc = Math.min(this.acc, 5);
@@ -404,17 +425,19 @@ S.crystal = {
     const x = rnd(0.15, 0.85) * W, y = rnd(0.15, 0.7) * H;
     const n = Math.round(10 + 16 * s);
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = rnd(30, 140); this.spark(x, y, Math.cos(a) * v, Math.sin(a) * v, true); }
-  }
+  },
+  onSnare(s) { if (F.t - (this.ls || -9) > 0.2) { this.ls = F.t; this.onAccent(0.6 * s); } }
 };
 
 /* Act V, Kaleidoscope: twelve mirrored wedges turning a click on every beat. */
 S.kaleido = {
   trail: 0.35,
+  spin: 0,
   draw() {
     const N = 12, wedge = Math.PI / N;
     const step = Math.min(1, F.bp * 2.2);
     const ease = 1 - Math.pow(1 - step, 3);
-    const rot = (F.bi + ease) * (Math.PI / 24) + F.t * 0.04;
+    const rot = (F.bi + ease) * (Math.PI / 24) + F.t * 0.04 + this.spin;
     const bloom = smooth(F.actT / 4);
     const maxR = Math.hypot(W, H) * 0.55 * (0.25 + 0.75 * bloom);
     const hue = 280 + F.bar * 17;
@@ -424,7 +447,7 @@ S.kaleido = {
       const a = (0.5 + 0.5 * Math.sin(F.t * 0.7 + e * 1.7)) * wedge;
       els.push([Math.cos(a) * r, Math.sin(a) * r, hue + e * 22, r / maxR]);
     }
-    const size = MIN * (0.018 + 0.035 * F.Hh + 0.03 * F.pulse);
+    const size = MIN * (0.018 + 0.035 * F.Hh + 0.03 * F.pulse + 0.025 * F.kick + 0.02 * F.snare);
     for (let s = 0; s < N; s++) {
       ctx.save();
       ctx.translate(CX, CY); ctx.rotate(rot + s * 2 * wedge);
@@ -437,7 +460,8 @@ S.kaleido = {
       ctx.restore();
     }
     glow(CX, CY, MIN * (0.06 + 0.1 * F.pulse), hue, 60, 80, 0.7 * bloom);
-  }
+  },
+  onKick(s) { this.spin += (1 - F.conf) * s * (Math.PI / 24); }   // where the beat is unsure, kicks turn the wheel
 };
 
 /* Act VI, Pulse: shockwaves on every beat, a big one on every downbeat. */
@@ -453,10 +477,12 @@ S.rings = {
       ctx.beginPath(); ctx.moveTo(CX, CY); ctx.lineTo(CX + Math.cos(a) * MIN * 2, CY + Math.sin(a) * MIN * 2); ctx.stroke();
     }
     drawRings(1);
-    glow(CX, CY, MIN * (0.1 + 0.18 * F.L + 0.08 * F.pulse), F.bar & 1 ? 320 : 25, 90, 60, 0.7);
+    glow(CX, CY, MIN * (0.1 + 0.18 * F.L + 0.08 * F.pulse + 0.08 * F.kick), F.bar & 1 ? 320 : 25, 90, 60, 0.7);
     glow(CX, CY, MIN * 0.05, 0, 0, 92, 0.6 + 0.4 * F.pulse);
   },
-  onBeat() { addRing(F.bb === 0 ? 1 : 0.5, F.bb === 0 ? 0 : (F.bar & 1 ? 320 : 25)); }
+  onBeat() { addRing(F.bb === 0 ? 1 : 0.5, F.bb === 0 ? 0 : (F.bar & 1 ? 320 : 25)); },
+  onKick(s) { if (F.conf < 0.5) addRing(0.4 + 0.5 * s, 25); },
+  onSnare(s) { addRing(0.3 * s, 190); }
 };
 
 /* Act VII, Neon Horizon: a grid road racing toward you under a striped sun. */
@@ -468,7 +494,7 @@ S.grid = {
     const y0 = H * (W > H ? 0.56 : 0.52);
     drawStars(0.35);
     /* sun */
-    const R = MIN * 0.2 * (1 + 0.06 * F.L + 0.05 * F.pulse);
+    const R = MIN * 0.2 * (1 + 0.06 * F.L + 0.05 * F.pulse + 0.07 * F.kick);
     const sy = y0 - R * 0.42;
     glow(CX, sy, R * 3.2, 330, 90, 55, 0.45 + 0.2 * F.L);
     ctx.globalCompositeOperation = 'source-over';
@@ -497,7 +523,7 @@ S.grid = {
     for (let m = 0; m < 14; m++) {
       const d = (m + fract(F.beatF)) / 14;
       const y = y0 + (H - y0) * Math.pow(d, 2.4);
-      ctx.strokeStyle = hsla(lineH, 90, 65, 0.2 + 0.7 * d);
+      ctx.strokeStyle = hsla(lineH, 90, 65, 0.2 + 0.7 * d + 0.3 * F.snare);
       ctx.lineWidth = 0.8 + 2.2 * d;
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
@@ -520,6 +546,12 @@ S.grid = {
       this.lasers.push({ t0: F.t, a0: -Math.PI / 2 + side * 0.15, a1: -Math.PI / 2 + side * 1.1 });
       this.lasers.push({ t0: F.t, a0: -Math.PI / 2 - side * 0.15, a1: -Math.PI / 2 - side * 1.1 });
     }
+  },
+  onSnare(s) {
+    if (s < 0.5 || F.t - (this.ls || -9) < 0.8) return;
+    this.ls = F.t;
+    const side = Math.random() < 0.5 ? 1 : -1;
+    this.lasers.push({ t0: F.t, a0: -Math.PI / 2 + side * 0.7, a1: -Math.PI / 2 + side * 0.25 });
   }
 };
 
@@ -538,7 +570,7 @@ S.aurora = {
       gr.addColorStop(0.8, hsla(bands[b][0], 90, 55, 0.28));
       gr.addColorStop(1, hsla(bands[b][0], 90, 60, 0));
       ctx.fillStyle = gr; ctx.globalAlpha = 1;
-      const swell = (0.55 + 0.6 * F.E + 0.3 * F.pulse);
+      const swell = (0.55 + 0.6 * F.E + 0.3 * F.pulse + 0.3 * F.on + 0.2 * F.kick);
       for (let x = 0; x < W; x += step) {
         const base = H * (0.42 + 0.1 * b) + Math.sin(x * 0.004 + F.t * 0.3 + b) * H * 0.07 + Math.sin(x * 0.011 - F.t * 0.5) * H * 0.03;
         const hh = H * (0.16 + 0.12 * (0.5 + 0.5 * Math.sin(x * 0.007 + F.t * 0.45 + b * 2))) * swell;
@@ -556,8 +588,9 @@ S.beams = {
   enter() { this.ang = []; },
   draw() {
     const K = W > H ? 7 : 5;
-    const phrase = mod(Math.floor((F.bi - BEAMS_START) / 16), 3);
-    const colour = F.t > 255.4;
+    const startB = beatAt(F.act.t + 0.01) - B0;
+    const phrase = mod(Math.floor((F.bi - startB) / 16), 3);
+    const colour = F.actP > 0.5;
     const fx = CX + Math.sin(F.t * 0.7) * W * 0.3, fy = H * 0.18;
     glow(CX, H * 1.1, Math.max(W, H) * 0.9, 40, 30, 40, 0.18 + 0.15 * F.E);
     for (let k = 0; k < K; k++) {
@@ -570,7 +603,7 @@ S.beams = {
       this.ang[k] += (target - this.ang[k]) * Math.min(1, F.dt * 5);
       const a = this.ang[k], len = Math.hypot(W, H) * 1.15, spread = 0.055 + 0.02 * F.L;
       const c = colour ? pal(k + Math.floor(F.bar / 2)) : [44, 45, 75];
-      const lit = 0.35 + 0.45 * F.E + 0.35 * F.down;
+      const lit = 0.35 + 0.45 * F.E + 0.35 * F.down + 0.3 * F.kick + 0.2 * F.snare;
       const gr = ctx.createLinearGradient(sx, sy, sx + Math.cos(a) * len, sy + Math.sin(a) * len);
       gr.addColorStop(0, hsla(c[0], c[1], c[2], 0.55 * lit));
       gr.addColorStop(0.6, hsla(c[0], c[1], c[2], 0.12 * lit));
@@ -592,7 +625,7 @@ S.embers = {
   bits: [], acc: 0,
   enter() { this.bits = []; this.acc = 0; },
   draw() {
-    this.acc += (16 + 30 * F.E) * F.dt;
+    this.acc += (16 + 30 * F.E + 60 * F.hat) * F.dt;
     while (this.acc > 1) { this.acc--; this.bits.push({ x: Math.random() * W, y: H + 6, vy: rnd(18, 60), ph: Math.random() * TAU, life: 0, max: rnd(4, 8), h: rnd(15, 42) }); }
     this.bits = this.bits.filter((p) => (p.life += F.dt) < p.max);
     for (const p of this.bits) {
@@ -604,7 +637,7 @@ S.embers = {
     const n = 9, gap = Math.min(W * 0.9 / n, 70), x0 = CX - gap * (n - 1) / 2;
     const lit = mod(F.bar, n);
     for (let i = 0; i < n; i++) {
-      const v = i === lit ? 0.25 + 0.75 * F.down + 0.25 : 0.12;
+      const v = i === lit ? 0.25 + 0.75 * F.down + 0.25 : 0.12 + 0.25 * F.kick;
       glow(x0 + i * gap, CY, gap * 0.12, 30, 15, 35, 0.4);
       glow(x0 + i * gap, CY, gap * (0.25 + 0.35 * v), 36, 90, 55, v);
     }
@@ -628,8 +661,7 @@ S.finale = {
     if (this.sparks.length > 1400) this.sparks.splice(0, this.sparks.length - 1400);
   },
   launch() {
-    const beat = 60 / TL.bpm;
-    this.rockets.push({ x: rnd(0.15, 0.85) * W, ty: rnd(0.15, 0.45) * H, t0: F.t, dur: beat * 0.95, h: pal((Math.random() * 7) | 0)[0] });
+    this.rockets.push({ x: rnd(0.15, 0.85) * W, ty: rnd(0.15, 0.45) * H, t0: F.t, dur: clamp(F.period, 0.3, 0.8) * 0.95, h: pal((Math.random() * 7) | 0)[0] });
   },
   draw() {
     drawFrame(0.8, 'chase', true);
@@ -659,7 +691,9 @@ S.finale = {
     if (F.bb === 0 || F.bb === 2) this.launch();
     if (F.bb === 0) addRing(0.8, pal(F.bar)[0]);
   },
-  onAccent(s) { if (s > 0.7) { this.burst(s, rnd(0.18, 0.82) * W, rnd(0.15, 0.5) * H); if (s > 0.95) flash(0.12); } }
+  onAccent(s) { if (s > 0.7) { this.burst(s, rnd(0.18, 0.82) * W, rnd(0.15, 0.5) * H); if (s > 0.95) flash(0.12); } },
+  onKick(s) { if (F.conf < 0.5 && F.t - (this.lk || -9) > 0.35) { this.lk = F.t; this.launch(); } },
+  onSnare(s) { if (s > 0.6 && F.t - (this.ls || -9) > 0.3) { this.ls = F.t; this.burst(0.45 * s, rnd(0.2, 0.8) * W, rnd(0.2, 0.5) * H); } }
 };
 
 /* The last chord: everything blooms into one white-gold light. */
@@ -668,12 +702,12 @@ S.nova = {
   bits: [],
   enter() { this.bits = []; },
   draw() {
-    const p = clamp((F.t - 301.4) / (DURATION - 301.4), 0, 1);
+    const p = F.actP;
     const rot = F.t * 0.35;
     for (let i = 0; i < 16; i++) {
       const a = rot + (i / 16) * TAU, len = Math.hypot(W, H) * (0.3 + 0.7 * p);
       const gr = ctx.createLinearGradient(CX, CY, CX + Math.cos(a) * len, CY + Math.sin(a) * len);
-      gr.addColorStop(0, hsla(45, 90, 75, 0.35 * (0.3 + p))); gr.addColorStop(1, hsla(45, 90, 75, 0));
+      gr.addColorStop(0, hsla(45, 90, 75, 0.35 * (0.3 + p) + 0.2 * F.on)); gr.addColorStop(1, hsla(45, 90, 75, 0));
       ctx.fillStyle = gr; ctx.globalAlpha = 1;
       ctx.beginPath(); ctx.moveTo(CX, CY);
       ctx.lineTo(CX + Math.cos(a - 0.04) * len, CY + Math.sin(a - 0.04) * len);
@@ -707,12 +741,13 @@ S.idle = {
 /* ==========================================================================
    RENDERER
    ========================================================================== */
-let curAct = -1, prevBeat = -2, prevAcc = -2, lastT = -1;
+let curAct = -1, prevBeat = -2, prevAcc = -2, prevK = -2, prevS = -2, prevH = -2, lastT = -1;
 const entered = new Set();
 function enterScene(id) { const s = S[id]; if (s && s.enter) s.enter(); entered.add(id); }
 
 function resync(t) {
   prevBeat = beatAt(t); prevAcc = accentAt(t);
+  prevK = lastIndex(KICKS, t, (e) => e[0]); prevS = lastIndex(SNARES, t, (e) => e[0]); prevH = lastIndex(HATS, t, (e) => e[0]);
   curAct = actIndexAt(t);
   rings = [];
   for (const a of ACTS) if (S[a.id].enter) S[a.id].enter();
@@ -723,11 +758,12 @@ function render(t, dt, live) {
   updateState(t, dt);
   const ai = actIndexAt(t);
   if (ai !== curAct) {
-    if (ai === curAct + 1) enterScene(ACTS[ai].id); else resync(t);
+    if (ai === curAct + 1) { enterScene(ACTS[ai].id); if (ACTS[ai].hit && live) flash(0.22); } else resync(t);
     curAct = ai;
     if (live) sceneTitle(ACTS[ai]);
   }
   const act = ACTS[ai];
+  F.act = act;
   F.actT = t - act.t;
   const next = ACTS[ai + 1];
   F.actP = clamp(F.actT / ((next ? next.t : DURATION) - act.t), 0, 1);
@@ -736,11 +772,16 @@ function render(t, dt, live) {
   if (live) {
     const scene = S[act.id];
     const bi = beatAt(t);
-    if (bi > prevBeat && bi - prevBeat < 4) { if (scene.onBeat) scene.onBeat(); }
+    if (bi > prevBeat && bi - prevBeat < 4 && F.conf >= 0.35) { if (scene.onBeat) scene.onBeat(); }
     prevBeat = bi;
     const ci = accentAt(t);
     for (let k = prevAcc + 1; k <= ci && ci - prevAcc < 6; k++) if (scene.onAccent) scene.onAccent(ACC[k][1]);
     prevAcc = ci;
+    /* drum hits since the last frame */
+    const fire = (list, prev, fn) => { const i = lastIndex(list, t, (e) => e[0]); if (fn) for (let k = prev + 1; k <= i && i - prev < 8; k++) fn.call(scene, list[k][1]); return i; };
+    prevK = fire(KICKS, prevK, scene.onKick);
+    prevS = fire(SNARES, prevS, scene.onSnare);
+    prevH = fire(HATS, prevH, scene.onHat);
   }
 
   /* wipe: frame-rate independent trails */
@@ -756,12 +797,14 @@ function render(t, dt, live) {
   ctx.globalCompositeOperation = 'lighter';
 
   if (prev) {
-    const saved = F.actT; F.actT = t - prev.t;
+    const sT = F.actT, sP = F.actP;
+    F.act = prev; F.actT = t - prev.t; F.actP = clamp(F.actT / Math.max(0.01, act.t - prev.t), 0, 1);
     A = 1 - fadeK; S[prev.id].draw();
-    F.actT = saved;
+    F.act = act; F.actT = sT; F.actP = sP;
   }
   A = fadeK; S[act.id].draw();
   A = 1;
+  if (HOUSE_INTRO && t < 3.5) glow(CX, CY, Math.max(W, H) * 1.1, 38, 60, 45, 0.6 * (1 - smooth(t / 3)));   // house lights going down
 
   F.flash *= Math.exp(-dt * 9);
   if (F.flash > 0.01) { ctx.globalAlpha = 1; ctx.fillStyle = `rgba(255,244,228,${F.flash})`; ctx.fillRect(0, 0, W, H); }
@@ -786,31 +829,31 @@ function renderIdle(t, dt) {
 const DB = 'light-parade', STORE = 'audio', KEY = 'song';
 function openDb() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open(DB, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+    const r = indexedDB.open(DB, 2);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+      if (!db.objectStoreNames.contains('songs')) db.createObjectStore('songs', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('blobs')) db.createObjectStore('blobs', { keyPath: 'id' });
+    };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
-async function loadSaved() {
+async function idb(store, mode, fn) {
   try {
     const db = await openDb();
     return await new Promise((res) => {
-      const q = db.transaction(STORE, 'readonly').objectStore(STORE).get(KEY);
-      q.onsuccess = () => res(q.result || null); q.onerror = () => res(null);
+      const tx = db.transaction(store, mode), q = fn(tx.objectStore(store));
+      let out = null;
+      if (q) { q.onsuccess = () => { out = q.result; }; }
+      tx.oncomplete = () => res(mode === 'readonly' ? out : true);
+      tx.onerror = () => res(mode === 'readonly' ? null : false); tx.onabort = () => res(mode === 'readonly' ? null : false);
     });
-  } catch { return null; }
+  } catch { return mode === 'readonly' ? null : false; }
 }
-async function save(rec) {
-  try {
-    const db = await openDb();
-    return await new Promise((res) => {
-      const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(rec, KEY);
-      tx.oncomplete = () => res(true); tx.onerror = () => res(false); tx.onabort = () => res(false);
-    });
-  } catch { return false; }
-}
+const loadSaved = () => idb(STORE, 'readonly', (st) => st.get(KEY));
+const save = (rec) => idb(STORE, 'readwrite', (st) => st.put(rec, KEY));
 
 let audio = null, songUrl = null;
 const clock = { at: -1, base: 0, perf: 0, out: 0 };
@@ -828,24 +871,27 @@ function songTime() {
 
 function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
+let paradeAudio = null, paradeUrl = null;
+function makeAudio(blob) {
+  const a = new Audio();
+  a.preload = 'auto';
+  a.src = URL.createObjectURL(blob);
+  a.addEventListener('ended', endShow);
+  return a;
+}
 function useSong(blob, name, remembered) {
-  if (songUrl) URL.revokeObjectURL(songUrl);
-  if (audio) { audio.pause(); audio.removeAttribute('src'); }
-  songUrl = URL.createObjectURL(blob);
-  audio = new Audio();
-  audio.preload = 'auto';
-  audio.src = songUrl;
-  audio.addEventListener('ended', endShow);
-  audio.addEventListener('error', () => {
+  if (paradeAudio) { paradeAudio.pause(); URL.revokeObjectURL(paradeAudio.src); }
+  paradeAudio = makeAudio(blob);
+  paradeAudio.addEventListener('error', () => {
     setLobby('needs');
     $('#song-error').textContent = 'That file couldn’t be played here. Try an .m4a or .mp3 copy.';
     $('#song-error').hidden = false;
   });
-  audio.addEventListener('loadedmetadata', () => {
-    const d = audio.duration;
+  paradeAudio.addEventListener('loadedmetadata', () => {
+    const d = paradeAudio.duration;
     const note = $('#song-note');
-    if (isFinite(d) && Math.abs(d - DURATION) > 2.5) {
-      note.textContent = `Heads up: this show is timed to the ${fmt(DURATION)} recording and yours is ${fmt(d)}, so some cues may land early or late.`;
+    if (isFinite(d) && Math.abs(d - PARADE_TL.duration) > 2.5) {
+      note.textContent = `Heads up: this show is timed to the ${fmt(PARADE_TL.duration)} recording and yours is ${fmt(d)}, so some cues may land early or late.`;
     } else {
       note.textContent = remembered ? 'Song saved on this device. One tap and the show starts.' : 'Saved on this device, so next time it’s one tap.';
     }
@@ -873,6 +919,157 @@ $('#song-file').addEventListener('change', async (e) => {
 $('#swap').addEventListener('click', () => { setLobby('needs'); $('#song-file').click(); });
 
 /* ==========================================================================
+   ANY SONG: decode on this device, analyze in a worker, keep a small library
+   ========================================================================== */
+const ANALYZER_URL = '/fun/parade/analyzer.js?v=20261205b';
+const ANALYZER_VERSION = 1;
+let library = [], anySel = null, anyAudio = null, anyBusyNow = false;
+
+async function decodeMono(buf) {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OAC) throw new Error('This browser can’t read audio files.');
+  const ac = new OAC(1, 22050, 22050);
+  const ab = await new Promise((res, rej) => { const p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+  const n = ab.length, ch = ab.numberOfChannels, mono = new Float32Array(n);
+  for (let c = 0; c < ch; c++) { const d = ab.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / ch; }
+  if (Math.abs(ab.sampleRate - 22050) < 1) return mono;
+  const ratio = ab.sampleRate / 22050, m = Math.floor(n / ratio), out = new Float32Array(m);
+  for (let i = 0; i < m; i++) { const x = i * ratio, k = Math.floor(x), f = x - k; out[i] = mono[k] * (1 - f) + (mono[k + 1] || 0) * f; }
+  return out;
+}
+function runAnalyzer(pcm, onProgress) {
+  return new Promise((res, rej) => {
+    let w;
+    try { w = new Worker(ANALYZER_URL); } catch (e) { rej(new Error('This browser can’t run the analyzer.')); return; }
+    w.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === 'progress') onProgress(m.p);
+      else if (m.type === 'done') { w.terminate(); res(m.timeline); }
+      else { w.terminate(); rej(new Error(m.message || 'Analysis failed.')); }
+    };
+    w.onerror = (e) => { w.terminate(); rej(new Error(e.message || 'Analysis failed.')); };
+    w.postMessage({ pcm: pcm.buffer }, [pcm.buffer]);
+  });
+}
+function anyBusy(on, p, label) {
+  anyBusyNow = on;
+  const box = $('#any-progress');
+  box.hidden = !on;
+  if (on) { box.querySelector('.fill').style.width = Math.round(clamp(p || 0, 0, 1) * 100) + '%'; box.querySelector('.label').textContent = label || 'Listening…'; }
+  $('#any-add').classList.toggle('disabled', on);
+  $('#any-begin').disabled = on || !anySel || !anyAudio;
+}
+function anyError(msg) { const e = $('#any-error'); e.textContent = msg || ''; e.hidden = !msg; }
+
+async function analyzeBuffer(buf, label) {
+  anyBusy(true, 0.01, 'Reading ' + label + '…');
+  const pcm = await decodeMono(buf.slice(0));
+  if (pcm.length / 22050 > 20 * 60) throw new Error('That song is over 20 minutes. Try something shorter.');
+  if (pcm.length / 22050 < 10) throw new Error('That clip is under 10 seconds. Try a full song.');
+  anyBusy(true, 0.04, 'Listening for the beat…');
+  return runAnalyzer(pcm, (p) => anyBusy(true, p, p < 0.66 ? 'Listening for the beat…' : p < 0.9 ? 'Finding the sections…' : 'Choreographing…'));
+}
+
+async function addSong(file) {
+  if (anyBusyNow) return;
+  anyError('');
+  try {
+    const buf = await file.arrayBuffer();
+    const tl = await analyzeBuffer(buf, 'the song');
+    const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const rec = { id, name: file.name.replace(/\.[a-z0-9]+$/i, ''), type: file.type || 'audio/mp4', size: file.size, created: Date.now(), timeline: tl };
+    const kept = (await idb('blobs', 'readwrite', (st) => st.put({ id, buf }))) && (await idb('songs', 'readwrite', (st) => st.put(rec)));
+    if (!kept) { rec.memBlob = new Blob([buf], { type: rec.type }); anyError('This browser wouldn’t keep a copy, so the song is only here until you leave the page.'); }
+    library.unshift(rec);
+    renderLibrary();
+    await selectSong(rec.id, new Blob([buf], { type: rec.type }));
+  } catch (e) {
+    anyError((e && e.message) || 'That file couldn’t be read. Try an .m4a or .mp3.');
+  } finally { anyBusy(false); }
+}
+
+async function selectSong(id, blob) {
+  const rec = library.find((r) => r.id === id);
+  if (!rec) return;
+  anySel = rec;
+  renderLibrary();
+  if (!blob) {
+    const b = rec.memBlob ? null : await idb('blobs', 'readonly', (st) => st.get(id));
+    blob = rec.memBlob || (b && new Blob([b.buf], { type: rec.type }));
+    if (!blob) { anyError('That song’s audio is missing on this device. Remove it and add it again.'); return; }
+    if (!rec.timeline || rec.timeline.v !== ANALYZER_VERSION) {
+      try {
+        rec.timeline = await analyzeBuffer(await blob.arrayBuffer(), rec.name);
+        await idb('songs', 'readwrite', (st) => { const { memBlob, ...plain } = rec; return st.put(plain); });
+      } catch (e) { anyError((e && e.message) || 'Couldn’t analyze that song.'); anyBusy(false); return; }
+      anyBusy(false);
+    }
+  }
+  if (anyAudio) { anyAudio.pause(); URL.revokeObjectURL(anyAudio.src); }
+  anyAudio = makeAudio(blob);
+  anyAudio.addEventListener('error', () => anyError('That file couldn’t be played here. Try an .m4a or .mp3 copy.'));
+  prefs.set('any-last', id);
+  anyBusy(false);
+}
+
+async function removeSong(id) {
+  await idb('songs', 'readwrite', (st) => st.delete(id));
+  await idb('blobs', 'readwrite', (st) => st.delete(id));
+  library = library.filter((r) => r.id !== id);
+  if (anySel && anySel.id === id) { anySel = null; if (anyAudio) { anyAudio.pause(); anyAudio = null; } }
+  renderLibrary(); anyBusy(false);
+}
+
+function describe(tl) {
+  const scenes = tl.acts.filter((a) => a.name).length;
+  const [lo, hi] = tl.tempoRange || [0, 0];
+  const tempo = !tl.bpm ? 'free tempo' : Math.abs(hi - lo) > 8 ? `${lo}–${hi} BPM` : `~${Math.round(tl.bpm)} BPM`;
+  const odd = (tl.sections || []).some((s) => s.meter === 3) ? ' · 3/4 parts' : '';
+  return `${fmt(tl.duration)} · ${tempo}${odd} · ${scenes} scenes`;
+}
+function renderLibrary() {
+  const ul = $('#library');
+  ul.textContent = '';
+  for (const rec of library) {
+    const li = document.createElement('li');
+    if (anySel && anySel.id === rec.id) li.className = 'sel';
+    const pick = document.createElement('button');
+    pick.type = 'button'; pick.className = 'pick';
+    pick.setAttribute('aria-pressed', anySel && anySel.id === rec.id ? 'true' : 'false');
+    const t = document.createElement('span'); t.className = 'title'; t.textContent = rec.name;
+    const m = document.createElement('span'); m.className = 'sub'; m.textContent = rec.timeline ? describe(rec.timeline) : 'needs a re-listen';
+    pick.append(t, m);
+    pick.addEventListener('click', () => { anyError(''); selectSong(rec.id); });
+    const rm = document.createElement('button');
+    rm.type = 'button'; rm.className = 'link remove'; rm.textContent = 'Remove';
+    rm.setAttribute('aria-label', 'Remove ' + rec.name);
+    rm.addEventListener('click', () => removeSong(rec.id));
+    li.append(pick, rm);
+    ul.append(li);
+  }
+  $('#library-empty').hidden = library.length > 0;
+}
+async function loadLibrary() {
+  const all = (await idb('songs', 'readonly', (st) => st.getAll())) || [];
+  library = all.sort((a, b) => b.created - a.created);
+  renderLibrary();
+  const last = prefs.get('any-last', null);
+  if (last && library.some((r) => r.id === last)) selectSong(last); else anyBusy(false);
+}
+$('#any-file').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) addSong(f); });
+
+/* lobby tabs */
+function setTab(name) {
+  prefs.set('tab', name);
+  for (const k of ['parade', 'any']) {
+    $('#tab-' + k).setAttribute('aria-selected', String(k === name));
+    $('#panel-' + k).hidden = k !== name;
+  }
+}
+$('#tab-parade').addEventListener('click', () => setTab('parade'));
+$('#tab-any').addEventListener('click', () => setTab('any'));
+
+/* ==========================================================================
    SHOW FLOW: lobby -> show -> curtain
    ========================================================================== */
 let mode = 'lobby';
@@ -882,7 +1079,13 @@ async function keepAwake() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mode === 'show') keepAwake(); });
 
-function begin(from) {
+let lastKind = 'parade';
+function begin(from, kind) {
+  kind = kind || lastKind;
+  if (kind === 'any') { if (!anyAudio || !anySel || !anySel.timeline) return; audio = anyAudio; setShow(anySel.timeline, anySel.timeline.acts, true); }
+  else { if (!paradeAudio) return; audio = paradeAudio; setShow(PARADE_TL, PARADE_ACTS, false); }
+  lastKind = kind;
+  seek.max = String(Math.round(DURATION));
   if (!audio) return;
   try { audio.currentTime = from || 0; } catch {}
   const playing = audio.play();
@@ -912,7 +1115,8 @@ function exitShow() {
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
   try { wake && wake.release(); } catch {}
 }
-$('#begin').addEventListener('click', () => begin(0));
+$('#begin').addEventListener('click', () => begin(0, 'parade'));
+$('#any-begin').addEventListener('click', () => begin(0, 'any'));
 $('#again').addEventListener('click', () => begin(0));
 
 /* scene title cards */
@@ -941,7 +1145,6 @@ $('#pp').addEventListener('click', () => {
 $('#restart').addEventListener('click', () => { if (audio) { audio.currentTime = 0; resync(0); curAct = -1; clock.out = 0; if (audio.paused) audio.play(); $('#pp').textContent = 'Pause'; } });
 $('#exit').addEventListener('click', exitShow);
 const seek = $('#seek');
-seek.max = String(Math.round(DURATION));
 seek.addEventListener('input', () => { if (audio) { audio.currentTime = parseFloat(seek.value); clock.out = 0; resync(audio.currentTime); curAct = -1; } });
 function showOffset() { $('#offset').textContent = offsetMs === 0 ? 'on time' : offsetMs > 0 ? offsetMs + ' ms early' : -offsetMs + ' ms late'; }
 $('#earlier').addEventListener('click', () => { offsetMs += 40; prefs.set('offset', offsetMs); showOffset(); });
@@ -1003,10 +1206,12 @@ if (PREVIEW !== null) {
     resync(previewT); curAct = actIndexAt(previewT);
   }
 } else {
+  setTab(qs.get('tab') || prefs.get('tab', 'parade'));
   loadSaved().then((rec) => {
     if (rec && rec.buf) useSong(new Blob([rec.buf], { type: rec.type || 'audio/mp4' }), rec.name, true);
     else setLobby('needs');
   });
+  loadLibrary();
 }
 requestAnimationFrame(loop);
 })();
