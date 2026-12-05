@@ -247,7 +247,8 @@ function trackBeats(onset, period, tightness) {
 /* ==========================================================================
    PASS 3  -  NOTES
    ========================================================================== */
-function notePass(x, nFV, onsets, progress) {
+/* per-frame pitch candidates for visual frames [f0, f1) (even frames only); x may be a slice starting at sample `offset` */
+function noteFrames(x, offset, f0, f1, onProgress) {
   const f0s = new Float32Array(NP); for (let p = 0; p < NP; p++) f0s[p] = 440 * Math.pow(2, (p + P0 - 69) / 12);
   const specs = [
     { n: 8192, every: 2 },   // bass: fine frequency resolution
@@ -257,14 +258,14 @@ function notePass(x, nFV, onsets, progress) {
     const nb = s.n / 2 + 1;
     /* whitening window per bin: about a third of an octave */
     const wl = new Int32Array(nb), wh = new Int32Array(nb);
-    for (let k = 0; k < nb; k++) { wl[k] = Math.max(0, Math.min(k - 2, Math.floor(k / 1.12))); wh[k] = Math.min(nb - 1, Math.max(k + 2, Math.ceil(k * 1.12))); }
+    const minHalf = Math.round(40 / (SR / s.n));
+    for (let k = 0; k < nb; k++) { const half = Math.max(minHalf, Math.round(k * 0.15)); wl[k] = Math.max(0, k - half); wh[k] = Math.min(nb - 1, k + half); }
     return Object.assign(s, { fft: makeFFT(s.n), win: hann(s.n), buf: new Float32Array(s.n), mag: new Float32Array(nb), Y: new Float32Array(nb), Rz: new Float32Array(nb), cum: new Float64Array(nb + 1), wl, wh, binHz: SR / s.n });
   });
   const specOf = (p) => (p + P0 < 47 ? 0 : p + P0 < 77 ? 1 : 2);
   const maxH = (p) => Math.max(3, Math.min(12, Math.floor(5000 / f0s[p])));
   const g = (f0, h) => (f0 + 27) / (h * f0 + 320);                 // Klapuri's partial weighting
-  const cands = [];                                                // per frame: [p, salience] list
-  const frameTop = new Float32Array(nFV);
+  const counts = [], vals = [], tops = [];
   const amps = new Float32Array(16);
   /* partial tables: bin and weight of every harmonic of every pitch, computed once */
   const PB = [], PW = [], PN = new Int32Array(NP);
@@ -315,11 +316,12 @@ function notePass(x, nFV, onsets, progress) {
       }
     }
   };
-  for (let f = 0; f < nFV; f++) {
-    if (f & 1) { cands.push(cands[f - 1]); frameTop[f] = frameTop[f - 1]; continue; }   // pitch frames every ~23 ms; attacks come from the onset pass
-    const c = f * HOP + N / 2;
+  for (const s of specs) s.done = false;
+  for (let f = f0; f < f1; f += 2) {                 // pitch frames every ~23 ms; attacks come from the onset pass
+    const c = f * HOP + N / 2 - offset;
     for (const s of specs) {
-      if (f % (s.every * 2) === 0) {
+      if (f % (s.every * 2) === 0 || !s.done) {
+        s.done = true;
         frameAt(x, c, s.n, s.win, s.buf);
         s.fft(s.buf, s.mag);
         const gn = 4 / s.n, nb = s.mag.length;
@@ -333,10 +335,11 @@ function notePass(x, nFV, onsets, progress) {
     let gate = 0; for (let p = 0; p < NP; p++) gate = Math.max(gate, fundAt(p));
     gate *= 0.06;                                      // pitches with nothing at their fundamental can be skipped
     const banned = new Uint8Array(NP);
+    const used = new Uint8Array(NP);
     for (let voice = 0; voice < 7; voice++) {
       let bp = -1, bv = 0;
       for (let p = 0; p < NP; p++) {
-        if (banned[p] || fundAt(p) < gate) continue;
+        if (banned[p] || used[p] || fundAt(p) < gate) continue;
         const v = salAt(p);
         if (v > bv) {
           /* the fundamental must really be there (rejects undertone ghosts) */
@@ -350,11 +353,13 @@ function notePass(x, nFV, onsets, progress) {
       if (bp >= 12 && bp + P0 < 52) {                  // in the bass, prefer the lower octave when it's really there too
         const lv = salAt(bp - 12);
         let side = 0; for (let h = 2; h <= Math.min(4, maxH(bp - 12)); h++) side = Math.max(side, amps[h]);
-        if (lv >= TUNE.octDown * bv && amps[1] >= (bp - 12 + P0 < 40 ? 0.05 : 0.18) * side) { bp -= 12; bv = lv; }
+        const lowFund = amps[1]; salAt(bp); const ownFund = amps[1];
+        if (lv >= TUNE.octDown * bv && lowFund >= 0.35 * ownFund && lowFund >= 0.12 * side) { bp -= 12; bv = lv; }
       }
       if (voice === 0) first = bv;
       else if (bv < 0.2 * first) break;
       list.push(bp, bv);
+      used[bp] = 1;
       cancel(bp);
     }
     /* overtone check: a pitch sitting on another note's 2nd/3rd/4th/5th/6th partial must be clearly stronger than that partial would be */
@@ -371,10 +376,54 @@ function notePass(x, nFV, onsets, progress) {
       }
       if (!ghost) keep.push(q, sq);
     }
-    cands.push(keep);
-    frameTop[f] = first;
-    if ((f & 255) === 0) progress(0.3 + 0.45 * (f / nFV), 'Finding every note…');
+    counts.push(keep.length / 2); for (const v of keep) vals.push(v); tops.push(first);
+    if ((f & 255) === 0 && onProgress) onProgress((f - f0) / (f1 - f0));
   }
+  return { f0, f1, counts: Uint8Array.from(counts), vals: Float32Array.from(vals), tops: Float32Array.from(tops) };
+}
+
+/* all frames, split across several workers when the browser allows (results are the same either way) */
+async function noteFramesAll(x, nFV, progress) {
+  let K = 1;
+  try {
+    if (typeof Worker !== 'undefined' && typeof self !== 'undefined' && self.location) {
+      K = Math.max(1, Math.min(4, ((typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 2) - 1));
+      const forced = parseInt(new URLSearchParams(self.location.search).get('k'), 10);   // test hook
+      if (forced > 0) K = Math.min(8, forced);
+    }
+  } catch (e) { K = 1; }
+  const say = (fr) => progress(0.3 + 0.45 * fr, 'Finding every note…');
+  if (K > 1 && nFV > 4000) {
+    try {
+      const chunk = Math.ceil(nFV / K / 4) * 4, prog = new Float32Array(K), jobs = [];
+      for (let k = 0; k < K; k++) {
+        const f0 = k * chunk, f1 = Math.min(nFV, f0 + chunk); if (f0 >= f1) break;
+        const s0 = Math.max(0, f0 * HOP + N / 2 - 4200), s1 = Math.min(x.length, f1 * HOP + N / 2 + 4200);
+        const part = x.slice(s0, s1);
+        jobs.push(new Promise((res, rej) => {
+          const w = new Worker(self.location.href);
+          w.onmessage = (e) => { const m = e.data; if (m.type === 'frames-progress') { prog[k] = m.p; say(prog.reduce((a, b) => a + b, 0) / K); } else if (m.type === 'frames-done') { w.terminate(); res(m.result); } else { w.terminate(); rej(new Error(m.message || 'worker failed')); } };
+          w.onerror = (e) => { w.terminate(); rej(new Error((e && e.message) || 'worker failed')); };
+          w.postMessage({ cmd: 'frames', pcm: part.buffer, offset: s0, f0, f1 }, [part.buffer]);
+        }));
+      }
+      return await Promise.all(jobs);
+    } catch (e) { /* fall back to doing it here */ }
+  }
+  return [noteFrames(x, 0, 0, nFV, say)];
+}
+
+function notePass(parts, nFV, onsets, progress, kicks) {
+  const cands = new Array(nFV), frameTop = new Float32Array(nFV);
+  for (const pt of parts) {
+    let o = 0;
+    for (let f = pt.f0, j = 0; f < pt.f1; f += 2, j++) {
+      const n = pt.counts[j], l = Array.from(pt.vals.subarray(o, o + 2 * n)); o += 2 * n;
+      cands[f] = l; frameTop[f] = pt.tops[j];
+      if (f + 1 < nFV) { cands[f + 1] = l; frameTop[f + 1] = pt.tops[j]; }
+    }
+  }
+  for (let f = 0; f < nFV; f++) if (!cands[f]) cands[f] = [];
   /* global floor: ignore candidates far below the song's typical strongest voice */
   const floorAbs = 0.1 * percentile(frameTop, 90);
   const sal = new Float32Array(nFV * NP);
@@ -392,7 +441,7 @@ function notePass(x, nFV, onsets, progress) {
   const onF = new Uint8Array(nFV);
   for (const o of onsets) if (o[1] >= 0.3) { const f = Math.round((o[0] - N / 2 / SR) * FPS); if (f >= 0 && f < nFV) onF[f] = 1; }
   for (let p = 0; p < NP; p++) {
-    const minLen = p + P0 < 48 ? 0.09 : 0.065;
+    const minLen = p + P0 < 48 ? 0.12 : 0.07;
     let start = -1, last = -1, peak = 0, early = 0;
     const flush = (endF) => {
       if (start < 0) return;
@@ -419,7 +468,7 @@ function notePass(x, nFV, onsets, progress) {
   const top = percentile(notes.map((n) => n.v), 95) || 1;
   for (const n of notes) {
     /* long analysis windows hear a note before it starts: look for its attack mostly AFTER the detected start */
-    const reach = n.p < 47 ? [0.08, 0.22] : n.p < 77 ? [0.07, 0.12] : [0.06, 0.07];
+    const reach = n.p < 47 ? [0.1, 0.12] : n.p < 77 ? [0.07, 0.1] : [0.06, 0.07];
     const k = nearOnset(n.on + (reach[1] - reach[0]) / 2, (reach[0] + reach[1]) / 2, (reach[0] + reach[1]) / 2, 0.1);
     if (k >= 0) n.on = onT[k]; else if (n.p < 47) n.on += 0.09;
     if (n.off <= n.on + 0.03) n.off = n.on + 0.06;
@@ -427,7 +476,10 @@ function notePass(x, nFV, onsets, progress) {
   }
   notes.sort((a, b) => a.on - b.on || a.p - b.p);
   /* drop faint leftovers that start under a much stronger note */
+  const kickT = (kicks || []).map((k) => k[0]);
+  const nearKick = (t) => { let lo = 0, hi = kickT.length; while (lo < hi) { const m = (lo + hi) >> 1; if (kickT[m] < t - 0.035) lo = m + 1; else hi = m; } return lo < kickT.length && kickT[lo] <= t + 0.035; };
   const kept = notes.filter((n, i) => {
+    if (n.p < 50 && n.off - n.on < 0.16 && nearKick(n.on)) return false;
     let m = 0;
     for (let j = i - 1; j >= 0 && notes[j].on > n.on - 1.5; j--) if (notes[j].off > n.on + 0.02) m = Math.max(m, notes[j].v);
     for (let j = i + 1; j < notes.length && notes[j].on < n.on + 0.1; j++) m = Math.max(m, notes[j].v);
@@ -472,7 +524,7 @@ const ONSET_BIAS = 0;
 /* note-finder tuning (measured on reference songs with every note known) */
 const TUNE = { smooth: 1.5, g12: 0.62, g19: 0.55, gHi: 0.55, prune: 0.32, restrike: 1.1, octDown: 0.7, harm: 2.9 };     // measured on reference material; window-centre times already line up
 
-function analyze(x, progress, dbg) {
+async function analyze(x, progress, dbg) {
   const duration = x.length / SR;
   const T0 = N / 2 / SR;
 
@@ -555,7 +607,7 @@ function analyze(x, progress, dbg) {
   for (let i = 0; i < nB; i++) { const j = Math.min(nQ - 1, i >> 1); period[i] = TQ.period[j] * 2; strength[i] = TQ.strength[j]; }
   /* notes first: the bass line helps decide which side of the beat is "on" */
   progress(0.27, 'Finding every note…');
-  const NT = notePass(x, nF, onsets, progress);
+  const NT = notePass(await noteFramesAll(x, nF, progress), nF, onsets, progress, kicks);
   const notes = NT.notes;
   progress(0.76, `Found ${notes.length.toLocaleString()} notes · locking the beat…`);
   let beatFrames = trackBeats(beatSm, period, 120);
@@ -846,10 +898,15 @@ function chooseScenes(sections, duration, E) {
 
 /* ---------- worker plumbing ---------- */
 if (typeof self !== 'undefined' && typeof self.postMessage === 'function' && typeof window === 'undefined') {
-  self.onmessage = (e) => {
+  self.onmessage = async (e) => {
     try {
+      if (e.data.cmd === 'frames') {                  // a helper worker: one slice of the note frames
+        const d = e.data, result = noteFrames(new Float32Array(d.pcm), d.offset, d.f0, d.f1, (p) => self.postMessage({ type: 'frames-progress', p }));
+        self.postMessage({ type: 'frames-done', result }, [result.counts.buffer, result.vals.buffer, result.tops.buffer]);
+        return;
+      }
       const pcm = new Float32Array(e.data.pcm);
-      const timeline = analyze(pcm, (p, stage) => self.postMessage({ type: 'progress', p, stage }));
+      const timeline = await analyze(pcm, (p, stage) => self.postMessage({ type: 'progress', p, stage }));
       const xfer = ['energy', 'low', 'mid', 'high', 'onset', 'loud', 'cent', 'bands', 'chroma', 'noteOn', 'noteOff', 'notePitch', 'noteVel'].map((k) => timeline[k].buffer);
       self.postMessage({ type: 'done', timeline }, xfer);
     } catch (err) {

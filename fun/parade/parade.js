@@ -20,7 +20,7 @@ const qs = new URLSearchParams(location.search);
 const PREVIEW = qs.has('preview') ? (parseFloat(qs.get('preview')) || 0) : null;
 const STILL = qs.has('still');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ANALYZER_URL = '/fun/parade/analyzer.js?v=20261205d';
+const ANALYZER_URL = "/fun/parade/analyzer.js?v=20261205e" + (new URLSearchParams(location.search).get("analyzerK") ? "&k=" + new URLSearchParams(location.search).get("analyzerK") : "");
 const ANALYZER_VERSION = 3;
 
 const prefs = {
