@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Light Parade · Fun Projects Planet · Airron Kennedy</title>
+    <meta name="description" content="A five-minute light show in fourteen scenes, choreographed beat for beat to the Electrical Parade theme." />
+    <meta property="og:title" content="Light Parade · Airron Kennedy" />
+    <meta property="og:description" content="A choreographed light show, timed beat for beat to the Electrical Parade theme." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://airronkennedy.com/fun/parade/" />
+    <meta property="og:image" content="https://airronkennedy.com/fun/thumbs/light-parade.jpg?v=20261205a" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="stylesheet" href="/fun/parade/parade.css?v=20261205a" />
+  </head>
+  <body>
+    <canvas id="show" aria-hidden="true"></canvas>
+
+    <section id="lobby" class="lobby" aria-labelledby="lp-title">
+      <a class="back" href="/fun/">← Fun Projects</a>
+      <div class="lobby-body">
+        <p class="eyebrow">Fun Projects <span>Planet</span></p>
+        <h1 id="lp-title">Light Parade</h1>
+        <p class="lede">A five-minute light show in fourteen scenes, choreographed beat for beat to the Electrical Parade theme.</p>
+
+        <div id="needs-song" hidden>
+          <label class="btn primary" for="song-file">Load the song</label>
+          <input id="song-file" type="file" accept="audio/*,.m4a,.mp3,.aac,.wav" hidden />
+          <p class="note">Pick your copy of the parade audio (the 5:06 recording). It stays on this device, so after this the show starts with one tap.</p>
+          <p class="note err" id="song-error" hidden></p>
+        </div>
+
+        <div id="ready" hidden>
+          <button id="begin" class="btn primary" type="button">Begin the show</button>
+          <p class="note"><span id="song-note"></span></p>
+          <p class="note small">Song: <span id="song-name"></span> · <button id="swap" class="link" type="button">use a different file</button></p>
+        </div>
+
+        <div class="opts">
+          <label><input type="checkbox" id="opt-titles" /> Scene titles</label>
+          <label><input type="checkbox" id="opt-gentle" /> Gentle mode (no flashes)</label>
+        </div>
+        <p class="tips">Room lights off, sound up. Tap the screen during the show for controls. Contains flashing lights.</p>
+      </div>
+    </section>
+
+    <div id="scene-title" class="scene-title" aria-live="polite"><span class="n"></span><span class="name"></span></div>
+
+    <div id="hud" class="hud" hidden>
+      <div class="hud-row">
+        <input id="seek" type="range" min="0" max="306" step="0.1" value="0" aria-label="Show position" />
+        <span id="clock" class="clock">0:00 / 5:06</span>
+      </div>
+      <div class="hud-row buttons">
+        <button id="pp" type="button">Pause</button>
+        <button id="restart" type="button">Restart</button>
+        <span class="sync" title="If the lights feel late (Bluetooth speakers), nudge them earlier.">
+          <button id="earlier" type="button">Earlier</button>
+          <span>Lights <span id="offset">on time</span></span>
+          <button id="later" type="button">Later</button>
+        </span>
+        <button id="exit" type="button">Exit</button>
+      </div>
+    </div>
+
+    <section id="curtain" class="curtain" hidden>
+      <p class="eyebrow">Thank you for watching</p>
+      <h2>Fin</h2>
+      <div class="row">
+        <button id="again" class="btn primary" type="button">Watch again</button>
+        <a class="btn" href="/fun/">Back to Fun Projects</a>
+      </div>
+    </section>
+
+    <script src="/fun/parade/timeline.js?v=20261205a"></script>
+    <script src="/fun/parade/parade.js?v=20261205a"></script>
+    <script data-goatcounter="https://airronkennedy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script defer src="/js/orbit-track.js?v=20261125a"></script>
+  </body>
+</html>

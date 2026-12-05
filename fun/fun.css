@@ -1,0 +1,10 @@
+/* Fun Projects Planet: same shell as the other planets, with the planet's warm sand accent. */
+body[data-fun="1"]{--gold:#f3d2b0}
+body[data-fun="1"] .o1{--g:rgba(196,154,122,.45);background:radial-gradient(circle at 34% 30%,#f6dcc0,#c49a7a 40%,#4a3024 85%)}
+body[data-fun="1"] .o2{--g:rgba(240,184,96,.35);background:radial-gradient(circle at 34% 30%,#ffe6b0,#f0b860 40%,#4a3410 85%)}
+body[data-fun="1"] .o3{--g:rgba(212,86,138,.4);background:radial-gradient(circle at 34% 30%,#f6b8d0,#d4568a 40%,#3a1424 85%)}
+body[data-fun="1"] .meta::before{background:#f0b860;box-shadow:0 0 8px #f0b860}
+body[data-fun="1"] h1{text-shadow:0 0 40px rgba(240,184,96,.4)}
+.soon{min-height:0}
+.soon .txt{padding:20px 22px}
+.soon h2{font-size:clamp(20px,2vw,24px);font-weight:300;margin:4px 0 6px}
