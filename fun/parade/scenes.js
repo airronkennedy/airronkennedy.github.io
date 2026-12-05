@@ -67,6 +67,14 @@ function layout(F) {
   grid = { pts, cols, rows, cell, peaks: new Float32Array(cols * 2 + rows * 2 + 64) };
 }
 
+/* note flashes: each new note spawns a light that a scene places and animates its own way */
+function noteFlashes(store, F, make) {
+  for (const i of F.notesNow) { const n = make(F.notes.pitch[i], F.notes.vel[i] / 255, i); if (n) { n.t0 = F.t; store.push(n); } }
+  for (let k = store.length - 1; k >= 0; k--) if (F.t - store[k].t0 > (store[k].life || 0.6) || F.t < store[k].t0) store.splice(k, 1);
+  return store;
+}
+const regionY = (p, F, top, bottom) => bottom - clamp((p - F.pLo) / Math.max(12, F.pHi - F.pLo), 0, 1) * (bottom - top);   // high notes higher
+
 /* the edge of bulbs: 'ignite' lights from the bottom centre, 'chase' steps on the beat */
 function drawFrame(F, A, mode, rainbow, boost) {
   const ph = Math.floor(F.beatF * 4);
@@ -110,6 +118,8 @@ S.prologue = {
         gl_FragColor = vec4(col * u_fade, 1.0);
       }`, { u_p0: [0.1 + 0.5 * F.actP + 0.9 * F.mid + 0.6 * F.kick, house, 0, 0] });
     drawStars(F, A, 0.6 + F.actP * 0.6);
+    this.fl = noteFlashes(this.fl || [], F, (p, v) => ({ x: noteX(p, F, F.W * 0.08), y: regionY(p, F, F.H * 0.08, F.H * 0.7) + rnd(-20, 20), p, v, life: 0.9 }));
+    for (const n of this.fl) { const age = F.t - n.t0, k = 1 - age / 0.9; L(n.x, n.y, 4 + 18 * n.v * k, lerpC(noteColour(n.p, F), WHITE, 0.5), n.v * k * 1.2 * A, 2); }
     for (let i = 0; i < 40; i++) {
       const x = fract(i * 0.6180339 + Math.sin(F.t * 0.2 + i) * 0.01) * F.W;
       const y = F.H * (1 - fract(i * 0.37 + F.t * (0.01 + (i % 5) * 0.004)));
@@ -129,6 +139,7 @@ S.ignition = {
     const sweep = clamp((F.actT - 0.75) / 3, 0, 1);
     L(F.CX, F.H * 1.05, F.W * (0.3 + 0.9 * sweep), [1, 0.7, 0.35], 0.35 * sweep * A);
     drawFrame(F, A, 'ignite', false, F.kick * 0.4);
+    for (const i of F.notesNow) { const b = frame[Math.floor(clamp((F.notes.pitch[i] - F.pLo) / Math.max(12, F.pHi - F.pLo), 0, 0.999) * frame.length)]; if (b) L(b.x, b.y, frameSp * 1.4, noteColour(F.notes.pitch[i], F), F.notes.vel[i] / 255 * A, 0); }
   }
 };
 
@@ -258,6 +269,8 @@ S.ribbons = {
       L(F.CX, y, 10 + 40 * at + 20 * head, lerpC(c, WHITE, at), (0.4 + 1.6 * at) * A, at > 0.3 ? 2 : 0);
     }
     if (F.kicks.length) L(F.CX, F.H * 0.86, F.MIN * 0.5, hsl(F.hue, 0.8, 0.6), F.kicks[0] * 0.8 * A, 1);
+    this.fl = noteFlashes(this.fl || [], F, (p, v) => ({ p, v, k: clamp(Math.floor(((p - F.pLo) / Math.max(12, F.pHi - F.pLo)) * 6), 0, 5), dir: Math.random() < 0.5 ? -1 : 1, life: 0.7 }));
+    for (const n of this.fl) { const age = F.t - n.t0, k = 1 - age / 0.7, y = F.H * (0.86 - n.k * 0.145) - F.H * 0.12 * 0.5; L(F.CX + n.dir * age * F.W * 0.6, y, 6 + 16 * n.v * k, lerpC(noteColour(n.p, F), WHITE, 0.4), n.v * k * 1.3 * A, 2); }
   }
 };
 
@@ -290,6 +303,7 @@ S.crystal = {
       }`, { u_p0: [this.shocks.length ? this.shocks[0].a : 0, this.shocks.length ? this.shocks[0].r : 0, 0, 0] });
     for (const s of F.hats) for (let k = 0; k < 6; k++) this.spark(Math.random() * F.W, Math.random() * F.H, 0, rnd(20, 60), 4 + 10 * s, 0.35);
     for (const s of F.snares) { const x = rnd(0.2, 0.8) * F.W, y = rnd(0.2, 0.7) * F.H; for (let k = 0; k < 36; k++) { const a = Math.random() * TAU, v = rnd(80, 420) * s; this.spark(x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(4, 12), rnd(0.5, 1)); } }
+    for (const i of F.notesNow) { const pp = F.notes.pitch[i], v = F.notes.vel[i] / 255, x = noteX(pp, F, F.W * 0.08), y = regionY(pp, F, F.H * 0.12, F.H * 0.85); for (let k = 0; k < 4 + 8 * v; k++) { const a = Math.random() * TAU, sp = rnd(30, 160) * v; this.spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 3 + 6 * v, 0.5); } }
     for (const s of F.kicks) this.shocks.unshift({ t0: F.t, s });
     this.shocks = this.shocks.filter((sh) => { const age = F.t - sh.t0; sh.r = age * 1.3; sh.a = sh.s * (1 - age / 0.7); return age < 0.7; });
     const rain = (20 + 220 * F.high) * F.dt;
@@ -333,28 +347,36 @@ S.kaleido = {
         col += hsv(u_hue + 0.5, 0.6, 1.0) * exp(-r * r * 90.0) * (0.2 + 1.0 * u_kick);
         gl_FragColor = vec4(col * u_fade * (0.3 + 0.55 * u_loud), 1.0);
       }`, { u_p0: [segs, this.spin, F.t * (0.08 + 0.25 * F.loud) + F.beatF * 0.06, 0] });
+    this.fl = noteFlashes(this.fl || [], F, (p, v) => ({ p, v, r: 0.06 + 0.42 * clamp((p - F.pLo) / Math.max(12, F.pHi - F.pLo), 0, 1), a: pcHue(p) * TAU / segs, life: 0.5 }));
+    for (const n of this.fl) {
+      const age = F.t - n.t0, k = 1 - age / 0.5, rad = n.r * F.MIN * (1 + age * 0.6), c = noteColour(n.p, F);
+      for (let sgm = 0; sgm < segs; sgm++) { const a = this.spin + (sgm * TAU) / segs + (sgm & 1 ? -n.a : n.a); L(F.CX + Math.cos(a) * rad, F.CY + Math.sin(a) * rad, 4 + 10 * n.v * k, c, n.v * k * A, 2); }
+    }
   }
 };
 
 /* Pulse: a sunburst of the spectrum; shockwaves on kicks, sparks on snares. */
 S.rings = {
-  fb: (F) => ({ decay: 0.74, zoom: 1.02 + 0.035 * F.kick }),
+  fb: (F) => ({ decay: F.MIN < 600 ? 0.6 : 0.72, zoom: 1.02 + 0.035 * F.kick }),
   shocks: [], sparks: [],
   enter() { this.shocks = []; this.sparks = []; },
   draw(F, A) {
-    const n = 64, r0 = F.MIN * (0.11 + 0.05 * F.low + 0.04 * F.kick), rot = F.beatF * (TAU / 64) * 0.5 + F.t * 0.05;
+    const n = F.MIN < 600 ? 40 : 64, dens = F.MIN < 600 ? 0.6 : 1, r0 = F.MIN * (0.11 + 0.05 * F.low + 0.04 * F.kick), rot = F.beatF * (TAU / n) * 0.5 + F.t * 0.05;
     for (let i = 0; i < n; i++) {
-      const band = i < 32 ? i : 63 - i;
+      const band = Math.round((i < n / 2 ? i : n - 1 - i) * 31 / (n / 2 - 1));
       const lv = F.d[band] * (0.4 + 0.6 * F.b[band]), at = F.att[band];
       const a = rot + (i / n) * TAU, len = F.MIN * (0.03 + 0.4 * lv + 0.15 * at);
       const c = lerpC(hsl(F.hue + band / 48, 0.9, 0.58), WHITE, at * 0.8);
       const ca = Math.cos(a), sa = Math.sin(a);
-      R.strip([F.CX + ca * r0, F.CY + sa * r0, F.CX + ca * (r0 + len), F.CY + sa * (r0 + len)], 4 + 6 * at, c[0], c[1], c[2], (0.35 + 0.9 * lv + at) * A);
-      L(F.CX + ca * (r0 + len), F.CY + sa * (r0 + len), 4 + 10 * at, c, (0.3 + 1.4 * at) * A, at > 0.4 ? 2 : 0);
+      R.strip([F.CX + ca * r0, F.CY + sa * r0, F.CX + ca * (r0 + len), F.CY + sa * (r0 + len)], 4 + 6 * at, c[0], c[1], c[2], (0.25 + 0.7 * lv + 0.8 * at) * dens * A);
+      L(F.CX + ca * (r0 + len), F.CY + sa * (r0 + len), 4 + 10 * at, c, (0.25 + 1.2 * at) * dens * A, at > 0.4 ? 2 : 0);
     }
     const core = hsl(F.hue + 0.5, 0.7, 0.6);
     L(F.CX, F.CY, r0 * 1.3, core, (0.15 + 0.4 * F.low + 0.7 * F.kick) * A);
     L(F.CX, F.CY, r0 * 0.45, WHITE, (0.25 + 0.7 * F.kick) * A, 2);
+    const lampR = r0 + F.MIN * 0.47, lit = new Float32Array(12);
+    for (const i of F.active) { const pc = F.notes.pitch[i] % 12; lit[pc] = Math.max(lit[pc], noteEnv(i, F)); }
+    for (let pc = 0; pc < 12; pc++) { const a = (((pc * 7) % 12) / 12) * TAU - Math.PI / 2, x = F.CX + Math.cos(a) * lampR, y = F.CY + Math.sin(a) * lampR, c = hsl(pc * 7 / 12, 0.9, 0.58); L(x, y, 9, [0.45, 0.4, 0.38], 0.5 * A, 4); if (lit[pc] > 0.02) { L(x, y, 10 + 14 * lit[pc], c, (0.5 + 1.2 * lit[pc]) * A, 3); R.strip([F.CX + Math.cos(a) * r0, F.CY + Math.sin(a) * r0, x, y], 2 + 4 * lit[pc], c[0], c[1], c[2], 0.35 * lit[pc] * A); } }
     for (const s of F.kicks) this.shocks.push({ t0: F.t, s, c: hsl(F.hue, 0.7, 0.65) });
     for (const s of F.snares) { this.shocks.push({ t0: F.t, s: s * 0.5, c: [0.6, 0.9, 1] }); for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU; this.sparks.push({ x: F.CX, y: F.CY, vx: Math.cos(a) * F.MIN * 1.2, vy: Math.sin(a) * F.MIN * 1.2, life: 0 }); } }
     this.shocks = this.shocks.filter((sh) => { const age = F.t - sh.t0; if (age > 0.8) return false; L(F.CX, F.CY, F.MIN * (0.12 + age * 1.1), sh.c, sh.s * (1 - age / 0.8) * 1.1 * A, 1); return true; });
@@ -383,8 +405,8 @@ S.grid = {
           float cut = sp.y < 0.15 * R ? step(0.28 + 0.25 * (-sp.y / R), band) : 1.0;
           float sun = smoothstep(R, R - 0.003, d) * cut;
           vec3 sc = mix(vec3(1.0, 0.18, 0.55), vec3(1.0, 0.86, 0.3), clamp(sp.y / R * 0.5 + 0.5, 0.0, 1.0));
-          col += sc * sun * (0.75 + 0.5 * u_kick);
-          col += sc * exp(-d * 3.5) * (0.25 + 0.6 * u_low);
+          col += sc * sun * (0.55 + 0.35 * u_kick);
+          col += sc * exp(-d * 3.5) * (0.15 + 0.4 * u_low);
         } else {
           float z = max(hz - uv.y, 0.001);
           float depth = 0.1 / z;
@@ -411,6 +433,8 @@ S.grid = {
     const c = hsl(F.hue + 0.5, 0.85, 0.6);
     R.strip(pts, wid, c[0], c[1], c[2], (0.6 + F.loud) * A);
     drawStarsTop(F, A, y0);
+    this.fl = noteFlashes(this.fl || [], F, (p, v) => ({ p, v, x: noteX(p, F, F.W * 0.05), life: 0.8 }));
+    for (const n of this.fl) { const age = F.t - n.t0, k = 1 - age / 0.8, y = y0 - age * F.H * 0.55 * (0.6 + n.v); const c = noteColour(n.p, F); R.strip([n.x, y, n.x, Math.min(y0, y + 40 + 60 * n.v)], 3 + 3 * n.v, c[0], c[1], c[2], n.v * k * A); L(n.x, y, 5 + 8 * n.v, lerpC(c, WHITE, 0.5), n.v * k * A, 2); }
     for (const s of F.snares) if (s > 0.4) { const side = Math.random() < 0.5 ? 1 : -1; this.lasers.push({ t0: F.t, a: -Math.PI / 2 + side * rnd(0.25, 0.9), s }); }
     if (F.downNow) { this.lasers.push({ t0: F.t, a: -Math.PI / 2 + 0.6, s: 0.8 }); this.lasers.push({ t0: F.t, a: -Math.PI / 2 - 0.6, s: 0.8 }); }
     this.lasers = this.lasers.filter((l) => {
@@ -454,6 +478,8 @@ S.aurora = {
         gl_FragColor = vec4(col * u_fade * (0.4 + 0.9 * u_loud), 1.0);
       }`, { u_p0: [this.wave % 1.6 - 0.3, this.waveS, 0, 0] });
     drawStarsTop(F, A, F.H * 0.6);
+    this.fl = noteFlashes(this.fl || [], F, (p, v) => ({ p, v, x: noteX(p, F, F.W * 0.06), life: 1.0 }));
+    for (const n of this.fl) { const age = F.t - n.t0, k = Math.pow(1 - age, 1.5), c = noteColour(n.p, F), top = F.H * 0.1, bot = F.H * (0.35 + 0.35 * n.v); R.strip([n.x, top, n.x, bot], 6 + 10 * n.v, c[0], c[1], c[2], 0.5 * n.v * k * A); }
   }
 };
 
@@ -463,6 +489,9 @@ S.beams = {
   ang: new Float32Array(8), int: new Float32Array(8), srcX: new Float32Array(8), set: false,
   draw(F, A) {
     const K = 8, bandsOf = [1, 4, 8, 12, 16, 20, 25, 29];
+    this.noteK = this.noteK || new Float32Array(8);
+    for (let k = 0; k < 8; k++) this.noteK[k] *= Math.exp(-F.dt * 6);
+    for (const i of F.notesNow) { const k = Math.round(((F.notes.pitch[i] % 12) * 7) % 12 * 8 / 12) % 8; this.noteK[k] = Math.max(this.noteK[k], 1.4 * F.notes.vel[i] / 255); }
     const spreadK = F.W < F.H ? 0.6 : 1;                                   // tighter fans in portrait
     const startB = F.actStartBeat || 0;
     const phrase = mod(Math.floor((F.bi - startB) / 16), 4);
@@ -477,7 +506,7 @@ S.beams = {
       if (!this.set) this.ang[k] = target;
       this.ang[k] += (target - this.ang[k]) * Math.min(1, F.dt * 7);
       const b = bandsOf[k];
-      this.int[k] = 0.08 + 1.5 * F.att[b] + 0.6 * F.d[b] * F.b[b] + 0.3 * F.kick + (F.snare > 0.6 ? F.snare * 0.9 * F.g : 0);
+      this.int[k] = 0.08 + 1.5 * F.att[b] + 0.6 * F.d[b] * F.b[b] + 0.3 * F.kick + (F.snare > 0.6 ? F.snare * 0.9 * F.g : 0) + (this.noteK ? this.noteK[k] : 0);
       this.srcX[k] = sx;
     }
     this.set = true;
@@ -515,9 +544,11 @@ S.embers = {
   draw(F, A) {
     const rate = (10 + 50 * F.loud) * F.dt + F.hats.length * 3;
     for (let k = 0; k < rate; k++) if (Math.random() < rate - k) this.bits.push({ x: Math.random() * F.W, y: F.H + 6, vy: rnd(25, 70), ph: Math.random() * TAU, life: 0, max: rnd(3, 6), h: rnd(0.02, 0.1) });
+    for (const i of F.notesNow) { const v = F.notes.vel[i] / 255; this.bits.push({ x: noteX(F.notes.pitch[i], F, F.W * 0.06), y: F.H * 0.92, vy: 120 + 200 * v, ph: Math.random() * TAU, life: 0, max: 1.6, h: pcHue(F.notes.pitch[i]), note: v }); }
     this.bits = this.bits.filter((p) => (p.life += F.dt) < p.max);
     for (const p of this.bits) {
       p.y -= p.vy * (1 + 1.5 * F.loud) * F.dt;
+      if (p.note) { L(p.x, p.y, 4 + 8 * p.note, hsl(p.h, 0.9, 0.6), p.note * (1 - p.life / p.max) * 1.3 * A, 2); continue; }
       const fl = 0.6 + 0.4 * Math.sin(F.t * 13 + p.ph * 5);
       L(p.x + Math.sin(F.t * 0.8 + p.ph) * 14, p.y, 2 + 3 * fl, hsl(p.h, 0.95, 0.55), fl * Math.sin(Math.PI * p.life / p.max) * (0.6 + F.mid) * A);
     }
@@ -599,6 +630,8 @@ S.nova = {
         col += vec3(1.0, 0.9, 0.75) * smoothstep(0.4, 1.0, u_p0.x) * 0.6;
         gl_FragColor = vec4(col * u_fade, 1.0);
       }`, { u_p0: [p, 0, 0, 0] });
+    this.fl = noteFlashes(this.fl || [], F, (pp, v) => ({ pp, v, a: pcHue(pp) * TAU, life: 0.5 }));
+    for (const n of this.fl) { const age = F.t - n.t0, k = 1 - age / 0.5, c = noteColour(n.pp, F); R.strip([F.CX, F.CY, F.CX + Math.cos(n.a) * F.MIN * 0.9, F.CY + Math.sin(n.a) * F.MIN * 0.9], 4 + 10 * n.v, c[0], c[1], c[2], n.v * k * A); }
     for (let i = 0; i < 32; i++) {
       const a = (i / 32) * TAU + F.t * 0.3, len = F.MIN * (0.15 + 0.5 * F.b[i]) * (0.5 + p);
       L(F.CX + Math.cos(a) * len, F.CY + Math.sin(a) * len, 4 + 12 * F.att[i], [1, 0.9, 0.7], (0.4 + F.att[i]) * A, 2);
@@ -628,6 +661,8 @@ S.tunnel = {
         col += vec3(1.0) * exp(-r * 30.0) * (0.5 + 2.0 * u_kick);
         gl_FragColor = vec4(col * u_fade * (0.35 + 0.6 * u_loud), 1.0);
       }`, { u_p0: [this.dist, F.t * 0.02 + F.beatF * 0.01, 0, 0] });
+    this.fl = noteFlashes(this.fl || [], F, (p, v) => ({ p, v, a: pcHue(p) * TAU, life: 0.8 }));
+    for (const n of this.fl) { const age = F.t - n.t0, z = Math.pow(age / 0.8, 1.6), rad = F.MIN * (0.04 + 0.75 * z), c = noteColour(n.p, F); L(F.CX + Math.cos(n.a) * rad, F.CY + Math.sin(n.a) * rad, 3 + 26 * z * (0.5 + n.v), lerpC(c, WHITE, 0.3), n.v * (1 - z * 0.7) * 1.2 * A, z > 0.5 ? 0 : 2); }
   }
 };
 
@@ -644,6 +679,8 @@ S.swarm = {
     if (!this.x || this.x.length === 0) this.enter(F);
     if (F.snares.length) this.flip = -this.flip;
     const kick = F.kicks.length ? F.kicks[0] : 0;
+    this.fl = noteFlashes(this.fl || [], F, (p, v) => ({ p, v, x: noteX(p, F, F.W * 0.08), y: regionY(p, F, F.H * 0.12, F.H * 0.88), life: 0.6 }));
+    for (const n of this.fl) { const k = 1 - (F.t - n.t0) / 0.6; L(n.x, n.y, 10 + 30 * n.v * k, noteColour(n.p, F), n.v * k * A, 0); L(n.x, n.y, 4 + 8 * n.v, WHITE, n.v * k * A, 2); }
     const sp = 30 + 260 * F.loud, sc = 0.004, t = F.t * 0.15;
     for (let i = 0; i < this.n; i++) {
       let x = this.x[i], y = this.y[i];
@@ -653,6 +690,7 @@ S.swarm = {
       const px = ax * c1 * s2 + 0.6 * cx * c3, py = by * s1 * c2 - 0.6 * dy2 * c3;
       const m = Math.hypot(px, py) || 1;
       let vx = this.vx[i] * Math.exp(-F.dt * 3), vy = this.vy[i] * Math.exp(-F.dt * 3);
+      for (const n of this.fl) { const ex = n.x - x, ey = n.y - y, dd = ex * ex + ey * ey; if (dd < 14000) { const k = (1 - (F.t - n.t0) / 0.6) * n.v * 900 / (60 + Math.sqrt(dd)); vx += ex * k * F.dt; vy += ey * k * F.dt; } }
       const dx = x - F.CX, dy = y - F.CY, d = Math.hypot(dx, dy) || 1;
       if (kick) { vx += (dx / d) * kick * 320; vy += (dy / d) * kick * 320; }
       vx -= (dx / F.MIN) * 240 * F.dt; vy -= (dy / F.MIN) * 240 * F.dt;
