@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-07T06:52:32+00:00",
+ "updated": "2026-12-08T06:48:54+00:00",
  "note": null,
  "timezone": "America/Los_Angeles",
  "tracking_started": "2026-11-07",
- "total_visits": 215,
- "total_events": 29,
- "unique_visitors": 215,
+ "total_visits": 218,
+ "total_events": 30,
+ "unique_visitors": 218,
  "unique_visitors_note": "GoatCounter visits are unique sessions in the selected range, not raw pageviews.",
  "new_vs_returning": null,
  "daily": [
@@ -127,7 +127,11 @@
   },
   {
    "day": "2026-12-06",
-   "visits": 2
+   "visits": 4
+  },
+  {
+   "day": "2026-12-07",
+   "visits": 1
   }
  ],
  "weekly": [
@@ -159,7 +163,13 @@
    "start": "2026-11-30",
    "end": "2026-12-06",
    "label": "Nov 30–Dec 6, 2026",
-   "visits": 49
+   "visits": 51
+  },
+  {
+   "start": "2026-12-07",
+   "end": "2026-12-13",
+   "label": "Dec 7–Dec 13, 2026",
+   "visits": 1
   }
  ],
  "monthly": [
@@ -171,130 +181,10 @@
   {
    "month": "2026-12",
    "label": "December 2026",
-   "visits": 43
+   "visits": 46
   }
  ],
  "today_hourly": [
-  {
-   "day": "2026-12-05",
-   "hour": 0,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 1,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 2,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 3,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 4,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 5,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 6,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 7,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 8,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 9,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 10,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 11,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 12,
-   "visits": 4
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 13,
-   "visits": 1
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 14,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 15,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 16,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 17,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 18,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 19,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 20,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 21,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 22,
-   "visits": 0
-  },
-  {
-   "day": "2026-12-05",
-   "hour": 23,
-   "visits": 0
-  },
   {
    "day": "2026-12-06",
    "hour": 0,
@@ -413,6 +303,126 @@
   {
    "day": "2026-12-06",
    "hour": 23,
+   "visits": 3
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 0,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 1,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 2,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 3,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 4,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 5,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 6,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 7,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 8,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 9,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 10,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 11,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 12,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 13,
+   "visits": 1
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 14,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 15,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 16,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 17,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 18,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 19,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 20,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 21,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 22,
+   "visits": 0
+  },
+  {
+   "day": "2026-12-07",
+   "hour": 23,
    "visits": 0
   }
  ],
@@ -513,19 +523,19 @@
  "pages": [
   {
    "name": "/",
-   "count": 67
+   "count": 68
   },
   {
    "name": "/games",
-   "count": 39
+   "count": 40
+  },
+  {
+   "name": "/commanders",
+   "count": 17
   },
   {
    "name": "/work",
    "count": 17
-  },
-  {
-   "name": "/commanders",
-   "count": 16
   },
   {
    "name": "/weston",
@@ -635,7 +645,7 @@
  "planets": [
   {
    "name": "Orbit / Home",
-   "count": 67
+   "count": 68
   },
   {
    "name": "Experience Planet",
@@ -643,7 +653,7 @@
   },
   {
    "name": "Games Planet",
-   "count": 39
+   "count": 40
   },
   {
    "name": "Airron's Fall",
@@ -655,7 +665,7 @@
   },
   {
    "name": "Commander Wall",
-   "count": 16
+   "count": 17
   },
   {
    "name": "Work Planet",
@@ -681,11 +691,11 @@
  "referrers": [
   {
    "name": "Direct / unknown",
-   "count": 96
+   "count": 98
   },
   {
    "name": "mtg-commander-taupe.vercel.app",
-   "count": 6
+   "count": 7
   },
   {
    "name": "Google",
@@ -707,11 +717,11 @@
   },
   {
    "name": "Direct / unknown",
-   "count": 96
+   "count": 98
   },
   {
    "name": "mtg-commander-taupe.vercel.app",
-   "count": 6
+   "count": 7
   },
   {
    "name": "Google",
@@ -721,7 +731,7 @@
  "countries": [
   {
    "name": "United States",
-   "count": 234
+   "count": 238
   },
   {
    "name": "Denmark",
@@ -743,11 +753,11 @@
  "regions": [
   {
    "name": "Oregon, United States",
-   "count": 199
+   "count": 202
   },
   {
    "name": "Pennsylvania, United States",
-   "count": 14
+   "count": 15
   },
   {
    "name": "Florida, United States",
@@ -807,7 +817,7 @@
  "browsers": [
   {
    "name": "Safari",
-   "count": 183
+   "count": 187
   },
   {
    "name": "Chrome",
@@ -821,7 +831,7 @@
  "browser_versions": [
   {
    "name": "Safari 11.0",
-   "count": 151
+   "count": 155
   },
   {
    "name": "Chrome 158",
@@ -887,7 +897,7 @@
  "systems": [
   {
    "name": "iOS",
-   "count": 182
+   "count": 186
   },
   {
    "name": "Windows",
@@ -909,7 +919,7 @@
  "devices": [
   {
    "name": "Phones",
-   "count": 202
+   "count": 206
   },
   {
    "name": "Tablets and large phones",
@@ -927,7 +937,7 @@
  "screens": [
   {
    "name": "430px · Phones",
-   "count": 166
+   "count": 169
   },
   {
    "name": "2560px · Computer monitors larger than HD",
@@ -935,7 +945,7 @@
   },
   {
    "name": "402px · Phones",
-   "count": 9
+   "count": 10
   },
   {
    "name": "412px · Phones",
@@ -994,7 +1004,7 @@
   {
    "name": "Magic Commander",
    "path": "click/mtg-commander",
-   "count": 6
+   "count": 7
   },
   {
    "name": "Airron's Fall",
@@ -1002,7 +1012,7 @@
    "count": 4
   }
  ],
- "click_total": 10,
+ "click_total": 11,
  "recruiter_pages": [
   {
    "name": "/work/projects/airronbot.html?r=recruiter",
@@ -1018,35 +1028,39 @@
  "recruiter_skip_total": 4,
  "ranges": {
   "day": {
-   "start": "2026-12-06",
-   "end": "2026-12-06",
-   "total_visits": 2,
+   "start": "2026-12-07",
+   "end": "2026-12-07",
+   "total_visits": 1,
    "total_events": 1,
-   "total_visits_including_events": 3,
+   "total_visits_including_events": 4,
    "daily": [
     {
-     "day": "2026-12-06",
-     "visits": 2
+     "day": "2026-12-07",
+     "visits": 1
     }
    ],
    "weekly": [
     {
-     "start": "2026-11-30",
-     "end": "2026-12-06",
-     "label": "Nov 30–Dec 6, 2026",
-     "visits": 2
+     "start": "2026-12-07",
+     "end": "2026-12-13",
+     "label": "Dec 7–Dec 13, 2026",
+     "visits": 1
     }
    ],
    "monthly": [
     {
      "month": "2026-12",
      "label": "December 2026",
-     "visits": 2
+     "visits": 1
     }
    ],
    "pages": [
     {
-     "name": "/work",
+     "name": "/commanders",
+     "count": 1
+    },
+    {
+     "name": "/games",
      "count": 1
     },
     {
@@ -1060,325 +1074,347 @@
      "count": 1
     },
     {
-     "name": "Experience Planet",
+     "name": "Games Planet",
+     "count": 1
+    },
+    {
+     "name": "Commander Wall",
      "count": 1
     }
    ],
    "referrers": [
     {
      "name": "Direct / unknown",
+     "count": 2
+    },
+    {
+     "name": "mtg-commander-taupe.vercel.app",
      "count": 1
     }
    ],
    "sources": [
     {
      "name": "Direct / unknown",
+     "count": 2
+    },
+    {
+     "name": "mtg-commander-taupe.vercel.app",
      "count": 1
     }
    ],
    "countries": [
     {
      "name": "United States",
-     "count": 3
+     "count": 4
     }
    ],
    "regions": [
     {
      "name": "Oregon, United States",
      "count": 3
+    },
+    {
+     "name": "Pennsylvania, United States",
+     "count": 1
     }
    ],
    "browsers": [
     {
      "name": "Safari",
-     "count": 3
+     "count": 4
     }
    ],
    "browser_versions": [
     {
      "name": "Safari 11.0",
-     "count": 3
+     "count": 4
     }
    ],
    "systems": [
     {
      "name": "iOS",
-     "count": 3
+     "count": 4
     }
    ],
    "devices": [
     {
      "name": "Phones",
-     "count": 3
+     "count": 4
     }
    ],
    "screens": [
     {
      "name": "430px · Phones",
      "count": 3
+    },
+    {
+     "name": "402px · Phones",
+     "count": 1
     }
    ],
-   "clicks": [],
-   "click_total": 0,
+   "clicks": [
+    {
+     "name": "Magic Commander",
+     "path": "click/mtg-commander",
+     "count": 1
+    }
+   ],
+   "click_total": 1,
    "recruiter_pages": [],
    "recruiter_page_hits": 0,
    "recruiter_skip_events": [],
    "recruiter_skip_total": 0,
-   "named_visitor_count": 1,
+   "named_visitor_count": 0,
    "hourly": [
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 0,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 1,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 2,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 3,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 4,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 5,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 6,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 7,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 8,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 9,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 10,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 11,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 12,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 13,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 14,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 15,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 16,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 17,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 18,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 19,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 20,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 21,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 22,
      "visits": 0
     },
     {
-     "day": "2026-12-05",
+     "day": "2026-12-06",
      "hour": 23,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 0,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 1,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 2,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 3,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 4,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 5,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 6,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 7,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 8,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 9,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 10,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 11,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 12,
-     "visits": 0
-    },
-    {
-     "day": "2026-12-06",
-     "hour": 13,
      "visits": 3
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
+     "hour": 0,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 1,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 2,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 3,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 4,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 5,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 6,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 7,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 8,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 9,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 10,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 11,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 12,
+     "visits": 0
+    },
+    {
+     "day": "2026-12-07",
+     "hour": 13,
+     "visits": 1
+    },
+    {
+     "day": "2026-12-07",
      "hour": 14,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 15,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 16,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 17,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 18,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 19,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 20,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 21,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 22,
      "visits": 0
     },
     {
-     "day": "2026-12-06",
+     "day": "2026-12-07",
      "hour": 23,
      "visits": 0
     }
    ]
   },
   "week": {
-   "start": "2026-11-30",
-   "end": "2026-12-06",
-   "total_visits": 49,
-   "total_events": 6,
-   "total_visits_including_events": 62,
+   "start": "2026-12-01",
+   "end": "2026-12-07",
+   "total_visits": 46,
+   "total_events": 7,
+   "total_visits_including_events": 55,
    "daily": [
-    {
-     "day": "2026-11-30",
-     "visits": 6
-    },
     {
      "day": "2026-12-01",
      "visits": 14
@@ -1401,7 +1437,11 @@
     },
     {
      "day": "2026-12-06",
-     "visits": 2
+     "visits": 4
+    },
+    {
+     "day": "2026-12-07",
+     "visits": 1
     }
    ],
    "weekly": [
@@ -1409,25 +1449,26 @@
      "start": "2026-11-30",
      "end": "2026-12-06",
      "label": "Nov 30–Dec 6, 2026",
-     "visits": 49
+     "visits": 45
+    },
+    {
+     "start": "2026-12-07",
+     "end": "2026-12-13",
+     "label": "Dec 7–Dec 13, 2026",
+     "visits": 1
     }
    ],
    "monthly": [
     {
-     "month": "2026-11",
-     "label": "November 2026",
-     "visits": 6
-    },
-    {
      "month": "2026-12",
      "label": "December 2026",
-     "visits": 43
+     "visits": 46
     }
    ],
    "pages": [
     {
      "name": "/",
-     "count": 16
+     "count": 13
     },
     {
      "name": "/ops",
@@ -1435,18 +1476,14 @@
     },
     {
      "name": "/commanders",
-     "count": 6
+     "count": 5
     },
     {
      "name": "/games",
-     "count": 6
+     "count": 5
     },
     {
      "name": "/ops/garten",
-     "count": 4
-    },
-    {
-     "name": "/weston",
      "count": 4
     },
     {
@@ -1462,7 +1499,7 @@
      "count": 2
     },
     {
-     "name": "/work",
+     "name": "/weston",
      "count": 2
     },
     {
@@ -1476,20 +1513,24 @@
     {
      "name": "/fun",
      "count": 1
+    },
+    {
+     "name": "/work",
+     "count": 1
     }
    ],
    "planets": [
     {
      "name": "Orbit / Home",
-     "count": 16
+     "count": 13
     },
     {
      "name": "Experience Planet",
-     "count": 2
+     "count": 1
     },
     {
      "name": "Games Planet",
-     "count": 6
+     "count": 5
     },
     {
      "name": "Airron's Fall",
@@ -1497,7 +1538,7 @@
     },
     {
      "name": "Commander Wall",
-     "count": 6
+     "count": 5
     },
     {
      "name": "Work Planet",
@@ -1509,7 +1550,7 @@
     },
     {
      "name": "Weston's Planet",
-     "count": 4
+     "count": 2
     },
     {
      "name": "Other",
@@ -1519,11 +1560,11 @@
    "referrers": [
     {
      "name": "Direct / unknown",
-     "count": 21
+     "count": 18
     },
     {
      "name": "mtg-commander-taupe.vercel.app",
-     "count": 3
+     "count": 4
     },
     {
      "name": "Google",
@@ -1533,11 +1574,11 @@
    "sources": [
     {
      "name": "Direct / unknown",
-     "count": 21
+     "count": 18
     },
     {
      "name": "mtg-commander-taupe.vercel.app",
-     "count": 3
+     "count": 4
     },
     {
      "name": "Google",
@@ -1547,21 +1588,17 @@
    "countries": [
     {
      "name": "United States",
-     "count": 62
+     "count": 55
     }
    ],
    "regions": [
     {
      "name": "Oregon, United States",
-     "count": 55
+     "count": 49
     },
     {
      "name": "Pennsylvania, United States",
      "count": 4
-    },
-    {
-     "name": "California, United States",
-     "count": 1
     },
     {
      "name": "Texas, United States",
@@ -1575,21 +1612,21 @@
    "browsers": [
     {
      "name": "Safari",
-     "count": 48
+     "count": 46
     },
     {
      "name": "Chrome",
-     "count": 14
+     "count": 9
     }
    ],
    "browser_versions": [
     {
      "name": "Safari 11.0",
-     "count": 46
+     "count": 44
     },
     {
      "name": "Chrome 158",
-     "count": 11
+     "count": 7
     },
     {
      "name": "Safari 26.6",
@@ -1598,24 +1635,20 @@
     {
      "name": "Chrome 149",
      "count": 2
-    },
-    {
-     "name": "Chrome 131",
-     "count": 1
     }
    ],
    "systems": [
     {
      "name": "iOS",
-     "count": 48
+     "count": 46
     },
     {
      "name": "Windows",
-     "count": 7
+     "count": 6
     },
     {
      "name": "Android",
-     "count": 6
+     "count": 2
     },
     {
      "name": "Linux",
@@ -1625,11 +1658,11 @@
    "devices": [
     {
      "name": "Phones",
-     "count": 54
+     "count": 48
     },
     {
      "name": "Computer monitors",
-     "count": 2
+     "count": 1
     },
     {
      "name": "Computer monitors larger than HD",
@@ -1639,7 +1672,7 @@
    "screens": [
     {
      "name": "430px · Phones",
-     "count": 44
+     "count": 42
     },
     {
      "name": "2560px · Computer monitors larger than HD",
@@ -1650,16 +1683,8 @@
      "count": 4
     },
     {
-     "name": "412px · Phones",
-     "count": 4
-    },
-    {
      "name": "360px · Phones",
      "count": 2
-    },
-    {
-     "name": "1280px · Computer monitors",
-     "count": 1
     },
     {
      "name": "1920px · Computer monitors",
@@ -1670,7 +1695,7 @@
     {
      "name": "Magic Commander",
      "path": "click/mtg-commander",
-     "count": 3
+     "count": 4
     },
     {
      "name": "Airron's Fall",
@@ -1678,7 +1703,7 @@
      "count": 1
     }
    ],
-   "click_total": 4,
+   "click_total": 5,
    "recruiter_pages": [],
    "recruiter_page_hits": 0,
    "recruiter_skip_events": [],
@@ -1687,16 +1712,12 @@
    "hourly": []
   },
   "month": {
-   "start": "2026-11-07",
-   "end": "2026-12-06",
-   "total_visits": 215,
-   "total_events": 29,
-   "total_visits_including_events": 244,
+   "start": "2026-11-08",
+   "end": "2026-12-07",
+   "total_visits": 208,
+   "total_events": 30,
+   "total_visits_including_events": 248,
    "daily": [
-    {
-     "day": "2026-11-07",
-     "visits": 10
-    },
     {
      "day": "2026-11-08",
      "visits": 10
@@ -1811,7 +1832,11 @@
     },
     {
      "day": "2026-12-06",
-     "visits": 2
+     "visits": 4
+    },
+    {
+     "day": "2026-12-07",
+     "visits": 1
     }
    ],
    "weekly": [
@@ -1819,7 +1844,7 @@
      "start": "2026-11-02",
      "end": "2026-11-08",
      "label": "Nov 2–Nov 8, 2026",
-     "visits": 20
+     "visits": 10
     },
     {
      "start": "2026-11-09",
@@ -1843,37 +1868,43 @@
      "start": "2026-11-30",
      "end": "2026-12-06",
      "label": "Nov 30–Dec 6, 2026",
-     "visits": 49
+     "visits": 51
+    },
+    {
+     "start": "2026-12-07",
+     "end": "2026-12-13",
+     "label": "Dec 7–Dec 13, 2026",
+     "visits": 1
     }
    ],
    "monthly": [
     {
      "month": "2026-11",
      "label": "November 2026",
-     "visits": 172
+     "visits": 162
     },
     {
      "month": "2026-12",
      "label": "December 2026",
-     "visits": 43
+     "visits": 46
     }
    ],
    "pages": [
     {
      "name": "/",
-     "count": 67
+     "count": 68
     },
     {
      "name": "/games",
-     "count": 39
+     "count": 40
+    },
+    {
+     "name": "/commanders",
+     "count": 17
     },
     {
      "name": "/work",
      "count": 17
-    },
-    {
-     "name": "/commanders",
-     "count": 16
     },
     {
      "name": "/weston",
@@ -1983,7 +2014,7 @@
    "planets": [
     {
      "name": "Orbit / Home",
-     "count": 67
+     "count": 68
     },
     {
      "name": "Experience Planet",
@@ -1991,7 +2022,7 @@
     },
     {
      "name": "Games Planet",
-     "count": 39
+     "count": 40
     },
     {
      "name": "Airron's Fall",
@@ -2003,7 +2034,7 @@
     },
     {
      "name": "Commander Wall",
-     "count": 16
+     "count": 17
     },
     {
      "name": "Work Planet",
@@ -2029,11 +2060,11 @@
    "referrers": [
     {
      "name": "Direct / unknown",
-     "count": 96
+     "count": 98
     },
     {
      "name": "mtg-commander-taupe.vercel.app",
-     "count": 6
+     "count": 7
     },
     {
      "name": "Google",
@@ -2055,11 +2086,11 @@
     },
     {
      "name": "Direct / unknown",
-     "count": 96
+     "count": 98
     },
     {
      "name": "mtg-commander-taupe.vercel.app",
-     "count": 6
+     "count": 7
     },
     {
      "name": "Google",
@@ -2069,7 +2100,7 @@
    "countries": [
     {
      "name": "United States",
-     "count": 234
+     "count": 238
     },
     {
      "name": "Denmark",
@@ -2091,11 +2122,11 @@
    "regions": [
     {
      "name": "Oregon, United States",
-     "count": 199
+     "count": 202
     },
     {
      "name": "Pennsylvania, United States",
-     "count": 14
+     "count": 15
     },
     {
      "name": "Florida, United States",
@@ -2153,7 +2184,7 @@
    "browsers": [
     {
      "name": "Safari",
-     "count": 183
+     "count": 187
     },
     {
      "name": "Chrome",
@@ -2167,7 +2198,7 @@
    "browser_versions": [
     {
      "name": "Safari 11.0",
-     "count": 151
+     "count": 155
     },
     {
      "name": "Chrome 158",
@@ -2233,7 +2264,7 @@
    "systems": [
     {
      "name": "iOS",
-     "count": 182
+     "count": 186
     },
     {
      "name": "Windows",
@@ -2255,7 +2286,7 @@
    "devices": [
     {
      "name": "Phones",
-     "count": 202
+     "count": 206
     },
     {
      "name": "Tablets and large phones",
@@ -2273,7 +2304,7 @@
    "screens": [
     {
      "name": "430px · Phones",
-     "count": 166
+     "count": 169
     },
     {
      "name": "2560px · Computer monitors larger than HD",
@@ -2281,7 +2312,7 @@
     },
     {
      "name": "402px · Phones",
-     "count": 9
+     "count": 10
     },
     {
      "name": "412px · Phones",
@@ -2340,7 +2371,7 @@
     {
      "name": "Magic Commander",
      "path": "click/mtg-commander",
-     "count": 6
+     "count": 7
     },
     {
      "name": "Airron's Fall",
@@ -2348,7 +2379,7 @@
      "count": 4
     }
    ],
-   "click_total": 10,
+   "click_total": 11,
    "recruiter_pages": [
     {
      "name": "/work/projects/airronbot.html?r=recruiter",
@@ -2367,10 +2398,10 @@
   },
   "all": {
    "start": "2026-11-07",
-   "end": "2026-12-06",
-   "total_visits": 215,
-   "total_events": 29,
-   "total_visits_including_events": 244,
+   "end": "2026-12-07",
+   "total_visits": 218,
+   "total_events": 30,
+   "total_visits_including_events": 248,
    "daily": [
     {
      "day": "2026-11-07",
@@ -2490,7 +2521,11 @@
     },
     {
      "day": "2026-12-06",
-     "visits": 2
+     "visits": 4
+    },
+    {
+     "day": "2026-12-07",
+     "visits": 1
     }
    ],
    "weekly": [
@@ -2522,7 +2557,13 @@
      "start": "2026-11-30",
      "end": "2026-12-06",
      "label": "Nov 30–Dec 6, 2026",
-     "visits": 49
+     "visits": 51
+    },
+    {
+     "start": "2026-12-07",
+     "end": "2026-12-13",
+     "label": "Dec 7–Dec 13, 2026",
+     "visits": 1
     }
    ],
    "monthly": [
@@ -2534,25 +2575,25 @@
     {
      "month": "2026-12",
      "label": "December 2026",
-     "visits": 43
+     "visits": 46
     }
    ],
    "pages": [
     {
      "name": "/",
-     "count": 67
+     "count": 68
     },
     {
      "name": "/games",
-     "count": 39
+     "count": 40
+    },
+    {
+     "name": "/commanders",
+     "count": 17
     },
     {
      "name": "/work",
      "count": 17
-    },
-    {
-     "name": "/commanders",
-     "count": 16
     },
     {
      "name": "/weston",
@@ -2662,7 +2703,7 @@
    "planets": [
     {
      "name": "Orbit / Home",
-     "count": 67
+     "count": 68
     },
     {
      "name": "Experience Planet",
@@ -2670,7 +2711,7 @@
     },
     {
      "name": "Games Planet",
-     "count": 39
+     "count": 40
     },
     {
      "name": "Airron's Fall",
@@ -2682,7 +2723,7 @@
     },
     {
      "name": "Commander Wall",
-     "count": 16
+     "count": 17
     },
     {
      "name": "Work Planet",
@@ -2708,11 +2749,11 @@
    "referrers": [
     {
      "name": "Direct / unknown",
-     "count": 96
+     "count": 98
     },
     {
      "name": "mtg-commander-taupe.vercel.app",
-     "count": 6
+     "count": 7
     },
     {
      "name": "Google",
@@ -2734,11 +2775,11 @@
     },
     {
      "name": "Direct / unknown",
-     "count": 96
+     "count": 98
     },
     {
      "name": "mtg-commander-taupe.vercel.app",
-     "count": 6
+     "count": 7
     },
     {
      "name": "Google",
@@ -2748,7 +2789,7 @@
    "countries": [
     {
      "name": "United States",
-     "count": 234
+     "count": 238
     },
     {
      "name": "Denmark",
@@ -2770,11 +2811,11 @@
    "regions": [
     {
      "name": "Oregon, United States",
-     "count": 199
+     "count": 202
     },
     {
      "name": "Pennsylvania, United States",
-     "count": 14
+     "count": 15
     },
     {
      "name": "Florida, United States",
@@ -2832,7 +2873,7 @@
    "browsers": [
     {
      "name": "Safari",
-     "count": 183
+     "count": 187
     },
     {
      "name": "Chrome",
@@ -2846,7 +2887,7 @@
    "browser_versions": [
     {
      "name": "Safari 11.0",
-     "count": 151
+     "count": 155
     },
     {
      "name": "Chrome 158",
@@ -2912,7 +2953,7 @@
    "systems": [
     {
      "name": "iOS",
-     "count": 182
+     "count": 186
     },
     {
      "name": "Windows",
@@ -2934,7 +2975,7 @@
    "devices": [
     {
      "name": "Phones",
-     "count": 202
+     "count": 206
     },
     {
      "name": "Tablets and large phones",
@@ -2952,7 +2993,7 @@
    "screens": [
     {
      "name": "430px · Phones",
-     "count": 166
+     "count": 169
     },
     {
      "name": "2560px · Computer monitors larger than HD",
@@ -2960,7 +3001,7 @@
     },
     {
      "name": "402px · Phones",
-     "count": 9
+     "count": 10
     },
     {
      "name": "412px · Phones",
@@ -3019,7 +3060,7 @@
     {
      "name": "Magic Commander",
      "path": "click/mtg-commander",
-     "count": 6
+     "count": 7
     },
     {
      "name": "Airron's Fall",
@@ -3027,7 +3068,7 @@
      "count": 4
     }
    ],
-   "click_total": 10,
+   "click_total": 11,
    "recruiter_pages": [
     {
      "name": "/work/projects/airronbot.html?r=recruiter",
