@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Host the Trivia · Airron Kennedy</title><meta name="robots" content="noindex"><meta name="theme-color" content="#007440">
+<link rel="stylesheet" href="../party.css"><link rel="stylesheet" href="../display.css">
+<style>
+body{padding-bottom:96px}
+#view{position:fixed;inset:0 0 84px 0;z-index:5;overflow:auto;display:none}
+body.mode-screen #view{display:block}
+body.mode-screen #panel{display:none}
+#panel{position:relative;z-index:5;max-width:720px;margin:0 auto;padding:16px clamp(14px,3vw,24px) 20px;display:none}
+body.running #panel{display:block}
+body.mode-screen #panel{display:none}
+#start{position:relative;z-index:5;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+body.running #start{display:none}
+.card{background:#fff;border:3px solid var(--g);border-radius:20px;padding:14px 16px;margin-bottom:14px;box-shadow:0 5px 0 var(--gd)}
+.roomhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.roomcode{font-size:clamp(46px,16vw,84px);font-weight:900;letter-spacing:.12em;color:var(--gd);line-height:1}
+.status{color:var(--gd);font-size:17px}
+.status b{color:var(--g)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;min-height:40px}
+.rchip{display:inline-flex;align-items:center;gap:6px;background:var(--gl);border:2px solid var(--g);border-radius:99px;padding:.15em .3em .15em .8em;font-size:16px;font-weight:900;color:var(--gd)}
+.rchip button{border:0;background:#fff;color:#d62839;border-radius:50%;width:24px;height:24px;font-weight:900;cursor:pointer;font-family:inherit}
+.qprev{font-size:18px;line-height:1.3}
+.big{width:100%;font-size:22px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:3px solid var(--g);padding:10px clamp(10px,2vw,20px) calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:center;justify-content:center}
+body.running #bar{display:flex}
+#bar .btn{font-size:clamp(16px,2.4vw,22px);padding:.55em 1.2em}
+#main{flex:1;max-width:420px}
+.msg{color:#d62839;font-weight:900}
+.hint{font-size:14px;color:#4a6a58}
+</style></head><body class="mode-panel">
+<div class="bgfx" aria-hidden="true"><div class="rays"></div><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+
+<main id="start">
+  <p class="logo">Host a game</p>
+  <h1 class="title" style="font-size:clamp(40px,12vw,90px)">ISSA &amp; PPE<br>TRIVIA</h1>
+  <p class="status" id="sinfo">Loading questions…</p>
+  <button class="btn pulse" id="go" disabled style="font-size:26px">Start a room</button>
+  <button class="btn alt sm" id="resume" style="display:none"></button>
+  <p class="hint">Keep this page open and your screen awake while you play.</p>
+  <p class="hint"><a href="../setup/" style="color:var(--g)">Edit questions</a> · <a href="../solo/" style="color:var(--g)">Solo practice</a></p>
+</main>
+
+<div id="view"></div>
+
+<section id="panel" aria-live="polite">
+  <div class="card"><div class="roomhead"><div><small class="logo" style="letter-spacing:.2em">Room code</small><div class="roomcode" id="rc">----</div></div><div style="text-align:right"><div class="status" id="phaseT"></div></div></div>
+    <div class="links"><button class="btn alt sm" id="cj">Copy join link</button><button class="btn alt sm" id="cd">Copy screen link</button><a class="btn alt sm" id="od" target="_blank" rel="noopener">Open screen ↗</a></div>
+    <p class="hint" style="margin-top:8px">Players scan the code on the screen, or go to <b>airronkennedy.com/issa-ppe/trivia</b> and enter the room code.</p></div>
+  <div class="card"><b id="pc">0 players</b><div class="roster" id="roster"></div></div>
+  <div class="card" id="qcard"><div class="status" id="qstat"></div><div class="qprev" id="qprev"></div></div>
+  <p class="hint">Tip: “Screen view” below turns this page into the big screen too, for mirroring or casting.</p>
+</section>
+
+<div id="bar"><button class="btn" id="main">Start game</button><button class="btn alt" id="skip">Skip</button><button class="btn alt" id="view2" title="Switch between controls and big-screen view">Screen view</button><button class="iconbtn" id="mute" aria-label="Sound">🔇</button><button class="btn danger" id="endb">End</button></div>
+
+<script src="../vendor/supabase.js"></script><script src="../vendor/qrcode.js"></script><script src="../starter.js"></script><script src="../party.js"></script><script src="../display.js"></script>
+<script>
+(() => {
+'use strict';
+const P = Party, $ = id => document.getElementById(id), SECS = 10, KEY = 'issa-trivia-host';
+let H = null, api = null, scr = null, tick = 0, beat = 0, saveT = 0, bcT = 0, wake = null, qs = [];
+const wide = () => innerWidth >= 900;
+P.defaultMute(!wide());
+const paintMute = () => { $('mute').textContent = P.isMuted() ? '🔇' : '🔊'; };
+P.onMute(paintMute); paintMute();
+$('mute').onclick = () => { P.ctx(); P.setMuted(!P.isMuted()); P.sfx.tick(); };
+
+/* ---------- preload ---------- */
+P.loadQuestions().then(q => { qs = q; $('sinfo').textContent = q.length + (q.length === 1 ? ' question' : ' questions') + ' · 10 seconds each'; $('go').disabled = false; });
+function saved() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Date.now() - s.ts < 6 * 3600e3 && s.room) return s; } catch (e) {} return null; }
+const sv = saved(); if (sv) { $('resume').style.display = ''; $('resume').textContent = 'Resume room ' + sv.room + ' (' + sv.players.length + ' players)'; }
+
+/* ---------- state ---------- */
+function newState(room) { return { room, phase: 'lobby', qi: -1, round: 1, players: new Map(), answers: new Map(), qs: [], prevRank: {}, gain: {}, outcome: {}, rv: null, deadline: 0 }; }
+const plist = () => [...H.players.values()];
+const rankMap = () => { const m = {}; plist().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).forEach((p, i) => m[p.id] = i + 1); return m; };
+
+function snapshot() {
+  const s = { v: 1, room: H.room, phase: H.phase, qi: H.qi, round: H.round, n: H.qs.length || qs.length,
+    players: plist().map(p => ({ id: p.id, name: p.name, score: p.score, streak: p.streak })), rank: rankMap(), prevRank: H.prevRank, gain: H.gain };
+  if (H.phase === 'question' || H.phase === 'reveal') { const q = H.qs[H.qi]; s.q = { text: q.q, a: q.a };
+    s.ansCount = H.answers.size; s.answered = [...H.answers.keys()]; s.left = Math.max(0, H.deadline - performance.now()); }
+  if (H.phase === 'reveal') Object.assign(s, H.rv, { outcome: H.outcome });
+  return s;
+}
+function broadcast(now) {
+  if (!api) return; clearTimeout(bcT);
+  const go = () => { const s = snapshot(); api.send({ t: 'state', s }); if (scr) scr.apply(s); render(s); persist(); };
+  if (now) go(); else bcT = setTimeout(go, 120);
+}
+function persist() { clearTimeout(saveT); saveT = setTimeout(() => { if (!H) return; localStorage.setItem(KEY, JSON.stringify({ ts: Date.now(), room: H.room, phase: H.phase, qi: H.qi, round: H.round, qs: H.qs, players: plist() })); }, 200); }
+
+/* ---------- room ---------- */
+async function startRoom(restore) {
+  P.ctx(); $('go').disabled = true;
+  let code = restore ? restore.room : P.newCode(), tries = 0;
+  for (;;) {
+    H = newState(code);
+    api = await P.connect(code, onMsg, { presenceKey: 'host-' + P.uid() });
+    if (restore) break;
+    await api.ch.track({ role: 'host' }); await new Promise(r => setTimeout(r, 900));
+    const others = Object.values(api.ch.presenceState()).flat().filter(x => x.role === 'host').length;
+    if (others <= 1 || ++tries > 5) break;
+    api.close(); code = P.newCode();
+  }
+  if (restore) { await api.ch.track({ role: 'host' }); H.round = restore.round || 1; H.qs = restore.qs || []; restore.players.forEach(p => H.players.set(p.id, p)); H.qi = restore.qi;
+    H.phase = restore.phase === 'lobby' ? 'lobby' : restore.phase === 'end' ? 'end' : restore.phase === 'question' ? 'question' : 'board';
+    if (H.phase === 'question') { beginQuestion(H.qi, true); } }
+  document.body.classList.add('running'); document.body.classList.toggle('mode-screen', wide()); document.body.classList.toggle('mode-panel', !wide());
+  scr = Display.create($('view'));
+  $('rc').textContent = H.room; $('od').href = P.displayUrl(H.room);
+  P.sfx.go(); keepAwake();
+  beat = setInterval(() => broadcast(true), 2000);
+  broadcast(true);
+}
+async function keepAwake() { try { if (navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); } } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && H) { keepAwake(); broadcast(true); } });
+
+function onMsg(m) {
+  if (!H || !m) return;
+  if (m.t === 'hello') return broadcast(true);
+  if (m.t === 'join' && m.id && typeof m.name === 'string') {
+    let name = m.name.replace(/\s+/g, ' ').trim().slice(0, 14) || 'Player';
+    const ex = H.players.get(m.id);
+    if (ex) { ex.name = name; } else {
+      let base = name, k = 2; while (plist().some(p => p.name.toLowerCase() === name.toLowerCase())) name = base + ' ' + k++;
+      H.players.set(m.id, { id: m.id, name, score: 0, streak: 0 });
+    }
+    broadcast(false); return;
+  }
+  if (m.t === 'bye' && m.id) { H.players.delete(m.id); broadcast(false); return; }
+  if (m.t === 'ans' && H.phase === 'question' && m.qi === H.qi && H.players.has(m.id) && !H.answers.has(m.id) && m.a >= 0 && m.a < 4) {
+    H.answers.set(m.id, { a: m.a, at: performance.now() });
+    if (H.answers.size >= H.players.size) revealNow(); else broadcast(false);
+  }
+}
+
+/* ---------- flow ---------- */
+async function startGame() {
+  qs = await P.loadQuestions(); H.qs = qs; H.round++; plist().forEach(p => { p.score = 0; p.streak = 0; }); H.prevRank = {}; H.gain = {};
+  P.sfx.go(); beginQuestion(0);
+}
+function beginQuestion(i, keep) {
+  H.qi = i; H.phase = 'question'; H.answers = new Map(); H.gain = {}; H.outcome = {}; H.prevRank = rankMap();
+  H.deadline = performance.now() + SECS * 1000; clearInterval(tick);
+  tick = setInterval(() => { if (H.phase !== 'question') return clearInterval(tick); if (performance.now() >= H.deadline) revealNow(); render(); }, 150);
+  broadcast(true);
+}
+function revealNow() {
+  if (H.phase !== 'question') return; clearInterval(tick);
+  const q = H.qs[H.qi], votes = [0, 0, 0, 0], voters = [[], [], [], []], gain = {}, outcome = {};
+  plist().forEach(p => { const a = H.answers.get(p.id);
+    if (!a) { p.streak = 0; outcome[p.id] = 'none'; return; }
+    votes[a.a]++; voters[a.a].push(p.name);
+    if (a.a === q.c) { const frac = Math.max(0, Math.min(1, (H.deadline - a.at) / (SECS * 1000))); const pts = 500 + Math.round(500 * frac) + Math.min(p.streak, 4) * 50; p.score += pts; p.streak++; gain[p.id] = pts; outcome[p.id] = 'right'; }
+    else { p.streak = 0; outcome[p.id] = 'wrong'; } });
+  H.gain = gain; H.outcome = outcome; H.rv = { votes, voters, correct: q.c, exp: q.e || '' }; H.phase = 'reveal'; broadcast(true);
+}
+function next() {
+  if (!H) return;
+  if (H.phase === 'lobby') { if (H.players.size) startGame(); }
+  else if (H.phase === 'question') revealNow();
+  else if (H.phase === 'reveal') { if (H.qi + 1 >= H.qs.length) endGame(); else { H.phase = 'board'; broadcast(true); } }
+  else if (H.phase === 'board') beginQuestion(H.qi + 1);
+  else if (H.phase === 'end') { H.phase = 'lobby'; H.qi = -1; H.answers = new Map(); H.gain = {}; plist().forEach(p => { p.score = 0; p.streak = 0; }); broadcast(true); }
+}
+function endGame() { clearInterval(tick); H.phase = 'end'; H.prevRank = {}; broadcast(true); }
+function skipQ() {
+  if (!H) return;
+  if (H.phase === 'question') { clearInterval(tick); H.answers = new Map(); H.gain = {}; H.outcome = {}; if (H.qi + 1 >= H.qs.length) endGame(); else beginQuestion(H.qi + 1); }
+}
+function closeRoom() {
+  if (!confirm('Close this room for everyone?')) return;
+  api.send({ t: 'state', s: { room: H.room, phase: 'closed', qi: -1, players: [], n: 0, round: H.round } }); localStorage.removeItem(KEY); clearInterval(beat); clearInterval(tick); setTimeout(() => location.reload(), 300);
+}
+
+/* ---------- panel render ---------- */
+function render(s) {
+  if (!H) return; s = s || null;
+  const ph = H.phase, n = H.qs.length || qs.length, cnt = H.players.size;
+  $('pc').textContent = cnt + (cnt === 1 ? ' player' : ' players') + ' joined';
+  const ro = $('roster'); const sig = plist().map(p => p.id + p.name + (ph !== 'lobby' ? p.score : '')).join('|'); if (ro.dataset.sig !== sig) { ro.dataset.sig = sig; ro.replaceChildren();
+  plist().forEach(p => { const c = document.createElement('span'); c.className = 'rchip'; c.append(document.createTextNode(p.name + (ph !== 'lobby' ? ' · ' + p.score : ''))); const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + p.name); x.onclick = () => { H.players.delete(p.id); broadcast(true); }; c.append(x); ro.append(c); }); }
+  const left = ph === 'question' ? Math.max(0, Math.ceil((H.deadline - performance.now()) / 1000)) : 0;
+  const T = { lobby: 'Waiting in the lobby', question: 'Question ' + (H.qi + 1) + ' of ' + n + ' · ' + left + 's', reveal: 'Showing the answer', board: 'Leaderboard', end: 'Game over' };
+  $('phaseT').innerHTML = '<b>' + (T[ph] || '') + '</b>';
+  const q = H.qs[H.qi];
+  $('qcard').style.display = q && ph !== 'end' ? '' : 'none';
+  if (q) { $('qstat').textContent = ph === 'question' ? H.answers.size + ' of ' + cnt + ' answered' : ph === 'reveal' ? 'Correct answer: ' + 'ABCD'[q.c] : 'Question ' + (H.qi + 1) + ' of ' + n; $('qprev').textContent = q.q; }
+  const main = $('main'), skip = $('skip');
+  main.disabled = false; skip.style.display = ph === 'question' ? '' : 'none';
+  if (ph === 'lobby') { main.textContent = n === 1 ? 'Start game (1 question)' : 'Start game (' + n + ' questions)'; main.disabled = cnt === 0; }
+  else if (ph === 'question') main.textContent = 'Reveal answers';
+  else if (ph === 'reveal') main.textContent = H.qi + 1 >= H.qs.length ? 'Final results ▶' : 'Leaderboard ▶';
+  else if (ph === 'board') main.textContent = 'Next question ▶';
+  else if (ph === 'end') main.textContent = 'Play again';
+  $('view2').textContent = document.body.classList.contains('mode-screen') ? 'Controls' : 'Screen view';
+  $('endb').textContent = ph === 'end' ? 'Close room' : 'End';
+}
+
+/* ---------- controls ---------- */
+$('go').onclick = () => startRoom(null);
+$('resume').onclick = () => startRoom(sv);
+$('main').onclick = next; $('skip').onclick = skipQ;
+$('endb').onclick = () => { if (!H) return; if (H.phase === 'end') closeRoom(); else if (H.phase === 'lobby') closeRoom(); else if (confirm('End the game now and show the winners?')) endGame(); };
+$('view2').onclick = () => { const s = document.body.classList.contains('mode-screen'); document.body.classList.toggle('mode-screen', !s); document.body.classList.toggle('mode-panel', s); render(); };
+$('cj').onclick = () => copy(P.joinUrl(H.room), $('cj'));
+$('cd').onclick = () => copy(P.displayUrl(H.room), $('cd'));
+function copy(t, b) { const o = b.textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { prompt('Copy this link:', t); }).finally(() => setTimeout(() => b.textContent = o, 1500)); }
+addEventListener('keydown', e => { if (!H || e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (k === ' ' || k === 'enter') { if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); next(); } if (k === 'm') $('mute').click(); if (k === 'f') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); });
+window.__host = { get H() { return H; } };
+})();
+</script></body></html>

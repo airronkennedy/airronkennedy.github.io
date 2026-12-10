@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Trivia Screen · Airron Kennedy</title><meta name="robots" content="noindex"><meta name="theme-color" content="#007440">
+<link rel="stylesheet" href="../party.css"><link rel="stylesheet" href="../display.css">
+<style>.wait{position:fixed;inset:0;z-index:6;display:grid;place-items:center;text-align:center;padding:20px}.wait form{background:#fff;border:4px solid var(--g);border-radius:24px;padding:24px;box-shadow:0 7px 0 var(--gd);max-width:420px;width:100%}.wait input{font:inherit;font-size:36px;letter-spacing:.25em;text-transform:uppercase;text-align:center;width:100%;border:3px solid #b9d9c6;border-radius:14px;padding:.3em;margin:12px 0}.wait p{color:var(--gd)}#view{position:fixed;inset:0;z-index:5;overflow:auto}</style></head><body>
+<div class="bgfx" aria-hidden="true"><div class="rays"></div><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+<div id="view"></div>
+<div class="wait" id="wait"><form id="f"><h2 style="color:var(--g)">Trivia Screen</h2><p id="wmsg">Enter the room code to show the game on this screen.</p><input id="code" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Room code"><button class="btn" type="submit">Show game</button></form></div>
+<div class="soundhint" id="sh"><button class="iconbtn" id="mute" aria-label="Sound" title="Sound (M)">🔇</button></div>
+<script src="../vendor/supabase.js"></script><script src="../vendor/qrcode.js"></script><script src="../starter.js"></script><script src="../party.js"></script><script src="../display.js"></script>
+<script>
+(() => {
+const P = Party, $ = id => document.getElementById(id);
+let api = null, got = false, scr = null, room = P.normCode(new URLSearchParams(location.search).get('room'));
+P.defaultMute(false);
+const paint = () => { $('mute').textContent = P.isMuted() ? '🔇' : '🔊'; };
+P.onMute(paint); paint();
+$('mute').onclick = () => { P.ctx(); P.setMuted(!P.isMuted()); P.sfx.tick(); };
+addEventListener('pointerdown', () => P.ctx(), { once: true });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm') $('mute').click(); if (e.key.toLowerCase() === 'f') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); });
+async function go(code) {
+  room = code; $('wait').style.display = 'none'; history.replaceState(null, '', '?room=' + room);
+  scr = Display.create($('view'));
+  api = await P.connect(room, m => { if (m && m.t === 'state' && m.s && m.s.room === room) { got = true; $('wait').style.display = 'none'; scr.apply(m.s); } }, { onStatus: s => { if (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') setTimeout(() => location.reload(), 3000); } });
+  const ask = () => { if (!got) { api.send({ t: 'hello', role: 'display' }); setTimeout(ask, 2000); } };
+  ask();
+  setTimeout(() => { if (!got) { $('wait').style.display = ''; $('wmsg').textContent = 'No game found for room ' + room + '. Check the code, or wait for the host to start the room.'; $('code').value = room; } }, 6000);
+  setInterval(() => { if (got) api.send({ t: 'hello', role: 'display' }); }, 15000);
+}
+$('f').onsubmit = e => { e.preventDefault(); const c = P.normCode($('code').value); if (c.length === 4) { if (api) { location.href = '?room=' + c; } else go(c); } };
+if (room.length === 4) go(room); else $('code').focus();
+})();
+</script></body></html>

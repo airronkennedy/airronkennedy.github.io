@@ -1,0 +1,95 @@
+/* Shared helpers for the party trivia: sound, confetti, QR codes, realtime room channel, questions. */
+(() => {
+'use strict';
+const T = window.TRIVIA;
+const BASE = location.origin + '/issa-ppe/trivia/';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sound ---------- */
+let ac = null, muted = localStorage.getItem('issa-party-muted') === '1';
+const muteListeners = [];
+function ctx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); return ac; }
+function tone(f, t0, d, type = 'sine', vol = .18, slide) {
+  const a = ctx(); if (!a || muted || a.state !== 'running') return;
+  const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f, s); if (slide) o.frequency.exponentialRampToValueAtTime(slide, s + d);
+  g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + .015); g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+  o.connect(g).connect(a.destination); o.start(s); o.stop(s + d + .02);
+}
+const sfx = {
+  tick: urgent => tone(urgent ? 1100 : 760, 0, .07, 'square', urgent ? .1 : .05),
+  join: () => { tone(660, 0, .12, 'triangle', .14); tone(990, .08, .16, 'triangle', .14); },
+  go: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, i * .09, .16, 'triangle', .18)); },
+  blip: i => tone(500 + i * 90, 0, .06, 'square', .05),
+  correct: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .08, .22, 'triangle', .2)); },
+  wrong: () => { tone(220, 0, .35, 'sawtooth', .14, 110); tone(165, .12, .4, 'sawtooth', .12, 80); },
+  whoosh: () => tone(300, 0, .3, 'sine', .1, 900),
+  fanfare: () => { [523, 523, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, i * .13, i > 6 ? .6 : .2, 'triangle', .2)); tone(262, 0, 1.2, 'sine', .1); }
+};
+function setMuted(m) { muted = !!m; localStorage.setItem('issa-party-muted', muted ? '1' : '0'); muteListeners.forEach(f => f(muted)); }
+function defaultMute(def) { if (localStorage.getItem('issa-party-muted') === null) muted = def; }
+
+/* ---------- confetti ---------- */
+let cv, cx, parts = [], cfRaf = 0;
+function ensureCanvas() {
+  if (cv) return; cv = document.getElementById('confetti'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv); }
+  cx = cv.getContext('2d'); fit(); addEventListener('resize', fit);
+}
+function fit() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+function confetti(n, ox = .5, oy = .5, spread = 1) {
+  ensureCanvas(); if (reduce) n = Math.round(n / 4);
+  const cols = ['#007440', '#ffc83d', '#ff4d5e', '#2f7bff', '#8b5cf6', '#12b76a', '#ffffff'];
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 9) * spread;
+    parts.push({ x: innerWidth * ox, y: innerHeight * oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, r: 4 + Math.random() * 6, c: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 100 + Math.random() * 60 }); }
+  if (!cfRaf) cfRaf = requestAnimationFrame(cfStep);
+}
+function cfStep() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 30);
+  for (const p of parts) { p.vy += .26; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, p.life / 30); cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); }
+  cfRaf = parts.length ? requestAnimationFrame(cfStep) : 0;
+  if (!parts.length) cx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+/* ---------- QR (client side) ---------- */
+function qrSvg(text) {
+  const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }).replace(/#000000/g, '#003d22');
+}
+
+/* ---------- questions ---------- */
+const complete = q => q && typeof q.q === 'string' && q.q.trim() && Array.isArray(q.a) && q.a.length === 4 &&
+  q.a.every(x => typeof x === 'string' && x.trim()) && Number.isInteger(q.c) && q.c >= 0 && q.c < 4;
+async function loadQuestions() {
+  let list = null;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch(T.url + '/rest/v1/issa_trivia?select=questions&id=eq.1', { headers: { apikey: T.key, Authorization: 'Bearer ' + T.key }, signal: ctl.signal, cache: 'no-store' });
+    clearTimeout(t);
+    if (r.ok) { const rows = await r.json(); if (rows[0] && Array.isArray(rows[0].questions)) list = rows[0].questions; }
+  } catch (e) {}
+  let ok = (list || []).filter(complete).slice(0, T.max);
+  if (!ok.length) ok = T.starter.filter(complete).slice(0, T.max);
+  return ok;
+}
+
+/* ---------- realtime room ---------- */
+const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
+const newCode = () => Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+const uid = () => Math.random().toString(36).slice(2, 8);
+let sb = null;
+function client() { if (!sb) sb = window.supabase.createClient(T.url, T.key, { realtime: { params: { eventsPerSecond: 25 } }, auth: { persistSession: false, autoRefreshToken: false } }); return sb; }
+function connect(room, onMsg, opts = {}) {
+  const ch = client().channel('issa-trivia-' + room, { config: { broadcast: { self: false }, presence: { key: opts.presenceKey || uid() } } });
+  const api = { ch, ready: false, send: payload => ch.send({ type: 'broadcast', event: 'msg', payload }), close: () => client().removeChannel(ch) };
+  ch.on('broadcast', { event: 'msg' }, m => { try { onMsg(m.payload); } catch (e) { console.error(e); } });
+  return new Promise(res => ch.subscribe(async st => {
+    if (st === 'SUBSCRIBED') { api.ready = true; res(api); }
+    if (opts.onStatus) opts.onStatus(st);
+  }));
+}
+window.Party = { T, BASE, sfx, ctx, tone, setMuted, isMuted: () => muted, onMute: f => muteListeners.push(f), defaultMute, confetti, qrSvg, loadQuestions, complete, newCode, normCode, uid, connect,
+  joinUrl: room => BASE + (room ? '?room=' + room : ''), displayUrl: room => BASE + 'display/?room=' + room, reduce };
+})();
