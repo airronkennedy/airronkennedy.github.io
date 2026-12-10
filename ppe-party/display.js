@@ -19,10 +19,10 @@ function create(root, opts = {}) {
   }
 
   /* ---- lobby ---- */
-  let namesEl, hintEl;
+  let namesEl, hintEl, lobbyEl;
   function lobby() {
     seenIds = new Set();
-    const w = wrap();
+    const w = wrap(); lobbyEl = w;
     w.append(h('p', 'logo', 'Welcome to'));
     const t = h('h1', 'title'); t.setAttribute('aria-label', 'PPE Party');
     [['PPE', 0], ['PARTY', .15]].forEach(([x, d]) => { const s = h('span', null, x); s.style.animationDelay = d + 's'; t.append(s, document.createTextNode(' ')); });
@@ -37,6 +37,7 @@ function create(root, opts = {}) {
   }
   function updateLobby() {
     const ids = new Set(S.players.map(p => p.id));
+    const np = S.players.length; lobbyEl.classList.toggle('dense', np > 12); lobbyEl.classList.toggle('dense2', np > 30);
     [...namesEl.children].forEach(c => { if (!ids.has(c.dataset.id)) { c.remove(); seenIds.delete(c.dataset.id); } });
     let added = 0;
     S.players.forEach(p => { if (!seenIds.has(p.id)) { seenIds.add(p.id); const c = h('span', 'chip pop', p.name); c.dataset.id = p.id; c.style.animationDelay = (added++ * .08) + 's'; namesEl.appendChild(c); } });
@@ -90,7 +91,7 @@ function create(root, opts = {}) {
     ansEl.textContent = total;
     S.votes.forEach((v, i) => {
       const t = tilesEls[i]; const bar = h('i', 'vbar'); t.prepend(bar); const cnt = h('span', 'vcount', '0'); t.append(cnt);
-      if (S.voters[i].length) { t.classList.add('with-chips'); const vc = h('div', 'vchips'); t.append(vc);
+      if (S.voters[i].length) { t.classList.add('with-chips'); if (S.voters[i].length > 4) t.classList.add('many'); if (S.voters[i].length > 8) t.classList.add('many2'); const vc = h('div', 'vchips'); t.append(vc);
         S.voters[i].slice(0, 9).forEach((n, k) => later(() => { const c = h('span', 'vchip', n); vc.append(c); P.sfx.blip(k); }, 500 + k * 130));
         if (S.voters[i].length > 9) later(() => vc.append(h('span', 'vchip', '+' + (S.voters[i].length - 9))), 500 + 9 * 130); }
       later(() => { t.classList.add('voting'); bar.style.width = (v / max * 100) + '%'; countUp(cnt, v, 1200); }, 300);
@@ -116,7 +117,7 @@ function create(root, opts = {}) {
       const r = h('div', 'brow' + (i === 0 ? ' first' : '')); r.style.animationDelay = (i * .12) + 's';
       const gain = (S.gain && S.gain[p.id]) || 0, prev = S.prevRank && S.prevRank[p.id], now = i + 1;
       const fill = h('i', 'fill'); const sc = h('span', 'sc', String(p.score - gain));
-      r.append(fill, h('span', 'rk', String(now)), h('span', 'nm', p.name), h('span', 'mv', prev && prev > now ? Icons.svg('chevU') : prev && prev < now ? Icons.svg('chevD') : ''), h('span', 'gn', gain ? '+' + gain : ''), sc);
+      r.append(fill, h('span', 'rk', String(now)), h('span', 'nm', p.name), (() => { const m = h('span', 'mv'); m.innerHTML = prev && prev > now ? Icons.svg('chevU') : prev && prev < now ? Icons.svg('chevD') : ''; return m; })(), h('span', 'gn', gain ? '+' + gain : ''), sc);
       if (prev && prev > now) r.querySelector('.mv').style.color = 'var(--ok)'; else r.querySelector('.mv').style.color = '#d62839';
       list.append(r);
       later(() => { fill.style.width = (p.score / max * 100) + '%'; const t0 = performance.now(), from = p.score - gain; (function f(nw) { const k = Math.min(1, (nw - t0) / 1000); sc.textContent = Math.round(from + gain * k); if (k < 1) requestAnimationFrame(f); })(t0); }, 500 + i * 120);
@@ -136,7 +137,7 @@ function create(root, opts = {}) {
         const nm = h('div', 'pn', p.name); nm.style.animationDelay = (1.2 + place * .1) + 's'; const sc = h('div', 'ps', p.score + ' pts'); const blk = h('div', 'blk', String(place));
         blk.style.animationDelay = ((4 - place) * .35) + 's'; c.append(nm, sc, blk); pod.append(c); });
       w.append(pod);
-      if (r.length > 3) { const rest = h('div', 'names'); r.slice(3, 11).forEach((p, i) => rest.append(h('span', 'chip', (i + 4) + '. ' + p.name + ' · ' + p.score))); w.append(rest); }
+      if (r.length > 3) { w.classList.add('withrest'); const rest = h('div', 'names rest'); r.slice(3, 12).forEach((p, i) => { const c = h('span', 'chip'); const b = document.createElement('bdi'); b.textContent = p.name; c.append((i + 4) + '. ', b, ' · ' + p.score); rest.append(c); }); if (r.length > 12) rest.append(h('span', 'chip more', '+ ' + (r.length - 12) + ' more')); w.append(rest); }
     }
     P.sfx.fanfare(); P.confetti(240, .5, .35, 1.3); later(() => P.confetti(160, .2, .5), 500); later(() => P.confetti(160, .8, .5), 900); later(() => P.confetti(200, .5, .3), 2200);
   }

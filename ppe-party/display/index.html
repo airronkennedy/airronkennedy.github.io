@@ -30,7 +30,7 @@ function view(st) {
 }
 const scr = Display.create($('view'));
 let got = false;
-P.live(st => { if (!st) return; got = true; $('wait').style.display = 'none'; const v = view(st); if ((v.phase === 'question' || v.phase === 'reveal' || v.phase === 'slide') && !v.q && v.phase !== 'slide') return; scr.apply(v); });
+P.live(st => { if (!st) return; got = true; $('wait').style.display = 'none'; const v = st.v === 2 ? st : view(st); if ((v.phase === 'question' || v.phase === 'reveal' || v.phase === 'slide') && !v.q && v.phase !== 'slide') return; scr.apply(v); }, { slowMs: 3000 });
 setTimeout(() => { if (!got) $('wmsg').textContent = "Can't reach the game yet. Retrying…"; }, 8000);
 })();
 </script></body></html>

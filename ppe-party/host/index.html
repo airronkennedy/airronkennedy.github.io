@@ -169,7 +169,15 @@ function view() {
   return s;
 }
 function paint() { if (!H) return; const s = view(); if (scr) scr.apply(s); render(); return s; }
-function onState(st) { const key = JSON.stringify(st); if (key === lastST && H) return; lastST = key; adopt(st); const s = paint(); if (live && s) live.announce(s); }
+/* Broadcast the screen view to players, at most ~5 times a second (the latest view always goes out) */
+let annT = 0, annPending = null, annLast = 0;
+function announce(s) {
+  annPending = s; if (annT) return;
+  const go = () => { annT = 0; if (!annPending || !live) return; const v = annPending; annPending = null; annLast = Date.now(); try { live.announce(v); } catch (e) {} };
+  const wait = Math.max(0, 200 - (Date.now() - annLast));
+  if (wait === 0) go(); else annT = setTimeout(go, wait);
+}
+function onState(st) { const key = JSON.stringify(st); if (key === lastST && H) return; lastST = key; adopt(st); const s = paint(); if (s) announce(s); }
 
 /* ---------- host writes ---------- */
 async function hostSet(patch) { const st = await P.rpc('issa_live_host_set', { p_patch: patch }); lastST = ''; onState(st); return st; }
@@ -203,8 +211,17 @@ function startTick() {
     if (P.now() >= H.endAt) guard(revealNow);
   }, 200);
 }
+/* The reveal runs inside the database in one step, so every answer that arrived before it counts (nothing is read from a stale copy) */
 async function revealNow() {
   if (!H || H.phase !== 'question') return; clearInterval(tick);
+  let st = null;
+  try { st = await P.rpc('issa_live_host_reveal', {}); } catch (e) { console.error(e); }
+  if (st && st.phase === 'reveal') { lastST = ''; onState(st); return; }
+  await revealClient();
+}
+async function revealClient() {
+  if (!H || H.phase !== 'question') return;
+  try { const fresh = await P.fetchLive(); if (fresh && fresh.answers) H.answers = new Map(Object.entries(fresh.answers)); } catch (e) {}
   const q = H.qs[H.qi], votes = [0, 0, 0, 0], voters = [[], [], [], []], gain = {}, outcome = {}, scores = [];
   plist().forEach(p => { const a = H.answers.get(p.id); let score = p.score, streak = p.streak;
     if (!a) { streak = 0; outcome[p.id] = 'none'; }
@@ -303,10 +320,12 @@ function render() {
 /* ---------- control bar auto-hide ---------- */
 let hideT = 0;
 const IDLE = matchMedia('(pointer: coarse)').matches ? 6000 : 3500;
-function canHide() { return !$('kpop').classList.contains('on') && !$('confirm').classList.contains('on') && !$('ctl').matches(':focus-within'); }
+function canHide() { return !$('kpop').classList.contains('on') && !$('confirm').classList.contains('on') && !$('ctl').querySelector(':focus-visible'); }
 function showCtl() { document.body.classList.remove('ctl-hidden'); clearTimeout(hideT); hideT = setTimeout(() => { if (canHide()) document.body.classList.add('ctl-hidden'); else showCtl(); }, IDLE); }
 ['mousemove', 'pointerdown', 'pointermove', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, showCtl, { passive: true }));
 $('ctl').addEventListener('focusin', showCtl);
+/* after a mouse or touch click, hand focus back to the page so Space always means Next */
+document.addEventListener('click', e => { if (e.detail > 0) { const b = e.target.closest && e.target.closest('#ctl button, #startBtn'); if (b) b.blur(); } });
 
 /* ---------- shortcuts hint ---------- */
 $('keys').onclick = e => { e.stopPropagation(); const on = !$('kpop').classList.contains('on'); $('kpop').classList.toggle('on', on); $('keys').setAttribute('aria-expanded', String(on)); showCtl(); };

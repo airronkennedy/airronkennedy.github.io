@@ -136,6 +136,8 @@ function questionV() {
   w.append(top, bar, h('div', 'qs', S.q.text));
   S.q.a.forEach((txt, i) => { const b = h('button', 'abtn'); b.dataset.i = i; b.type = 'button'; b.append(h('span', 'k', 'ABCD'[i]), h('span', null, txt)); b.onclick = () => choose(i); w.append(b); });
   const st = h('p', 'sub'); st.id = 'qst'; w.append(st); screen(w);
+  const prior = S.answers && me && S.answers[me.id];
+  if (prior && Number.isInteger(prior.a)) { chosen = prior.a; document.querySelectorAll('.abtn').forEach(b => { b.disabled = true; b.classList.add(+b.dataset.i === chosen ? 'mine' : 'dim'); }); }
   setDeadline(); loop(); update();
 }
 function setDeadline() { const d = performance.now() + ((S.endAt || 0) - P.now()); if (!deadline || Math.abs(d - deadline) > 500) deadline = d; }
@@ -169,7 +171,8 @@ function revealV() {
   later(() => {
     const gain = (S.gain && S.gain[me.id]) || 0, r = h('div', 'res ' + o);
     const icon = o === 'right' ? Icons.svg('check') : o === 'wrong' ? Icons.svg('x') : Icons.svg('clock');
-    r.append(h('div', 'big', icon), h('h2', null, o === 'right' ? 'Correct!' : o === 'wrong' ? 'Not this time' : "Time's up!"), h('p', null, o === 'right' ? '+' + gain + ' points' + (mine.streak >= 2 ? ' · ' + mine.streak + ' in a row' : '') : 'The answer was ' + 'ABCD'[(S.rv && Number.isInteger(S.rv.correct)) ? S.rv.correct : S.correct] + (S.q && S.q.a ? ' — ' + S.q.a[S.correct] : '')));
+    const bigEl = h('div', 'big'); bigEl.innerHTML = icon;
+    r.append(bigEl, h('h2', null, o === 'right' ? 'Correct!' : o === 'wrong' ? 'Not this time' : "Time's up!"), h('p', null, o === 'right' ? '+' + gain + ' points' + (mine.streak >= 2 ? ' · ' + mine.streak + ' in a row' : '') : 'The answer was ' + 'ABCD'[(S.rv && Number.isInteger(S.rv.correct)) ? S.rv.correct : S.correct] + (S.q && S.q.a ? ' — ' + S.q.a[S.correct] : '')));
     const exp = S.exp || (S.rv && S.rv.exp) || ''; if (exp) r.append(h('p', 'exp', exp));
     const w2 = h('div'); w2.append(r, h('p', 'sub', (S.rank ? ord(S.rank[me.id]) + ' place · ' : '') + mine.score + ' pts')); screen(w2);
     if (o === 'right') { P.sfx.correct(); P.confetti(70, .5, .35); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } else { P.sfx.wrong(); if (navigator.vibrate) navigator.vibrate(200); }
@@ -189,8 +192,8 @@ function endV() {
 }
 
 /* ---------- boot ---------- */
-function answered(id) { return !!(S && S.answers && S.answers[id]); }
-live = P.live(onState);
+function answered(id) { return !!(S && ((S.answers && S.answers[id]) || (Array.isArray(S.answered) && S.answered.includes(id)))); }
+live = P.live(onState, { slowMs: 3000 });
 const saved = JSON.parse(localStorage.getItem(PKEY) || 'null');
 if (location.search) history.replaceState(null, '', location.pathname);
 if (saved && saved.id && saved.name) { me = { id: saved.id, name: saved.name }; joinGame(saved.name); } else showJoin();

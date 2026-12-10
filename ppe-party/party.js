@@ -79,13 +79,15 @@ let sb = null;
 function client() { if (!sb) sb = window.supabase.createClient(T.url, T.key, { realtime: { params: { eventsPerSecond: 25 } }, auth: { persistSession: false, autoRefreshToken: false } }); return sb; }
 const HDR = () => ({ apikey: T.key, Authorization: 'Bearer ' + T.key, 'Content-Type': 'application/json' });
 async function rpc(name, body) {
-  const r = await fetch(T.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: HDR(), body: JSON.stringify(body || {}) });
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+  let r; try { r = await fetch(T.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: HDR(), body: JSON.stringify(body || {}), signal: ac.signal }); } finally { clearTimeout(to); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.message || ('error ' + r.status));
   return j;
 }
 async function fetchLive() {
-  const r = await fetch(T.url + '/rest/v1/issa_live_game?select=state,updated_at&id=eq.1', { headers: HDR(), cache: 'no-store' });
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+  let r; try { r = await fetch(T.url + '/rest/v1/issa_live_game?select=state,updated_at&id=eq.1', { headers: HDR(), cache: 'no-store', signal: ac.signal }); } finally { clearTimeout(to); }
   if (!r.ok) throw new Error('read ' + r.status);
   const rows = await r.json(); return rows[0] ? rows[0].state : null;
 }
@@ -103,13 +105,17 @@ function live(cb, opts = {}) {
   const ch = client().channel('ppe-party-live', { config: { broadcast: { self: false } } });
   let last = '', closed = false, poll = 0;
   const emit = st => { if (!st || closed) return; const sig = JSON.stringify(st); if (sig === last) return; last = sig; cb(st); };
-  ch.on('broadcast', { event: 'state' }, m => emit(m.payload && m.payload.s));
-  ch.subscribe();
+  let lastBc = 0, subscribed = false;
+  ch.on('broadcast', { event: 'state' }, m => { lastBc = Date.now(); emit(m.payload && m.payload.s); });
+  ch.subscribe(status => { subscribed = status === 'SUBSCRIBED'; });
   const refresh = () => fetchLive().then(emit).catch(() => {});
   refresh();
-  poll = setInterval(refresh, opts.pollMs || 1000);
+  /* Players and the mirror poll slowly while broadcasts are arriving (saves bandwidth); the host and any page without recent broadcasts poll every second. */
+  const fast = opts.pollMs || 1000, slow = opts.slowMs || 0;
+  const loop = () => { if (closed) return; refresh(); poll = setTimeout(loop, slow && subscribed && Date.now() - lastBc < 3500 ? slow : fast); };
+  poll = setTimeout(loop, fast);
   syncClock();
-  return { refresh, announce: st => ch.send({ type: 'broadcast', event: 'state', payload: { s: st } }), close: () => { closed = true; clearInterval(poll); client().removeChannel(ch); } };
+  return { refresh, announce: st => ch.send({ type: 'broadcast', event: 'state', payload: { s: st } }), close: () => { closed = true; clearTimeout(poll); client().removeChannel(ch); } };
 }
 /* ---------- slides (a round = slide + question) ---------- */
 const slideOf = r => { const s = r && r.slide && typeof r.slide === 'object' ? r.slide : (r && typeof r === 'object' && ('title' in r || 'body' in r || 'img' in r) && !('q' in r) ? r : {}); return { title: String(s.title || ''), body: String(s.body || ''), img: /^https?:\/\//i.test(String(s.img || '')) ? String(s.img) : '' }; };
