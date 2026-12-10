@@ -24,12 +24,13 @@ function view(st) {
   const s = { phase: st.phase || 'lobby', qi: Number.isInteger(st.qi) ? st.qi : -1, round: st.round || 1, n: (st.qs && st.qs.length) || st.n || 0, players, rank, prevRank: st.prevRank || {}, gain: st.gain || {} };
   const q = st.qs && st.qs[s.qi];
   if ((s.phase === 'question' || s.phase === 'reveal') && q) { s.q = { text: q.q, a: q.a }; s.ansCount = Object.keys(st.answers || {}).length; s.endAt = st.endAt || 0; }
+  if (s.phase === 'slide') { s.slide = st.slide || (q ? P.slideOf(q) : {}); }
   if (s.phase === 'reveal' && st.rv) Object.assign(s, { votes: st.rv.votes, voters: st.rv.voters, correct: st.rv.correct, exp: st.rv.exp });
   return s;
 }
 const scr = Display.create($('view'));
 let got = false;
-P.live(st => { if (!st) return; got = true; $('wait').style.display = 'none'; const v = view(st); if ((v.phase === 'question' || v.phase === 'reveal') && !v.q) return; scr.apply(v); });
+P.live(st => { if (!st) return; got = true; $('wait').style.display = 'none'; const v = view(st); if ((v.phase === 'question' || v.phase === 'reveal' || v.phase === 'slide') && !v.q && v.phase !== 'slide') return; scr.apply(v); });
 setTimeout(() => { if (!got) $('wmsg').textContent = "Can't reach the game yet. Retrying…"; }, 8000);
 })();
 </script></body></html>

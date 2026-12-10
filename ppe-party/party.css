@@ -61,3 +61,27 @@ canvas#confetti{position:fixed;inset:0;z-index:60;pointer-events:none;width:100%
 @keyframes win{50%{transform:scale(1.03)}}
 .sr{position:absolute;left:-9999px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+
+/* ---------- slide view (shared: presentation, display, player, setup preview) ---------- */
+.sv{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,3vw,48px) clamp(16px,4vw,72px);color:#0f2a1c}
+.sv-kicker{font-weight:900;letter-spacing:.25em;text-transform:uppercase;color:var(--g);font-size:clamp(13px,1.6vw,22px);margin-bottom:clamp(6px,1.2vh,16px)}
+.sv-grid{display:grid;grid-template-columns:1fr;gap:clamp(16px,3vw,56px);align-items:center;width:100%;max-width:1700px;margin:0 auto}
+.sv-grid.has-img{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.sv-title{font-size:clamp(32px,6vw,96px);line-height:1.05;font-weight:900;color:var(--gd);letter-spacing:-.01em;animation:svIn .6s cubic-bezier(.2,1.2,.4,1) both}
+.sv-rule{width:clamp(80px,10vw,180px);height:clamp(6px,.8vh,10px);border-radius:99px;background:linear-gradient(90deg,var(--gold),#ff9f1a);margin:clamp(12px,2vh,28px) 0}
+.sv-list{list-style:none;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,22px)}
+.sv-list li{position:relative;padding-left:1.3em;font-size:clamp(20px,2.9vw,50px);line-height:1.25;font-weight:700;color:#153a26;animation:svIn .55s cubic-bezier(.2,1.2,.4,1) both}
+.sv-list li::before{content:"";position:absolute;left:0;top:.42em;width:.62em;height:.62em;border-radius:50%;background:var(--g);box-shadow:0 0 0 .18em #cdeed9}
+.sv-img{display:flex;justify-content:center;align-items:center;animation:svIn .7s .1s cubic-bezier(.2,1.2,.4,1) both}
+.sv-img img{max-width:100%;max-height:72vh;border-radius:clamp(14px,1.6vw,28px);border:clamp(4px,.5vw,8px) solid #fff;box-shadow:0 10px 0 var(--gd),0 24px 50px rgba(0,60,30,.25);object-fit:contain;background:#fff}
+@keyframes svIn{from{opacity:0;transform:translateY(26px) scale(.98)}to{opacity:1;transform:none}}
+.sv.compact{padding:14px}
+.sv.compact .sv-title{font-size:clamp(20px,3vw,34px)}
+.sv.compact .sv-list li{font-size:clamp(14px,1.8vw,20px)}
+.sv.compact .sv-img img{max-height:34vh}
+.sv.compact .sv-kicker{font-size:12px}
+@media (max-width:760px){.sv-grid.has-img{grid-template-columns:1fr}.sv-img img{max-height:38vh}}
+.pslide{width:100%;max-width:720px;margin:0 auto;text-align:left;background:#fff;border:3px solid var(--g);border-radius:22px;box-shadow:0 6px 0 var(--gd);overflow:hidden}
+.pslide .sv.compact{padding:clamp(14px,4vw,24px)}
+.pslide .follow{text-align:center;padding:0 12px 14px;color:var(--gd)}
+.res .exp{margin-top:10px;color:#12261c;background:rgba(255,255,255,.92);border-radius:12px;padding:8px 12px;font-size:15px;text-align:left}

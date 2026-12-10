@@ -93,6 +93,10 @@ async function joinGame(name) {
 function onState(st) {
   if (!st || !me || !joined) return;
   S = st;
+  const rq = Array.isArray(S.qs) && Number.isInteger(S.qi) ? S.qs[S.qi] : null;
+  if (rq && !S.q) S.q = { text: rq.q, a: rq.a };
+  if (S.rv && !Number.isInteger(S.correct)) { S.correct = S.rv.correct; S.exp = S.rv.exp; }
+  if (!S.rank) { S.rank = {}; [...(S.players || [])].sort((a, b) => (b.score || 0) - (a.score || 0) || a.name.localeCompare(b.name)).forEach((p, i) => S.rank[p.id] = i + 1); }
   if (S.phase === 'closed') { clearAll(); clearInterval(watchT); try { localStorage.removeItem(PKEY); } catch (e) {} const w = h('div'); w.append(h('div', 'hi', 'Thanks for playing!'), h('p', 'sub', 'The game is over.')); const b = h('button', 'btn', 'Join again'); b.onclick = () => showJoin(); w.append(b); screen(w); joined = false; cur = 'closed'; return; }
   const mine = (S.players || []).find(p => p.id === me.id);
   if (!mine) {
@@ -109,7 +113,7 @@ function onState(st) {
 function enter() {
   clearAll();
   const mine = S.players.find(p => p.id === me.id);
-  ({ lobby: lobbyV, question: questionV, reveal: revealV, board: boardV, end: endV }[S.phase] || lobbyV)(mine);
+  ({ lobby: lobbyV, slide: slideV, question: questionV, reveal: revealV, board: boardV, end: endV }[S.phase] || lobbyV)(mine);
 }
 function lobbyV(mine) {
   chosen = -1; const w = h('div'); const wave = h('div', 'medal', '🙌');
@@ -118,6 +122,11 @@ function lobbyV(mine) {
   const c = h('p', 'sub'); c.id = 'cnt'; w.append(c);
   const lv = h('button', 'leave', 'Leave game'); lv.onclick = async () => { P.rpc('issa_live_leave', { p_id: me.id }).catch(() => {}); try { localStorage.removeItem(PKEY); } catch (e) {} if (live) live.close(); joined = false; showJoin(); }; w.append(lv);
   screen(w); update();
+}
+function slideV() {
+  const w = h('div', 'pslide'); w.append(P.slideEl({ slide: S.slide || P.slideOf((S.qs && S.qs[S.qi]) || {}) }, { label: 'Round ' + (S.qi + 1) + ' of ' + S.n, compact: true }));
+  w.append(h('p', 'small follow', 'Follow along on the big screen 👀'));
+  screen(w);
 }
 function questionV() {
   chosen = -1; deadline = 0; lastWhole = SECS; const w = h('div'); w.id = 'qwrap';
@@ -159,7 +168,8 @@ function revealV() {
   later(() => {
     const gain = (S.gain && S.gain[me.id]) || 0, r = h('div', 'res ' + o);
     const icon = o === 'right' ? '✅' : o === 'wrong' ? '❌' : '⏱️';
-    r.append(h('div', 'big', icon), h('h2', null, o === 'right' ? 'Correct!' : o === 'wrong' ? 'Not this time' : "Time's up!"), h('p', null, o === 'right' ? '+' + gain + ' points' + (mine.streak >= 2 ? ' · 🔥 ' + mine.streak + ' streak' : '') : 'The answer was ' + 'ABCD'[S.correct]));
+    r.append(h('div', 'big', icon), h('h2', null, o === 'right' ? 'Correct!' : o === 'wrong' ? 'Not this time' : "Time's up!"), h('p', null, o === 'right' ? '+' + gain + ' points' + (mine.streak >= 2 ? ' · 🔥 ' + mine.streak + ' streak' : '') : 'The answer was ' + 'ABCD'[(S.rv && Number.isInteger(S.rv.correct)) ? S.rv.correct : S.correct] + (S.q && S.q.a ? ' — ' + S.q.a[S.correct] : '')));
+    const exp = S.exp || (S.rv && S.rv.exp) || ''; if (exp) r.append(h('p', 'exp', '💡 ' + exp));
     const w2 = h('div'); w2.append(r, h('p', 'sub', (S.rank ? ord(S.rank[me.id]) + ' place · ' : '') + mine.score + ' pts')); screen(w2);
     if (o === 'right') { P.sfx.correct(); P.confetti(70, .5, .35); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } else { P.sfx.wrong(); if (navigator.vibrate) navigator.vibrate(200); }
   }, 2700);
@@ -167,7 +177,7 @@ function revealV() {
 function boardV() {
   const mine = S.players.find(p => p.id === me.id), rk = S.rank[me.id], prev = S.prevRank && S.prevRank[me.id], w = h('div');
   const mv = prev && prev > rk ? '▲ up from ' + ord(prev) : prev && prev < rk ? '▼ down from ' + ord(prev) : '';
-  w.append(h('p', 'logo', 'Leaderboard'), h('div', 'ranknum', ord(rk)), h('p', 'sub', mine.score + ' points'), h('p', 'sub', mv), h('p', 'small', 'Next question coming up…'));
+  w.append(h('p', 'logo', 'Leaderboard'), h('div', 'ranknum', ord(rk)), h('p', 'sub', mine.score + ' points'), h('p', 'sub', mv), h('p', 'small', S.qi + 1 >= S.n ? 'Final results coming up…' : 'Next slide coming up…'));
   screen(w); P.sfx.whoosh && 0;
 }
 function endV() {

@@ -52,3 +52,9 @@
 
 .joinbox{flex:0 1 auto;min-width:0}.joinbox b{font-size:clamp(30px,7.5vw,120px);letter-spacing:.01em;padding-left:0}.joinbox b.path{font-size:clamp(18px,4vw,64px)}
 @media (max-width:700px){.lrow{flex-wrap:wrap}}
+.dsp.slidephase{display:block;padding:0;height:100%;min-height:100%}
+#view .dsp.slidephase,#root .dsp.slidephase{height:100%}
+.dsp.slidephase{text-align:left}
+body.mode-screen #view,body.mode-panel #view{height:calc(100vh - 84px)}
+#view > .dsp.slidephase{height:100%}
+.dsp.slidephase .sv{min-height:100%}

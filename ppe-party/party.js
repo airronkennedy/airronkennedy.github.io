@@ -69,7 +69,7 @@ async function loadQuestions() {
     clearTimeout(t);
     if (r.ok) { const rows = await r.json(); if (rows[0] && Array.isArray(rows[0].questions)) list = rows[0].questions; }
   } catch (e) {}
-  let ok = (list || []).filter(complete).slice(0, T.max);
+  let ok = (list || []).filter(complete).slice(0, T.max).map(r => Object.assign({}, r, { slide: slideOf(r) }));
   return ok;
 }
 
@@ -111,6 +111,26 @@ function live(cb, opts = {}) {
   syncClock();
   return { refresh, announce: st => ch.send({ type: 'broadcast', event: 'state', payload: { s: st } }), close: () => { closed = true; clearInterval(poll); client().removeChannel(ch); } };
 }
-window.Party = { T, BASE, sfx, ctx, tone, setMuted, isMuted: () => muted, onMute: f => muteListeners.push(f), defaultMute, confetti, qrSvg, loadQuestions, complete, uid,
+/* ---------- slides (a round = slide + question) ---------- */
+const slideOf = r => { const s = r && r.slide && typeof r.slide === 'object' ? r.slide : (r && typeof r === 'object' && ('title' in r || 'body' in r || 'img' in r) && !('q' in r) ? r : {}); return { title: String(s.title || ''), body: String(s.body || ''), img: /^https?:\/\//i.test(String(s.img || '')) ? String(s.img) : '' }; };
+const slideBullets = s => String(s.body || '').split(/\r?\n/).map(x => x.replace(/^\s*[-•*–]\s*/, '').trim()).filter(Boolean);
+const hasSlide = r => { const s = slideOf(r); return !!(s.title.trim() || slideBullets(s).length || s.img); };
+const roundComplete = r => complete(r) || hasSlide(r);
+function slideEl(r, opts = {}) {
+  const s = slideOf(r), h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const el = h('div', 'sv' + (opts.compact ? ' compact' : ''));
+  if (opts.label) el.append(h('p', 'sv-kicker', opts.label));
+  const grid = h('div', 'sv-grid' + (s.img ? ' has-img' : ''));
+  const txt = h('div', 'sv-text');
+  txt.append(h('h1', 'sv-title', s.title.trim() || (opts.fallbackTitle || '')));
+  txt.append(h('div', 'sv-rule'));
+  const bl = slideBullets(s);
+  if (bl.length) { const ul = h('ul', 'sv-list'); bl.forEach((b, i) => { const li = h('li', null, b); li.style.animationDelay = (0.15 + i * 0.12) + 's'; ul.append(li); }); txt.append(ul); }
+  grid.append(txt);
+  if (s.img) { const fig = h('div', 'sv-img'); const im = document.createElement('img'); im.src = s.img; im.alt = s.title || 'Slide image'; im.referrerPolicy = 'no-referrer'; im.onerror = () => { fig.remove(); grid.classList.remove('has-img'); }; fig.append(im); grid.append(fig); }
+  el.append(grid);
+  return el;
+}
+window.Party = { T, BASE, sfx, ctx, tone, setMuted, isMuted: () => muted, onMute: f => muteListeners.push(f), defaultMute, confetti, qrSvg, loadQuestions, complete, uid, slideOf, slideBullets, hasSlide, roundComplete, slideEl,
   rpc, fetchLive, live, now, syncClock, joinUrl: () => BASE, displayUrl: () => BASE + 'display/', reduce };
 })();

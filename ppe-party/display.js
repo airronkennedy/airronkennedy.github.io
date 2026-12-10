@@ -14,7 +14,7 @@ function create(root, opts = {}) {
   function apply(state) {
     S = state;
     const changed = S.phase !== cur.phase || S.qi !== cur.qi || S.round !== cur.round;
-    if (changed) { clear(); cur = { phase: S.phase, qi: S.qi, round: S.round }; ({ lobby, question, reveal, board, end, closed }[S.phase] || lobby)(); }
+    if (changed) { clear(); cur = { phase: S.phase, qi: S.qi, round: S.round }; ({ lobby, slide, question, reveal, board, end, closed }[S.phase] || lobby)(); }
     else update();
   }
 
@@ -40,7 +40,14 @@ function create(root, opts = {}) {
     let added = 0;
     S.players.forEach(p => { if (!seenIds.has(p.id)) { seenIds.add(p.id); const c = h('span', 'chip pop', p.name); c.dataset.id = p.id; c.style.animationDelay = (added++ * .08) + 's'; namesEl.appendChild(c); } });
     if (added) P.sfx.join();
-    hintEl.textContent = S.players.length ? S.players.length + (S.players.length === 1 ? ' player' : ' players') + ' in · ' + S.n + ' question' + (S.n === 1 ? '' : 's') + ' · 10 seconds each' : 'Waiting for players… scan the QR code!';
+    hintEl.textContent = S.players.length ? S.players.length + (S.players.length === 1 ? ' player' : ' players') + ' in · ' + S.n + ' round' + (S.n === 1 ? '' : 's') + ' · 10 seconds each' : 'Waiting for players… scan the QR code!';
+  }
+
+  /* ---- teaching slide ---- */
+  function slide() {
+    const w = wrap(); w.classList.add('slidephase');
+    w.append(P.slideEl(S.slide || {}, { label: 'Round ' + (S.qi + 1) + ' of ' + S.n }));
+    P.sfx.whoosh();
   }
 
   /* ---- question / reveal shared layout ---- */
@@ -49,7 +56,7 @@ function create(root, opts = {}) {
     const w = wrap();
     const hud = h('div', 'hud');
     const a = h('div', 'pill'); a.append(h('small', null, 'Question'), h('b', null, (S.qi + 1) + ' / ' + S.n));
-    const prog = h('div', 'prog'); prog.append(h('small', null, 'Round ' + (S.qi + 1) + ' of ' + S.n)); const bar = h('div', 'bar'); const i = h('i'); i.style.width = ((S.qi + (isReveal ? 1 : 0)) / S.n * 100) + '%'; bar.append(i); prog.append(bar);
+    const prog = h('div', 'prog'); prog.append(h('small', null, 'Question ' + (S.qi + 1) + ' of ' + S.n)); const bar = h('div', 'bar'); const i = h('i'); i.style.width = ((S.qi + (isReveal ? 1 : 0)) / S.n * 100) + '%'; bar.append(i); prog.append(bar);
     const b = h('div', 'pill'); b.append(h('small', null, isReveal ? 'Votes' : 'Answered')); ansEl = h('b', null, '0'); b.append(ansEl);
     hud.append(a, prog, b); w.append(hud);
     const stage = h('div', 'stage');

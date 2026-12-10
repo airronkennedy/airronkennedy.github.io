@@ -38,59 +38,114 @@ textarea{resize:vertical;min-height:64px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .dirty{color:#8a5a00;font-weight:900}
 @media (max-width:640px){.ans{grid-template-columns:1fr}}
+
+.setupgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:16px;align-items:start}
+.sect{border:2px solid #cfe8d9;border-radius:16px;padding:12px;margin-top:10px;background:#fbfffc}
+.sect h3{font-size:15px;letter-spacing:.15em;text-transform:uppercase;color:var(--g);margin-bottom:8px}
+.fld{margin-bottom:8px}
+.fld label{display:block;font-size:13px;font-weight:900;color:var(--gd);margin-bottom:3px}
+.imgrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.imgrow input[type=url]{flex:1;min-width:180px;font:inherit;border:2px solid #b9d9c6;border-radius:12px;padding:.55em .8em;background:#fff}
+.imgrow .btn{font-size:15px;padding:.5em 1em}
+.thumb{margin-top:8px;display:flex;gap:10px;align-items:center}
+.thumb img{max-height:90px;max-width:160px;border-radius:10px;border:2px solid #cfe8d9}
+.preview{position:relative;border:3px solid var(--g);border-radius:18px;background:radial-gradient(circle at 50% -10%,#fff 0,#e9f8ef 45%,#cfeedb 100%);min-height:220px;overflow:hidden}
+@media (min-width:821px){.preview{position:sticky;top:12px}}
+.preview .pvlabel{position:absolute;right:10px;top:8px;font-size:11px;font-weight:900;letter-spacing:.15em;color:#4a6a58;text-transform:uppercase;z-index:2}
+.ord{display:flex;gap:6px}
+.ord button{width:38px;height:38px;border-radius:50%;border:3px solid var(--g);background:#fff;color:var(--g);font-weight:900;font-size:18px;cursor:pointer}
+.ord button:disabled{opacity:.3;cursor:default}
+.qacts{display:flex;gap:8px;align-items:center}
+@media (max-width:820px){.setupgrid{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
 <h1>PPE Party Setup</h1>
-<p class="sub">Write up to 10 questions. The game uses every complete question.</p>
-<a class="btn big" id="open" href="../host/">▶ Open the game</a><p class="small" style="margin:-8px 0 16px">Players join at <b>airronkennedy.com/ppe-party</b>: they enter their name and they’re in the lobby.</p>
+<p class="sub">Up to 10 rounds. Each round: a slide, then its question.</p>
+<a class="btn big" id="open" href="../host/">▶ Open the presentation</a><p class="small" style="margin:-8px 0 16px">Players join at <b>airronkennedy.com/ppe-party</b>: they enter their name and they’re in the lobby.</p>
 
-<div id="list" aria-live="polite"><p class="status">Loading questions…</p></div>
-<div class="row"><button class="btn alt" id="add" type="button">＋ Add question</button><span class="status" id="count"></span></div>
+<div id="list" aria-live="polite"><p class="status">Loading…</p></div>
+<div class="row"><button class="btn alt" id="add" type="button">＋ Add round</button><span class="status" id="count"></span></div>
 <div class="row" style="margin-top:22px"><button class="btn danger" id="reset" type="button">Clear all</button><button class="btn alt" id="reload" type="button" style="font-size:15px">Reload saved</button></div>
 <p class="small" id="saved"></p>
 </div>
-<div class="bar"><span class="status" id="dirty"></span><button class="btn" id="save" type="button">Save questions</button></div>
+<div class="bar"><span class="status" id="dirty"></span><button class="btn" id="save" type="button">Save</button></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="../config.js"></script>
+<link rel="stylesheet" href="../party.css">
+<script src="../config.js"></script><script src="../party.js"></script>
 <script>
 (() => {
 'use strict';
 const T = window.TRIVIA, $ = id => document.getElementById(id);
 const H = { apikey: T.key, Authorization: 'Bearer ' + T.key, 'Content-Type': 'application/json' };
 let qs = [], serverStamp = null, dirty = false;
-const blank = () => ({ q: '', a: ['', '', '', ''], c: 0, e: '' });
+const blank = () => ({ q: '', a: ['', '', '', ''], c: 0, e: '', slide: { title: '', body: '', img: '' } });
 const isComplete = q => q.q.trim() && q.a.every(x => x.trim());
 
 function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = 'toast', err ? 5000 : 3200); }
 function setDirty(v) { dirty = v; $('dirty').innerHTML = v ? '<span class="dirty">Unsaved changes</span>' : ''; }
-function norm(q) { return { q: String(q.q || ''), a: [0, 1, 2, 3].map(i => String((q.a || [])[i] || '')), c: Number.isInteger(q.c) && q.c >= 0 && q.c < 4 ? q.c : 0, e: String(q.e || '') }; }
+function norm(q) { const sl = q.slide && typeof q.slide === 'object' ? q.slide : {}; return { q: String(q.q || ''), a: [0, 1, 2, 3].map(i => String((q.a || [])[i] || '')), c: Number.isInteger(q.c) && q.c >= 0 && q.c < 4 ? q.c : 0, e: String(q.e || ''), slide: { title: String(sl.title || ''), body: String(sl.body || ''), img: String(sl.img || '') } }; }
 
 function render() {
   const list = $('list'); list.innerHTML = '';
   qs.forEach((q, n) => {
     const card = document.createElement('div'); card.className = 'card qcard';
     const ok = isComplete(q);
-    card.innerHTML = '<div class="qhead"><div><span class="qnum">Question ' + (n + 1) + '</span><span class="badge' + (ok ? '' : ' warn') + '">' + (ok ? 'Ready' : 'Incomplete: skipped') + '</span></div><button class="btn danger del" type="button" aria-label="Delete question ' + (n + 1) + '">Delete</button></div>' +
-      '<textarea aria-label="Question ' + (n + 1) + '" maxlength="300" placeholder="Type the question"></textarea>' +
+    card.innerHTML = '<div class="qhead"><div><span class="qnum">Round ' + (n + 1) + '</span><span class="badge' + (ok ? '' : ' warn') + '">' + (ok ? 'Ready' : 'Question incomplete: skipped') + '</span></div>' +
+      '<div class="qacts"><div class="ord"><button type="button" class="up" aria-label="Move round ' + (n + 1) + ' up"' + (n === 0 ? ' disabled' : '') + '>↑</button><button type="button" class="down" aria-label="Move round ' + (n + 1) + ' down"' + (n === qs.length - 1 ? ' disabled' : '') + '>↓</button></div>' +
+      '<button class="btn danger del" type="button" aria-label="Delete round ' + (n + 1) + '">Delete</button></div></div>' +
+      '<div class="setupgrid"><div class="edit">' +
+      '<div class="sect slide-sect"><h3>📽️ Slide</h3>' +
+        '<div class="fld"><label>Slide title</label><input type="text" class="stitle" maxlength="150" placeholder="Slide title"></div>' +
+        '<div class="fld"><label>Bullet lines (one per line)</label><textarea class="sbody" maxlength="1200" placeholder="First point&#10;Second point&#10;Third point"></textarea></div>' +
+        '<div class="fld"><label>Image (optional)</label><div class="imgrow"><input type="url" class="simg" maxlength="1000" placeholder="Paste an image link (https://…)"><label class="btn alt upl">⬆ Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label><button type="button" class="btn danger rmimg">Remove</button></div><div class="thumb"></div></div>' +
+      '</div>' +
+      '<div class="sect"><h3>❓ Question</h3>' +
+      '<textarea class="qtext" aria-label="Question for round ' + (n + 1) + '" maxlength="300" placeholder="Type the question"></textarea>' +
       '<div class="ans">' + [0, 1, 2, 3].map(i => '<div class="a' + (q.c === i ? ' ok' : '') + '"><b>' + 'ABCD'[i] + '</b><input type="text" maxlength="150" data-i="' + i + '" placeholder="Answer ' + 'ABCD'[i] + '" aria-label="Answer ' + 'ABCD'[i] + '"><label class="r"><input type="radio" name="c' + n + '" value="' + i + '"' + (q.c === i ? ' checked' : '') + '> Correct</label></div>').join('') + '</div>' +
-      '<input type="text" class="exp" maxlength="300" placeholder="Short explanation (optional)" aria-label="Explanation">';
-    card.querySelector('textarea').value = q.q;
+      '<input type="text" class="exp" maxlength="300" placeholder="Short explanation (optional)" aria-label="Explanation">' +
+      '</div></div>' +
+      '<div class="preview"><span class="pvlabel">Slide preview</span><div class="pv"></div></div></div>';
+    const $c = sel => card.querySelector(sel);
+    $c('.stitle').value = q.slide.title; $c('.sbody').value = q.slide.body; $c('.simg').value = q.slide.img;
+    $c('.qtext').value = q.q;
     card.querySelectorAll('.a input[type=text]').forEach(inp => inp.value = q.a[+inp.dataset.i]);
-    card.querySelector('.exp').value = q.e;
-    const refresh = () => { const b = card.querySelector('.badge'), k = isComplete(q); b.textContent = k ? 'Ready' : 'Incomplete: skipped'; b.classList.toggle('warn', !k); updateCount(); };
-    card.querySelector('textarea').addEventListener('input', e => { q.q = e.target.value; setDirty(true); refresh(); });
+    $c('.exp').value = q.e;
+    const preview = () => { const pv = $c('.pv'); pv.replaceChildren(Party.slideEl(q, { label: 'Round ' + (n + 1) + ' of ' + qs.length, compact: true, fallbackTitle: 'Slide title' })); paintThumb(); };
+    const paintThumb = () => { const t = $c('.thumb'); t.replaceChildren(); $c('.rmimg').style.display = q.slide.img ? '' : 'none';
+      if (q.slide.img) { const im = document.createElement('img'); im.src = q.slide.img; im.alt = 'Slide image'; t.append(im); } };
+    const refresh = () => { const b = card.querySelector('.badge'), k = isComplete(q); b.textContent = k ? 'Ready' : 'Question incomplete: skipped'; b.classList.toggle('warn', !k); updateCount(); };
+    $c('.stitle').addEventListener('input', e => { q.slide.title = e.target.value; setDirty(true); preview(); });
+    $c('.sbody').addEventListener('input', e => { q.slide.body = e.target.value; setDirty(true); preview(); });
+    $c('.simg').addEventListener('input', e => { q.slide.img = e.target.value.trim(); setDirty(true); preview(); });
+    $c('.rmimg').addEventListener('click', () => { q.slide.img = ''; $c('.simg').value = ''; setDirty(true); preview(); });
+    $c('.upl input[type=file]').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (f.size > 5 * 1024 * 1024) return toast('Image is too big (max 5 MB)', true);
+      const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const name = 'slide-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+      toast('Uploading image…');
+      try {
+        const r = await fetch(T.url + '/storage/v1/object/ppe-party-slides/' + name, { method: 'POST', headers: { apikey: T.key, Authorization: 'Bearer ' + T.key, 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f });
+        if (!r.ok) throw new Error('upload ' + r.status);
+        q.slide.img = T.url + '/storage/v1/object/public/ppe-party-slides/' + name; $c('.simg').value = q.slide.img; setDirty(true); preview(); toast('✅ Image added. Remember to Save.');
+      } catch (err) { toast('Upload failed: ' + err.message, true); }
+      e.target.value = '';
+    });
+    $c('.qtext').addEventListener('input', e => { q.q = e.target.value; setDirty(true); refresh(); });
     card.querySelectorAll('.a input[type=text]').forEach(inp => inp.addEventListener('input', e => { q.a[+inp.dataset.i] = e.target.value; setDirty(true); refresh(); }));
-    card.querySelector('.exp').addEventListener('input', e => { q.e = e.target.value; setDirty(true); });
+    $c('.exp').addEventListener('input', e => { q.e = e.target.value; setDirty(true); });
     card.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => { q.c = +r.value; setDirty(true); card.querySelectorAll('.a').forEach((a, i) => a.classList.toggle('ok', i === q.c)); }));
-    card.querySelector('.del').addEventListener('click', () => {
-      qs.splice(n, 1); if (!qs.length) qs = [blank()]; setDirty(true); render(); });
+    $c('.del').addEventListener('click', () => { qs.splice(n, 1); if (!qs.length) qs = [blank()]; setDirty(true); render(); });
+    const move = d => { const m = n + d; if (m < 0 || m >= qs.length) return; [qs[n], qs[m]] = [qs[m], qs[n]]; setDirty(true); render(); const cards = document.querySelectorAll('.qcard'); if (cards[m]) cards[m].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    $c('.up').addEventListener('click', () => move(-1)); $c('.down').addEventListener('click', () => move(1));
+    preview();
     list.appendChild(card);
   });
   updateCount();
 }
 function updateCount() {
   const ready = qs.filter(isComplete).length;
-  $('count').textContent = qs.length + ' of ' + T.max + ' questions · ' + ready + ' ready to play';
+  $('count').textContent = qs.length + ' of ' + T.max + ' rounds · ' + ready + ' ready to play';
   $('add').disabled = qs.length >= T.max;
 }
 
@@ -109,7 +164,7 @@ async function load(initial) {
     setDirty(false); render();
   } catch (e) {
     if (initial) { qs = [blank()]; render(); }
-    $('saved').textContent = "Can't reach the saved questions right now.";
+    $('saved').textContent = "Can't reach the saved rounds right now.";
     toast("Can't reach the server. Saving needs a connection.", true);
   }
 }
@@ -120,29 +175,29 @@ async function rpc(name, body) {
   return j;
 }
 async function save(list, label) {
-  if (list.length > T.max) return toast('Use up to ' + T.max + ' questions', true);
+  if (list.length > T.max) return toast('Use up to ' + T.max + ' rounds', true);
   const btn = $('save'); btn.disabled = true; btn.textContent = 'Saving…';
   try {
     if (label !== 'clear') {
-      try { const cur = await fetchServer(); if (serverStamp && cur.updated_at !== serverStamp && !confirm('Someone else saved changes since you opened this page. Overwrite their changes?')) { btn.disabled = false; btn.textContent = 'Save questions'; return; } } catch (e) {}
+      try { const cur = await fetchServer(); if (serverStamp && cur.updated_at !== serverStamp && !confirm('Someone else saved changes since you opened this page. Overwrite their changes?')) { btn.disabled = false; btn.textContent = 'Save'; return; } } catch (e) {}
     }
     await rpc('issa_trivia_save', { p_questions: list });
     const row = await fetchServer().catch(() => null);
     if (row) { serverStamp = row.updated_at; $('saved').textContent = 'Last saved: ' + stamp(row.updated_at); }
     setDirty(false);
     const ready = list.filter(isComplete).length;
-    toast(label === 'clear' ? '✅ All questions cleared' : '✅ Saved! ' + ready + (ready === 1 ? ' question' : ' questions') + ' ready to play');
+    toast(label === 'clear' ? '✅ All rounds cleared' : '✅ Saved! ' + ready + (ready === 1 ? ' round' : ' rounds') + ' ready to play');
     return true;
   } catch (e) {
     toast('Could not save: ' + e.message, true);
-  } finally { btn.disabled = false; btn.textContent = 'Save questions'; }
+  } finally { btn.disabled = false; btn.textContent = 'Save'; }
 }
 
 $('add').addEventListener('click', () => { if (qs.length >= T.max) return; qs.push(blank()); setDirty(true); render(); const t = document.querySelectorAll('.qcard textarea'); t[t.length - 1].focus(); t[t.length - 1].scrollIntoView({ block: 'center', behavior: 'smooth' }); });
 $('save').addEventListener('click', () => save(qs));
-$('reload').addEventListener('click', () => { if (!dirty || confirm('Discard unsaved changes and reload the saved questions?')) load(false); });
+$('reload').addEventListener('click', () => { if (!dirty || confirm('Discard unsaved changes and reload the saved rounds?')) load(false); });
 $('reset').addEventListener('click', async () => {
-  if (!confirm('Clear all questions? The saved set will be empty.')) return;
+  if (!confirm('Clear all rounds? The saved set will be empty.')) return;
   if (await save([], 'clear')) { qs = [blank()]; setDirty(false); render(); }
 });
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
