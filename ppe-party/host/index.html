@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Host</title><meta name="robots" content="noindex"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Host</title><meta name="robots" content="noindex"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007440' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A6 6 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A8 8 0 0 1 7 7.5V7zm12 0h-.1v.5a8 8 0 0 1-.2 2.3A2 2 0 0 0 18 8zM6 20h12v1.5H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../party.css"><link rel="stylesheet" href="../display.css">
 <style>
 body{padding-bottom:96px}
@@ -55,18 +55,18 @@ body.mode-screen .hostqr.small{display:block}
 <div id="view"></div>
 
 <div class="card hostqr" id="hostqr"><div class="hq"><div class="hqsvg" id="hqsvg"></div><div class="hqtxt"><small class="logo" style="letter-spacing:.2em">Scan to join</small><div class="joinurl" id="joinurl">airronkennedy.com<br>/ppe-party</div><p class="hint">Point your phone camera here, then enter your name.</p></div></div></div>
-  <div class="card noq" id="noq" style="display:none"><b>No rounds yet ✍️</b><p>Add slides and questions in setup, then come back.</p><a class="btn alt" href="../setup/">Open setup</a></div>
+  <div class="card noq" id="noq" style="display:none"><b>No rounds yet</b><p>Add slides and questions in setup, then come back.</p><a class="btn alt" href="../setup/">Open setup</a></div>
 <section id="panel" aria-live="polite">
   <div class="card"><div class="linkhead"><div><small class="logo" style="letter-spacing:.2em">Players join at</small><div class="joinurl">airronkennedy.com<br>/ppe-party</div></div><div style="text-align:right"><div class="status" id="phaseT"></div></div></div>
-    <div class="links"><button class="btn alt sm" id="cj">Copy join link</button><button class="btn alt sm" id="cd">Copy screen link</button><a class="btn alt sm" id="od" href="../display/" target="_blank" rel="noopener">Open screen ↗</a></div></div>
+    <div class="links"><button class="btn alt sm" id="cj">Copy join link</button><button class="btn alt sm" id="cd">Copy screen link</button><a class="btn alt sm" id="od" href="../display/" target="_blank" rel="noopener">Open screen</a></div></div>
   <div class="card"><b id="pc">0 players</b><div class="roster" id="roster"></div></div>
   <div class="card" id="qcard"><div class="status" id="qstat"></div><div class="qprev" id="qprev"></div></div>
   <p class="hint">Tip: “Screen view” below turns this page into the big screen too, for mirroring or casting.</p>
 </section>
 
-<div id="bar"><button class="btn" id="main">Start game</button><button class="btn alt" id="back" title="Previous (Left arrow)">◀ Back</button><button class="btn alt" id="newg">New game</button><button class="btn alt" id="skip">Skip</button><button class="btn alt" id="view2" title="Switch between controls and big-screen view">Screen view</button><button class="iconbtn" id="mute" aria-label="Sound">🔇</button></div>
+<div id="bar"><button class="btn" id="main">Start game</button><button class="btn alt" id="back" title="Previous (Left arrow)"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg> Back</button><button class="btn alt" id="newg">New game</button><button class="btn alt" id="skip">Skip</button><button class="btn alt" id="view2" title="Switch between controls and big-screen view">Screen view</button><button class="iconbtn" id="mute" aria-label="Sound"></button></div>
 
-<script src="../vendor/supabase.js"></script><script src="../vendor/qrcode.js"></script><script src="../config.js"></script><script src="../party.js"></script><script src="../display.js"></script>
+<script src="../vendor/supabase.js"></script><script src="../vendor/qrcode.js"></script><script src="../icons.js"></script><script src="../config.js"></script><script src="../party.js"></script><script src="../display.js"></script>
 <script>
 (() => {
 'use strict';
@@ -74,7 +74,7 @@ const P = Party, $ = id => document.getElementById(id), SECS = 10;
 let H = null, live = null, scr = null, tick = 0, wake = null, qs = [], busy = false, lastST = '';
 const wide = () => innerWidth >= 900;
 P.defaultMute(!wide());
-const paintMute = () => { $('mute').textContent = P.isMuted() ? '🔇' : '🔊'; };
+const paintMute = () => { $('mute').innerHTML = P.isMuted() ? Icons.svg('mute') : Icons.svg('sound'); };
 P.onMute(paintMute); paintMute();
 $('mute').onclick = () => { P.ctx(); P.setMuted(!P.isMuted()); P.sfx.tick(); };
 
@@ -204,10 +204,10 @@ function render() {
   main.disabled = false; skip.style.display = ph === 'question' || ph === 'slide' ? '' : 'none'; skip.textContent = ph === 'slide' ? 'Skip slide' : 'Skip';
   if ($('back')) $('back').style.display = (ph === 'lobby' || (ph === 'slide' && H.qi === 0)) ? 'none' : '';
   if (ph === 'lobby') { const k = qs.length; main.textContent = noneReady ? 'No rounds yet' : k ? (k === 1 ? 'Start presentation (1 round)' : 'Start presentation (' + k + ' rounds)') : 'Start presentation'; main.disabled = cnt === 0 || noneReady; }
-  else if (ph === 'slide') main.textContent = 'Start question ▶';
+  else if (ph === 'slide') main.textContent = 'Start question';
   else if (ph === 'question') main.textContent = 'Reveal answers';
-  else if (ph === 'reveal') main.textContent = 'Leaderboard ▶';
-  else if (ph === 'board') main.textContent = H.qi + 1 >= H.qs.length ? 'Final podium ▶' : 'Next slide ▶';
+  else if (ph === 'reveal') main.textContent = 'Leaderboard';
+  else if (ph === 'board') main.textContent = H.qi + 1 >= H.qs.length ? 'Final podium' : 'Next slide';
   else if (ph === 'end') main.textContent = 'Play again';
   $('view2').textContent = document.body.classList.contains('mode-screen') ? 'Controls' : 'Screen view';
   $('noq').style.display = noneReady && (ph === 'lobby' || ph === 'end') ? '' : 'none';
@@ -220,7 +220,7 @@ $('newg').onclick = () => guard(() => newGame(true));
 $('view2').onclick = () => { const s = document.body.classList.contains('mode-screen'); document.body.classList.toggle('mode-screen', !s); document.body.classList.toggle('mode-panel', s); render(); };
 $('cj').onclick = () => copy(P.joinUrl(), $('cj'));
 $('cd').onclick = () => copy(P.displayUrl(), $('cd'));
-function copy(t, b) { const o = b.textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { prompt('Copy this link:', t); }).finally(() => setTimeout(() => b.textContent = o, 1500)); }
+function copy(t, b) { const o = b.textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { prompt('Copy this link:', t); }).finally(() => setTimeout(() => b.textContent = o, 1500)); }
 addEventListener('keydown', e => { if (!H || e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (k === ' ' || k === 'enter' || e.key === 'ArrowRight' || e.key === 'PageDown') { if ((k === ' ' || k === 'enter') && document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); guard(next); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); guard(prevStep); } if (k === 'm') $('mute').click(); if (k === 'f') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); });
 async function keepAwake() { try { if (navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); } } catch (e) {} }

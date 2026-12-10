@@ -35,7 +35,7 @@
 .brow .gn{position:relative;z-index:1;font-size:.6em;color:var(--ok);min-width:3.6em;text-align:right}
 .brow .mv{position:relative;z-index:1;font-size:.6em;width:1.5em}
 .brow.first{border-color:var(--gold);box-shadow:0 5px 0 #b88a00}
-.brow.first .rk::before{content:"👑 ";}
+
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,26px);margin:clamp(10px,3vh,30px) 0;min-height:42vh;width:min(900px,100%)}
 .pod{flex:1;max-width:260px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .pod .pn{font-size:clamp(16px,3vw,34px);font-weight:900;color:var(--gd);margin-bottom:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:chip .8s cubic-bezier(.2,1.6,.4,1) both}
@@ -58,3 +58,6 @@
 body.mode-screen #view,body.mode-panel #view{height:calc(100vh - 84px)}
 #view > .dsp.slidephase{height:100%}
 .dsp.slidephase .sv{min-height:100%}
+.crown{color:var(--gold);line-height:1}.crown .ic{width:1em;height:1em;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+.ring .num .ic{width:1.1em;height:1.1em;color:var(--g)}
+.brow .mv .ic{width:1em;height:1em}

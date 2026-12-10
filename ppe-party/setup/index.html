@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Setup</title><meta name="description" content="Write the questions and answers for PPE Party."><meta name="robots" content="noindex"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Setup</title><meta name="description" content="Write the questions and answers for PPE Party."><meta name="robots" content="noindex"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007440' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A6 6 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A8 8 0 0 1 7 7.5V7zm12 0h-.1v.5a8 8 0 0 1-.2 2.3A2 2 0 0 0 18 8zM6 20h12v1.5H6z'/%3E%3C/svg%3E">
 <style>
 :root{--g:#007440;--gd:#004d2b;--gl:#e7f5ec;--ink:#12261c;--gold:#ffc83d;--red:#e5384a;--blue:#2f7bff;--amber:#ffab1a;--pur:#8b5cf6}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -60,7 +60,7 @@ textarea{resize:vertical;min-height:64px}
 </style></head><body><div class="wrap">
 <h1>PPE Party Setup</h1>
 <p class="sub">Up to 10 rounds. Each round: a slide, then its question.</p>
-<a class="btn big" id="open" href="../host/">▶ Open the presentation</a><p class="small" style="margin:-8px 0 16px">Players join at <b>airronkennedy.com/ppe-party</b>: they enter their name and they’re in the lobby.</p>
+<a class="btn big" id="open" href="../host/">Open the presentation</a><p class="small" style="margin:-8px 0 16px">Players join at <b>airronkennedy.com/ppe-party</b>: they enter their name and they’re in the lobby.</p>
 
 <div id="list" aria-live="polite"><p class="status">Loading…</p></div>
 <div class="row"><button class="btn alt" id="add" type="button">＋ Add round</button><span class="status" id="count"></span></div>
@@ -71,7 +71,7 @@ textarea{resize:vertical;min-height:64px}
 <div class="toast" id="toast" role="status"></div>
 
 <link rel="stylesheet" href="../party.css">
-<script src="../config.js"></script><script src="../party.js"></script>
+<script src="../icons.js"></script><script src="../config.js"></script><script src="../party.js"></script>
 <script>
 (() => {
 'use strict';
@@ -91,15 +91,15 @@ function render() {
     const card = document.createElement('div'); card.className = 'card qcard';
     const ok = isComplete(q);
     card.innerHTML = '<div class="qhead"><div><span class="qnum">Round ' + (n + 1) + '</span><span class="badge' + (ok ? '' : ' warn') + '">' + (ok ? 'Ready' : 'Question incomplete: skipped') + '</span></div>' +
-      '<div class="qacts"><div class="ord"><button type="button" class="up" aria-label="Move round ' + (n + 1) + ' up"' + (n === 0 ? ' disabled' : '') + '>↑</button><button type="button" class="down" aria-label="Move round ' + (n + 1) + ' down"' + (n === qs.length - 1 ? ' disabled' : '') + '>↓</button></div>' +
+      '<div class="qacts"><div class="ord"><button type="button" class="up" aria-label="Move round ' + (n + 1) + ' up"' + (n === 0 ? ' disabled' : '') + '>' + Icons.svg('chevU') + '</button><button type="button" class="down" aria-label="Move round ' + (n + 1) + ' down"' + (n === qs.length - 1 ? ' disabled' : '') + '>' + Icons.svg('chevD') + '</button></div>' +
       '<button class="btn danger del" type="button" aria-label="Delete round ' + (n + 1) + '">Delete</button></div></div>' +
       '<div class="setupgrid"><div class="edit">' +
-      '<div class="sect slide-sect"><h3>📽️ Slide</h3>' +
+      '<div class="sect slide-sect"><h3>Slide</h3>' +
         '<div class="fld"><label>Slide title</label><input type="text" class="stitle" maxlength="150" placeholder="Slide title"></div>' +
         '<div class="fld"><label>Bullet lines (one per line)</label><textarea class="sbody" maxlength="1200" placeholder="First point&#10;Second point&#10;Third point"></textarea></div>' +
-        '<div class="fld"><label>Image (optional)</label><div class="imgrow"><input type="url" class="simg" maxlength="1000" placeholder="Paste an image link (https://…)"><label class="btn alt upl">⬆ Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label><button type="button" class="btn danger rmimg">Remove</button></div><div class="thumb"></div></div>' +
+        '<div class="fld"><label>Image (optional)</label><div class="imgrow"><input type="url" class="simg" maxlength="1000" placeholder="Paste an image link (https://…)"><label class="btn alt upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label><button type="button" class="btn danger rmimg">Remove</button></div><div class="thumb"></div></div>' +
       '</div>' +
-      '<div class="sect"><h3>❓ Question</h3>' +
+      '<div class="sect"><h3>Question</h3>' +
       '<textarea class="qtext" aria-label="Question for round ' + (n + 1) + '" maxlength="300" placeholder="Type the question"></textarea>' +
       '<div class="ans">' + [0, 1, 2, 3].map(i => '<div class="a' + (q.c === i ? ' ok' : '') + '"><b>' + 'ABCD'[i] + '</b><input type="text" maxlength="150" data-i="' + i + '" placeholder="Answer ' + 'ABCD'[i] + '" aria-label="Answer ' + 'ABCD'[i] + '"><label class="r"><input type="radio" name="c' + n + '" value="' + i + '"' + (q.c === i ? ' checked' : '') + '> Correct</label></div>').join('') + '</div>' +
       '<input type="text" class="exp" maxlength="300" placeholder="Short explanation (optional)" aria-label="Explanation">' +
@@ -127,7 +127,7 @@ function render() {
       try {
         const r = await fetch(T.url + '/storage/v1/object/ppe-party-slides/' + name, { method: 'POST', headers: { apikey: T.key, Authorization: 'Bearer ' + T.key, 'Content-Type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f });
         if (!r.ok) throw new Error('upload ' + r.status);
-        q.slide.img = T.url + '/storage/v1/object/public/ppe-party-slides/' + name; $c('.simg').value = q.slide.img; setDirty(true); preview(); toast('✅ Image added. Remember to Save.');
+        q.slide.img = T.url + '/storage/v1/object/public/ppe-party-slides/' + name; $c('.simg').value = q.slide.img; setDirty(true); preview(); toast('Image added. Remember to Save.');
       } catch (err) { toast('Upload failed: ' + err.message, true); }
       e.target.value = '';
     });
@@ -186,7 +186,7 @@ async function save(list, label) {
     if (row) { serverStamp = row.updated_at; $('saved').textContent = 'Last saved: ' + stamp(row.updated_at); }
     setDirty(false);
     const ready = list.filter(isComplete).length;
-    toast(label === 'clear' ? '✅ All rounds cleared' : '✅ Saved! ' + ready + (ready === 1 ? ' round' : ' rounds') + ' ready to play');
+    toast(label === 'clear' ? 'All rounds cleared' : 'Saved! ' + ready + (ready === 1 ? ' round' : ' rounds') + ' ready to play');
     return true;
   } catch (e) {
     toast('Could not save: ' + e.message, true);

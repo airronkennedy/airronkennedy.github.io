@@ -25,7 +25,7 @@ function create(root, opts = {}) {
     const w = wrap();
     w.append(h('p', 'logo', 'Welcome to'));
     const t = h('h1', 'title'); t.setAttribute('aria-label', 'PPE Party');
-    [['PPE', 0], ['PARTY', .15], ['🎉', .3]].forEach(([x, d]) => { const s = h('span', null, x); s.style.animationDelay = d + 's'; t.append(s, document.createTextNode(' ')); });
+    [['PPE', 0], ['PARTY', .15]].forEach(([x, d]) => { const s = h('span', null, x); s.style.animationDelay = d + 's'; t.append(s, document.createTextNode(' ')); });
     w.append(t);
     const row = h('div', 'lrow');
     const join = h('div', 'codebox joinbox'); join.append(h('small', null, 'Join the game'), h('b', null, 'airronkennedy.com'), h('b', 'path', '/ppe-party'), h('p', null, 'Enter your name and you’re in!'));
@@ -84,7 +84,7 @@ function create(root, opts = {}) {
 
   /* ---- reveal ---- */
   function reveal() {
-    gameLayout(true); numEl.textContent = '✓'; ringEl.querySelector('.fg').style.strokeDashoffset = '0';
+    gameLayout(true); numEl.innerHTML = Icons.svg('tick'); ringEl.querySelector('.fg').style.strokeDashoffset = '0';
     const total = S.votes.reduce((a, b) => a + b, 0), max = Math.max(1, ...S.votes);
     ansEl.textContent = total;
     S.votes.forEach((v, i) => {
@@ -115,7 +115,7 @@ function create(root, opts = {}) {
       const r = h('div', 'brow' + (i === 0 ? ' first' : '')); r.style.animationDelay = (i * .12) + 's';
       const gain = (S.gain && S.gain[p.id]) || 0, prev = S.prevRank && S.prevRank[p.id], now = i + 1;
       const fill = h('i', 'fill'); const sc = h('span', 'sc', String(p.score - gain));
-      r.append(fill, h('span', 'rk', String(now)), h('span', 'nm', p.name), h('span', 'mv', prev && prev > now ? '▲' : prev && prev < now ? '▼' : ''), h('span', 'gn', gain ? '+' + gain : ''), sc);
+      r.append(fill, h('span', 'rk', String(now)), h('span', 'nm', p.name), h('span', 'mv', prev && prev > now ? Icons.svg('chevU') : prev && prev < now ? Icons.svg('chevD') : ''), h('span', 'gn', gain ? '+' + gain : ''), sc);
       if (prev && prev > now) r.querySelector('.mv').style.color = 'var(--ok)'; else r.querySelector('.mv').style.color = '#d62839';
       list.append(r);
       later(() => { fill.style.width = (p.score / max * 100) + '%'; const t0 = performance.now(), from = p.score - gain; (function f(nw) { const k = Math.min(1, (nw - t0) / 1000); sc.textContent = Math.round(from + gain * k); if (k < 1) requestAnimationFrame(f); })(t0); }, 500 + i * 120);
@@ -131,7 +131,7 @@ function create(root, opts = {}) {
     if (r.length) {
       const pod = h('div', 'podium');
       [[1, 2], [0, 1], [2, 3]].forEach(([idx, place], k) => { const p = r[idx]; if (!p) return;
-        const c = h('div', 'pod p' + place); if (place === 1) c.append(h('div', 'crown', '👑'));
+        const c = h('div', 'pod p' + place); if (place === 1) { const cr = h('div', 'crown'); cr.innerHTML = Icons.svg('crown'); c.append(cr); }
         const nm = h('div', 'pn', p.name); nm.style.animationDelay = (1.2 + place * .1) + 's'; const sc = h('div', 'ps', p.score + ' pts'); const blk = h('div', 'blk', String(place));
         blk.style.animationDelay = ((4 - place) * .35) + 's'; c.append(nm, sc, blk); pod.append(c); });
       w.append(pod);

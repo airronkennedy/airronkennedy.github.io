@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Join</title><meta name="description" content="Join PPE Party from your phone: enter your name and play!"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Join</title><meta name="description" content="Join PPE Party from your phone: enter your name and play!"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007440' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A6 6 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A8 8 0 0 1 7 7.5V7zm12 0h-.1v.5a8 8 0 0 1-.2 2.3A2 2 0 0 0 18 8zM6 20h12v1.5H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="party.css">
 <style>
 body{min-height:100vh}
@@ -33,7 +33,8 @@ body{min-height:100vh}
 .res{width:100%;border-radius:26px;padding:22px 16px;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.25);animation:pop .5s both}
 .res.right{background:linear-gradient(180deg,#14c27a,#0b8d57)}.res.wrong{background:linear-gradient(180deg,#ff6b78,#d62839)}.res.none{background:linear-gradient(180deg,#9aa9a1,#6b7a72)}
 .res .big{font-size:clamp(54px,18vw,90px);line-height:1}.res h2{font-size:clamp(26px,8vw,40px);margin:6px 0}.res p{font-size:20px}
-.medal{font-size:clamp(80px,26vw,150px);animation:bounce 1.5s ease-in-out infinite}
+.medal{font-size:clamp(80px,26vw,150px);color:var(--g);line-height:1}.medal .ic{width:1em;height:1em}.medal .m2{color:#8a9aa5}.medal .m3{color:#b87333}.res .big .ic{width:1.6em;height:1.6em}.res .big{color:#fff}.res.right .big svg path{stroke:#0b8d57}.res.wrong .big svg path{stroke:#d62839}.res.none .big svg path,.res.none .big svg circle:not(:first-child){stroke:#6b7a72}
+.medal{animation:bounce 1.5s ease-in-out infinite}
 .ranknum{font-size:clamp(46px,16vw,90px);font-weight:900;color:var(--g);line-height:1}
 .leave{margin-top:16px;background:none;border:0;color:var(--gd);text-decoration:underline;font:inherit;cursor:pointer;font-size:14px}
 .sndbtn{position:fixed;top:10px;right:10px;z-index:30}
@@ -41,9 +42,9 @@ body{min-height:100vh}
 .lobby-names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 6px;min-height:40px}.lobby-names .chip{font-size:17px}.lobby-names .chip.me{background:var(--g);color:#fff}
 </style></head><body>
 <div class="bgfx" aria-hidden="true"><div class="rays"></div><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
-<button class="iconbtn sndbtn" id="mute" aria-label="Sound">🔇</button>
+<button class="iconbtn sndbtn" id="mute" aria-label="Sound"></button>
 <main id="app"></main>
-<script src="vendor/supabase.js"></script><script src="config.js"></script><script src="party.js"></script>
+<script src="vendor/supabase.js"></script><script src="icons.js"></script><script src="config.js"></script><script src="party.js"></script>
 <script>
 (() => {
 'use strict';
@@ -52,7 +53,7 @@ let live = null, joinAt = 0, watchT = 0;
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 let lastWhole = 10, me = null, S = null, joined = false, cur = '', deadline = 0, raf = 0, chosen = -1, resendT = 0, timers = [];
 P.defaultMute(true);
-const paint = () => { document.getElementById('mute').textContent = P.isMuted() ? '🔇' : '🔊'; };
+const paint = () => { document.getElementById('mute').innerHTML = P.isMuted() ? Icons.svg('mute') : Icons.svg('sound'); };
 P.onMute(paint); paint();
 document.getElementById('mute').onclick = () => { P.ctx(); P.setMuted(!P.isMuted()); P.sfx.tick(); };
 const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); };
@@ -116,7 +117,7 @@ function enter() {
   ({ lobby: lobbyV, slide: slideV, question: questionV, reveal: revealV, board: boardV, end: endV }[S.phase] || lobbyV)(mine);
 }
 function lobbyV(mine) {
-  chosen = -1; const w = h('div'); const wave = h('div', 'medal', '🙌');
+  chosen = -1; const w = h('div'); const wave = h('div', 'medal'); wave.innerHTML = Icons.svg('hand');
   w.append(wave, h('div', 'hi', "You're in, " + mine.name + '!'), h('p', 'sub', 'Waiting for the host to start…'));
   const names = h('div', 'lobby-names'); names.id = 'lnames'; w.append(names);
   const c = h('p', 'sub'); c.id = 'cnt'; w.append(c);
@@ -125,7 +126,7 @@ function lobbyV(mine) {
 }
 function slideV() {
   const w = h('div', 'pslide'); w.append(P.slideEl({ slide: S.slide || P.slideOf((S.qs && S.qs[S.qi]) || {}) }, { label: 'Round ' + (S.qi + 1) + ' of ' + S.n, compact: true }));
-  w.append(h('p', 'small follow', 'Follow along on the big screen 👀'));
+  w.append(h('p', 'small follow', 'Follow along on the big screen'));
   screen(w);
 }
 function questionV() {
@@ -159,7 +160,7 @@ function update() {
       [...box.children].forEach(el => { if (!ids.has(el.dataset.id)) el.remove(); });
       S.players.forEach(p => { if (![...box.children].some(el => el.dataset.id === p.id)) { const chip = h('span', 'chip pop' + (p.id === me.id ? ' me' : ''), p.name + (p.id === me.id ? ' (you)' : '')); chip.dataset.id = p.id; box.append(chip); } }); }
   }
-  else if (S.phase === 'question') { setDeadline(); const st = document.getElementById('qst'); if (st) st.textContent = chosen >= 0 ? (answered(me.id) ? '🔒 Locked in! Waiting for others…' : 'Sending…') : 'Tap your answer!'; }
+  else if (S.phase === 'question') { setDeadline(); const st = document.getElementById('qst'); if (st) st.textContent = chosen >= 0 ? (answered(me.id) ? 'Locked in! Waiting for others…' : 'Sending…') : 'Tap your answer!'; }
 }
 function revealV() {
   const w = h('div'); const d = h('div', 'dots'); d.append(h('span'), h('span'), h('span'));
@@ -167,22 +168,22 @@ function revealV() {
   const mine = S.players.find(p => p.id === me.id), o = S.outcome && S.outcome[me.id] || 'none';
   later(() => {
     const gain = (S.gain && S.gain[me.id]) || 0, r = h('div', 'res ' + o);
-    const icon = o === 'right' ? '✅' : o === 'wrong' ? '❌' : '⏱️';
-    r.append(h('div', 'big', icon), h('h2', null, o === 'right' ? 'Correct!' : o === 'wrong' ? 'Not this time' : "Time's up!"), h('p', null, o === 'right' ? '+' + gain + ' points' + (mine.streak >= 2 ? ' · 🔥 ' + mine.streak + ' streak' : '') : 'The answer was ' + 'ABCD'[(S.rv && Number.isInteger(S.rv.correct)) ? S.rv.correct : S.correct] + (S.q && S.q.a ? ' — ' + S.q.a[S.correct] : '')));
-    const exp = S.exp || (S.rv && S.rv.exp) || ''; if (exp) r.append(h('p', 'exp', '💡 ' + exp));
+    const icon = o === 'right' ? Icons.svg('check') : o === 'wrong' ? Icons.svg('x') : Icons.svg('clock');
+    r.append(h('div', 'big', icon), h('h2', null, o === 'right' ? 'Correct!' : o === 'wrong' ? 'Not this time' : "Time's up!"), h('p', null, o === 'right' ? '+' + gain + ' points' + (mine.streak >= 2 ? ' · ' + mine.streak + ' in a row' : '') : 'The answer was ' + 'ABCD'[(S.rv && Number.isInteger(S.rv.correct)) ? S.rv.correct : S.correct] + (S.q && S.q.a ? ' — ' + S.q.a[S.correct] : '')));
+    const exp = S.exp || (S.rv && S.rv.exp) || ''; if (exp) r.append(h('p', 'exp', exp));
     const w2 = h('div'); w2.append(r, h('p', 'sub', (S.rank ? ord(S.rank[me.id]) + ' place · ' : '') + mine.score + ' pts')); screen(w2);
     if (o === 'right') { P.sfx.correct(); P.confetti(70, .5, .35); if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } else { P.sfx.wrong(); if (navigator.vibrate) navigator.vibrate(200); }
   }, 2700);
 }
 function boardV() {
   const mine = S.players.find(p => p.id === me.id), rk = S.rank[me.id], prev = S.prevRank && S.prevRank[me.id], w = h('div');
-  const mv = prev && prev > rk ? '▲ up from ' + ord(prev) : prev && prev < rk ? '▼ down from ' + ord(prev) : '';
+  const mv = prev && prev > rk ? 'Up from ' + ord(prev) : prev && prev < rk ? 'Down from ' + ord(prev) : '';
   w.append(h('p', 'logo', 'Leaderboard'), h('div', 'ranknum', ord(rk)), h('p', 'sub', mine.score + ' points'), h('p', 'sub', mv), h('p', 'small', S.qi + 1 >= S.n ? 'Final results coming up…' : 'Next slide coming up…'));
   screen(w); P.sfx.whoosh && 0;
 }
 function endV() {
   const rk = S.rank[me.id], mine = S.players.find(p => p.id === me.id), w = h('div');
-  const medal = rk === 1 ? '🏆' : rk === 2 ? '🥈' : rk === 3 ? '🥉' : '🎉';
+  const medal = rk === 1 ? Icons.svg('trophy') : rk <= 3 ? Icons.svg('medal', 'm' + rk) : Icons.svg('star');
   w.append(h('div', 'medal', medal), h('p', 'logo', 'Final result'), h('div', 'ranknum', ord(rk)), h('p', 'sub', mine.score + ' points · ' + S.players.length + ' players'), h('p', 'small', 'Thanks for playing!'));
   screen(w); if (rk <= 3) { P.sfx.fanfare(); P.confetti(200, .5, .4, 1.2); later(() => P.confetti(150, .2, .5), 500); later(() => P.confetti(150, .8, .5), 900); }
 }

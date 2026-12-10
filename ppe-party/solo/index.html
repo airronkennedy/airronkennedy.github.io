@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Solo</title><meta name="description" content="PPE Party solo practice: answer PPE questions against the clock."><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Solo</title><meta name="description" content="PPE Party solo practice: answer PPE questions against the clock."><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007440' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A6 6 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A8 8 0 0 1 7 7.5V7zm12 0h-.1v.5a8 8 0 0 1-.2 2.3A2 2 0 0 0 18 8zM6 20h12v1.5H6z'/%3E%3C/svg%3E">
 <style>
 :root{--g:#007440;--gd:#004d2b;--gl:#e7f5ec;--ink:#12261c;--gold:#ffc83d;--red:#ff4d5e;--blue:#2f7bff;--amber:#ffab1a;--pur:#8b5cf6;--w:#fff}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -77,9 +77,9 @@ canvas#confetti{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%
 .tile:disabled{cursor:default}
 .tile.dim{opacity:.35;filter:grayscale(.6)}
 .tile.right{opacity:1;filter:none;outline:6px solid #fff;box-shadow:0 0 0 10px #12b76a,0 0 40px 10px rgba(18,183,106,.6);animation:win .7s ease-in-out infinite;z-index:2}
-.tile.right::after{content:"✓";position:absolute;right:.6em;top:50%;transform:translateY(-50%);font-size:1.5em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.tile.right::after{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat;width:1.3em;height:1.3em;position:absolute;right:.6em;top:50%;transform:translateY(-50%);font-size:1.5em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 .tile.wrong{opacity:1;filter:none;animation:wob .5s}
-.tile.wrong::after{content:"✗";position:absolute;right:.6em;top:50%;transform:translateY(-50%);font-size:1.5em}
+.tile.wrong::after{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/contain no-repeat;width:1.2em;height:1.2em;position:absolute;right:.6em;top:50%;transform:translateY(-50%);font-size:1.5em}
 @keyframes win{50%{transform:scale(1.035)}}
 @keyframes wob{20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
 .result{width:min(1200px,100%);min-height:clamp(70px,13vh,120px);margin-top:clamp(10px,2vh,20px);display:flex;align-items:center;gap:16px;justify-content:space-between;text-align:left}
@@ -94,7 +94,7 @@ canvas#confetti{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%
 .rank{font-size:clamp(26px,5vmin,56px);font-weight:900;color:var(--gd);margin:.2em 0}
 .stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0 clamp(16px,3vh,32px)}
 .stats .pill{min-width:130px}
-.trophy{font-size:clamp(60px,12vmin,130px);animation:bounce 1.6s ease-in-out infinite}
+.trophy{color:#f2b705;line-height:1}.trophy .ic{width:1em;height:1em}.trophy .m2{color:#8a9aa5}.trophy{font-size:clamp(60px,12vmin,130px);animation:bounce 1.6s ease-in-out infinite}
 .loading{color:var(--g);font-size:18px}
 .sr{position:absolute;left:-9999px}
 @media (max-width:700px){.stage{grid-template-columns:1fr;justify-items:center;gap:10px}.qtext{text-align:center}.tiles{grid-template-columns:1fr}.tile{min-height:56px}.result{flex-direction:column}.result .msg{width:100%}.hud{flex-wrap:wrap}.prog{order:3;max-width:none;flex-basis:100%}.screen{padding-top:64px;justify-content:flex-start}.title{font-size:clamp(40px,14vw,80px)}}
@@ -104,18 +104,18 @@ canvas#confetti{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%
 </style></head><body>
 <div class="bgfx" aria-hidden="true"><div class="rays"></div><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<div class="top"><button class="iconbtn" id="mute" aria-label="Sound on" title="Sound (M)">🔊</button><button class="iconbtn" id="fs" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button></div>
+<div class="top"><button class="iconbtn" id="mute" aria-label="Sound on" title="Sound (M)"></button><button class="iconbtn" id="fs" aria-label="Fullscreen" title="Fullscreen (F)"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 
 <main>
 <section class="screen on" id="intro" aria-labelledby="ttl">
   <p class="logo">Solo practice</p>
-  <h1 class="title" id="ttl" aria-label="PPE Party"><span class="w1">PPE</span> <span class="w2" style="animation-delay:.15s">PARTY</span> <span style="animation-delay:.6s">🏆</span></h1>
+  <h1 class="title" id="ttl" aria-label="PPE Party"><span class="w1">PPE</span> <span class="w2" style="animation-delay:.15s">PARTY</span></h1>
   <p class="tag">Think fast. Every question is a race against the clock!</p>
-  <div class="chips"><span class="chip" id="chipN">… questions</span><span class="chip">⏱ 10 seconds each</span><span class="chip">🔥 Build a streak</span></div>
+  <div class="chips"><span class="chip" id="chipN">… questions</span><span class="chip">10 seconds each</span><span class="chip">Build a streak</span></div>
   <div class="introrow">
     <button class="btn pulse" id="start" disabled>Loading…</button>
   </div>
-  <div class="noq" id="noq" hidden><b>No questions yet ✍️</b><p>Add your questions in setup, then come back to play.</p><a class="btn alt" href="../setup/">Open setup</a></div>
+  <div class="noq" id="noq" hidden><b>No questions yet</b><p>Add your questions in setup, then come back to play.</p><a class="btn alt" href="../setup/">Open setup</a></div>
   <p class="hint">Keys: 1–4 or A–D to answer · Space / Enter for next · M mute · F fullscreen</p>
 </section>
 
@@ -130,11 +130,11 @@ canvas#confetti{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%
     <div class="qtext" id="qtext"></div>
   </div>
   <div class="tiles" id="tiles"></div>
-  <div class="result"><div class="msg" id="msg"></div><button class="btn" id="next">Next ▶</button></div>
+  <div class="result"><div class="msg" id="msg"></div><button class="btn" id="next">Next</button></div>
 </section>
 
 <section class="screen" id="end">
-  <div class="trophy" id="trophy">🏆</div>
+  <div class="trophy" id="trophy"></div>
   <p class="logo">Final score</p>
   <div class="big" id="fscore">0</div>
   <div class="rank" id="rank"></div>
@@ -143,7 +143,7 @@ canvas#confetti{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%
 </section>
 </main>
 
-<script src="../config.js"></script>
+<script src="../icons.js"></script><script src="../config.js"></script>
 <script>
 (() => {
 'use strict';
@@ -176,7 +176,7 @@ async function prepare() {
   const none = !questions.length;
   $('noq').hidden = !none; $('start').hidden = none;
   $('chipN').textContent = none ? 'No questions yet' : questions.length + (questions.length === 1 ? ' question' : ' questions');
-  $('start').disabled = none; $('start').textContent = 'START ▶';
+  $('start').disabled = none; $('start').textContent = 'START';
 }
 addEventListener('focus', () => { if (state === 'intro') prepare(); });
 
@@ -198,7 +198,7 @@ const sfx = {
   start: () => { [392, 523, 659].forEach((f, i) => tone(f, i * .09, .16, 'triangle', .18)); },
   fanfare: () => { [523, 523, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, i * .13, i > 6 ? .6 : .2, 'triangle', .2)); tone(262, 0, 1.2, 'sine', .1); }
 };
-function paintMute() { $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').setAttribute('aria-label', muted ? 'Sound off' : 'Sound on'); }
+function paintMute() { $('mute').innerHTML = muted ? Icons.svg('mute') : Icons.svg('sound'); $('mute').setAttribute('aria-label', muted ? 'Sound off' : 'Sound on'); }
 function toggleMute() { muted = !muted; localStorage.setItem('ppe-party-muted', muted ? '1' : '0'); paintMute(); if (!muted) sfx.tick(); }
 
 /* ---------- confetti ---------- */
@@ -269,7 +269,7 @@ function answer(i) {
   if (i === q.c) {
     const pts = 100 + Math.round(left * 10) + Math.min(streak, 5) * 20;
     score += pts; correct++; streak++; best = Math.max(best, streak);
-    head = 'Correct! +' + pts + ' points' + (streak >= 2 ? ' · 🔥 ' + streak + ' in a row' : '');
+    head = 'Correct! +' + pts + ' points' + (streak >= 2 ? ' · ' + streak + ' in a row' : '');
     sfx.correct(); const r = tiles[q.c].getBoundingClientRect(); confetti(90, (r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight);
   } else {
     streak = 0; bad = true; head = i === -1 ? "Time's up!" : 'Not quite!';
@@ -279,7 +279,7 @@ function answer(i) {
   msg.className = 'msg on' + (bad ? ' bad' : '');
   msg.innerHTML = ''; const st = document.createElement('strong'); st.textContent = head; msg.appendChild(st);
   msg.appendChild(document.createTextNode('Answer: ' + 'ABCD'[q.c] + ' — ' + q.a[q.c] + (q.e && q.e.trim() ? '. ' + q.e.trim() : '')));
-  const nx = $('next'); nx.textContent = idx + 1 >= questions.length ? 'See results ▶' : 'Next ▶'; nx.className = 'btn on';
+  const nx = $('next'); nx.textContent = idx + 1 >= questions.length ? 'See results' : 'Next'; nx.className = 'btn on';
   $('progB').style.width = ((idx + 1) / questions.length * 100) + '%';
 }
 function advance() { if (state !== 'reveal') return; if (idx + 1 >= questions.length) return finish(); idx++; showQuestion(); }
@@ -288,7 +288,7 @@ function finish() {
   const n = questions.length, pct = correct / n;
   $('fscore').textContent = score; $('fcorrect').textContent = correct + ' / ' + n; $('fstreak').textContent = best;
   $('rank').textContent = pct === 1 ? 'Perfect score! Safety Superstar!' : pct >= .8 ? 'Clean Standards Champion!' : pct >= .5 ? 'Solid work, keep going!' : 'Good try, play again!';
-  $('trophy').textContent = pct >= .8 ? '🏆' : pct >= .5 ? '🥈' : '🧽';
+  $('trophy').innerHTML = pct >= .8 ? Icons.svg('trophy') : pct >= .5 ? Icons.svg('medal', 'm2') : Icons.svg('star');
   sfx.fanfare(); confetti(220, .5, .35, 1.3); setTimeout(() => confetti(160, .2, .5), 350); setTimeout(() => confetti(160, .8, .5), 650);
 }
 
