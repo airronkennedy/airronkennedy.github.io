@@ -1,12 +1,12 @@
-/* Shared helpers for the party trivia: sound, confetti, QR codes, realtime room channel, questions. */
+/* Shared helpers for PPE Party: sound, confetti, QR, one shared live game (Supabase), questions. */
 (() => {
 'use strict';
 const T = window.TRIVIA;
-const BASE = location.origin + '/issa-ppe/trivia/';
+const BASE = location.origin + '/ppe-party/';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- sound ---------- */
-let ac = null, muted = localStorage.getItem('issa-party-muted') === '1';
+let ac = null, muted = localStorage.getItem('ppe-party-muted') === '1';
 const muteListeners = [];
 function ctx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); return ac; }
 function tone(f, t0, d, type = 'sine', vol = .18, slide) {
@@ -26,8 +26,8 @@ const sfx = {
   whoosh: () => tone(300, 0, .3, 'sine', .1, 900),
   fanfare: () => { [523, 523, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, i * .13, i > 6 ? .6 : .2, 'triangle', .2)); tone(262, 0, 1.2, 'sine', .1); }
 };
-function setMuted(m) { muted = !!m; localStorage.setItem('issa-party-muted', muted ? '1' : '0'); muteListeners.forEach(f => f(muted)); }
-function defaultMute(def) { if (localStorage.getItem('issa-party-muted') === null) muted = def; }
+function setMuted(m) { muted = !!m; localStorage.setItem('ppe-party-muted', muted ? '1' : '0'); muteListeners.forEach(f => f(muted)); }
+function defaultMute(def) { if (localStorage.getItem('ppe-party-muted') === null) muted = def; }
 
 /* ---------- confetti ---------- */
 let cv, cx, parts = [], cfRaf = 0;
@@ -70,26 +70,47 @@ async function loadQuestions() {
     if (r.ok) { const rows = await r.json(); if (rows[0] && Array.isArray(rows[0].questions)) list = rows[0].questions; }
   } catch (e) {}
   let ok = (list || []).filter(complete).slice(0, T.max);
-  if (!ok.length) ok = T.starter.filter(complete).slice(0, T.max);
   return ok;
 }
 
-/* ---------- realtime room ---------- */
-const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
-const newCode = () => Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
-const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+/* ---------- one shared live game (Supabase table + realtime broadcast) ---------- */
 const uid = () => Math.random().toString(36).slice(2, 8);
 let sb = null;
 function client() { if (!sb) sb = window.supabase.createClient(T.url, T.key, { realtime: { params: { eventsPerSecond: 25 } }, auth: { persistSession: false, autoRefreshToken: false } }); return sb; }
-function connect(room, onMsg, opts = {}) {
-  const ch = client().channel('issa-trivia-' + room, { config: { broadcast: { self: false }, presence: { key: opts.presenceKey || uid() } } });
-  const api = { ch, ready: false, send: payload => ch.send({ type: 'broadcast', event: 'msg', payload }), close: () => client().removeChannel(ch) };
-  ch.on('broadcast', { event: 'msg' }, m => { try { onMsg(m.payload); } catch (e) { console.error(e); } });
-  return new Promise(res => ch.subscribe(async st => {
-    if (st === 'SUBSCRIBED') { api.ready = true; res(api); }
-    if (opts.onStatus) opts.onStatus(st);
-  }));
+const HDR = () => ({ apikey: T.key, Authorization: 'Bearer ' + T.key, 'Content-Type': 'application/json' });
+async function rpc(name, body) {
+  const r = await fetch(T.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: HDR(), body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || ('error ' + r.status));
+  return j;
 }
-window.Party = { T, BASE, sfx, ctx, tone, setMuted, isMuted: () => muted, onMute: f => muteListeners.push(f), defaultMute, confetti, qrSvg, loadQuestions, complete, newCode, normCode, uid, connect,
-  joinUrl: room => BASE + (room ? '?room=' + room : ''), displayUrl: room => BASE + 'display/?room=' + room, reduce };
+async function fetchLive() {
+  const r = await fetch(T.url + '/rest/v1/issa_live_game?select=state,updated_at&id=eq.1', { headers: HDR(), cache: 'no-store' });
+  if (!r.ok) throw new Error('read ' + r.status);
+  const rows = await r.json(); return rows[0] ? rows[0].state : null;
+}
+/* Clock offset: server time - local time, so countdowns match on every device. */
+let clockOffset = 0;
+async function syncClock() {
+  try { const t0 = Date.now(); const r = await fetch(T.url + '/rest/v1/issa_live_game?select=id&id=eq.1', { method: 'HEAD', headers: { apikey: T.key } }); const t1 = Date.now();
+    const d = r.headers.get('date'); if (d) { const srv = Date.parse(d); if (!isNaN(srv)) clockOffset = srv + 500 - (t0 + t1) / 2; } } catch (e) {}
+  return clockOffset;
+}
+const now = () => Date.now() + clockOffset;
+
+/* Live subscription: realtime broadcast + polling fallback. cb(state) on each new state. */
+function live(cb, opts = {}) {
+  const ch = client().channel('ppe-party-live', { config: { broadcast: { self: false } } });
+  let last = '', closed = false, poll = 0;
+  const emit = st => { if (!st || closed) return; const sig = JSON.stringify(st); if (sig === last) return; last = sig; cb(st); };
+  ch.on('broadcast', { event: 'state' }, m => emit(m.payload && m.payload.s));
+  ch.subscribe();
+  const refresh = () => fetchLive().then(emit).catch(() => {});
+  refresh();
+  poll = setInterval(refresh, opts.pollMs || 1000);
+  syncClock();
+  return { refresh, announce: st => ch.send({ type: 'broadcast', event: 'state', payload: { s: st } }), close: () => { closed = true; clearInterval(poll); client().removeChannel(ch); } };
+}
+window.Party = { T, BASE, sfx, ctx, tone, setMuted, isMuted: () => muted, onMute: f => muteListeners.push(f), defaultMute, confetti, qrSvg, loadQuestions, complete, uid,
+  rpc, fetchLive, live, now, syncClock, joinUrl: () => BASE, displayUrl: () => BASE + 'display/', reduce };
 })();

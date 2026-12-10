@@ -1,13 +1,13 @@
 .dsp{position:relative;z-index:5;min-height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(48px,7vh,70px) clamp(14px,3vw,40px) clamp(16px,3vh,30px);text-align:center}
 .dsp>*{animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes pop{from{opacity:0;transform:scale(.92) translateY(18px)}to{opacity:1;transform:none}}
-.lrow{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,60px);flex-wrap:wrap;margin:clamp(8px,2vh,20px) 0}
+.lrow{display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,60px);flex-wrap:nowrap;margin:clamp(8px,2vh,20px) 0}
 .codebox{background:#fff;border:5px solid var(--g);border-radius:28px;padding:clamp(10px,2vh,20px) clamp(18px,3vw,44px);box-shadow:0 8px 0 var(--gd)}
 .codebox small{display:block;font-size:clamp(12px,1.6vw,20px);letter-spacing:.3em;text-transform:uppercase;color:var(--g)}
 .codebox b{display:block;font-size:clamp(56px,13vmin,160px);letter-spacing:.12em;line-height:1;color:var(--gd);font-weight:900;padding-left:.12em}
-.codebox p{font-size:clamp(12px,1.5vw,20px);color:var(--g);margin-top:4px}
+.codebox b.path{font-size:clamp(20px,4.5vmin,52px);letter-spacing:.02em;padding-left:0}.codebox p{font-size:clamp(12px,1.5vw,20px);color:var(--g);margin-top:4px}
 .qrbox{background:#fff;border:5px solid var(--g);border-radius:24px;padding:12px 12px 6px;box-shadow:0 8px 0 var(--gd);transform:rotate(2deg)}
-.qrbox svg,.qrbox img{display:block;width:clamp(120px,24vmin,260px);height:auto}
+.qrbox svg,.qrbox img{display:block;width:clamp(120px,30vmin,330px);height:auto}
 .qrbox p{font-size:clamp(12px,1.5vw,19px);color:var(--g);margin-top:4px;font-weight:900}
 .names{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1100px;min-height:56px;margin-top:8px}
 .lhint{margin-top:12px;color:var(--gd);font-size:clamp(14px,1.8vw,24px)}
@@ -49,3 +49,6 @@
 .soundhint{position:fixed;top:8px;right:8px;z-index:30}
 .pre{width:100%;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media (max-width:700px){.stage{grid-template-columns:1fr;justify-items:center;gap:10px}.qtext{text-align:center}.tiles{grid-template-columns:1fr}.hud{flex-wrap:wrap}}
+
+.joinbox{flex:0 1 auto;min-width:0}.joinbox b{font-size:clamp(30px,7.5vw,120px);letter-spacing:.01em;padding-left:0}.joinbox b.path{font-size:clamp(18px,4vw,64px)}
+@media (max-width:700px){.lrow{flex-wrap:wrap}}

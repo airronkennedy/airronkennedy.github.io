@@ -1,11 +1,11 @@
-/* Big-screen renderer. Display.create(root) -> { apply(state) }. State comes from the host over the room channel. */
+/* Big-screen renderer. Display.create(root) -> { apply(state) }. State comes from the single shared live game in Supabase. */
 (() => {
 'use strict';
 const P = window.Party, SECS = 10, CIRC = 2 * Math.PI * 52;
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
 function create(root, opts = {}) {
-  let cur = { phase: null, qi: -1, room: null }, S = null, timers = [], raf = 0, deadline = 0, lastWhole = SECS, seenIds = new Set();
+  let cur = { phase: null, qi: -1 }, S = null, timers = [], raf = 0, deadline = 0, lastWhole = SECS, seenIds = new Set();
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
   function clear() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); deadline = 0; lastWhole = SECS; root.replaceChildren(); }
   const wrap = () => { const w = h('div', 'dsp'); root.appendChild(w); return w; };
@@ -13,8 +13,8 @@ function create(root, opts = {}) {
 
   function apply(state) {
     S = state;
-    const changed = S.phase !== cur.phase || S.qi !== cur.qi || S.room !== cur.room || S.round !== cur.round;
-    if (changed) { clear(); cur = { phase: S.phase, qi: S.qi, room: S.room, round: S.round }; ({ lobby, question, reveal, board, end, closed }[S.phase] || lobby)(); }
+    const changed = S.phase !== cur.phase || S.qi !== cur.qi || S.round !== cur.round;
+    if (changed) { clear(); cur = { phase: S.phase, qi: S.qi, round: S.round }; ({ lobby, question, reveal, board, end, closed }[S.phase] || lobby)(); }
     else update();
   }
 
@@ -23,14 +23,14 @@ function create(root, opts = {}) {
   function lobby() {
     seenIds = new Set();
     const w = wrap();
-    w.append(h('p', 'logo', 'Airron Kennedy presents'));
-    const t = h('h1', 'title'); t.setAttribute('aria-label', 'ISSA and PPE Trivia');
-    [['ISSA', 0], ['&', .15], ['PPE', .3], ['TRIVIA', .45], ['🏆', .6]].forEach(([x, d]) => { const s = h('span', null, x); s.style.animationDelay = d + 's'; t.append(s, document.createTextNode(' ')); });
+    w.append(h('p', 'logo', 'Welcome to'));
+    const t = h('h1', 'title'); t.setAttribute('aria-label', 'PPE Party');
+    [['PPE', 0], ['PARTY', .15], ['🎉', .3]].forEach(([x, d]) => { const s = h('span', null, x); s.style.animationDelay = d + 's'; t.append(s, document.createTextNode(' ')); });
     w.append(t);
     const row = h('div', 'lrow');
-    const code = h('div', 'codebox'); code.append(h('small', null, 'Room code'), h('b', null, S.room), h('p', null, 'Join at ' + P.BASE.replace(/^https?:\/\//, '')));
-    const qr = h('div', 'qrbox'); qr.innerHTML = P.qrSvg(P.joinUrl(S.room)); qr.append(h('p', null, 'Scan with your phone'));
-    row.append(code, qr); w.append(row);
+    const join = h('div', 'codebox joinbox'); join.append(h('small', null, 'Join the game'), h('b', null, 'airronkennedy.com'), h('b', 'path', '/ppe-party'), h('p', null, 'Enter your name and you’re in!'));
+    const qr = h('div', 'qrbox'); qr.innerHTML = P.qrSvg(P.joinUrl()); qr.append(h('p', null, 'Scan with your phone'));
+    row.append(join, qr); w.append(row);
     namesEl = h('div', 'names'); hintEl = h('p', 'lhint'); w.append(namesEl, hintEl);
     update();
   }
@@ -40,7 +40,7 @@ function create(root, opts = {}) {
     let added = 0;
     S.players.forEach(p => { if (!seenIds.has(p.id)) { seenIds.add(p.id); const c = h('span', 'chip pop', p.name); c.dataset.id = p.id; c.style.animationDelay = (added++ * .08) + 's'; namesEl.appendChild(c); } });
     if (added) P.sfx.join();
-    hintEl.textContent = S.players.length ? S.players.length + (S.players.length === 1 ? ' player' : ' players') + ' in · ' + S.n + ' question' + (S.n === 1 ? '' : 's') + ' · 10 seconds each' : 'Waiting for players… scan the code!';
+    hintEl.textContent = S.players.length ? S.players.length + (S.players.length === 1 ? ' player' : ' players') + ' in · ' + S.n + ' question' + (S.n === 1 ? '' : 's') + ' · 10 seconds each' : 'Waiting for players… scan the QR code!';
   }
 
   /* ---- question / reveal shared layout ---- */
@@ -64,10 +64,10 @@ function create(root, opts = {}) {
 
   /* ---- question ---- */
   function question() {
-    gameLayout(false); setDeadline(S.left); loop();
+    gameLayout(false); setDeadline(S.endAt); loop();
     update();
   }
-  function setDeadline(leftMs) { const d = performance.now() + leftMs; if (!deadline || Math.abs(d - deadline) > 400) deadline = d; }
+  function setDeadline(endAt) { const d = performance.now() + ((endAt || 0) - P.now()); if (!deadline || Math.abs(d - deadline) > 400) deadline = d; }
   function loop() {
     const left = Math.max(0, (deadline - performance.now()) / 1000), whole = Math.ceil(left);
     arcEl.style.strokeDashoffset = String(CIRC * (1 - left / SECS));
@@ -132,11 +132,11 @@ function create(root, opts = {}) {
     }
     P.sfx.fanfare(); P.confetti(240, .5, .35, 1.3); later(() => P.confetti(160, .2, .5), 500); later(() => P.confetti(160, .8, .5), 900); later(() => P.confetti(200, .5, .3), 2200);
   }
-  function closed() { const w = wrap(); w.append(h('h1', 'title', 'Thanks for playing!'), h('p', 'lhint', 'This room is closed.')); }
+  function closed() { const w = wrap(); w.append(h('h1', 'title', 'Thanks for playing!'), h('p', 'lhint', 'The host will start a new game soon.')); }
 
   function update() {
     if (S.phase === 'lobby') updateLobby();
-    else if (S.phase === 'question') { ansEl.textContent = S.ansCount + ' / ' + S.players.length; setDeadline(S.left); }
+    else if (S.phase === 'question') { ansEl.textContent = S.ansCount + ' / ' + S.players.length; setDeadline(S.endAt); }
   }
   return { apply };
 }
