@@ -13,12 +13,9 @@ h1{font-size:clamp(28px,5vw,44px);font-weight:900;color:var(--g);line-height:1.0
 .btn.alt{background:#fff;color:var(--g);border:3px solid var(--g);box-shadow:0 4px 0 var(--gd)}
 .btn.danger{background:#fff;color:var(--red);border:3px solid var(--red);box-shadow:0 4px 0 #8f1f2b;font-size:15px}
 .card{background:#fff;border:3px solid var(--g);border-radius:20px;padding:16px;margin-bottom:16px;box-shadow:0 5px 0 var(--gd)}
-.code{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.code label{font-weight:900;color:var(--g)}
 input[type=text],input[type=password],textarea{font:inherit;width:100%;border:2px solid #b9d9c6;border-radius:12px;padding:.55em .8em;background:#fbfffc;color:var(--ink)}
 input:focus,textarea:focus{outline:3px solid #7fd1a5;border-color:var(--g)}
 textarea{resize:vertical;min-height:64px}
-.code input{max-width:240px}
 .status{font-size:14px;color:var(--gd)}
 .qcard{border-left:12px solid var(--g)}
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -45,12 +42,6 @@ textarea{resize:vertical;min-height:64px}
 <h1>Trivia Setup</h1>
 <p class="sub">Write up to 10 questions. The game uses every complete question.</p>
 <a class="btn big" id="open" href="../host/">▶ Open the game</a><p class="small" style="margin:-8px 0 16px">Players join at <b>airronkennedy.com/issa-ppe/trivia</b> with the room code.</p>
-
-<div class="card code">
-  <label for="code">Edit code</label>
-  <input id="code" type="password" autocomplete="off" placeholder="Enter edit code" aria-describedby="cstat">
-  <span class="status" id="cstat">Needed to save.</span>
-</div>
 
 <div id="list" aria-live="polite"><p class="status">Loading questions…</p></div>
 <div class="row"><button class="btn alt" id="add" type="button">＋ Add question</button><span class="status" id="count"></span></div>
@@ -130,8 +121,6 @@ async function rpc(name, body) {
   return j;
 }
 async function save(list, label) {
-  const code = $('code').value.trim();
-  if (!code) { $('code').focus(); return toast('Enter the edit code first', true); }
   if (!list.length || list.length > T.max) return toast('Use 1 to ' + T.max + ' questions', true);
   if (!list.some(isComplete)) return toast('Finish at least one question (question + 4 answers)', true);
   const btn = $('save'); btn.disabled = true; btn.textContent = 'Saving…';
@@ -139,16 +128,14 @@ async function save(list, label) {
     if (label !== 'reset') {
       try { const cur = await fetchServer(); if (serverStamp && cur.updated_at !== serverStamp && !confirm('Someone else saved changes since you opened this page. Overwrite their changes?')) { btn.disabled = false; btn.textContent = 'Save questions'; return; } } catch (e) {}
     }
-    await rpc('issa_trivia_save', { p_code: code, p_questions: list });
-    sessionStorage.setItem('issa-trivia-code', code); $('cstat').textContent = 'Code accepted ✓';
+    await rpc('issa_trivia_save', { p_questions: list });
     const row = await fetchServer().catch(() => null);
     if (row) { serverStamp = row.updated_at; $('saved').textContent = 'Last saved: ' + stamp(row.updated_at); }
     setDirty(false);
     toast(label === 'reset' ? '✅ Reset to the starter questions' : '✅ Saved! ' + list.filter(isComplete).length + ' questions ready to play');
     return true;
   } catch (e) {
-    toast(/wrong edit code|28000/.test(e.message + e.code) ? 'Wrong edit code' : 'Could not save: ' + e.message, true);
-    if (/wrong edit code/.test(e.message)) { $('cstat').textContent = 'That code is not right.'; $('code').select(); }
+    toast('Could not save: ' + e.message, true);
   } finally { btn.disabled = false; btn.textContent = 'Save questions'; }
 }
 
@@ -157,14 +144,11 @@ $('save').addEventListener('click', () => save(qs));
 $('reload').addEventListener('click', () => { if (!dirty || confirm('Discard unsaved changes and reload the saved questions?')) load(false); });
 $('reset').addEventListener('click', async () => {
   if (!confirm('Reset everything to the 10 starter questions? Your current questions will be replaced.')) return;
-  if (!$('code').value.trim()) { $('code').focus(); return toast('Enter the edit code first', true); }
   const starter = T.starter.map(norm);
   if (await save(starter, 'reset')) { qs = starter; render(); }
 });
-$('code').addEventListener('input', () => $('cstat').textContent = 'Needed to save.');
-$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('save').click(); });
-const remembered = sessionStorage.getItem('issa-trivia-code'); if (remembered) { $('code').value = remembered; $('cstat').textContent = 'Code remembered for this tab.'; }
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+try { sessionStorage.removeItem('issa-trivia-code'); } catch (e) {}
 load(true);
 })();
 </script></body></html>
