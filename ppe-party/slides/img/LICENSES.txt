@@ -1,0 +1,5 @@
+Slide photos from Wikimedia Commons:
+gloves.jpg - "Nitrile Glove for Clean Room.jpg", CC BY-SA 4.0 - https://commons.wikimedia.org/wiki/File:Nitrile_Glove_for_Clean_Room.jpg
+mask.jpg - "N95mask.jpg", CC0 - https://commons.wikimedia.org/wiki/File:N95mask.jpg
+eye-protection.jpg - "2023 Okulary ochronne (1).jpg", CC BY-SA 4.0 - https://commons.wikimedia.org/wiki/File:2023_Okulary_ochronne_(1).jpg
+sharps-container.jpg - "Sharps Container.jpg", CC BY 2.5 - https://commons.wikimedia.org/wiki/File:Sharps_Container.jpg
