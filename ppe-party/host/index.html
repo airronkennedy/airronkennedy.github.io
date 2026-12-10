@@ -169,12 +169,16 @@ function view() {
   return s;
 }
 function paint() { if (!H) return; const s = view(); if (scr) scr.apply(s); render(); return s; }
-/* Broadcast the screen view to players, at most ~5 times a second (the latest view always goes out) */
-let annT = 0, annPending = null, annLast = 0;
+/* Broadcast the screen view to players. A change of screen (phase, question, round) goes out at once; counts and rosters that change
+   in between are batched to about one broadcast a second, which keeps a 25+ player game well under the Realtime message limit. */
+let annT = 0, annPending = null, annLast = 0, annKey = '';
+const viewKey = v => v.phase + ':' + v.qi + ':' + v.round;
 function announce(s) {
-  annPending = s; if (annT) return;
-  const go = () => { annT = 0; if (!annPending || !live) return; const v = annPending; annPending = null; annLast = Date.now(); try { live.announce(v); } catch (e) {} };
-  const wait = Math.max(0, 200 - (Date.now() - annLast));
+  annPending = s;
+  const urgent = viewKey(s) !== annKey, gap = urgent ? 150 : 1000;
+  if (annT) { if (!urgent) return; clearTimeout(annT); annT = 0; }
+  const go = () => { annT = 0; if (!annPending || !live) return; const v = annPending; annPending = null; annLast = Date.now(); annKey = viewKey(v); try { live.announce(v); } catch (e) {} };
+  const wait = Math.max(0, gap - (Date.now() - annLast));
   if (wait === 0) go(); else annT = setTimeout(go, wait);
 }
 function onState(st) { const key = JSON.stringify(st); if (key === lastST && H) return; lastST = key; adopt(st); const s = paint(); if (s) announce(s); }
