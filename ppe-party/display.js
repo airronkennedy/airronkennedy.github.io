@@ -32,6 +32,7 @@ function create(root, opts = {}) {
     const qr = h('div', 'qrbox'); qr.innerHTML = P.qrSvg(P.joinUrl()); qr.append(h('p', null, 'Scan with your phone'));
     row.append(join, qr); w.append(row);
     namesEl = h('div', 'names'); hintEl = h('p', 'lhint'); w.append(namesEl, hintEl);
+    if (opts.lobbyActions) { const la = h('div', 'lobby-actions'); la.appendChild(opts.lobbyActions); w.append(la); }
     update();
   }
   function updateLobby() {

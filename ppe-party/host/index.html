@@ -1,70 +1,117 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Host</title><meta name="robots" content="noindex"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007440' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A6 6 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A8 8 0 0 1 7 7.5V7zm12 0h-.1v.5a8 8 0 0 1-.2 2.3A2 2 0 0 0 18 8zM6 20h12v1.5H6z'/%3E%3C/svg%3E">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Presentation</title><meta name="robots" content="noindex"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007440' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A6 6 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A8 8 0 0 1 7 7.5V7zm12 0h-.1v.5a8 8 0 0 1-.2 2.3A2 2 0 0 0 18 8zM6 20h12v1.5H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../party.css"><link rel="stylesheet" href="../display.css">
 <style>
-body{padding-bottom:96px}
-#view{position:fixed;inset:0 0 84px 0;z-index:5;overflow:auto;display:none}
-body.mode-screen #view{display:block}
-body.mode-screen #panel{display:none}
-#panel{position:relative;z-index:5;max-width:720px;margin:0 auto;padding:16px clamp(14px,3vw,24px) 20px;display:block}
-body.running #panel{display:block}
-body.mode-panel .noq{position:relative;z-index:5;max-width:720px;margin:14px auto 0}
-body.mode-screen .noq{position:fixed;right:14px;bottom:100px;z-index:33;width:min(34vw,380px);text-align:center;padding:10px 12px}
-body.mode-screen .noq b{font-size:18px}
-body.mode-screen .noq p{font-size:14px;margin:4px 0 8px}
-body.mode-screen .noq .btn{font-size:16px}
-.noq{border-style:dashed}.noq b{font-size:22px;color:var(--gd)}.noq p{margin:6px 0 10px}
-body.mode-panel #hostqr:not(.small){position:relative;z-index:5;max-width:720px;margin:16px auto 0}
-.card{background:#fff;border:3px solid var(--g);border-radius:20px;padding:14px 16px;margin-bottom:14px;box-shadow:0 5px 0 var(--gd)}
-.linkhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.joinurl{font-size:clamp(20px,5.5vw,34px);font-weight:900;color:var(--gd);line-height:1.15;word-break:normal;overflow-wrap:normal}
-@media (max-width:420px){#panel .joinurl{font-size:18px}}
-.status{color:var(--gd);font-size:17px}
-.status b{color:var(--g)}
-.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;min-height:40px}
-.rchip{display:inline-flex;align-items:center;gap:6px;background:var(--gl);border:2px solid var(--g);border-radius:99px;padding:.15em .3em .15em .8em;font-size:16px;font-weight:900;color:var(--gd)}
-.rchip button{border:0;background:#fff;color:#d62839;border-radius:50%;width:24px;height:24px;font-weight:900;cursor:pointer;font-family:inherit}
-.qprev{font-size:18px;line-height:1.3}
-.big{width:100%;font-size:22px}
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);border-top:3px solid var(--g);padding:10px clamp(10px,2vw,20px) calc(10px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:center;justify-content:center}
-body #bar{display:flex}
-#bar .btn{font-size:clamp(16px,2.4vw,22px);padding:.55em 1.2em}
-#main{flex:1;max-width:420px}
-.msg{color:#d62839;font-weight:900}
-.hint{font-size:14px;color:#4a6a58}
-.hostqr .hq{display:flex;align-items:center;gap:clamp(14px,3vw,32px);justify-content:center;flex-wrap:wrap}
-.hostqr .hqsvg{background:#fff;border-radius:14px;padding:4px;flex:none}
-.hostqr .hqsvg svg{display:block;width:min(62vw,48vh,340px);height:auto}
-.hostqr .hqtxt{text-align:left;min-width:200px;flex:1}
-.hostqr.small{position:fixed;right:10px;bottom:96px;z-index:35;padding:6px 8px;margin:0;cursor:pointer;width:auto}
-.hostqr.small .hqsvg svg{width:84px}
-.hostqr.small .hqtxt{display:none}
-.hostqr.small.big{inset:0;position:fixed;display:grid;place-items:center;background:rgba(255,255,255,.96);border:0;box-shadow:none;border-radius:0}
-.hostqr.small.big .hqsvg svg{width:min(80vw,70vh)}
-.hostqr.small.big .hqtxt{display:block;text-align:center}
+/* One big-screen presentation view with presenter controls */
+#view{position:fixed;inset:0;z-index:5;overflow:auto}
 
-body.mode-screen .hostqr.small{display:block}
-.hostqr.small .hq{flex-wrap:nowrap;gap:0}
-.hostqr.lobby-screen{position:fixed;left:0;right:0;bottom:84px;top:0;z-index:30;margin:0;border:0;box-shadow:none;background:rgba(243,251,246,.97);border-radius:0;display:flex;align-items:center;justify-content:center}
-.hostqr.lobby-screen .hq{flex-direction:row}
-.hostqr.lobby-screen .hqsvg svg{width:min(70vh,46vw,560px)}
-.hostqr.lobby-screen .joinurl{font-size:clamp(26px,4.5vw,60px)}
-</style></head><body class="mode-panel">
+/* Lobby: one big Start button under the player names */
+.lobby-actions{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,14px);margin-top:clamp(10px,2vh,22px)}
+.lobbystart{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,14px)}
+body > #lobbyStart{display:none}
+[hidden]{display:none!important}
+#startBtn{display:inline-flex;align-items:center;gap:.45em;font-size:clamp(24px,4.4vmin,54px);padding:.5em 1.5em .5em 1.25em}
+#startBtn .ic{width:1em;height:1em}
+#startBtn:disabled{background:#b9cdbf;box-shadow:0 6px 0 #8ea596;cursor:not-allowed;animation:none}
+.noq{background:#fff;border:3px dashed var(--g);border-radius:18px;padding:.6em 1.2em;color:var(--gd);font-size:clamp(15px,2vmin,24px);text-align:center}
+.noq b{color:var(--gd)}
+.noq a{color:var(--g);font-weight:900;text-decoration:underline;margin-left:.3em}
+
+/* Slim presenter control bar */
+#ctl{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:6px;padding:7px 9px;max-width:calc(100vw - 16px);background:rgba(255,255,255,.94);border:2px solid rgba(0,116,64,.35);border-radius:999px;box-shadow:0 10px 30px rgba(0,50,25,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .35s,transform .35s}
+body.ctl-hidden #ctl,body.ctl-hidden #keys{opacity:0;pointer-events:none;transform:translate(-50%,140%)}
+body.ctl-hidden #keys{transform:translateY(140%)}
+body.ctl-hidden{cursor:none}
+.cb{display:inline-flex;align-items:center;gap:.4em;font:inherit;font-weight:900;font-size:clamp(14px,1.7vmin,19px);color:var(--gd);background:transparent;border:0;border-radius:999px;padding:.55em .85em;cursor:pointer;white-space:nowrap;line-height:1}
+.cb:hover,.cb:focus-visible{background:var(--gl);outline:none}
+.cb:focus-visible{box-shadow:0 0 0 3px rgba(0,116,64,.35)}
+.cb .ic{width:1.35em;height:1.35em;flex:none}
+.cb.primary{background:var(--g);color:#fff;padding-left:1em;padding-right:1.1em}
+.cb.primary:hover,.cb.primary:focus-visible{background:#008a4c}
+.cb.primary .ic{order:2}
+.cb:disabled{opacity:.38;cursor:default;background:transparent}
+.cb.primary:disabled{background:#b9cdbf}
+.csep{width:2px;height:26px;background:rgba(0,116,64,.18);border-radius:2px;margin:0 3px;flex:none}
+.pcount{display:inline-flex;align-items:center;gap:.35em;font-weight:900;color:var(--gd);font-size:clamp(14px,1.7vmin,19px);padding:0 .5em;white-space:nowrap}
+.pcount .ic{width:1.35em;height:1.35em;color:var(--g)}
+
+/* Shortcuts hint */
+#keys{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:41;width:38px;height:38px;border-radius:50%;border:2px solid rgba(0,116,64,.35);background:rgba(255,255,255,.92);color:var(--g);display:grid;place-items:center;cursor:pointer;transition:opacity .35s,transform .35s}
+#keys .ic{width:22px;height:22px}
+#kpop{position:fixed;right:14px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:42;background:#fff;border:2px solid var(--g);border-radius:16px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,50,25,.2);color:var(--gd);font-size:15px;display:none}
+#kpop.on{display:block}
+#kpop b{display:block;color:var(--g);margin-bottom:6px;font-size:16px}
+#kpop dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center}
+#kpop dt{display:flex;gap:4px;justify-content:flex-end}
+kbd{font:inherit;font-weight:900;font-size:13px;background:var(--gl);border:2px solid #b9d9c6;border-bottom-width:3px;border-radius:7px;padding:.05em .5em;color:var(--gd);display:inline-flex;align-items:center}
+kbd .ic{width:14px;height:14px}
+
+/* Small confirm dialog (End game / New game) */
+#confirm{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(0,40,20,.35);padding:16px}
+#confirm.on{display:grid}
+#confirm .box{background:#fff;border:4px solid var(--g);border-radius:22px;padding:22px 24px;max-width:460px;width:100%;text-align:center;box-shadow:0 8px 0 var(--gd)}
+#confirm h2{color:var(--g);font-size:clamp(22px,3vmin,30px);margin-bottom:6px}
+#confirm p{color:var(--gd);font-size:clamp(15px,2vmin,19px);margin-bottom:16px}
+#confirm .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#confirm .btn{font-size:clamp(16px,2.2vmin,22px)}
+
+/* Touch devices: keep the bar compact; small screens: two tidy rows */
+@media (max-width:760px){
+  #ctl{flex-wrap:wrap;justify-content:center;border-radius:22px;width:calc(100vw - 16px);gap:4px;padding:6px}
+  .cb{padding:.55em .6em}
+  .csep{display:none}
+  #keys{right:8px;bottom:auto;top:8px}
+  body.ctl-hidden #keys{transform:translateY(-160%)}
+  #kpop{right:8px;top:54px;bottom:auto}
+}
+@media (max-width:480px){
+  .cb .lbl-long{display:none}
+}
+
+/* Keep content clear of the control bar (taller when it wraps on phones) */
+#view .dsp{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#view .dsp.slidephase .sv{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (max-width:760px){
+  #view .dsp{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+  #view .dsp.slidephase .sv{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+}
+</style></head><body>
 <div class="bgfx" aria-hidden="true"><div class="rays"></div><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
 
 <div id="view"></div>
 
-<div class="card hostqr" id="hostqr"><div class="hq"><div class="hqsvg" id="hqsvg"></div><div class="hqtxt"><small class="logo" style="letter-spacing:.2em">Scan to join</small><div class="joinurl" id="joinurl">airronkennedy.com<br>/ppe-party</div><p class="hint">Point your phone camera here, then enter your name.</p></div></div></div>
-  <div class="card noq" id="noq" style="display:none"><b>No rounds yet</b><p>Add slides and questions in setup, then come back.</p><a class="btn alt" href="../setup/">Open setup</a></div>
-<section id="panel" aria-live="polite">
-  <div class="card"><div class="linkhead"><div><small class="logo" style="letter-spacing:.2em">Players join at</small><div class="joinurl">airronkennedy.com<br>/ppe-party</div></div><div style="text-align:right"><div class="status" id="phaseT"></div></div></div>
-    <div class="links"><button class="btn alt sm" id="cj">Copy join link</button><button class="btn alt sm" id="cd">Copy screen link</button><a class="btn alt sm" id="od" href="../display/" target="_blank" rel="noopener">Open screen</a></div></div>
-  <div class="card"><b id="pc">0 players</b><div class="roster" id="roster"></div></div>
-  <div class="card" id="qcard"><div class="status" id="qstat"></div><div class="qprev" id="qprev"></div></div>
-  <p class="hint">Tip: “Screen view” below turns this page into the big screen too, for mirroring or casting.</p>
-</section>
+<div class="lobbystart" id="lobbyStart">
+  <button class="btn pulse" id="startBtn" disabled><span id="startIco"></span><span id="startTxt">Start presentation</span></button>
+  <div class="noq" id="noq" hidden><b>No rounds yet.</b> Add slides and questions in setup, then come back.<a href="../setup/">Open setup</a></div>
+</div>
 
-<div id="bar"><button class="btn" id="main">Start game</button><button class="btn alt" id="back" title="Previous (Left arrow)"><svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg> Back</button><button class="btn alt" id="newg">New game</button><button class="btn alt" id="skip">Skip</button><button class="btn alt" id="view2" title="Switch between controls and big-screen view">Screen view</button><button class="iconbtn" id="mute" aria-label="Sound"></button></div>
+<nav id="ctl" aria-label="Presenter controls">
+  <button class="cb" id="cBack" title="Back (Left arrow)"><span class="bi"></span><span>Back</span></button>
+  <button class="cb primary" id="cNext" title="Next (Space or Right arrow)"><span id="cNextTxt">Next</span><span class="ni"></span></button>
+  <button class="cb" id="cSkip" title="Skip (S)"><span class="si"></span><span>Skip</span></button>
+  <button class="cb" id="cEnd" title="End game"><span class="ei"></span><span id="cEndTxt">End game</span></button>
+  <span class="csep" aria-hidden="true"></span>
+  <span class="pcount" id="pcount" title="Players joined"><span class="pi"></span><span id="pcountN">0</span></span>
+  <span class="csep" aria-hidden="true"></span>
+  <button class="cb" id="cFs" title="Full screen (F)" aria-label="Full screen"><span class="fi"></span><span class="lbl-long" id="cFsTxt">Full screen</span></button>
+  <button class="cb" id="cSnd" title="Sound (M)" aria-label="Sound"><span class="mi"></span><span class="lbl-long" id="cSndTxt">Sound</span></button>
+</nav>
+
+<button id="keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts" aria-expanded="false"></button>
+<div id="kpop" role="dialog" aria-label="Keyboard shortcuts">
+  <b>Keyboard shortcuts</b>
+  <dl>
+    <dt><kbd>Space</kbd><kbd class="kr"></kbd></dt><dd>Next</dd>
+    <dt><kbd class="kl"></kbd></dt><dd>Back</dd>
+    <dt><kbd>S</kbd></dt><dd>Skip</dd>
+    <dt><kbd>F</kbd></dt><dd>Full screen</dd>
+    <dt><kbd>M</kbd></dt><dd>Sound on or off</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Exit full screen</dd>
+  </dl>
+</div>
+
+<div id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="box"><h2 id="cfTitle"></h2><p id="cfText"></p><div class="row"><button class="btn alt" id="cfNo">Cancel</button><button class="btn" id="cfYes">Yes</button></div></div>
+</div>
 
 <script src="../vendor/supabase.js"></script><script src="../vendor/qrcode.js"></script><script src="../icons.js"></script><script src="../config.js"></script><script src="../party.js"></script><script src="../display.js"></script>
 <script>
@@ -72,15 +119,34 @@ body.mode-screen .hostqr.small{display:block}
 'use strict';
 const P = Party, $ = id => document.getElementById(id), SECS = 10;
 let H = null, live = null, scr = null, tick = 0, wake = null, qs = [], busy = false, lastST = '';
-const wide = () => innerWidth >= 900;
-P.defaultMute(!wide());
-const paintMute = () => { $('mute').innerHTML = P.isMuted() ? Icons.svg('mute') : Icons.svg('sound'); };
-P.onMute(paintMute); paintMute();
-$('mute').onclick = () => { P.ctx(); P.setMuted(!P.isMuted()); P.sfx.tick(); };
+const lobbyStartEl = $('lobbyStart'), startBtnEl = $('startBtn'), noqEl = $('noq');
 
+/* ---------- icons ---------- */
+$('startIco').innerHTML = Icons.svg('play');
+$('cBack').querySelector('.bi').innerHTML = Icons.svg('arrowL');
+$('cNext').querySelector('.ni').innerHTML = Icons.svg('arrowR');
+$('cSkip').querySelector('.si').innerHTML = Icons.svg('skip');
+$('pcount').querySelector('.pi').innerHTML = Icons.svg('users');
+$('keys').innerHTML = Icons.svg('help');
+document.querySelector('#kpop .kr').innerHTML = Icons.svg('arrowR');
+document.querySelector('#kpop .kl').innerHTML = Icons.svg('arrowL');
+
+P.defaultMute(false);
+const paintMute = () => { $('cSnd').querySelector('.mi').innerHTML = P.isMuted() ? Icons.svg('mute') : Icons.svg('sound'); $('cSndTxt').textContent = P.isMuted() ? 'Muted' : 'Sound'; $('cSnd').setAttribute('aria-label', P.isMuted() ? 'Sound off' : 'Sound on'); };
+P.onMute(paintMute); paintMute();
+$('cSnd').onclick = () => { P.ctx(); P.setMuted(!P.isMuted()); P.sfx.tick(); showCtl(); };
+
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function paintFs() { const on = !!fsEl(); $('cFs').querySelector('.fi').innerHTML = Icons.svg(on ? 'exitfs' : 'fullscreen'); $('cFsTxt').textContent = on ? 'Exit full screen' : 'Full screen'; $('cFs').setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); }
+function toggleFs() { const el = document.documentElement; try { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = el.requestFullscreen || el.webkitRequestFullscreen; if (r) { const p = r.call(el); if (p && p.catch) p.catch(() => {}); } } } catch (e) {} }
+$('cFs').onclick = () => { toggleFs(); showCtl(); };
+document.addEventListener('fullscreenchange', paintFs); document.addEventListener('webkitfullscreenchange', paintFs); paintFs();
+
+/* ---------- saved rounds ---------- */
 let qsLoaded = false;
-async function refreshQs() { qs = await P.loadQuestions(); qsLoaded = true; if (H) render(); }
+async function refreshQs() { try { qs = await P.loadQuestions(); } catch (e) {} qsLoaded = true; if (H) render(); }
 refreshQs();
+setInterval(refreshQs, 5000);
 addEventListener('focus', refreshQs); document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshQs(); });
 
 /* ---------- local mirror of the shared state ---------- */
@@ -134,7 +200,7 @@ function startTick() {
   clearInterval(tick);
   tick = setInterval(() => {
     if (!H || H.phase !== 'question') return clearInterval(tick);
-    if (P.now() >= H.endAt) guard(revealNow); else render();
+    if (P.now() >= H.endAt) guard(revealNow);
   }, 200);
 }
 async function revealNow() {
@@ -152,86 +218,121 @@ async function revealNow() {
 }
 async function next() {
   if (!H) return;
-  if (H.phase === 'lobby') { if (H.players.size) await startGame(); }
+  if (H.phase === 'lobby') await startGame();
   else if (H.phase === 'slide') await beginQuestion(H.qi);
   else if (H.phase === 'question') await revealNow();
   else if (H.phase === 'reveal') await hostSet({ phase: 'board' });
   else if (H.phase === 'board') { if (H.qi + 1 >= H.qs.length) await endGame(); else await showRound(H.qi + 1); }
-  else if (H.phase === 'end') await newGame(false);
+  else if (H.phase === 'end') { if (await ask('Start a new game?', 'Everyone goes back to a fresh lobby. Players who are still on the join page rejoin automatically.', 'New game')) await newGame(); }
 }
 async function endGame() { clearInterval(tick); await hostSet({ phase: 'end', prevRank: {} }); }
-async function skipQ() {
-  if (!H || H.phase !== 'question') return; clearInterval(tick);
-  await hostPlayers(plist().map(p => ({ id: p.id, score: p.score, streak: p.streak })), false, true);
-  if (H.qi + 1 >= H.qs.length) await endGame(); else await showRound(H.qi + 1);
+async function skipStep() {
+  if (!H) return;
+  if (H.phase === 'slide') await beginQuestion(H.qi);
+  else if (H.phase === 'question') await revealNow();
 }
 async function prevStep() {
   if (!H) return; clearInterval(tick);
   const ph = H.phase, sl = i => P.hasSlide(H.qs[i]);
-  if (ph === 'slide') { if (H.qi > 0) await hostSet({ phase: 'board', qi: H.qi - 1 }); }
-  else if (ph === 'question') { if (sl(H.qi)) await hostSet({ phase: 'slide' }); else if (H.qi > 0) await hostSet({ phase: 'board', qi: H.qi - 1 }); }
+  if (ph === 'slide') { if (H.qi > 0) await hostSet({ phase: 'board', qi: H.qi - 1 }); else await hostSet({ phase: 'lobby', qi: -1 }); }
+  else if (ph === 'question') { if (sl(H.qi)) await hostSet({ phase: 'slide' }); else if (H.qi > 0) await hostSet({ phase: 'board', qi: H.qi - 1 }); else await hostSet({ phase: 'lobby', qi: -1 }); }
   else if (ph === 'reveal') { /* stay: the question already ran */ }
   else if (ph === 'board') await hostSet({ phase: 'reveal' });
   else if (ph === 'end') await hostSet({ phase: 'board' });
 }
-async function newGame(confirmFirst = true) {
-  if (confirmFirst && !confirm('Start a new game? Everyone goes back to a fresh lobby and scores reset.')) return;
+async function newGame() {
   clearInterval(tick);
-  await hostPlayers([], true, true);
-  await hostSet({ phase: 'lobby', qi: -1, round: (H.round || 1) + 1, gain: {}, prevRank: {}, rv: null });
+  await hostPlayers(plist().map(p => ({ id: p.id, score: 0, streak: 0 })), false, true);
+  await hostSet({ phase: 'lobby', qi: -1, round: (H.round || 1) + 1, gain: {}, prevRank: {}, rv: null, qs: [], n: 0 });
 }
 
-
-/* QR to the plain join link: big in the lobby, small (tap to enlarge) during the game */
-(function(){ const svg = P.qrSvg(P.joinUrl()); $('hqsvg').innerHTML = svg; $('hostqr').addEventListener('click', () => { if ($('hostqr').classList.contains('small')) $('hostqr').classList.toggle('big'); }); })();
-function updateQr() { if (!H) return; const lobby = H.phase === 'lobby'; const q = $('hostqr'); const screen = document.body.classList.contains('mode-screen'); q.classList.toggle('small', !lobby); q.classList.toggle('lobby-screen', lobby && screen); if (lobby) q.classList.remove('big'); }
-
-/* ---------- panel render ---------- */
-function render() {
-  if (!H) return; updateQr();
-  const ph = H.phase, n = H.qs.length || H.n || qs.length, cnt = H.players.size;
-  const noneReady = qsLoaded && !qs.length;
-  $('pc').textContent = cnt + (cnt === 1 ? ' player' : ' players') + ' joined';
-  const ro = $('roster'); const sig = plist().map(p => p.id + p.name + (ph !== 'lobby' ? p.score : '')).join('|'); if (ro.dataset.sig !== sig) { ro.dataset.sig = sig; ro.replaceChildren();
-  plist().forEach(p => { const c = document.createElement('span'); c.className = 'rchip'; c.append(document.createTextNode(p.name + (ph !== 'lobby' ? ' · ' + p.score : ''))); const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + p.name); x.onclick = () => guard(async () => { const st = await P.rpc('issa_live_leave', { p_id: p.id }); live.refresh(); }); c.append(x); ro.append(c); }); }
-  const left = ph === 'question' ? Math.max(0, Math.ceil((H.endAt - P.now()) / 1000)) : 0;
-  const T = { lobby: 'Waiting in the lobby', slide: 'Slide ' + (H.qi + 1) + ' of ' + n, question: 'Question ' + (H.qi + 1) + ' of ' + n + ' · ' + left + 's', reveal: 'Showing the answer', board: 'Leaderboard', end: 'Game over' };
-  $('phaseT').innerHTML = '<b>' + (T[ph] || '') + '</b>';
-  const q = H.qs[H.qi];
-  $('qcard').style.display = q && ph !== 'end' && ph !== 'lobby' && ph !== 'slide' ? '' : 'none';
-  if (q) { $('qstat').textContent = ph === 'question' ? H.answers.size + ' of ' + cnt + ' answered' : ph === 'reveal' ? 'Correct answer: ' + 'ABCD'[q.c] : 'Question ' + (H.qi + 1) + ' of ' + n; $('qprev').textContent = q.q; }
-  const main = $('main'), skip = $('skip');
-  main.disabled = false; skip.style.display = ph === 'question' || ph === 'slide' ? '' : 'none'; skip.textContent = ph === 'slide' ? 'Skip slide' : 'Skip';
-  if ($('back')) $('back').style.display = (ph === 'lobby' || (ph === 'slide' && H.qi === 0)) ? 'none' : '';
-  if (ph === 'lobby') { const k = qs.length; main.textContent = noneReady ? 'No rounds yet' : k ? (k === 1 ? 'Start presentation (1 round)' : 'Start presentation (' + k + ' rounds)') : 'Start presentation'; main.disabled = cnt === 0 || noneReady; }
-  else if (ph === 'slide') main.textContent = 'Start question';
-  else if (ph === 'question') main.textContent = 'Reveal answers';
-  else if (ph === 'reveal') main.textContent = 'Leaderboard';
-  else if (ph === 'board') main.textContent = H.qi + 1 >= H.qs.length ? 'Final podium' : 'Next slide';
-  else if (ph === 'end') main.textContent = 'Play again';
-  $('view2').textContent = document.body.classList.contains('mode-screen') ? 'Controls' : 'Screen view';
-  $('noq').style.display = noneReady && (ph === 'lobby' || ph === 'end') ? '' : 'none';
+/* ---------- confirm dialog ---------- */
+let cfResolve = null;
+function ask(title, text, yes) {
+  $('cfTitle').textContent = title; $('cfText').textContent = text; $('cfYes').textContent = yes || 'Yes';
+  $('confirm').classList.add('on'); showCtl(); setTimeout(() => $('cfYes').focus(), 30);
+  return new Promise(res => { cfResolve = res; });
 }
+function cfDone(v) { $('confirm').classList.remove('on'); const r = cfResolve; cfResolve = null; if (r) r(v); }
+$('cfYes').onclick = () => cfDone(true); $('cfNo').onclick = () => cfDone(false);
+$('confirm').addEventListener('click', e => { if (e.target === $('confirm')) cfDone(false); });
 
 /* ---------- controls ---------- */
-$('main').onclick = () => guard(next); $('skip').onclick = () => guard(async () => { if (H && H.phase === 'slide') await beginQuestion(H.qi); else await skipQ(); });
-if ($('back')) $('back').onclick = () => guard(prevStep);
-$('newg').onclick = () => guard(() => newGame(true));
-$('view2').onclick = () => { const s = document.body.classList.contains('mode-screen'); document.body.classList.toggle('mode-screen', !s); document.body.classList.toggle('mode-panel', s); render(); };
-$('cj').onclick = () => copy(P.joinUrl(), $('cj'));
-$('cd').onclick = () => copy(P.displayUrl(), $('cd'));
-function copy(t, b) { const o = b.textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { prompt('Copy this link:', t); }).finally(() => setTimeout(() => b.textContent = o, 1500)); }
-addEventListener('keydown', e => { if (!H || e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (k === ' ' || k === 'enter' || e.key === 'ArrowRight' || e.key === 'PageDown') { if ((k === ' ' || k === 'enter') && document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); guard(next); }
-  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); guard(prevStep); } if (k === 'm') $('mute').click(); if (k === 'f') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); });
+startBtnEl.onclick = () => guard(next);
+$('cNext').onclick = () => guard(next);
+$('cBack').onclick = () => guard(prevStep);
+$('cSkip').onclick = () => guard(skipStep);
+$('cEnd').onclick = () => guard(async () => {
+  if (!H) return;
+  if (H.phase === 'end') { if (await ask('Start a new game?', 'Everyone goes back to a fresh lobby. Players who are still on the join page rejoin automatically.', 'New game')) await newGame(); return; }
+  if (await ask('End the game now?', 'This jumps to the final podium. You can go Back to the leaderboard afterwards.', 'End game')) await endGame();
+});
+
+/* ---------- render controls ---------- */
+function nextLabel(ph) {
+  if (ph === 'lobby') return 'Start';
+  if (ph === 'slide') return 'Start question';
+  if (ph === 'question') return 'Reveal answers';
+  if (ph === 'reveal') return 'Leaderboard';
+  if (ph === 'board') return H.qi + 1 >= H.qs.length ? 'Final podium' : 'Next slide';
+  if (ph === 'end') return 'New game';
+  return 'Next';
+}
+function render() {
+  if (!H) return;
+  const ph = H.phase, cnt = H.players.size;
+  const noneReady = qsLoaded && !qs.length;
+  const startOff = !qsLoaded || noneReady;
+  startBtnEl.disabled = startOff; $('cNext').disabled = ph === 'lobby' && startOff;
+  startBtnEl.querySelector('#startTxt').textContent = noneReady ? 'No rounds yet' : 'Start presentation';
+  noqEl.hidden = !noneReady;
+  startBtnEl.classList.toggle('pulse', !startOff);
+
+  $('cNextTxt').textContent = nextLabel(ph);
+  $('cNext').querySelector('.ni').innerHTML = Icons.svg(ph === 'end' ? 'restart' : 'arrowR');
+  $('cBack').disabled = ph === 'lobby' || ph === 'reveal';
+  const skip = $('cSkip'); skip.hidden = !(ph === 'slide' || ph === 'question');
+  skip.querySelector('span:last-child').textContent = ph === 'slide' ? 'Skip slide' : 'Skip timer';
+  const end = $('cEnd'); end.hidden = ph === 'lobby' || ph === 'end';
+  $('cEndTxt').textContent = ph === 'end' ? 'New game' : 'End game';
+  end.querySelector('.ei').innerHTML = Icons.svg(ph === 'end' ? 'restart' : 'stop');
+  $('pcountN').textContent = cnt;
+  $('pcount').title = cnt + (cnt === 1 ? ' player' : ' players') + ' joined';
+}
+
+/* ---------- control bar auto-hide ---------- */
+let hideT = 0;
+const IDLE = matchMedia('(pointer: coarse)').matches ? 6000 : 3500;
+function canHide() { return !$('kpop').classList.contains('on') && !$('confirm').classList.contains('on') && !$('ctl').matches(':focus-within'); }
+function showCtl() { document.body.classList.remove('ctl-hidden'); clearTimeout(hideT); hideT = setTimeout(() => { if (canHide()) document.body.classList.add('ctl-hidden'); else showCtl(); }, IDLE); }
+['mousemove', 'pointerdown', 'pointermove', 'touchstart', 'wheel'].forEach(ev => addEventListener(ev, showCtl, { passive: true }));
+$('ctl').addEventListener('focusin', showCtl);
+
+/* ---------- shortcuts hint ---------- */
+$('keys').onclick = e => { e.stopPropagation(); const on = !$('kpop').classList.contains('on'); $('kpop').classList.toggle('on', on); $('keys').setAttribute('aria-expanded', String(on)); showCtl(); };
+addEventListener('pointerdown', e => { if (!$('keys').contains(e.target) && !$('kpop').contains(e.target)) { $('kpop').classList.remove('on'); $('keys').setAttribute('aria-expanded', 'false'); } });
+
+addEventListener('keydown', e => {
+  if (!H || (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if ($('confirm').classList.contains('on')) { if (e.key === 'Escape') { e.preventDefault(); cfDone(false); } return; }
+  const k = e.key.toLowerCase();
+  showCtl();
+  if (k === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { if (k === ' ' && document.activeElement && ['BUTTON', 'A'].includes(document.activeElement.tagName)) return; e.preventDefault(); guard(next); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); guard(prevStep); }
+  else if (k === 's') guard(skipStep);
+  else if (k === 'm') $('cSnd').click();
+  else if (k === 'f') toggleFs();
+});
 async function keepAwake() { try { if (navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); } } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && live) { keepAwake(); live.refresh(); } });
 
-/* ---------- boot: open the one live game (resume if running) ---------- */
-document.body.classList.toggle('mode-screen', wide()); document.body.classList.toggle('mode-panel', !wide());
-scr = Display.create($('view'));
+/* ---------- boot: the big-screen view, with presenter controls ---------- */
+if (location.search) history.replaceState(null, '', location.pathname);
+scr = Display.create($('view'), { lobbyActions: $('lobbyStart') });
 live = P.live(st => { onState(st); if (H && H.phase === 'question') startTick(); });
 keepAwake();
+showCtl();
 try { localStorage.removeItem('issa-trivia-host'); localStorage.removeItem('ppe-party-host'); } catch (e) {}
-window.__host = { get H() { return H; } };
+window.__host = { get H() { return H; }, get qs() { return qs; } };
 })();
 </script></body></html>
