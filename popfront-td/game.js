@@ -748,6 +748,7 @@
       g.beginPath();
       g.ellipse(0, 6, f + 2, f * 0.48, 0, 0, 7);
       g.stroke();
+      heroEvo(g, t, f, time, alpha);
     }
     const back = [], front = [];
     if (maxT >= 4) {
@@ -1202,6 +1203,27 @@
       g.strokeStyle = "#ffffff";
       g.lineWidth = 3 * k + 1;
       g.stroke();
+      g.restore();
+    } else if (f.k === "portal") {
+      g.save();
+      g.translate(f.x, f.y);
+      g.globalAlpha = Math.min(1, k * 2);
+      const rg = g.createRadialGradient(0, 0, 4, 0, 0, 70);
+      rg.addColorStop(0, "rgba(10,0,20,.95)");
+      rg.addColorStop(0.6, "rgba(120,50,200,.6)");
+      rg.addColorStop(1, "rgba(200,140,255,0)");
+      g.fillStyle = rg;
+      g.scale(1, 0.55);
+      g.beginPath();
+      g.arc(0, 0, 70, 0, 7);
+      g.fill();
+      g.strokeStyle = "#d79cff";
+      g.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        g.arc(0, 0, 30 + i * 14, f.life * 4 + i, f.life * 4 + i + 3.6);
+        g.stroke();
+      }
       g.restore();
     } else if (f.k === "nova") {
       g.strokeStyle = f.col;
@@ -2040,7 +2062,19 @@
   }
   function drawBoss(g, b) {
     const tm = performance.now() / 1e3, L = 210, Hh = 92, tier = b.bossTier || 1;
-    const tc = b.vortex ? "#7df1ff" : ["#ffd23a", "#ff8a2a", "#ff3a3a", "#c58cff", "#7df1ff"][tier - 1];
+    const tc = b.phantom ? "#d79cff" : b.vortex ? "#7df1ff" : ["#ffd23a", "#ff8a2a", "#ff3a3a", "#c58cff", "#7df1ff"][tier - 1];
+    if (b.phantom) {
+      g.save();
+      g.translate(b.x, b.y);
+      g.rotate(b.ang);
+      for (let i = 3; i >= 1; i--) {
+        g.fillStyle = "rgba(150,90,230," + (0.18 - i * 0.04) + ")";
+        g.beginPath();
+        g.ellipse(-i * 46 - Math.sin(tm * 3 + i) * 6, Math.sin(tm * 2 + i) * 8, 110 - i * 10, 44 - i * 4, 0, 0, 7);
+        g.fill();
+      }
+      g.restore();
+    }
     if (b.vortex) {
       g.save();
       g.translate(b.x, b.y);
@@ -2077,7 +2111,11 @@
       g.fillStyle = "#1b1b24";
     }
     const hg = g.createLinearGradient(0, -Hh / 2, 0, Hh / 2);
-    if (b.vortex) {
+    if (b.phantom) {
+      hg.addColorStop(0, "#7a5aa8");
+      hg.addColorStop(0.45, "#2e1a48");
+      hg.addColorStop(1, "#0c0614");
+    } else if (b.vortex) {
       hg.addColorStop(0, "#8fdcf0");
       hg.addColorStop(0.45, "#2f6f8e");
       hg.addColorStop(1, "#0d2230");
@@ -2610,10 +2648,10 @@
     g.fill();
     g.restore();
   }
-  function drawShock(g, t, tm) {
+  function drawShock(g, t, tm, col) {
     g.save();
-    g.strokeStyle = "#7df1ff";
-    g.shadowColor = "#3aa0ff";
+    g.strokeStyle = col || "#7df1ff";
+    g.shadowColor = col || "#3aa0ff";
     g.shadowBlur = 10;
     g.lineWidth = 2;
     for (let i = 0; i < 3; i++) {
@@ -2625,6 +2663,174 @@
       }
       g.stroke();
     }
+    g.restore();
+  }
+  var HEROFX = { lv10: 0, lv20: 0 };
+  function heroEvo(g, t, f, time, alpha) {
+    const lv = t.lvl || 1;
+    if (lv < 10) return;
+    HEROFX.lv10++;
+    const pulse = 0.55 + 0.45 * Math.sin(time * 4);
+    const sil = g.createLinearGradient(-f, 0, f, 0);
+    sil.addColorStop(0, "#9aa6b8");
+    sil.addColorStop(0.5, "#ffffff");
+    sil.addColorStop(1, "#9aa6b8");
+    g.strokeStyle = sil;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(0, 6, f + 7, f * 0.48 + 4, 0, 0, 7);
+    g.stroke();
+    g.fillStyle = "#e6ecf5";
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.5708 + 0.785;
+      const x = Math.cos(a) * (f + 7), y = 6 + Math.sin(a) * (f * 0.48 + 4);
+      g.beginPath();
+      g.moveTo(x, y - 4);
+      g.lineTo(x + 3, y);
+      g.lineTo(x, y + 4);
+      g.lineTo(x - 3, y);
+      g.closePath();
+      g.fill();
+    }
+    g.globalAlpha = alpha * pulse * 0.8;
+    g.strokeStyle = "#9fefff";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(0, 6, f + 12 + pulse * 4, f * 0.48 + 7 + pulse * 2, 0, 0, 7);
+    g.stroke();
+    g.globalAlpha = alpha;
+    if (lv < 20) return;
+    HEROFX.lv20++;
+    const rg = g.createRadialGradient(0, -24, 6, 0, -24, f * 3.4);
+    rg.addColorStop(0, "rgba(255,226,122,.55)");
+    rg.addColorStop(1, "rgba(255,200,60,0)");
+    g.fillStyle = rg;
+    g.globalAlpha = alpha * (0.7 + 0.3 * pulse);
+    g.beginPath();
+    g.arc(0, -24, f * 3.4, 0, 7);
+    g.fill();
+    g.globalAlpha = alpha;
+    g.strokeStyle = "#ffd23a";
+    g.lineWidth = 3;
+    g.shadowColor = "#ffd23a";
+    g.shadowBlur = 12;
+    g.beginPath();
+    g.ellipse(0, 6, f + 16, f * 0.48 + 9, 0, 0, 7);
+    g.stroke();
+    g.beginPath();
+    g.ellipse(0, -68, 13, 4, 0, 0, 7);
+    g.stroke();
+    g.shadowBlur = 0;
+    for (let i = 0; i < 6; i++) {
+      const a = time * 1.6 + i * 1.047, x = Math.cos(a) * (f + 20), y = -22 + Math.sin(a) * (f * 0.5 + 10);
+      g.fillStyle = i % 2 ? "#fff4c0" : "#ffd23a";
+      g.save();
+      g.translate(x, y);
+      g.rotate(time * 3 + i);
+      g.beginPath();
+      for (let j = 0; j < 8; j++) {
+        const r = j % 2 ? 1.6 : 4.2, b = j * 0.785;
+        g.lineTo(Math.cos(b) * r, Math.sin(b) * r);
+      }
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+  }
+  function drawGun(g, t, tm) {
+    const ang = t.gang ?? -Math.PI / 2, n = t.eff && t.eff.barrels || 1, big = t.paragon ? 1.4 : 1;
+    g.save();
+    g.translate(t.x, t.y - 22);
+    g.fillStyle = "#2a2e36";
+    g.strokeStyle = "#0b0d12";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(0, 0, 13 * big, 0, 7);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#8a929f";
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.047;
+      g.beginPath();
+      g.arc(Math.cos(a) * 9 * big, Math.sin(a) * 9 * big, 1.4, 0, 7);
+      g.fill();
+    }
+    const angs = t.bang && t.bang.length ? t.bang : null;
+    for (let i = 0; i < Math.min(n, 6); i++) {
+      g.save();
+      g.rotate(angs ? angs[i % angs.length] : ang);
+      const off = angs ? 0 : (i - (Math.min(n, 6) - 1) / 2) * 5 * big;
+      const rec = (t.anim || 0) * 4;
+      g.fillStyle = t.paragon ? "#5a1a22" : "#3c424e";
+      g.strokeStyle = "#0b0d12";
+      g.lineWidth = 1.5;
+      g.fillRect(6 - rec, off - 3 * big, 26 * big, 6 * big);
+      g.strokeRect(6 - rec, off - 3 * big, 26 * big, 6 * big);
+      g.fillStyle = t.paragon ? "#ff3a4a" : "#ffb02e";
+      g.fillRect(28 * big - rec, off - 2, 4, 4);
+      g.restore();
+    }
+    g.fillStyle = t.paragon ? "#ff3a4a" : "#ffd23a";
+    g.beginPath();
+    g.arc(0, 0, 4, 0, 7);
+    g.fill();
+    g.restore();
+  }
+  function drawBeams(g, G2, tm, sel) {
+    for (const t of G2.towers) {
+      const v = t.beamVis;
+      if (v && v.until > G2.time) {
+        g.save();
+        g.lineCap = "round";
+        g.globalAlpha = 0.35;
+        g.strokeStyle = v.col;
+        g.lineWidth = v.w * 2.2;
+        g.beginPath();
+        g.moveTo(v.x0, v.y0);
+        g.lineTo(v.x1, v.y1);
+        g.stroke();
+        g.globalAlpha = 0.9;
+        g.shadowColor = v.col;
+        g.shadowBlur = 18;
+        g.lineWidth = v.w * (0.9 + 0.15 * Math.sin(tm * 40));
+        g.stroke();
+        g.strokeStyle = "#ffffff";
+        g.shadowBlur = 0;
+        g.lineWidth = Math.max(2, v.w * 0.3);
+        g.stroke();
+        g.restore();
+      }
+      if (t.def.gun && (t.mode || 0) % 3 === 1 && t.lockX !== void 0) {
+        g.save();
+        g.globalAlpha = t === sel ? 0.95 : 0.5;
+        g.strokeStyle = "#ff5a5a";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(t.lockX, t.lockY, 14, 0, 7);
+        g.moveTo(t.lockX - 22, t.lockY);
+        g.lineTo(t.lockX - 6, t.lockY);
+        g.moveTo(t.lockX + 6, t.lockY);
+        g.lineTo(t.lockX + 22, t.lockY);
+        g.moveTo(t.lockX, t.lockY - 22);
+        g.lineTo(t.lockX, t.lockY - 6);
+        g.moveTo(t.lockX, t.lockY + 6);
+        g.lineTo(t.lockX, t.lockY + 22);
+        g.stroke();
+        g.restore();
+      }
+    }
+  }
+  function previewRing(g, t, r) {
+    g.save();
+    g.setLineDash([10, 7]);
+    g.lineDashOffset = -performance.now() / 40;
+    g.strokeStyle = "#5ff0ff";
+    g.lineWidth = 3;
+    g.shadowColor = "#5ff0ff";
+    g.shadowBlur = 8;
+    g.beginPath();
+    g.arc(t.x, t.y, Math.min(r, 1500), 0, 7);
+    g.stroke();
     g.restore();
   }
 
@@ -4071,6 +4277,95 @@
           }]
         ]
       ]
+    },
+    {
+      id: "iron",
+      fx: "spark",
+      name: "Ironclad",
+      role: "Gun Turret",
+      cost: 850,
+      sprite: "drosk",
+      key: "j",
+      foot: 20,
+      gun: true,
+      modes: ["Follow Cursor", "Lock Target", "Auto-Target"],
+      desc: "A heavy rotating gun turret with unlimited range. Aims at your pointer, at a locked point, or (with B.A.D.S.) auto-aims. Tab switches aiming mode.",
+      base: { kind: "gun", proj: "jav", range: 2e3, rate: 0.2, dmg: 1, pierce: 1, speed: 950, dtype: "sharp", life: 0.9, count: 1, spread: 10, swivel: 4, barrels: 1 },
+      paths: [
+        [
+          ["Focused Firing", 300, "plumb-line", "Much tighter spread.", (s) => {
+            s.spread = 3;
+          }],
+          ["Laser Shock", 900, "chain-spark", "Balloons hit take +1 damage from follow-up hits for 1 second.", (s) => {
+            s.shock = 1;
+          }],
+          ["Laser Cannon", 3e3, "orbital-lance", "Fires piercing violet energy bolts.", (s) => {
+            s.proj = "laser";
+            s.dtype = "energy";
+            s.pierce += 3;
+            s.dmg += 1;
+            s.speed = 1200;
+          }],
+          ["Plasma Accelerator", 12e3, "votive-charge", "A continuous plasma beam to the aim point that deals rapid damage.", (s) => {
+            s.beam = { dmg: 3, w: 12, len: "aim", col: "#c58cff", proj: "plasma", pierce: 40 };
+            s.beamOnly = true;
+          }],
+          ["Ray of Doom", 58e3, "sunforged-requiem", "A colossal crimson laser across the whole screen that vaporizes every balloon on the line.", (s) => {
+            s.beam = { dmg: 12, w: 24, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 };
+            s.beamOnly = true;
+            s.moab += 6;
+          }]
+        ],
+        [
+          ["Faster Barrel Spin", 900, "rapid-fire", "Fires 25% faster.", (s) => {
+            s.rate *= 0.75;
+          }],
+          ["Powerful Darts", 1100, "thorn-pike", "+2 pierce and faster darts.", (s) => {
+            s.pierce += 2;
+            s.speed *= 1.3;
+          }],
+          ["Hydra Rocket Pods", 3200, "cometfleet-harpoon", "Adds explosive rockets that pop Lead.", (s) => {
+            s.alts.push({ id: "hydra", kind: "rocket", every: 0.7, count: 2, dmg: 2, splash: 40, pierce: 15, moab: 2 });
+          }],
+          ["Rocket Storm", 7500, "dread-barrage", "Ability: Rocket Storm sprays a cone of 44 explosive rockets.", (s) => {
+            s.abil = { id: "rstorm", name: "Rocket Storm", icon: "rocket-storm", cd: 30, type: "rstorm", n: 44, dmg: 6 };
+            s.alts.find((a) => a.id === "hydra").count = 3;
+          }],
+          ["M.A.D.", 45e3, "moab-takedown", "MOAB Assured Destroyer: huge anti-blimp mega-rockets.", (s) => {
+            s.alts.push({ id: "mad", kind: "mad", every: 1.2, dmg: 20, moab: 600, splash: 70, pierce: 30 });
+            s.abil.n = 60;
+          }]
+        ],
+        [
+          ["Faster Swivel", 300, "plumb-line", "Turns twice as fast.", (s) => {
+            s.swivel = 9;
+          }],
+          ["Buckshot", 1200, "tide-shards", "Fires a 6-pellet shotgun blast that knocks balloons back.", (s) => {
+            s.count = 6;
+            s.spread = 22;
+            s.dmg += 1;
+            s.knock = 8;
+            s.rate *= 1.2;
+          }],
+          ["Rapid Shot", 2200, "armory-projectiles", "Fires 30% faster and pops Lead.", (s) => {
+            s.rate *= 0.7;
+            s.dtype = "normal";
+          }],
+          ["Bloon Area Denial System", 21e3, "unending-vigil", "B.A.D.S.: 4 barrels and the Auto-Target aiming mode.", (s) => {
+            s.barrels = 4;
+            s.autoAim = true;
+            s.camo = true;
+            s.swivel = 14;
+          }],
+          ["Bloon Exclusion Zone", 52e3, "brass-thunder", "B.E.Z.: 6 barrels of relentless auto-aiming, knockback hail.", (s) => {
+            s.barrels = 6;
+            s.knock = 14;
+            s.dmg += 2;
+            s.rate *= 0.6;
+            s.moab += 4;
+          }]
+        ]
+      ]
     }
   ];
   var HEROES = [
@@ -4317,7 +4612,8 @@
     twen: { name: "Gilded Sovereign", cost: 23e4, icon: "gilded-sovereign", desc: "Collects every coin on screen, drops golden cash crates all round, pays $5,000 at the end of each round and fires golden coin volleys. Ability: Golden Bailout.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bullet", range: 260, rate: 0.07, dmg: 15, pierce: 6, speed: 900, count: 5, spread: 24, life: 0.6, dtype: "normal", camo: true, moab: 30, magnetAll: true, bonus: 5e3, alts: [{ id: "gcrate", every: 3.5, kind: "gcrate", val: 1500 }], abil: { id: "bail", name: "Golden Bailout", icon: "golden-bailout", cd: 60, type: "bailout", cash: 15e3, lives: 50 } }) },
     halven: { name: "Navarch of the Seas", cost: 26e4, icon: "navarch", desc: "6 flagship jets with darts and missiles, automatic grappling hooks that reel in MOABs, BFBs and ZOMGs, and a buff for every water tower. Ability: Colossal Hook can even reel in a BAD.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 300, rate: 0.05, dmg: 12, pierce: 10, speed: 900, count: 4, spread: 12, life: 0.6, dtype: "normal", camo: true, moab: 40, planes: { n: 6, rate: 0.06, dmg: 20, pierce: 8, missile: { every: 0.6, dmg: 150, moab: 300 } }, support: { rate: 0.7, water: true, global: true, dmg: 2 }, alts: [{ id: "ahook", every: 3, start: 0.6, kind: "autohook", n: 1 }], abil: { id: "chook", name: "Colossal Hook", icon: "colossal-hook", cd: 45, type: "colossal" } }) },
     depth: { name: "Abyssal Leviathan", cost: 27e4, icon: "abyssal-leviathan", desc: "Every ability on the map recharges 30% faster and heroes gain 75% more XP. Rapid armor-piercing homing torpedoes and a Pre-Emptive barrage on every MOAB-class blimp that spawns. Ability: Final Strike.", stats: (s) => Object.assign(s, { kind: "proj", proj: "missile", range: 320, rate: 0.06, dmg: 18, pierce: 6, speed: 760, count: 3, spread: 12, seek: true, hom: 14, splash: 30, dtype: "normal", camo: true, life: 1.6, moab: 40, intel: true, preempt: 4e3, preBarrage: 3, leviathan: true, alts: [{ id: "torp", every: 0.8, kind: "gmissile", proj: "missile", dmg: 60, pierce: 30, splash: 60, speed: 640, life: 3.5, seek: true, dtype: "normal", moab: 200, camo: true }], abil: { id: "final", name: "Final Strike", icon: "final-strike", cd: 50, type: "finalstrike", dmg: 18e3, r: 160, fall: 8, fdmg: 120 } }) },
-    sky: { name: "Goliath Doomship", cost: 3e5, icon: "goliath-doomship", desc: "A massive winged dreadnought that sweeps the map with triple homing dart streams, radial volleys, bombs and anti-MOAB missiles. Ability: Carpet Bombing Run lays a line of super-bombs down the whole track.", stats: (s) => Object.assign(s, { kind: "ace", doom: true, proj: "bolt", range: 260, rate: 0.05, dmg: 16, pierce: 12, speed: 900, count: 3, spread: 14, seek: true, hom: 22, dtype: "normal", camo: true, life: 0.9, moab: 30, aceSpd: 0.8, ring: 0, alts: [{ id: "dring", kind: "acering", every: 0.6, n: 24, dmg: 10, pierce: 6 }, { id: "dmis", kind: "acemis", every: 0.4, n: 4, dmg: 250, moab: 400 }, { id: "dbomb", kind: "aceshot", every: 0.2, proj: "bomb", dmg: 30, splash: 60, pierce: 40, moab: 30, count: 3, speed: 650, life: 0.9 }], abil: { id: "crun", name: "Carpet Bombing Run", icon: "carpet-bombing", cd: 45, type: "bombrun", dmg: 5e3, all: 300, r: 60 } }) }
+    sky: { name: "Goliath Doomship", cost: 3e5, icon: "goliath-doomship", desc: "A massive winged dreadnought that sweeps the map with triple homing dart streams, radial volleys, bombs and anti-MOAB missiles. Ability: Carpet Bombing Run lays a line of super-bombs down the whole track.", stats: (s) => Object.assign(s, { kind: "ace", doom: true, proj: "bolt", range: 260, rate: 0.05, dmg: 16, pierce: 12, speed: 900, count: 3, spread: 14, seek: true, hom: 22, dtype: "normal", camo: true, life: 0.9, moab: 30, aceSpd: 0.8, ring: 0, alts: [{ id: "dring", kind: "acering", every: 0.6, n: 24, dmg: 10, pierce: 6 }, { id: "dmis", kind: "acemis", every: 0.4, n: 4, dmg: 250, moab: 400 }, { id: "dbomb", kind: "aceshot", every: 0.2, proj: "bomb", dmg: 30, splash: 60, pierce: 40, moab: 30, count: 3, speed: 650, life: 0.9 }], abil: { id: "crun", name: "Carpet Bombing Run", icon: "carpet-bombing", cd: 45, type: "bombrun", dmg: 5e3, all: 300, r: 60 } }) },
+    iron: { name: "Omni-Obliterator", cost: 32e4, icon: "omni-obliterator", desc: "A permanent crimson Ray of Doom, M.A.D. mega-rockets and a 6-barrel auto-aiming hailstorm. Ability: Obliteration Beam sweeps a 360-degree plasma beam across the whole map.", stats: (s) => Object.assign(s, { kind: "gun", proj: "bolt", range: 2e3, rate: 0.05, dmg: 14, pierce: 8, speed: 1200, dtype: "normal", camo: true, life: 1, count: 2, spread: 6, swivel: 18, barrels: 6, autoAim: true, knock: 10, moab: 30, beam: { dmg: 40, w: 30, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 }, alts: [{ id: "mad", kind: "mad", every: 0.6, dmg: 80, moab: 2500, splash: 90, pierce: 60 }], abil: { id: "oblit", name: "Obliteration Beam", icon: "obliteration-beam", cd: 45, type: "oblit", dmg: 3e3, all: 200, dur: 2 } }) }
   };
   for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
 
@@ -5042,7 +5338,7 @@
         rate = Math.min(rate, sp.rate || 1);
         pierce = Math.max(pierce, sp.pierce || 0);
         dmg = Math.max(dmg, sp.dmg || 0);
-        if (sp.camo) e.camo = true;
+        if (sp.camo && !(t.jamT > G.time)) e.camo = true;
         if (sp.lead) e.lead = true;
         if (sp.popFrozen) e.popFrozen = true;
         if (sp.allTypes) {
@@ -5148,6 +5444,8 @@
       b.hp = b.maxhp = BOSS_HP[b.bossTier - 1];
       b.skulls = 0;
       b.vortex = !!o.vortex;
+      b.phantom = !!o.phantom;
+      if (b.phantom) b.camo = true;
       G.boss = b;
     }
     const p = posAt(G.map.built[path], d);
@@ -5209,6 +5507,8 @@
       if (def.moab && src.moabMul) total *= src.moabMul;
       if (dmg > 0 && b.mired > G.time) total += b.miredAmt || 2;
       if (src.vsStun && (b.stun > 0 || b.slowT > 0 || b.frozen > 0)) total += src.vsStun;
+      if (b.shockT > G.time) total += 1;
+      if (src.shock) b.shockT = G.time + 1;
     }
     if (def.bad && src.boss) total *= src.boss;
     if (b.frozen > 0 && src.shatter) {
@@ -5340,7 +5640,7 @@
     G.spawns.sort((a, b) => a.t - b.t);
     if (G.bossMode && BOSS_ROUNDS.includes(G.round)) {
       const tier = BOSS_ROUNDS.indexOf(G.round) + 1;
-      G.spawns.unshift({ t: 2.5, type: "boss", path: 0, bossTier: tier, vortex: G.bossKind === "vortex" });
+      G.spawns.unshift({ t: 2.5, type: "boss", path: 0, bossTier: tier, vortex: G.bossKind === "vortex", phantom: G.bossKind === "phantom" });
       G.spawns.sort((a, b) => a.t - b.t);
       G.fx.push({ k: "banner", txt: BN() + " Tier " + ROMAN[tier - 1] + " approaches", life: 2.6, max: 2.6 });
     }
@@ -5389,6 +5689,13 @@
     if (!G.freeplay && G.round >= G.maxRound) {
       G.won = true;
       G.over = true;
+      if (G.daily) {
+        G.dailyCleared = true;
+        try {
+          localStorage.setItem("pf-daily-" + G.daily.date, "1");
+        } catch (e) {
+        }
+      }
       clearSave();
       if (!G.sandbox) {
         awardMedal(G.mapIdx, G.diff);
@@ -5952,6 +6259,19 @@
       G.bombRuns = (G.bombRuns || 0) + 1;
       G.fx.push({ k: "banner", txt: "Carpet Bombing Run", life: 1.6, max: 1.6 });
       sfx.boom();
+    } else if (a.type === "rstorm") {
+      const base = t.gang ?? -Math.PI / 2, s = srcOf(t, t.eff, { proj: "missile", dmg: a.dmg, splash: 40, pierce: 15, speed: 700, life: 1.4, dtype: "normal", seek: false, knock: 0, moab: 4 });
+      for (let i = 0; i < a.n; i++) spawnProj(s, t.x, t.y - 22, base + (Math.random() - 0.5) * 0.9, null);
+      G.rstorms = (G.rstorms || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Rocket Storm", life: 1.4, max: 1.4 });
+      sfx.boom();
+    } else if (a.type === "oblit") {
+      (G.sweeps || (G.sweeps = [])).push({ t, ang: t.gang ?? 0, left: a.dur, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }) });
+      G.oblits = (G.oblits || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Obliteration Beam", life: 1.6, max: 1.6 });
+      G.fx.push({ k: "flash", col: "rgba(255,80,90,.35)", life: 0.6, max: 0.6 });
+      G.shake = 14;
+      sfx.ability();
     } else if (a.type === "colossal") {
       hook(t, 1, () => true, 1);
     } else if (a.type === "transmute") {
@@ -6248,6 +6568,25 @@
       }
       G.dashes = G.dashes.filter((ds) => ds.d < G.map.built[ds.path].length);
     }
+    if (G.sweeps && G.sweeps.length) {
+      for (const sw of G.sweeps) {
+        const a0 = sw.ang;
+        sw.ang += 3.4 * dt;
+        sw.left -= dt;
+        const ox = sw.t.x, oy = sw.t.y - 22;
+        sw.t.beamVis = { x0: ox, y0: oy, x1: ox + Math.cos(sw.ang) * 1600, y1: oy + Math.sin(sw.ang) * 1600, w: 34, col: "#ff3a5a", until: G.time + 0.06 };
+        for (const b of G.bloons.slice()) {
+          if (b.dead) continue;
+          let d = Math.atan2(b.y - oy, b.x - ox) - a0;
+          d = (d % 6.2832 + 6.2832) % 6.2832;
+          if (d <= 3.4 * dt + 0.04) {
+            hit(b, BT[b.type].moab ? sw.dmg : sw.all, sw.src, null, true);
+            G.oblitHits = (G.oblitHits || 0) + 1;
+          }
+        }
+      }
+      G.sweeps = G.sweeps.filter((s) => s.left > 0);
+    }
     for (const b of G.bloons) if (b.sticky && !b.dead) {
       b.sticky.t -= dt;
       if (b.sticky.t <= 0) {
@@ -6310,6 +6649,10 @@
       t.stunned = false;
       if (e.kind === "ace") {
         aceStep(t, e, dt);
+        continue;
+      }
+      if (e.kind === "gun") {
+        gunStep(t, e, dt);
         continue;
       }
       if (e.kind === "support") continue;
@@ -6484,6 +6827,7 @@
   }
   var SAVE = (m, d) => "pf-save-" + m + "-" + d;
   function saveGame() {
+    if (G && G.daily) return;
     if (G.sandbox || G.chimps) return;
     try {
       const data = {
@@ -6609,7 +6953,7 @@
     return true;
   }
   function sandboxSpawn(type, n, mods) {
-    for (let i = 0; i < n; i++) G.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, bossTier: mods.bossTier || 1, vortex: !!mods.vortex, path: i % G.map.built.length });
+    for (let i = 0; i < n; i++) G.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, bossTier: mods.bossTier || 1, vortex: !!mods.vortex, phantom: !!mods.phantom, path: i % G.map.built.length });
   }
   function sandboxClear() {
     G.bloons = [];
@@ -6636,6 +6980,7 @@
       b.skulls++;
       bossSurge(b);
       if (b.vortex) shockwave(b);
+      if (b.phantom) rift(b);
     }
   }
   function bossSurge(b) {
@@ -6752,7 +7097,10 @@
       hit(b, t.eff.preempt, srcOf(t, t.eff, { dtype: "normal", knock: 0 }), null, true);
     }
   }
-  var BN = (b) => (b ? b.vortex : G.bossKind === "vortex") ? "Vortex" : "Dreadblimp";
+  var BN = (b) => {
+    const k = b ? b.vortex ? "vortex" : b.phantom ? "phantom" : "dread" : G.bossKind;
+    return k === "vortex" ? "Vortex" : k === "phantom" ? "Phantom" : "Dreadblimp";
+  };
   function acePos(t, ahead = 0) {
     const e = t.eff || t.base, sp = (e.aceSpd || 1) * (e.doom ? 0.6 : 1), m = (t.mode || 0) % 3;
     const cx = m === 2 ? t.chx ?? t.x : t.x, cy = m === 2 ? t.chy ?? t.y : t.y;
@@ -6881,6 +7229,164 @@
     for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < 260) o.wind = G.time + 3;
     G.fx.push({ k: "banner", txt: "Vortex Shockwave", life: 1.6, max: 1.6 });
   }
+  function turn(cur, want, max) {
+    let d = want - cur;
+    while (d > Math.PI) d -= 6.2832;
+    while (d < -Math.PI) d += 6.2832;
+    return cur + Math.max(-max, Math.min(max, d));
+  }
+  function gunFallback(t, e) {
+    let best = null;
+    for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!best || BT[b.type].tier > BT[best.type].tier || BT[b.type].tier === BT[best.type].tier && progress(b) > progress(best))) best = b;
+    return best;
+  }
+  function gunAim(t, e) {
+    const m = (t.mode || 0) % 3;
+    if (m === 1 && t.lockX !== void 0) return [t.lockX, t.lockY];
+    if (m === 0 && G.hover && G.time - (G.hoverT ?? -99) < 3) return G.hover;
+    const b = gunFallback(t, e);
+    return b ? [b.x, b.y] : null;
+  }
+  function gunTargets(t, e, n) {
+    return G.bloons.filter((b) => !b.dead && (!b.camo || e.camo)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || progress(q) - progress(p)).slice(0, n);
+  }
+  function fireGun(t, e, ang, b) {
+    const s = srcOf(t, e), n = e.count || 1, mx = t.x + Math.cos(ang) * 26, my = t.y - 22 + Math.sin(ang) * 26;
+    for (let i = 0; i < n; i++) spawnProj(s, mx, my, ang + (Math.random() - 0.5) * 2 * (e.spread || 0) * Math.PI / 180, b);
+    G.gunShots = (G.gunShots || 0) + n;
+  }
+  function beamHit(t, e, ang, len) {
+    const bm = e.beam, ox = t.x + Math.cos(ang) * 24, oy = t.y - 22 + Math.sin(ang) * 24, cx = Math.cos(ang), cy = Math.sin(ang);
+    let n = bm.pierce;
+    const s = srcOf(t, e, { proj: bm.proj, dtype: "normal", knock: 0 });
+    for (const b of G.bloons.slice()) {
+      if (n <= 0) break;
+      if (b.dead || b.camo && !e.camo) continue;
+      const dx = b.x - ox, dy = b.y - oy, al = dx * cx + dy * cy;
+      if (al < 0 || al > len) continue;
+      if (Math.abs(dx * cy - dy * cx) > bm.w + BT[b.type].r * 0.6) continue;
+      hit(b, bm.dmg, s, null);
+      n--;
+      G.beamHits = (G.beamHits || 0) + 1;
+    }
+    t.beamVis = { x0: ox, y0: oy, x1: ox + cx * len, y1: oy + cy * len, w: bm.w, col: bm.col, until: G.time + 0.08 };
+  }
+  function gunStep(t, e, dt) {
+    const my = t.y - 22, m = (t.mode || 0) % 3, auto = m === 2 && e.autoAim;
+    if (t.lockX === void 0) {
+      const p = G.map.built[0];
+      const q = posAt(p, p.length * 0.45);
+      t.lockX = q[0];
+      t.lockY = q[1];
+    }
+    let aim = null, tg = null;
+    if (auto) {
+      tg = gunTargets(t, e, e.barrels || 1);
+      if (tg.length) aim = [tg[0].x, tg[0].y];
+    } else aim = gunAim(t, e);
+    t.aimPt = aim;
+    if (aim) {
+      const want = Math.atan2(aim[1] - my, aim[0] - t.x);
+      t.gang = turn(t.gang ?? want, want, (e.swivel || 4) * dt);
+    }
+    if (e.beam && aim && G.bloons.length) {
+      t.bT = (t.bT || 0) - dt;
+      if (t.bT <= 0) {
+        t.bT = 0.05;
+        const len = e.beam.len === "aim" ? Math.max(60, Math.hypot(aim[0] - t.x, aim[1] - my)) : e.beam.len;
+        beamHit(t, e, t.gang, len);
+      }
+    }
+    t.cd -= dt;
+    if (t.cd <= 0 && aim && G.bloons.length) {
+      const n = e.barrels || 1;
+      if (auto && tg.length) {
+        t.cd = e.rate;
+        t.bang = [];
+        for (let i = 0; i < n; i++) {
+          const b = tg[i % tg.length], a = Math.atan2(b.y - my, b.x - t.x);
+          t.bang[i] = a;
+          fireGun(t, e, a, b);
+        }
+        G.autoAimShots = (G.autoAimShots || 0) + n;
+        t.anim = 1;
+      } else if (!e.beamOnly || n > 1) {
+        t.cd = e.rate;
+        t.bang = null;
+        for (let i = 0; i < (e.beamOnly ? 0 : n); i++) fireGun(t, e, t.gang + (i - (n - 1) / 2) * 0.07);
+        t.anim = 1;
+      }
+    }
+    for (const a of e.alts || []) {
+      t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+      if (t.altT[a.id] <= 0) {
+        if (aim && G.bloons.length) {
+          t.altT[a.id] = a.every;
+          const mad = a.kind === "mad";
+          const s = srcOf(t, e, { proj: "missile", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: mad ? 520 : 700, life: 2, dtype: "normal", seek: mad, hom: mad ? 6 : 0, size: mad ? 2.2 : 1, knock: 0, camo: true });
+          const c = a.count || 1;
+          let target = null;
+          if (mad) {
+            target = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => q.hp - p.hp)[0] || null;
+            G.madRockets = (G.madRockets || 0) + 1;
+          } else G.hydraRockets = (G.hydraRockets || 0) + c;
+          for (let i = 0; i < c; i++) spawnProj(s, t.x, my, (target ? Math.atan2(target.y - my, target.x - t.x) : t.gang) + (i - (c - 1) / 2) * 0.12, target);
+        } else t.altT[a.id] = 0.1;
+      }
+    }
+  }
+  function rift(b) {
+    const p = G.map.built[b.path], x0 = b.x, y0 = b.y;
+    b.d = Math.min(p.length * 0.97, b.d + p.length * 0.07);
+    const q = posAt(p, b.d);
+    b.x = q[0];
+    b.y = q[1];
+    b.ang = q[2];
+    G.rifts = (G.rifts || 0) + 1;
+    G.shake = 12;
+    sfx.horn();
+    for (const [x, y] of [[x0, y0], [b.x, b.y]]) {
+      for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x, y, r: 10 + i * 18, R: 150 + i * 50, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#c58cff", "#5a2a8a", "#ffffff"][i] });
+      G.fx.push({ k: "portal", x, y, life: 1.4, max: 1.4 });
+    }
+    let n = 0;
+    for (const t of G.towers) if (Math.hypot(t.x - x0, t.y - y0) < 300 || Math.hypot(t.x - b.x, t.y - b.y) < 300) {
+      t.jamT = G.time + 4;
+      n++;
+    }
+    G.jammed = (G.jammed || 0) + n;
+    G.dirty = true;
+    G.fx.push({ k: "banner", txt: "Shadow Rift", life: 1.6, max: 1.6 });
+  }
+  function deltaOf(t, p) {
+    const inf = upgradeInfo(t, p);
+    if (!inf || !inf.u) return null;
+    const s0 = baseStats(t), s1 = baseStats(t);
+    inf.u[4](s1);
+    const out = [];
+    const d = (k, lab) => {
+      const v = Math.round(((s1[k] || 0) - (s0[k] || 0)) * 10) / 10;
+      if (v) out.push((v > 0 ? "+" : "") + v + " " + lab);
+    };
+    d("dmg", "Dmg");
+    d("pierce", "Pierce");
+    d("range", "Range");
+    d("moab", "MOAB");
+    d("count", "Shots");
+    if (s1.rate && s0.rate && s1.rate < s0.rate - 1e-6) out.push("+" + Math.round((s0.rate / s1.rate - 1) * 100) + "% Speed");
+    if (s1.camo && !s0.camo) out.push("Camo");
+    if ((s1.dtype === "normal" || s1.lead) && !(s0.dtype === "normal" || s0.lead)) out.push("Lead");
+    if ((s1.abil || s1.abils && s1.abils.length) && JSON.stringify(s1.abil || null) !== JSON.stringify(s0.abil || null)) out.push("Ability");
+    if ((s1.alts || []).length > (s0.alts || []).length) out.push("New attack");
+    if ((s1.spread || 0) < (s0.spread || 0)) out.push("Accuracy");
+    if ((s1.knock || 0) > (s0.knock || 0)) out.push("Knockback");
+    if ((s1.barrels || 1) > (s0.barrels || 1)) out.push("+" + (s1.barrels - (s0.barrels || 1)) + " Barrels");
+    if (s1.beam && !s0.beam) out.push("Beam");
+    if (s1.shock && !s0.shock) out.push("Shock");
+    if ((s1.swivel || 0) > (s0.swivel || 0)) out.push("Faster swivel");
+    const er = t.eff ? t.eff.range : s0.range, nr = s1.range > s0.range && s0.range < 1e3 ? er * s1.range / s0.range : 0;
+    return { list: out.length ? out : ["Special"], range: nr ? Math.round(nr) : 0 };
+  }
 
   // js/ui.js
   var $ = (s) => document.querySelector(s);
@@ -6915,6 +7421,7 @@
   var diffPick = "medium";
   var heroPick = "corvin";
   var bossPick = "dread";
+  var lockPick = null;
   var showNums = true;
   try {
     heroPick = localStorage.getItem("pf-hero") || "corvin";
@@ -6993,7 +7500,7 @@
     box.innerHTML = "";
     for (const d of shopDefs()) {
       const b = document.createElement("button");
-      b.className = "tcard" + (d.hero ? " hero" : "");
+      b.className = "tcard" + (d.hero ? " hero" : "") + (G && G.daily && !d.hero && !G.daily.allowed.includes(d.id) ? " locked" : "");
       b.dataset.id = d.id;
       b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><span class="tn">' + d.name + '</span><span class="tr">' + d.role + '</span><span class="tc" data-cost="' + d.cost + '"></span><kbd>' + d.key + "</kbd>";
       b.onclick = () => startPlacing(d);
@@ -7005,6 +7512,10 @@
   function startPlacing(d) {
     if (!G || G.over) return;
     if (d.hero && G.towers.some((t) => t.def.hero)) {
+      sfx.deny();
+      return;
+    }
+    if (G.daily && !d.hero && !G.daily.allowed.includes(d.id)) {
       sfx.deny();
       return;
     }
@@ -7030,7 +7541,10 @@
   }
   function onMove(e) {
     hover = toWorld(e);
-    if (G) G.hover = hover;
+    if (G) {
+      G.hover = hover;
+      G.hoverT = G.time;
+    }
   }
   function onDown(e) {
     initAudio();
@@ -7038,6 +7552,16 @@
     hover = [x, y];
     if (!G) return;
     G.hover = hover;
+    G.hoverT = G.time;
+    if (lockPick && G.towers.includes(lockPick)) {
+      lockPick.lockX = x;
+      lockPick.lockY = y;
+      lockPick.mode = 1;
+      lockPick = null;
+      sfx.click();
+      renderInspector();
+      return;
+    }
     if (!placing && G.coins.some((c) => Math.hypot(c.x - x, c.y - y) < 40)) return;
     if (powerPick) {
       if (usePower(powerPick, x, y)) {
@@ -7150,7 +7674,7 @@
     }
   }
   function cycleMode(d) {
-    const n = (selected.def.modes || MODES).length;
+    const n = selected.def.gun && !(selected.eff && selected.eff.autoAim) ? 2 : (selected.def.modes || MODES).length;
     selected.mode = (selected.mode + d + n) % n;
     sfx.click();
     renderInspector();
@@ -7178,6 +7702,7 @@
     el.className = "insp show " + (t.x > W / 2 ? "left" : "right");
     let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="itree" title="Upgrade tree">Tree</button><button class="iclose" aria-label="Close">' + ICON.close + "</button></div>";
     h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad ? "Flight: " : "") + (d.modes || MODES)[t.mode % (d.modes || MODES).length] + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
+    if (d.gun) h += '<div class="glock"><button class="setlock' + (lockPick === t ? " on" : "") + '">' + (lockPick === t ? "Click the map to lock" : "Set Lock") + "</button></div>";
     if (d.hero) {
       const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
       let lv = "";
@@ -7216,6 +7741,11 @@
       const np = makeParagon(t);
       if (np) select(np);
     };
+    const sl = el.querySelector(".setlock");
+    if (sl) sl.onclick = () => {
+      lockPick = t;
+      renderInspector();
+    };
     el.querySelector(".itree").onclick = () => openTree(t.def.id, t);
     const hl = el.querySelector(".hlup");
     if (hl) hl.onclick = () => {
@@ -7228,9 +7758,14 @@
       b.onmouseenter = () => {
         const inf = upgradeInfo(t, p);
         if (!inf.u) return;
-        showTip(b, "<b>" + PATHNAMES[p] + " Tier " + inf.tier + ": " + inf.u[0] + "</b>" + inf.u[3] + (inf.state === "locked" ? "<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>" : ""));
+        const dl = deltaOf(t, p);
+        G.previewRange = dl && dl.range ? { t, r: dl.range } : null;
+        showTip(b, "<b>" + PATHNAMES[p] + " Tier " + inf.tier + ": " + inf.u[0] + "</b>" + (dl ? '<div class="dstrip">' + dl.list.map((x) => "<i>" + x + "</i>").join("") + "</div>" : "") + inf.u[3] + (inf.state === "locked" ? "<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>" : ""));
       };
-      b.onmouseleave = hideTip;
+      b.onmouseleave = () => {
+        hideTip();
+        if (G) G.previewRange = null;
+      };
     });
   }
   function showTip(anchor, html) {
@@ -7289,7 +7824,7 @@
   }
   function buildTitle() {
     const el = $("#title");
-    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="daily" id="daily"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
     const mbox = el.querySelector(".maps");
     MAPS.forEach((m, i) => {
       const b = document.createElement("button");
@@ -7350,6 +7885,7 @@
         el.querySelectorAll("#bossPick button").forEach((x) => x.classList.toggle("on", x === b));
       };
     });
+    renderDaily();
     el.querySelector("#playBtn").onclick = () => {
       initAudio();
       startGame(mapPick, diffPick);
@@ -7421,7 +7957,7 @@
     }
     const types = Object.keys(BT);
     el.className = "show";
-    el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map((t) => '<option value="' + t + '"' + (t === "moab" ? " selected" : "") + ">" + t.toUpperCase() + "</option>").join("") + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map((n) => '<button class="sbn" data-n="' + n + '">+' + n + "</button>").join("") + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Vortex Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
+    el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map((t) => '<option value="' + t + '"' + (t === "moab" ? " selected" : "") + ">" + t.toUpperCase() + "</option>").join("") + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map((n) => '<button class="sbn" data-n="' + n + '">+' + n + "</button>").join("") + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Vortex Tier I</button><button id="sbPhantom" class="sbboss phm">Phantom Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
     el.querySelector("#sbTog").onclick = () => el.classList.toggle("min");
     el.querySelectorAll(".sbn").forEach((b) => b.onclick = () => {
       initAudio();
@@ -7430,6 +7966,10 @@
     el.querySelector("#sbVortex").onclick = () => {
       initAudio();
       sandboxSpawn("boss", 1, { bossTier: 1, vortex: true });
+    };
+    el.querySelector("#sbPhantom").onclick = () => {
+      initAudio();
+      sandboxSpawn("boss", 1, { bossTier: 1, phantom: true });
     };
     el.querySelector("#sbClear").onclick = () => sandboxClear();
     el.querySelector("#sbBoss").onclick = () => {
@@ -7514,8 +8054,9 @@
     }
     el.classList.toggle("show", !!b);
     if (!b) return;
-    el.querySelector(".bbn b").textContent = b.vortex ? "Vortex" : "Dreadblimp";
+    el.querySelector(".bbn b").textContent = b.vortex ? "Vortex" : b.phantom ? "Phantom" : "Dreadblimp";
     el.classList.toggle("vortex", !!b.vortex);
+    el.classList.toggle("phantom", !!b.phantom);
     el.querySelector(".bbt").textContent = "Tier " + ROMAN[b.bossTier - 1];
     el.querySelector(".bbhp").textContent = fmt(Math.max(0, Math.ceil(b.hp))) + " / " + fmt(b.maxhp);
     el.querySelector("i").style.width = Math.max(0, b.hp / b.maxhp * 100) + "%";
@@ -7735,12 +8276,16 @@
       if (t.def.pad) drawPad(g, t, tm);
       if (t.paragon) drawParagonAura(g, t, tm);
       drawTower(g, t, t === selected, tm);
+      if (t.def.gun) drawGun(g, t, tm);
       if (t.stunT > G.time) drawShock(g, t, tm);
+      if (t.jamT > G.time) drawShock(g, t, tm, "#c58cff");
       if (t.paragon) drawParagon(g, t, tm, G.time);
       if (t.eff && t.eff.drones) drawDrones(g, t, G.time);
     }
     drawAmbient(g, G.map, tm);
     for (const t of G.towers) if (t.eff && t.eff.kind === "ace" && t.ax !== void 0) drawAce(g, t, tm);
+    drawBeams(g, G, tm, selected);
+    if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r);
     for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) {
       const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05);
       drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile);
@@ -7864,11 +8409,73 @@
       renderPowers();
     });
   }
-  window.__pf = { setBoss: (k) => {
+  window.__pf = { deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: (t) => {
+    lockPick = t;
+  }, setBoss: (k) => {
     bossPick = k;
   }, usePower, onTrack, canPlace, planePos, renderPowers, get G() {
     return G;
   }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+  function today() {
+    const d = /* @__PURE__ */ new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function dailySpec(date) {
+    let h = 2166136261;
+    for (const c of date) {
+      h ^= c.charCodeAt(0);
+      h = Math.imul(h, 16777619);
+    }
+    let s = h >>> 0;
+    const r = () => {
+      s = s + 1831565813 >>> 0;
+      let t = s;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    const mi = Math.floor(r() * MAPS.length), sea = ["harbor", "atoll"].includes(MAPS[mi].id);
+    const pool = TOWERS.filter((t) => !t.waterOnly).map((t) => t.id);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const allowed = pool.slice(0, sea ? 5 : 6);
+    if (sea) {
+      const w = TOWERS.filter((t) => t.waterOnly);
+      allowed.push(w[Math.floor(r() * w.length)].id);
+    }
+    return { date, mi, hero: HEROES[Math.floor(r() * HEROES.length)].id, allowed, cash: [650, 800, 1e3, 1200][Math.floor(r() * 4)], target: [40, 50, 60][Math.floor(r() * 3)] };
+  }
+  function startDaily(spec) {
+    const hp = heroPick;
+    heroPick = spec.hero;
+    startGame(spec.mi, "medium");
+    heroPick = hp;
+    G.daily = spec;
+    G.maxRound = spec.target;
+    G.cash = spec.cash;
+    buildShop();
+  }
+  function renderDaily() {
+    const el = document.querySelector("#daily");
+    if (!el) return;
+    const sp = dailySpec(today());
+    let done = false;
+    try {
+      done = !!localStorage.getItem("pf-daily-" + sp.date);
+    } catch (e) {
+    }
+    const hero = HEROES.find((h) => h.id === sp.hero);
+    el.innerHTML = '<div class="dlead"><b>Daily Challenge</b><small>' + sp.date + "</small>" + (done ? '<span class="dclear">Daily Clear</span>' : "") + '</div><div class="dinfo"><span>' + MAPS[sp.mi].name + "</span><span>Hero: " + hero.name + "</span><span>$" + sp.cash + " start</span><span>Reach round " + sp.target + '</span></div><div class="droster">' + sp.allowed.map((id) => {
+      const d = TOWERS.find((t) => t.id === id);
+      return '<i title="' + d.name + '" style="background-image:url(assets/chars/' + d.sprite + '.png)"></i>';
+    }).join("") + '</div><button class="dplay" id="dailyBtn">Play Daily</button>';
+    el.querySelector("#dailyBtn").onclick = () => {
+      initAudio();
+      startDaily(sp);
+    };
+  }
 
   // js/main.js
   var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]]);

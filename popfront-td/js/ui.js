@@ -1,8 +1,8 @@
 // DOM UI, input, hotkeys and render loop.
 import { MAPS, W, H } from './maps.js';
 import { TOWERS, HEROES, ALL, HERO_XP } from './towers.js';
-import { ROMAN, paragonInfo, makeParagon, G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, sandboxSpawn, sandboxClear, sandboxResetCds, spikeStorm, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame, planePos, usePower, onTrack } from './engine.js';
-import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawDrones, drawVines, drawParagon, drawParagonAura, drawAmbient, drawHull, drawPlane, drawPad, drawAce, drawShock } from './render.js';
+import { deltaOf, ROMAN, paragonInfo, makeParagon, G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, sandboxSpawn, sandboxClear, sandboxResetCds, spikeStorm, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame, planePos, usePower, onTrack } from './engine.js';
+import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawDrones, drawVines, drawParagon, drawParagonAura, drawAmbient, drawHull, drawPlane, drawPad, drawAce, drawShock, drawGun, drawBeams, previewRing, HEROFX } from './render.js';
 import { initAudio, sfx, setMuted, isMuted, setVolume, getVolume, startMusic, setMusic, isMusicOn } from './audio.js';
 import { PERKS, COLS, loadM, buyPerk, resetM, grant, loadMedals, ABIL_ICON } from './mastery.js';
 import { BT } from './bloons.js';
@@ -28,7 +28,7 @@ export const ICON = {
 };
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 let cv, ctx, dpr = 1, scale = 1, wrap;
-let placing = null, hover = null, selected = null, mapPick = 0, diffPick = 'medium', heroPick = 'corvin', bossPick = 'dread', showNums = true;
+let placing = null, hover = null, selected = null, mapPick = 0, diffPick = 'medium', heroPick = 'corvin', bossPick = 'dread', lockPick = null, showNums = true;
 try { heroPick = localStorage.getItem('pf-hero') || 'corvin'; bossPick = localStorage.getItem('pf-boss') || 'dread'; showNums = localStorage.getItem('pf-nums') !== '0'; } catch (e) {}
 const shopDefs = () => TOWERS.concat([HEROES.find(h => h.id === (G ? G.heroId : heroPick)) || HEROES[0]]);
 const PATHNAMES = ['Top', 'Middle', 'Bottom'], PKEYS = [',', '.', '/'];
@@ -61,7 +61,7 @@ function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX -
 function buildShop() {
   const box = $('#shopList'); box.innerHTML = '';
   for (const d of shopDefs()) {
-    const b = document.createElement('button'); b.className = 'tcard' + (d.hero ? ' hero' : ''); b.dataset.id = d.id;
+    const b = document.createElement('button'); b.className = 'tcard' + (d.hero ? ' hero' : '') + (G && G.daily && !d.hero && !G.daily.allowed.includes(d.id) ? ' locked' : ''); b.dataset.id = d.id;
     b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><span class="tn">' + d.name + '</span><span class="tr">' + d.role + '</span><span class="tc" data-cost="' + d.cost + '"></span><kbd>' + d.key + '</kbd>';
     b.onclick = () => startPlacing(d);
     b.onmouseenter = () => showTip(b, '<b>' + d.name + ' <i>' + d.role + '</i></b>' + d.desc);
@@ -72,18 +72,20 @@ function buildShop() {
 function startPlacing(d) {
   if (!G || G.over) return;
   if (d.hero && G.towers.some(t => t.def.hero)) { sfx.deny(); return; }
+  if (G.daily && !d.hero && !G.daily.allowed.includes(d.id)) { sfx.deny(); return; }
   if (G.cash < price(d.cost)) { sfx.deny(); flashCash(); return; }
   placing = d; select(null); sfx.click(); document.querySelectorAll('.tcard').forEach(c => c.classList.toggle('active', c.dataset.id === d.id));
 }
 function stopPlacing() { placing = null; document.querySelectorAll('.tcard.active').forEach(c => c.classList.remove('active')); }
 function flashCash() { const c = $('#cash'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
 // ---------- input ----------
-function onMove(e) { hover = toWorld(e); if (G) G.hover = hover; }
+function onMove(e) { hover = toWorld(e); if (G) { G.hover = hover; G.hoverT = G.time; } }
 function onDown(e) {
   initAudio();
   const [x, y] = toWorld(e); hover = [x, y];
   if (!G) return;
-  G.hover = hover;
+  G.hover = hover; G.hoverT = G.time;
+  if (lockPick && G.towers.includes(lockPick)) { lockPick.lockX = x; lockPick.lockY = y; lockPick.mode = 1; lockPick = null; sfx.click(); renderInspector(); return; }
   if (!placing && G.coins.some(c => Math.hypot(c.x - x, c.y - y) < 40)) return;
   if (powerPick) { if (usePower(powerPick, x, y)) { powerPick = null; renderPowers(); } else sfx.deny(); return; }
   if (placing) {
@@ -117,7 +119,7 @@ function updateGo() { const b = $('#go'); b.innerHTML = !G.running ? ICON.play :
 // ---------- inspector ----------
 function select(t) { selected = t; renderInspector(); }
 function buy(p) { if (!selected) return; if (selected.def.hero) { if (p === 1) { heroLevelUp(selected); renderInspector(); } return; } if (upgrade(selected, p)) renderInspector(); else { const i = upgradeInfo(selected, p); if (i.state === 'poor') flashCash(); } }
-function cycleMode(d) { const n = (selected.def.modes || MODES).length; selected.mode = (selected.mode + d + n) % n; sfx.click(); renderInspector(); }
+function cycleMode(d) { const n = selected.def.gun && !(selected.eff && selected.eff.autoAim) ? 2 : (selected.def.modes || MODES).length; selected.mode = (selected.mode + d + n) % n; sfx.click(); renderInspector(); }
 function doSell() { if (!selected) return; sell(selected); select(null); }
 let inspKey = '';
 function inspSig() { if (!selected) return ''; const t = selected; return [t.id, t.tiers.join(), !!t.paragon, JSON.stringify(paragonInfo(t) && [paragonInfo(t).ok, paragonInfo(t).has, paragonInfo(t).degree]), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
@@ -128,6 +130,7 @@ function renderInspector() {
   el.className = 'insp show ' + (t.x > W / 2 ? 'left' : 'right');
   let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="itree" title="Upgrade tree">Tree</button><button class="iclose" aria-label="Close">' + ICON.close + '</button></div>';
   h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + (d.pad ? 'Flight: ' : '') + (d.modes || MODES)[t.mode % (d.modes || MODES).length] + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
+  if (d.gun) h += '<div class="glock"><button class="setlock' + (lockPick === t ? ' on' : '') + '">' + (lockPick === t ? 'Click the map to lock' : 'Set Lock') + '</button></div>';
   if (d.hero) {
     const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
     let lv = ''; for (let i = 0; i < 20; i++) lv += '<li class="' + (i < t.lvl ? 'got' : i === t.lvl ? 'next' : '') + '"><b>' + (i + 1) + '</b>' + d.perks[i] + '</li>';
@@ -151,12 +154,13 @@ function renderInspector() {
   const cp = el.querySelector('.camop'); if (cp) cp.onclick = () => { t.camoPri = !t.camoPri; renderInspector(); };
   el.querySelector('.sell').onclick = doSell;
   const pb = el.querySelector('.pbtn.ok'); if (pb) pb.onclick = () => { const np = makeParagon(t); if (np) select(np); };
+  const sl = el.querySelector('.setlock'); if (sl) sl.onclick = () => { lockPick = t; renderInspector(); };
   el.querySelector('.itree').onclick = () => openTree(t.def.id, t);
   const hl = el.querySelector('.hlup'); if (hl) hl.onclick = () => { heroLevelUp(t); renderInspector(); };
   el.querySelectorAll('.ubtn[data-p]').forEach(b => {
     const p = +b.dataset.p; b.onclick = () => buy(p);
-    b.onmouseenter = () => { const inf = upgradeInfo(t, p); if (!inf.u) return; showTip(b, '<b>' + PATHNAMES[p] + ' Tier ' + inf.tier + ': ' + inf.u[0] + '</b>' + inf.u[3] + (inf.state === 'locked' ? '<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>' : '')); };
-    b.onmouseleave = hideTip;
+    b.onmouseenter = () => { const inf = upgradeInfo(t, p); if (!inf.u) return; const dl = deltaOf(t, p); G.previewRange = dl && dl.range ? { t, r: dl.range } : null; showTip(b, '<b>' + PATHNAMES[p] + ' Tier ' + inf.tier + ': ' + inf.u[0] + '</b>' + (dl ? '<div class="dstrip">' + dl.list.map(x => '<i>' + x + '</i>').join('') + '</div>' : '') + inf.u[3] + (inf.state === 'locked' ? '<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>' : '')); };
+    b.onmouseleave = () => { hideTip(); if (G) G.previewRange = null; };
   });
 }
 function showTip(anchor, html) { const tp = $('#tip'); tp.innerHTML = html; tp.classList.add('show'); const r = anchor.getBoundingClientRect(); const tw = tp.offsetWidth; let x = r.left - tw - 10; if (x < 8) x = r.right + 10; if (x + tw > innerWidth - 8) x = Math.max(8, innerWidth - tw - 8); tp.style.left = x + 'px'; tp.style.top = Math.max(8, Math.min(innerHeight - tp.offsetHeight - 8, r.top)) + 'px'; }
@@ -177,7 +181,7 @@ function renderAbilities(force) {
 // ---------- title / menus ----------
 function buildTitle() {
   const el = $('#title');
-  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="daily" id="daily"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
   const mbox = el.querySelector('.maps');
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'mcard' + (i === mapPick ? ' on' : '');
@@ -192,6 +196,7 @@ function buildTitle() {
   const hbox = el.querySelector('.heroes');
   for (const h of HEROES) { const b = document.createElement('button'); b.className = 'hcard' + (h.id === heroPick ? ' on' : ''); b.dataset.id = h.id; b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + '</b><small>' + h.role + '</small><em>' + h.desc + '</em>'; b.onclick = () => { heroPick = h.id; try { localStorage.setItem('pf-hero', h.id); } catch (e) {} sfx.click(); hbox.querySelectorAll('.hcard').forEach(x => x.classList.toggle('on', x === b)); }; hbox.appendChild(b); }
   el.querySelectorAll('#bossPick button').forEach(b => { b.classList.toggle('on', b.dataset.b === bossPick); b.onclick = () => { bossPick = b.dataset.b; try { localStorage.setItem('pf-boss', bossPick); } catch (e) {} sfx.click(); el.querySelectorAll('#bossPick button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  renderDaily();
   el.querySelector('#playBtn').onclick = () => { initAudio(); startGame(mapPick, diffPick); };
   el.querySelector('#mastBtn').onclick = () => openMastery();
   el.querySelector('#treeBtn').onclick = () => openTree(TOWERS[0].id);
@@ -220,10 +225,11 @@ function buildSandbox() {
   if (!G || !G.sandbox) { el.className = ''; el.innerHTML = ''; return; }
   const types = Object.keys(BT);
   el.className = 'show';
-  el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map(t => '<option value="' + t + '"' + (t === 'moab' ? ' selected' : '') + '>' + t.toUpperCase() + '</option>').join('') + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map(n => '<button class="sbn" data-n="' + n + '">+' + n + '</button>').join('') + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Vortex Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
+  el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map(t => '<option value="' + t + '"' + (t === 'moab' ? ' selected' : '') + '>' + t.toUpperCase() + '</option>').join('') + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map(n => '<button class="sbn" data-n="' + n + '">+' + n + '</button>').join('') + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Vortex Tier I</button><button id="sbPhantom" class="sbboss phm">Phantom Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
   el.querySelector('#sbTog').onclick = () => el.classList.toggle('min');
   el.querySelectorAll('.sbn').forEach(b => b.onclick = () => { initAudio(); sandboxSpawn(el.querySelector('#sbType').value, +b.dataset.n, { camo: el.querySelector('#sbCamo').checked, regrow: el.querySelector('#sbRegrow').checked, fort: el.querySelector('#sbFort').checked }); });
   el.querySelector('#sbVortex').onclick = () => { initAudio(); sandboxSpawn('boss', 1, { bossTier: 1, vortex: true }); };
+  el.querySelector('#sbPhantom').onclick = () => { initAudio(); sandboxSpawn('boss', 1, { bossTier: 1, phantom: true }); };
   el.querySelector('#sbClear').onclick = () => sandboxClear();
   el.querySelector('#sbBoss').onclick = () => { initAudio(); sandboxSpawn('boss', 1, { bossTier: 1 }); };
   el.querySelector('#sbPops').onclick = () => { G.pops = 0; for (const t of G.towers) t.pops = 0; };
@@ -273,7 +279,7 @@ function bossBar() {
   let el = $('#bossbar'); const b = G.boss && !G.boss.dead && G.bloons.includes(G.boss) ? G.boss : null;
   if (!el) { el = document.createElement('div'); el.id = 'bossbar'; $('#wrap').appendChild(el); el.innerHTML = '<div class="bbn"><b>Dreadblimp</b><span class="bbt"></span><span class="bbhp"></span></div><div class="bbbar"><i></i>' + [75, 50, 25].map(p => '<em style="left:' + p + '%"><svg viewBox=\"0 0 24 24\"><path d=\"M12 2C6.5 2 3 5.6 3 10c0 2.6 1.2 4.3 3 5.4V19h2.5v-2h2v2h3v-2h2v2H18v-3.6c1.8-1.1 3-2.8 3-5.4 0-4.4-3.5-8-9-8z\" fill=\"currentColor\" stroke=\"#000\" stroke-width=\"1.2\"/><circle cx=\"8.5\" cy=\"10.5\" r=\"2.2\" fill=\"#000\"/><circle cx=\"15.5\" cy=\"10.5\" r=\"2.2\" fill=\"#000\"/></svg></em>').join('') + '</div>'; }
   el.classList.toggle('show', !!b); if (!b) return;
-  el.querySelector('.bbn b').textContent = b.vortex ? 'Vortex' : 'Dreadblimp'; el.classList.toggle('vortex', !!b.vortex); el.querySelector('.bbt').textContent = 'Tier ' + ROMAN[b.bossTier - 1]; el.querySelector('.bbhp').textContent = fmt(Math.max(0, Math.ceil(b.hp))) + ' / ' + fmt(b.maxhp);
+  el.querySelector('.bbn b').textContent = b.vortex ? 'Vortex' : b.phantom ? 'Phantom' : 'Dreadblimp'; el.classList.toggle('vortex', !!b.vortex); el.classList.toggle('phantom', !!b.phantom); el.querySelector('.bbt').textContent = 'Tier ' + ROMAN[b.bossTier - 1]; el.querySelector('.bbhp').textContent = fmt(Math.max(0, Math.ceil(b.hp))) + ' / ' + fmt(b.maxhp);
   el.querySelector('i').style.width = Math.max(0, b.hp / b.maxhp * 100) + '%'; el.querySelectorAll('em').forEach((e, i) => e.classList.toggle('hit', b.skulls > i));
 }
 function showQtip(fresh) { let q = $('#qtip'); if (q) q.remove(); let seen = false; try { seen = !!localStorage.getItem('pf-qtip'); } catch (e) {} if (!fresh || seen) return; q = document.createElement('div'); q.id = 'qtip'; q.innerHTML = '<span>Place a tower from the right panel, then press Space or Play</span><button aria-label="Dismiss tip">Got it</button>'; $('#wrap').appendChild(q); q.querySelector('button').onclick = hideQtip; }
@@ -341,9 +347,9 @@ function draw() {
   const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
   for (const b of bl) drawBloon(g, b);
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
-  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.stunT > G.time) drawShock(g, t, tm); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
+  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.def.gun) drawGun(g, t, tm); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
   drawAmbient(g, G.map, tm);
-  for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
+  for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); drawBeams(g, G, tm, selected); if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
   if (G.boostT > G.time || G.overdrive > G.time) { const a = 0.35 + 0.2 * Math.sin(tm * 8); g.strokeStyle = 'rgba(255,210,60,' + a + ')'; g.lineWidth = 12; g.strokeRect(6, 6, 1268, 708); }
   if (G.timeStop > G.time) { g.fillStyle = 'rgba(90,160,255,' + (0.13 + 0.04 * Math.sin(tm * 6)) + ')'; g.fillRect(0, 0, 1280, 720); }
   for (const c of G.coins) drawCoin(g, c, tm);
@@ -375,4 +381,22 @@ function renderPowers() {
   tr.querySelectorAll('.pw').forEach(x => x.onclick = () => { const k = x.dataset.k; if (x.classList.contains('off')) { sfx.deny(); return; } initAudio(); if (k === 'time' || k === 'boost' || k === 'cash') { if (usePower(k)) sfx.ability(); powerPick = null; } else { powerPick = powerPick === k ? null : k; placing = null; } renderPowers(); });
 }
 // test hooks
-window.__pf = { setBoss: k => { bossPick = k; }, usePower, onTrack, canPlace, planePos, renderPowers, get G() { return G; }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+window.__pf = { deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: t => { lockPick = t; }, setBoss: k => { bossPick = k; }, usePower, onTrack, canPlace, planePos, renderPowers, get G() { return G; }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+
+// ---------- M9: daily seeded challenge ----------
+export function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+export function dailySpec(date) {
+  let h = 2166136261; for (const c of date) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  let s = h >>> 0; const r = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const mi = Math.floor(r() * MAPS.length), sea = ['harbor', 'atoll'].includes(MAPS[mi].id);
+  const pool = TOWERS.filter(t => !t.waterOnly).map(t => t.id); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const allowed = pool.slice(0, sea ? 5 : 6); if (sea) { const w = TOWERS.filter(t => t.waterOnly); allowed.push(w[Math.floor(r() * w.length)].id); }
+  return { date, mi, hero: HEROES[Math.floor(r() * HEROES.length)].id, allowed, cash: [650, 800, 1000, 1200][Math.floor(r() * 4)], target: [40, 50, 60][Math.floor(r() * 3)] };
+}
+export function startDaily(spec) { const hp = heroPick; heroPick = spec.hero; startGame(spec.mi, 'medium'); heroPick = hp; G.daily = spec; G.maxRound = spec.target; G.cash = spec.cash; buildShop(); }
+function renderDaily() {
+  const el = document.querySelector('#daily'); if (!el) return; const sp = dailySpec(today()); let done = false; try { done = !!localStorage.getItem('pf-daily-' + sp.date); } catch (e) {}
+  const hero = HEROES.find(h => h.id === sp.hero);
+  el.innerHTML = '<div class="dlead"><b>Daily Challenge</b><small>' + sp.date + '</small>' + (done ? '<span class="dclear">Daily Clear</span>' : '') + '</div><div class="dinfo"><span>' + MAPS[sp.mi].name + '</span><span>Hero: ' + hero.name + '</span><span>$' + sp.cash + ' start</span><span>Reach round ' + sp.target + '</span></div><div class="droster">' + sp.allowed.map(id => { const d = TOWERS.find(t => t.id === id); return '<i title="' + d.name + '" style="background-image:url(assets/chars/' + d.sprite + '.png)"></i>'; }).join('') + '</div><button class="dplay" id="dailyBtn">Play Daily</button>';
+  el.querySelector('#dailyBtn').onclick = () => { initAudio(); startDaily(sp); };
+}
