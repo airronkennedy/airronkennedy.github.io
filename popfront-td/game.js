@@ -839,7 +839,7 @@
       g.fillRect(b.x - w / 2, b.y - d.r - 14, w * b.hp / b.maxhp, 5);
     }
   }
-  var TRAIL = { jav: "#fff3b0", bolt: "#d8e0ea", arc: "#9fefff", bomb: "#ffb02e", mini: "#ffb02e", missile: "#ffcf70", orb: "#d79cff", spirit: "#9dffb0", fireball: "#ff8a1e", flame: "#ff8a1e", ice: "#cff3ff", bullet: "#ffe48a", potion: "#7dff5a", shuriken: "#b9a8ff", flash: "#ffffff", shard: "#dff8ff", blade: "#ffffff" };
+  var TRAIL = { vdart: "#b48aff", laser: "#ff4d6d", plasma: "#7df1ff", sunbeam: "#ffe27a", jav: "#fff3b0", bolt: "#d8e0ea", arc: "#9fefff", bomb: "#ffb02e", mini: "#ffb02e", missile: "#ffcf70", orb: "#d79cff", spirit: "#9dffb0", fireball: "#ff8a1e", flame: "#ff8a1e", ice: "#cff3ff", bullet: "#ffe48a", potion: "#7dff5a", shuriken: "#b9a8ff", flash: "#ffffff", shard: "#dff8ff", blade: "#ffffff" };
   function drawProj(g, p) {
     const tc = TRAIL[p.kind] || "#fff", tl = p.kind === "blade" ? 0.02 : 0.045 + (p.tier >= 3 ? 0.03 : 0);
     if (p.vx !== void 0) {
@@ -1021,6 +1021,34 @@
         g.arc(0, 0, 2.5 + Math.random() * 2, 0, 7);
         g.fill();
         break;
+      case "vdart":
+        g.fillStyle = "#c9a8ff";
+        g.fillRect(-6, -1.5, 12, 3);
+        break;
+      case "laser":
+        g.fillStyle = "#ff4d6d";
+        g.fillRect(-10, -1.8, 20, 3.6);
+        g.fillStyle = "#fff";
+        g.fillRect(-8, -0.6, 16, 1.2);
+        break;
+      case "plasma": {
+        const rg = g.createRadialGradient(0, 0, 1, 0, 0, 8);
+        rg.addColorStop(0, "#fff");
+        rg.addColorStop(0.4, "#7df1ff");
+        rg.addColorStop(1, "rgba(0,120,255,0)");
+        g.fillStyle = rg;
+        g.beginPath();
+        g.ellipse(0, 0, 11, 6, 0, 0, 7);
+        g.fill();
+        break;
+      }
+      case "sunbeam": {
+        g.fillStyle = "rgba(255,200,60,.55)";
+        g.fillRect(-16 * s, -4 * s, 30 * s, 8 * s);
+        g.fillStyle = "#fff6c0";
+        g.fillRect(-14 * s, -1.6 * s, 28 * s, 3.2 * s);
+        break;
+      }
       case "bullet":
         g.fillStyle = "#ffe48a";
         g.fillRect(-6, -1.5, 12, 3);
@@ -1127,6 +1155,21 @@
       g.strokeText(f.txt, f.x, y);
       g.fillText(f.txt, f.x, y);
       g.globalAlpha = 1;
+    } else if (f.k === "hole") {
+      const r = 34 * Math.sin(k * Math.PI);
+      const rg = g.createRadialGradient(f.x, f.y, 1, f.x, f.y, r + 1);
+      rg.addColorStop(0, "#000");
+      rg.addColorStop(0.6, "rgba(60,20,110,.9)");
+      rg.addColorStop(1, "rgba(160,90,255,0)");
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(f.x, f.y, r + 1, 0, 7);
+      g.fill();
+      g.strokeStyle = "rgba(200,160,255," + k + ")";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(f.x, f.y, r * 0.8, k * 9, k * 9 + 4);
+      g.stroke();
     } else if (f.k === "tracer") {
       g.strokeStyle = "rgba(255,240,170," + k + ")";
       g.lineWidth = 2;
@@ -1261,6 +1304,34 @@
         g.beginPath();
         g.arc(f.x + Math.cos(a) * f.r * 0.5, f.y + Math.sin(a) * f.r * 0.4, 2.5, 0, 7);
         g.stroke();
+      }
+    } else if (f.fk === "pile") {
+      const n = Math.max(1, Math.min(9, Math.ceil(f.pierce / Math.max(1, f.maxp) * 9)));
+      const tier = f.tier || 0;
+      const col = tier >= 5 ? "#9fe8ff" : f.mine ? "#ff8a5a" : tier >= 3 ? "#ffd27a" : "#c9ccd4";
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.4 + f.x * 0.1, r = i % 3 * 4;
+        const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;
+        g.fillStyle = "rgba(0,0,0,.35)";
+        g.beginPath();
+        g.arc(x + 1, y + 2, 3, 0, 7);
+        g.fill();
+        g.fillStyle = col;
+        g.strokeStyle = "#3a3f4a";
+        g.lineWidth = 0.8;
+        g.beginPath();
+        g.moveTo(x, y - 6);
+        g.lineTo(x + 3.5, y + 2);
+        g.lineTo(x - 3.5, y + 2);
+        g.closePath();
+        g.fill();
+        g.stroke();
+      }
+      if (f.mine) {
+        g.fillStyle = Math.sin(performance.now() / 120) > 0 ? "#ff3030" : "#601010";
+        g.beginPath();
+        g.arc(f.x, f.y, 2.5, 0, 7);
+        g.fill();
       }
     } else if (f.fk === "spikes") {
       g.fillStyle = "rgba(60,60,70," + k + ")";
@@ -2175,6 +2246,182 @@
           }]
         ]
       ]
+    },
+    {
+      id: "joryn",
+      name: "Joryn",
+      role: "Trapmaker",
+      cost: 1e3,
+      sprite: "joryn",
+      key: "c",
+      foot: 20,
+      fx: "glaive",
+      modes: ["Normal", "Close", "Far", "Smart"],
+      desc: "Lays piles of spikes right on the track. Piles clear at the end of each round.",
+      base: { kind: "spike", range: 120, rate: 1.75, dmg: 1, pierce: 5, dtype: "sharp", pileLife: 25 },
+      paths: [
+        [
+          ["Bigger Stacks", 600, "iron-bark", "+5 spikes per pile.", (s) => {
+            s.pierce += 5;
+          }],
+          ["White Hot Spikes", 600, "molten-well", "Spikes pop Lead and Frozen balloons.", (s) => {
+            s.dtype = "normal";
+            s.popFrozen = true;
+          }],
+          ["Spiked Balls", 2300, "heavy-hits", "+1 damage, +3 vs Ceramic.", (s) => {
+            s.dmg += 1;
+            s.cer += 3;
+          }],
+          ["Spiked Mines", 9e3, "last-wager", "When a pile runs out it explodes for 10 damage.", (s) => {
+            s.mine = { dmg: 10, r: 60 };
+          }],
+          ["Super Mines", 12e4, "collapsing-firmament", "Piles become plasma mines that blast for 200 and stun MOAB-class.", (s) => {
+            s.mine = { dmg: 200, r: 120, stun: 1 };
+            s.dmg += 2;
+            s.rate *= 1.6;
+          }]
+        ],
+        [
+          ["Faster Production", 800, "swift-feet", "Makes piles 20% faster.", (s) => {
+            s.rate *= 0.8;
+          }],
+          ["Even Faster Production", 1100, "rapid-fire", "Makes piles 25% faster.", (s) => {
+            s.rate *= 0.75;
+          }],
+          ["MOAB SHREDR", 4e3, "thorn-pike", "+8 vs MOAB-class.", (s) => {
+            s.moab += 8;
+          }],
+          ["Spike Storm", 5500, "uncounted-needles", "Ability: Spike Storm, carpets the whole track in 120 piles.", (s) => {
+            s.abil = { id: "sstorm", name: "Spike Storm", icon: "uncounted-needles", cd: 60, type: "spikeStorm", n: 120 };
+          }],
+          ["Carpet of Spikes", 4e4, "cinder-field", "Drops a 30-pile Spike Storm every 15s. Ability drops 300 piles.", (s) => {
+            s.alts.push({ id: "carpet", every: 15, kind: "storm", n: 30 });
+            s.abil = { id: "carpet", name: "Carpet of Spikes", icon: "cinder-field", cd: 40, type: "spikeStorm", n: 300 };
+          }]
+        ],
+        [
+          ["Long Reach", 150, "plumb-line", "+40 range. Pick Normal, Close, Far or Smart placement with targeting.", (s) => {
+            s.range += 40;
+          }],
+          ["Smart Spikes", 400, "bright-mind", "+2 spikes per pile, piles land ahead of the leading balloon.", (s) => {
+            s.pierce += 2;
+            s.smart = true;
+          }],
+          ["Long Life Spikes", 1400, "second-wind", "Piles last twice as long and stay through the end of the round.", (s) => {
+            s.pileLife *= 2;
+            s.longLife = true;
+          }],
+          ["Deadly Spikes", 3500, "critical-ash", "+2 damage, +5 vs Ceramic.", (s) => {
+            s.dmg += 2;
+            s.cer += 5;
+          }],
+          ["Perma-Spike", 3e4, "unending-vigil", "Huge 40-spike piles that persist across rounds.", (s) => {
+            s.pierce += 30;
+            s.pileLife = 1e9;
+            s.longLife = true;
+            s.perma = true;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "adeyo",
+      name: "Adeyo",
+      role: "Void Sovereign",
+      cost: 2500,
+      sprite: "adeyo",
+      key: "v",
+      foot: 22,
+      fx: "shadow",
+      desc: "Endgame powerhouse. A torrent of void darts, many per second.",
+      base: { kind: "proj", proj: "vdart", range: 200, rate: 0.06, dmg: 1, pierce: 1, speed: 950, dtype: "sharp", life: 0.45 },
+      paths: [
+        [
+          ["Laser Blasts", 2500, "chain-spark", "Energy lasers: +1 pierce and cut through ice.", (s) => {
+            s.proj = "laser";
+            s.dtype = "magic";
+            s.popFrozen = true;
+            s.pierce += 1;
+          }],
+          ["Plasma Blasts", 5e3, "litany-coil", "Plasma: +1 damage, +2 pierce, 2x speed.", (s) => {
+            s.proj = "plasma";
+            s.dmg += 1;
+            s.pierce += 2;
+            s.rate *= 0.5;
+          }],
+          ["Sun Avatar", 2e4, "sunforged-requiem", "Three sun beams per shot: +2 damage, 8 pierce, pops every type.", (s) => {
+            s.proj = "sunbeam";
+            s.count = 3;
+            s.spread = 12;
+            s.dmg += 2;
+            s.pierce = 8;
+            s.dtype = "normal";
+          }],
+          ["Sun Temple", 1e5, "sunken-nave", "5 beams, +5 damage, 20 pierce. Towers in range get +1 damage and +10% range.", (s) => {
+            s.count = 5;
+            s.spread = 20;
+            s.dmg += 5;
+            s.pierce = 20;
+            s.support = { dmg: 1, range: 1.1 };
+          }],
+          ["True Sovereign", 5e5, "lucky-star", "7 golden beams, +10 damage, +15 vs MOAB-class. Every tower on the map gets +2 damage.", (s) => {
+            s.count = 7;
+            s.spread = 28;
+            s.dmg += 10;
+            s.moab += 15;
+            s.support = { dmg: 2, range: 1.15, global: true };
+            s.size = 1.4;
+          }]
+        ],
+        [
+          ["Super Range", 1e3, "plumb-line", "+50 range, faster darts.", (s) => {
+            s.range += 50;
+            s.speed *= 1.2;
+            s.life *= 1.3;
+          }],
+          ["Epic Range", 1400, "clarion-gaze", "+60 range, +1 pierce.", (s) => {
+            s.range += 60;
+            s.pierce += 1;
+            s.life *= 1.3;
+          }],
+          ["Robo-Dualist", 8e3, "armory-field-turret", "Fires two independent streams. Every 15th shot crits for 10.", (s) => {
+            s.dual = true;
+            s.critEvery = 15;
+            s.critDmg = 10;
+          }],
+          ["Tech Annihilator", 12e3, "cathedral-breaker", "Ability: Annihilate, 2000 damage to every balloon near Adeyo.", (s) => {
+            s.abil = { id: "annih", name: "Annihilate", icon: "cathedral-breaker", cd: 45, type: "annihilate", dmg: 2e3, r: 260 };
+          }],
+          ["Anti-Bloon Sovereign", 7e4, "unending-vigil", "+4 damage. Annihilate deals 8000 every 30s.", (s) => {
+            s.dmg += 4;
+            s.abil = { id: "annih2", name: "Anti-Bloon", icon: "unending-vigil", cd: 30, type: "annihilate", dmg: 8e3, r: 320 };
+          }]
+        ],
+        [
+          ["Knockback", 3e3, "heavy-hits", "Darts push balloons back and slow MOAB-class.", (s) => {
+            s.knock += 6;
+            s.moabSlow = 0.8;
+          }],
+          ["Ultravision", 1200, "open-eye-sermon", "Detects Camo. +30 range.", (s) => {
+            s.camo = true;
+            s.range += 30;
+          }],
+          ["Dark Knight", 5500, "grave-sigil", "Pops Purple, +3 vs MOAB-class. Ability: Darkshift, teleports to the front of the wave.", (s) => {
+            s.dtype = "normal";
+            s.moab += 3;
+            s.abil = { id: "dshift", name: "Darkshift", icon: "grave-sigil", cd: 20, type: "darkshift" };
+          }],
+          ["Dark Champion", 6e4, "sunken-nave", "+2 damage, +6 vs MOAB-class. Darkshift every 8s.", (s) => {
+            s.dmg += 2;
+            s.moab += 6;
+            s.abil = { id: "dshift2", name: "Dark Champion", icon: "sunken-nave", cd: 8, type: "darkshift" };
+          }],
+          ["Legend of the Night", 24e4, "collapsing-firmament", "A black hole swallows any balloon about to leak (30s recharge). +3 damage.", (s) => {
+            s.dmg += 3;
+            s.blackHole = 30;
+          }]
+        ]
+      ]
     }
   ];
   var HEROES = [
@@ -2604,24 +2851,195 @@
       tone("triangle", 2600, 2400, 0.08, 0.1);
       tone("sine", 3900, 3700, 0.06, 0.06);
     },
+    horn() {
+      if (!ctx || muted) return;
+      [98, 147, 196].forEach((f, i) => {
+        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(f * 0.94, t);
+        o.frequency.linearRampToValueAtTime(f, t + 0.25);
+        fl.type = "lowpass";
+        fl.frequency.setValueAtTime(300, t);
+        fl.frequency.linearRampToValueAtTime(1600, t + 0.6);
+        g.gain.setValueAtTime(1e-4, t);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.25);
+        g.gain.setValueAtTime(0.16, t + 1.2);
+        g.gain.exponentialRampToValueAtTime(1e-4, t + 2);
+        o.connect(fl);
+        fl.connect(g);
+        g.connect(master);
+        o.start(t);
+        o.stop(t + 2.1);
+      });
+    },
     click() {
       if (!ctx || muted) return;
       tone("sine", 900, 700, 0.04, 0.12);
     }
   };
+  var musicOn = true;
+  var mGain = null;
+  var mTimer = null;
+  var nextT = 0;
+  var stepI = 0;
+  try {
+    musicOn = localStorage.getItem("pf-music") !== "0";
+  } catch (e) {
+  }
+  var BPM = 128;
+  var SPB = 60 / BPM / 2;
+  var LEAD = [76, 0, 79, 81, 79, 0, 76, 74, 72, 0, 74, 76, 74, 72, 69, 0, 76, 0, 79, 81, 84, 0, 83, 81, 79, 0, 76, 74, 76, 0, 0, 0];
+  var CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  var mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function note(type, f, t, dur, vol2) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.exponentialRampToValueAtTime(vol2, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+    o.connect(g);
+    g.connect(mGain);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+  function schedule() {
+    if (!ctx || !mGain) return;
+    while (nextT < ctx.currentTime + 0.3) {
+      const i = stepI % 32, bar = Math.floor(stepI / 8) % 4, ch = CHORDS[bar];
+      if (LEAD[i]) note("square", mtof(LEAD[i]), nextT, SPB * 0.9, 0.05);
+      if (i % 2 === 0) note("triangle", mtof(ch[0] - 12), nextT, SPB * 1.8, 0.12);
+      if (i % 4 === 2) ch.forEach((m) => note("sine", mtof(m), nextT, SPB * 1.5, 0.025));
+      if (i % 2 === 1) {
+        const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        f.type = "highpass";
+        f.frequency.value = 7e3;
+        g.gain.setValueAtTime(0.03, nextT);
+        g.gain.exponentialRampToValueAtTime(1e-4, nextT + 0.05);
+        n.connect(f);
+        f.connect(g);
+        g.connect(mGain);
+        n.start(nextT);
+        n.stop(nextT + 0.06);
+      }
+      nextT += SPB;
+      stepI++;
+    }
+  }
+  function startMusic() {
+    if (!ctx || mTimer) return;
+    mGain = ctx.createGain();
+    mGain.gain.value = musicOn ? 0.5 : 0;
+    mGain.connect(master);
+    nextT = ctx.currentTime + 0.1;
+    mTimer = setInterval(schedule, 120);
+  }
+  function setMusic(on) {
+    musicOn = on;
+    if (mGain) mGain.gain.value = on ? 0.5 : 0;
+    try {
+      localStorage.setItem("pf-music", on ? "1" : "0");
+    } catch (e) {
+    }
+  }
+  function isMusicOn() {
+    return musicOn;
+  }
+
+  // js/mastery.js
+  var CAT = { kaed: "primary", kerrig: "primary", nessa: "primary", pell: "primary", miren: "primary", ondra: "military", syla: "military", joryn: "military", ismer: "magic", taren: "magic", adeyo: "magic", wenna: "support", twen: "support" };
+  var COLS = [["primary", "Primary"], ["military", "Military"], ["magic", "Magic"], ["support", "Support"]];
+  var PERKS = [
+    { id: "cash", col: "primary", name: "Bonus Starting Cash", desc: "+$200 starting cash.", cost: 1 },
+    { id: "freekaed", col: "primary", name: "Free First Javelineer", desc: "Your first Kaed each game costs $0.", cost: 1 },
+    { id: "edges", col: "primary", name: "Sharper Edges", desc: "+1 pierce for Primary towers.", cost: 2 },
+    { id: "hands", col: "primary", name: "Drilled Hands", desc: "Primary towers attack 5% faster.", cost: 2, req: "edges" },
+    { id: "ordnance", col: "military", name: "Heavy Ordnance", desc: "+10% damage to MOAB-class for Military towers.", cost: 1 },
+    { id: "overclock", col: "military", name: "Overclocked Abilities", desc: "All ability cooldowns 15% shorter.", cost: 2 },
+    { id: "eagle", col: "military", name: "Eagle Eye", desc: "+10% range for Military towers.", cost: 1 },
+    { id: "supply", col: "military", name: "Supply Line", desc: "+$50 at the end of every round.", cost: 2, req: "eagle" },
+    { id: "resonance", col: "magic", name: "Arcane Resonance", desc: "+10% range for Magic towers.", cost: 1 },
+    { id: "shield", col: "magic", name: "Mana Shield", desc: "25 shield lives absorb leaks first and regrow 5 each round.", cost: 2 },
+    { id: "deepmana", col: "magic", name: "Deep Mana", desc: "Mana Shield holds 50 and regrows 10 each round.", cost: 2, req: "shield" },
+    { id: "focus", col: "magic", name: "Spell Focus", desc: "Magic towers attack 7% faster.", cost: 1 },
+    { id: "heroic", col: "support", name: "Heroic Training", desc: "Heroes start at Level 3 and gain 15% more XP.", cost: 2 },
+    { id: "discount", col: "support", name: "Mastery Discounts", desc: "Towers cost 5% less. Selling refunds 75%.", cost: 1 },
+    { id: "market", col: "support", name: "Market Boom", desc: "+15% cash from Twen.", cost: 1 },
+    { id: "spikes", col: "support", name: "Spike Masters", desc: "Spike piles get +3 pierce and last 50% longer.", cost: 1 }
+  ];
+  var KEY = "pf-mastery";
+  var MKEY = "pf-medals";
+  function loadM() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (d) return d;
+    } catch (e) {
+    }
+    return { points: 0, owned: {} };
+  }
+  function saveM(d) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (e) {
+    }
+  }
+  function grant(n) {
+    const d = loadM();
+    d.points += n;
+    saveM(d);
+    return d;
+  }
+  function buyPerk(id) {
+    const d = loadM(), p = PERKS.find((x) => x.id === id);
+    if (!p || d.owned[id] || d.points < p.cost || p.req && !d.owned[p.req]) return false;
+    d.points -= p.cost;
+    d.owned[id] = true;
+    saveM(d);
+    return true;
+  }
+  function resetM() {
+    const d = loadM();
+    for (const id in d.owned) {
+      const p = PERKS.find((x) => x.id === id);
+      if (p) d.points += p.cost;
+    }
+    d.owned = {};
+    saveM(d);
+    return d;
+  }
+  function loadMedals() {
+    try {
+      return JSON.parse(localStorage.getItem(MKEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+  function awardMedal(map, diff) {
+    const m = loadMedals();
+    m[map] = m[map] || {};
+    m[map][diff] = true;
+    try {
+      localStorage.setItem(MKEY, JSON.stringify(m));
+    } catch (e) {
+    }
+  }
+  var ABIL_ICON = { jstorm: "tempest-diadem", legion: "hundred-stars", btemp: "greatsword-slash", estorm: "orbit-cinders", brain: "starglass-rosary", btempest: "needle-swarm", payload: "spire-lance", payload2: "starfall", snow: "tide-shards", azero: "clarion-gaze", phoenix: "second-wind", phoenix2: "sunforged-requiem", cache: "chest", covert: "lucky-star", cta: "vesper-peal", vigil: "banked-caldera", tax: "armory-pickup", mono: "armory-gold", tonic: "myrrh-veil", ttrans: "collapsing-firmament", sabo: "undertow-covenant", gsabo: "waxen-vow", quick: "brass-thunder", deadeye: "critical-ash", rally: "bellstroke", judge: "last-vow", snare: "iron-bark", vstorm: "litany-coil", sstorm: "uncounted-needles", carpet: "cinder-field", annih: "cathedral-breaker", annih2: "unending-vigil", dshift: "grave-sigil", dshift2: "sunken-nave" };
 
   // js/engine.js
   var STEP = 1 / 60;
   var BASE_SPEED = 72;
   var MODES = ["First", "Last", "Close", "Strong"];
-  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 } };
+  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 }, sandbox: { name: "Sandbox", rounds: 1e9, lives: 99999, cost: 1, sandbox: true } };
   var G = null;
   var uid = 1;
   var DEF = { range: 150, rate: 1, dmg: 1, pierce: 1, speed: 500, count: 1, spread: 0, dtype: "sharp", camo: false, seek: false, bounce: 0, splash: 0, moab: 0, cer: 0, slow: 0, slowDur: 0, burn: 0, burnDur: 0, stun: 0, moabStun: 0, knock: 0, moabKnock: 0, life: 1, size: 1, freeze: 0, frag: 0, cluster: 0, shards: 0, brittle: 0, critEvery: 0, critDmg: 0, cripple: 0 };
   var price = (c) => Math.max(5, Math.round(c * DIFFS[G.diff].cost / 5) * 5);
   function newGame(mapIdx, diff, heroId) {
     const map = MAPS[mapIdx], d = DIFFS[diff];
-    G = { map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
+    const M = loadM().owned;
+    G = { M, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
+    if (M.cash) G.cash += 200;
+    if (d.sandbox) G.cash = 999999;
     return G;
   }
   function emit(type, data) {
@@ -2672,7 +3090,8 @@
   function buyCost(def, x, y) {
     let disc = 0;
     for (const w of G.towers) if (w.base.support && w.base.support.buyDiscount && Math.hypot(w.x - x, w.y - y) <= w.base.range) disc = Math.max(disc, w.base.support.buyDiscount);
-    return price(def.cost * (1 - disc));
+    if (def.id === "kaed" && G.freeKaed) return 0;
+    return price(def.cost * (1 - disc) * (G.M.discount ? 0.95 : 1));
   }
   function place(def, x, y) {
     if (def.hero && G.towers.some((t2) => t2.def.hero)) return null;
@@ -2680,6 +3099,8 @@
     if (!canPlace(def, x, y) || G.cash < cost) return null;
     G.cash -= cost;
     const t = { id: uid++, def, x, y, tiers: [0, 0, 0], spent: cost, pops: 0, cd: 0.2, altT: {}, mode: 0, camoPri: false, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
+    if (def.id === "kaed" && G.freeKaed) G.freeKaed = false;
+    if (def.hero && G.M.heroic) t.lvl = 3;
     refresh(t);
     G.towers.push(t);
     sfx.place();
@@ -2737,7 +3158,7 @@
     burst2(t, "#c58cff", "Level " + t.lvl);
     return true;
   }
-  var sellValue = (t) => Math.floor(t.spent * 0.7);
+  var sellValue = (t) => Math.floor(t.spent * (G.M.discount ? 0.75 : 0.7));
   function sell(t) {
     G.cash += sellValue(t);
     G.towers = G.towers.filter((x) => x !== t);
@@ -2754,7 +3175,7 @@
       if (t.base.kind !== "support") for (const w of G.towers) {
         const sp = w.base.support;
         if (!sp || w === t) continue;
-        if (Math.hypot(w.x - t.x, w.y - t.y) > w.base.range) continue;
+        if (!sp.global && Math.hypot(w.x - t.x, w.y - t.y) > w.base.range) continue;
         rMul = Math.max(rMul, sp.range || 1);
         rate = Math.min(rate, sp.rate || 1);
         pierce = Math.max(pierce, sp.pierce || 0);
@@ -2797,6 +3218,23 @@
       e.dmg = (t.base.dmg || 0) + dmg;
       e.discount = disc;
       e.popBonus = pc;
+      const cat = CAT[t.def.id], M = G.M;
+      if (cat === "primary") {
+        if (M.edges) e.pierce += 1;
+        if (M.hands) e.rate *= 0.95;
+      }
+      if (cat === "military") {
+        if (M.ordnance) e.moabMul = 1.1;
+        if (M.eagle && e.range < 1e3) e.range *= 1.1;
+      }
+      if (cat === "magic") {
+        if (M.resonance && e.range < 1e3) e.range *= 1.1;
+        if (M.focus) e.rate *= 0.93;
+      }
+      if (e.kind === "spike" && M.spikes) {
+        e.pierce += 3;
+        e.pileLife *= 1.5;
+      }
       t.eff = e;
     }
   }
@@ -2849,6 +3287,7 @@
       if (b.type === "ceramic") total += src.cer || 0;
       if (b.frozen > 0) total += b.brittle;
       total += b.cripple;
+      if (def.moab && src.moabMul) total *= src.moabMul;
     }
     if (total <= 0) return;
     if (b.hp > 0) {
@@ -2942,6 +3381,7 @@
     G.round++;
     G.running = true;
     G.rtime = 0;
+    if ([40, 60, 80, 100].includes(G.round)) sfx.horn();
     const spec = roundSpec(G.round), npaths = G.map.built.length;
     let k = 0;
     G.spawns = [];
@@ -2965,12 +3405,19 @@
       t.coinQ = [];
     }
     if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
+    if (G.M.supply) bonus += 50;
     earn(bonus);
     G.roundsCleared = G.round;
+    G.fields = G.fields.filter((f) => f.fk !== "pile" || f.longLife);
+    if (G.shieldMax) G.shield = Math.min(G.shieldMax, G.shield + (G.M.deepmana ? 10 : 5));
+    if (!G.sandbox && G.round % 10 === 0) {
+      grant(1);
+      G.pointsEarned = (G.pointsEarned || 0) + 1;
+    }
     for (const c of G.coins) earn(c.val);
     G.coins = [];
     for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
-      t.xp += 120 + G.round * 25;
+      t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1);
       while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
         t.lvl++;
         refresh(t);
@@ -2984,6 +3431,12 @@
       G.won = true;
       G.over = true;
       clearSave();
+      if (!G.sandbox) {
+        awardMedal(G.mapIdx, G.diff);
+        const pts = { easy: 1, medium: 2, hard: 3, elite: 4 }[G.diff] || 0;
+        grant(pts);
+        G.pointsEarned = (G.pointsEarned || 0) + pts;
+      }
       emit("win", {});
       return;
     }
@@ -3241,7 +3694,7 @@
       sfx.deny();
       return false;
     }
-    t.acd[a.id] = a.cd;
+    t.acd[a.id] = a.cd * (G.M.overclock ? 0.85 : 1);
     if (a.dur) t.aact[a.id] = a.dur;
     const src = srcOf(t, t.eff, { dtype: "normal", moab: 0, cer: 0 });
     if (a.type === "rain") {
@@ -3304,6 +3757,14 @@
         o.transform = { until: G.time + a.dur, mult: a.mult, dmg: a.dmg };
         burst2(o, "#9dff6a");
       }
+    } else if (a.type === "spikeStorm") {
+      spikeStorm(t, a.n);
+    } else if (a.type === "annihilate") {
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#c58cff" });
+      G.fx.push({ k: "flash", col: "rgba(120,60,200,.35)", life: 0.5, max: 0.5 });
+      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
+    } else if (a.type === "darkshift") {
+      darkshift(t);
     } else if (a.type === "phoenix") {
       G.phoenixes.push({ t, life: a.dur, dmg: a.dmg, ang: 0, cd: 0, x: t.x, y: t.y });
     }
@@ -3355,7 +3816,20 @@
       if (b.d >= path.length) {
         b.dead = true;
         b.leaked = true;
-        const l = Math.ceil(rbe(b.type, b.fort));
+        const bh = G.towers.find((t) => t.base.blackHole);
+        if (bh && G.blackHoleCd <= 0) {
+          G.blackHoleCd = bh.base.blackHole;
+          G.swallowed = (G.swallowed || 0) + 1;
+          G.fx.push({ k: "hole", x: b.x, y: b.y, life: 1, max: 1 });
+          sfx.boom();
+          continue;
+        }
+        let l = Math.ceil(rbe(b.type, b.fort));
+        if (G.shield > 0) {
+          const a = Math.min(G.shield, l);
+          G.shield -= a;
+          l -= a;
+        }
         G.lives -= l;
         sfx.leak();
         emit("leak", { l });
@@ -3399,11 +3873,12 @@
       f.life -= dt;
       f.tick -= dt;
       if (f.tick <= 0) {
-        f.tick = 0.15;
+        f.tick = f.tickRate || 0.15;
         for (const b of near(f.x, f.y, f.x, f.y, f.r)) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
           hit(b, f.dmg, f.src, null);
           if (f.pierce !== void 0 && --f.pierce <= 0) {
             f.life = 0;
+            if (f.mine) mineBoom(f);
             break;
           }
         }
@@ -3435,6 +3910,16 @@
       }
     }
     G.coins = G.coins.filter((c) => !c.done);
+    if (G.blackHoleCd > 0) G.blackHoleCd -= dt;
+    if (G.sandbox) G.cash = Math.max(G.cash, 999999);
+    if (G.sbQueue.length) {
+      G.sbT = (G.sbT || 0) - dt;
+      while (G.sbQueue.length && G.sbT <= 0) {
+        const q = G.sbQueue.shift();
+        G.bloons.push(makeBloon(q.type, q, q.path, 0));
+        G.sbT = 0.12;
+      }
+    }
     if (G.sabotage > 0) {
       G.sabotage -= dt;
       if (G.sabotage <= 0) {
@@ -3449,13 +3934,28 @@
       for (const id in t.aact) if (t.aact[id] > 0) t.aact[id] -= dt;
       t.anim = Math.max(0, t.anim - dt * 6);
       if (e.kind === "support") continue;
+      if (e.kind === "spike") {
+        t.cd -= dt;
+        if (t.cd <= 0 && (G.running || G.bloons.length)) {
+          layPile(t, e);
+          t.cd = e.rate;
+        }
+        for (const a of e.alts || []) {
+          t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+          if (t.altT[a.id] <= 0 && G.running) {
+            spikeStorm(t, a.n);
+            t.altT[a.id] = a.every;
+          }
+        }
+        continue;
+      }
       if (e.kind === "farm") {
         if (G.running) {
           for (let i = t.coinQ.length - 1; i >= 0; i--) if (G.rtime >= t.coinQ[i]) {
             t.coinQ.splice(i, 1);
             t.anim = 1;
             const a = Math.random() * 6.283, d = 30 + Math.random() * 40;
-            G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * d)), ty: Math.max(20, Math.min(H - 20, t.y + Math.sin(a) * d * 0.7)), val: e.coinVal, age: 0, auto: !!e.autoCollect, magnet: !!e.magnet, t });
+            G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * d)), ty: Math.max(20, Math.min(H - 20, t.y + Math.sin(a) * d * 0.7)), val: Math.round(e.coinVal * (G.M.market ? 1.15 : 1)), age: 0, auto: !!e.autoCollect, magnet: !!e.magnet, t });
           }
         }
         continue;
@@ -3476,6 +3976,18 @@
         if (b) {
           attack(t, e, b);
           t.cd = e.rate;
+          if (e.dual) {
+            const m0 = t.mode;
+            t.mode = (m0 + 1) % 4;
+            const b2 = pickTarget(t, e);
+            t.mode = m0;
+            if (b2) {
+              const f = t.face, an = t.ang;
+              attack(t, e, b2);
+              t.face = f;
+              t.ang = an;
+            }
+          }
         }
       }
       for (const a of e.alts || []) {
@@ -3511,6 +4023,7 @@
   }
   var SAVE = (m, d) => "pf-save-" + m + "-" + d;
   function saveGame() {
+    if (G.sandbox) return;
     try {
       const data = {
         v: 2,
@@ -3555,6 +4068,95 @@
       G.towers.push(t);
     }
     return G;
+  }
+  function trackPts(t, range) {
+    if (t._tp && t._tpR === range && t._tpX === t.x && t._tpY === t.y) return t._tp;
+    const out = [];
+    G.map.built.forEach((p, pi) => {
+      for (let d = 0; d < p.length; d += 10) {
+        const q = posAt(p, d);
+        if (Math.hypot(q[0] - t.x, q[1] - t.y) <= range) out.push({ x: q[0], y: q[1], d, pi, prog: d / p.length });
+      }
+    });
+    t._tp = out;
+    t._tpR = range;
+    t._tpX = t.x;
+    t._tpY = t.y;
+    return out;
+  }
+  function makePile(t, e, x, y, pierce, life) {
+    G.fields.push({ fk: "pile", x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8, r: 15, dmg: e.dmg, life, max: life, tick: 0, tickRate: 0.06, pierce, maxp: pierce, longLife: !!e.longLife, mine: e.mine, owner: t, tier: Math.max(...t.tiers), src: srcOf(t, e, { burn: 0, splash: 0, knock: 0 }) });
+  }
+  function layPile(t, e) {
+    const pts = trackPts(t, e.range);
+    if (!pts.length) return;
+    let p;
+    const m = t.mode;
+    if (m === 1) {
+      p = pts.reduce((a, b) => Math.hypot(b.x - t.x, b.y - t.y) < Math.hypot(a.x - t.x, a.y - t.y) ? b : a);
+    } else if (m === 2) {
+      p = pts.reduce((a, b) => b.prog > a.prog ? b : a);
+    } else if (m === 3 || e.smart) {
+      let lead = null;
+      for (const b of G.bloons) if (!b.dead && (!lead || b.d / G.map.built[b.path].length > lead.d / G.map.built[lead.path].length)) lead = b;
+      const ahead = lead ? pts.filter((q) => q.pi === lead.path && q.d > lead.d) : [];
+      p = ahead.length ? ahead.reduce((a, b) => b.d < a.d ? b : a) : pts.reduce((a, b) => b.prog > a.prog ? b : a);
+    } else p = pts[Math.floor(Math.random() * pts.length)];
+    t.anim = 1;
+    t.face = p.x < t.x ? -1 : 1;
+    G.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: p.x, y2: p.y, life: 0.3, max: 0.3, col: "#c9ccd4" });
+    makePile(t, e, p.x, p.y, e.pierce, e.pileLife);
+    G.piles = (G.piles || 0) + 1;
+  }
+  function spikeStorm(t, n) {
+    const e = t.eff || t.base;
+    for (let i = 0; i < n; i++) {
+      const pi = i % G.map.built.length, p = G.map.built[pi];
+      const q = posAt(p, Math.random() * p.length);
+      makePile(t, e, q[0], q[1], Math.max(3, Math.round(e.pierce * 0.6)), 12);
+    }
+    G.fx.push({ k: "flash", col: "rgba(220,220,230,.35)", life: 0.4, max: 0.4 });
+  }
+  function mineBoom(f) {
+    const m = f.mine;
+    G.fx.push({ k: "boom", x: f.x, y: f.y, r: m.r, life: 0.45, max: 0.45, col: m.dmg > 50 ? "#9fe8ff" : null });
+    sfx.boom();
+    const s = Object.assign({}, f.src, { dtype: "normal", moabStun: m.stun || 0, stun: m.stun || 0 });
+    for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < m.r) hit(b, m.dmg, s, null);
+  }
+  function darkshift(t) {
+    let lead = null;
+    for (const b of G.bloons) if (!b.dead && (!lead || b.d / G.map.built[b.path].length > lead.d / G.map.built[lead.path].length)) lead = b;
+    if (!lead) return false;
+    const p = G.map.built[lead.path], tx = t.x, ty = t.y;
+    G.towers = G.towers.filter((o) => o !== t);
+    for (let k = 0; k < 200; k++) {
+      const q = posAt(p, Math.min(p.length - 20, lead.d + 60 + Math.random() * 120));
+      const a = Math.random() * 6.283, r = G.map.trackW / 2 + t.def.foot + 6 + Math.random() * 30;
+      const x = q[0] + Math.cos(a) * r, y = q[1] + Math.sin(a) * r;
+      if (canPlace(t.def, x, y)) {
+        G.fx.push({ k: "hole", x: tx, y: ty, life: 0.6, max: 0.6 });
+        t.x = x;
+        t.y = y;
+        G.fx.push({ k: "hole", x, y, life: 0.6, max: 0.6 });
+        G.shifts = (G.shifts || 0) + 1;
+        break;
+      }
+    }
+    G.towers.push(t);
+    G.dirty = true;
+    return true;
+  }
+  function sandboxSpawn(type, n, mods) {
+    for (let i = 0; i < n; i++) G.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, path: i % G.map.built.length });
+  }
+  function sandboxClear() {
+    G.bloons = [];
+    G.sbQueue = [];
+    G.spawns = [];
+  }
+  function sandboxResetCds() {
+    for (const t of G.towers) for (const id in t.acd) t.acd[id] = 0;
   }
 
   // js/ui.js
@@ -3625,9 +4227,22 @@
       $("#mute").innerHTML = isMuted() ? ICON.mute : ICON.sound;
     };
     $("#mute").innerHTML = isMuted() ? ICON.mute : ICON.sound;
+    $("#musicBtn").onclick = () => {
+      initAudio();
+      startMusic();
+      setMusic(!isMusicOn());
+      musicIcon();
+    };
+    musicIcon();
     $("#menuBtn").innerHTML = ICON.menu;
     $("#menuBtn").onclick = () => openMenu();
     requestAnimationFrame(loop);
+  }
+  function musicIcon() {
+    const b = $("#musicBtn");
+    if (!b) return;
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/>' + (isMusicOn() ? "" : '<path d="M3 3l18 18" stroke="#ff6b6b" stroke-width="2.6"/>') + "</svg>";
+    b.classList.toggle("off", !isMusicOn());
   }
   function fit() {
     const st = $("#stage");
@@ -3829,7 +4444,7 @@
     const t = selected, d = t.def;
     el.className = "insp show " + (t.x > W / 2 ? "left" : "right");
     let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops</div></div><button class="iclose" aria-label="Close">' + ICON.close + "</button></div>";
-    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + MODES[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
+    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.modes || MODES)[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
     if (d.hero) {
       const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
       let lv = "";
@@ -3908,7 +4523,7 @@
         const b = document.createElement("button");
         b.className = "ab";
         b.title = x.a.name + " (" + x.t.def.name + ")";
-        b.innerHTML = '<img src="assets/icons/' + x.a.icon + '.png" alt=""><span class="sw"></span><kbd>' + "QWERTYUIOP"[i] + "</kbd>";
+        b.innerHTML = '<img src="assets/icons/' + (ABIL_ICON[x.a.id] || x.a.icon) + '.png" alt=""><span class="sw"></span><span class="cdn"></span><kbd>' + "QWERTYUIOP"[i] + '</kbd><span class="al">' + x.a.name + "</span>";
         b.onclick = () => {
           useAbility(x.t, x.a);
         };
@@ -3923,12 +4538,15 @@
       const f = cd / x.a.cd;
       b.style.setProperty("--cd", f * 360 + "deg");
       b.classList.toggle("ready", cd <= 0);
+      const cn = b.querySelector(".cdn");
+      const txt = cd > 0 ? String(Math.ceil(cd)) : "";
+      if (cn.textContent !== txt) cn.textContent = txt;
       b.classList.toggle("active", (x.t.aact[x.a.id] || 0) > 0);
     });
   }
   function buildTitle() {
     const el = $("#title");
-    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
     const mbox = el.querySelector(".maps");
     MAPS.forEach((m, i) => {
       const b = document.createElement("button");
@@ -3937,7 +4555,7 @@
       c.width = 320;
       c.height = 180;
       b.appendChild(c);
-      b.insertAdjacentHTML("beforeend", '<span class="mt ' + m.tier.toLowerCase() + '">' + m.tier + "</span><b>" + m.name + "</b><small>" + m.blurb + "</small>");
+      b.insertAdjacentHTML("beforeend", '<span class="mt ' + m.tier.toLowerCase() + '">' + m.tier + '</span><span class="medals" data-m="' + i + '"></span><b>' + m.name + "</b><small>" + m.blurb + "</small>");
       b.onclick = () => {
         mapPick = i;
         sfx.click();
@@ -3951,7 +4569,7 @@
     for (const k of Object.keys(DIFFS)) {
       const b = document.createElement("button");
       b.className = "dbtn " + k + (k === diffPick ? " on" : "");
-      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + DIFFS[k].rounds + " rounds</small>";
+      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + (DIFFS[k].sandbox ? "Free build" : DIFFS[k].rounds + " rounds") + "</small>";
       b.onclick = () => {
         diffPick = k;
         sfx.click();
@@ -3981,6 +4599,8 @@
       initAudio();
       startGame(mapPick, diffPick);
     };
+    el.querySelector("#mastBtn").onclick = () => openMastery();
+    refreshTitle();
     el.querySelector("#contBtn").onclick = () => {
       const sv = readSave(mapPick, diffPick);
       if (sv) {
@@ -3990,6 +4610,67 @@
     };
     updateCont();
     el.classList.add("show");
+  }
+  function refreshTitle() {
+    const md = loadMedals();
+    document.querySelectorAll(".medals").forEach((el) => {
+      const m = md[el.dataset.m] || {};
+      el.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"]].map(([k, l]) => '<i class="md ' + k + (m[k] ? " got" : "") + '" title="' + DIFFS[k].name + (m[k] ? " cleared" : "") + '">' + l + "</i>").join("");
+    });
+    const p = document.querySelector("#mastPts");
+    if (p) p.textContent = loadM().points + " pts";
+  }
+  function openMastery() {
+    const el = $("#mastery");
+    const d = loadM();
+    let h = '<div class="tbox mast"><h2>Mastery</h2><p class="pts">Points: <b>' + d.points + '</b> <small>Earn 1 every 10 rounds cleared and 1 to 4 for each win (Easy to Elite).</small></p><div class="mcols">';
+    for (const [c, name] of COLS) {
+      h += '<div class="mcol ' + c + '"><h3>' + name + "</h3>";
+      for (const p of PERKS.filter((x) => x.col === c)) {
+        const own = d.owned[p.id], lock = p.req && !d.owned[p.req];
+        h += '<button class="perk' + (own ? " own" : lock ? " lock" : d.points >= p.cost ? " can" : "") + '" data-id="' + p.id + '"><b>' + p.name + "</b><span>" + p.desc + "</span><em>" + (own ? "Unlocked" : lock ? "Needs " + PERKS.find((x) => x.id === p.req).name : p.cost + " pt" + (p.cost > 1 ? "s" : "")) + "</em></button>";
+      }
+      h += "</div>";
+    }
+    h += '</div><div class="playrow"><button class="big alt" id="mReset">Reset points</button><button class="big" id="mClose">Done</button></div></div>';
+    el.innerHTML = h;
+    el.classList.add("show");
+    el.querySelectorAll(".perk").forEach((b) => b.onclick = () => {
+      if (buyPerk(b.dataset.id)) {
+        sfx.upgrade();
+        openMastery();
+      } else sfx.deny();
+    });
+    el.querySelector("#mReset").onclick = () => {
+      resetM();
+      openMastery();
+    };
+    el.querySelector("#mClose").onclick = () => {
+      el.classList.remove("show");
+      refreshTitle();
+    };
+  }
+  function buildSandbox() {
+    const el = $("#sandbox");
+    if (!G || !G.sandbox) {
+      el.className = "";
+      el.innerHTML = "";
+      return;
+    }
+    const types = Object.keys(BT);
+    el.className = "show";
+    el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map((t) => '<option value="' + t + '"' + (t === "moab" ? " selected" : "") + ">" + t.toUpperCase() + "</option>").join("") + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map((n) => '<button class="sbn" data-n="' + n + '">+' + n + "</button>").join("") + '<button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
+    el.querySelector("#sbTog").onclick = () => el.classList.toggle("min");
+    el.querySelectorAll(".sbn").forEach((b) => b.onclick = () => {
+      initAudio();
+      sandboxSpawn(el.querySelector("#sbType").value, +b.dataset.n, { camo: el.querySelector("#sbCamo").checked, regrow: el.querySelector("#sbRegrow").checked, fort: el.querySelector("#sbFort").checked });
+    });
+    el.querySelector("#sbClear").onclick = () => sandboxClear();
+    el.querySelector("#sbPops").onclick = () => {
+      G.pops = 0;
+      for (const t of G.towers) t.pops = 0;
+    };
+    el.querySelector("#sbCd").onclick = () => sandboxResetCds();
   }
   function updateCont() {
     const b = document.querySelector("#contBtn");
@@ -4006,6 +4687,8 @@
     else newGame(mi, diff, heroPick);
     G.showNums = showNums;
     buildShop();
+    buildSandbox();
+    startMusic();
     placing = null;
     selected = null;
     renderInspector();
@@ -4022,9 +4705,13 @@
     if (!G) return;
     G.paused = true;
     const m = $("#menu");
-    m.innerHTML = '<div class="tbox small"><h2>Paused</h2><label class="set">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="' + getVolume() + '"></label><label class="set">Auto-start rounds<input type="checkbox" id="sAuto"' + (G.auto ? " checked" : "") + '></label><label class="set">Show cash pop-ups<input type="checkbox" id="sNums"' + (showNums ? " checked" : "") + '></label><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Map select</button></div>';
+    m.innerHTML = '<div class="tbox small"><h2>Paused</h2><label class="set">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="' + getVolume() + '"></label><label class="set">Auto-start rounds<input type="checkbox" id="sAuto"' + (G.auto ? " checked" : "") + '></label><label class="set">Music<input type="checkbox" id="sMusic"' + (isMusicOn() ? " checked" : "") + '></label><label class="set">Show cash pop-ups<input type="checkbox" id="sNums"' + (showNums ? " checked" : "") + '></label><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Map select</button></div>';
     m.classList.add("show");
     m.querySelector("#sVol").oninput = (e) => setVolume(+e.target.value);
+    m.querySelector("#sMusic").onchange = (e) => {
+      setMusic(e.target.checked);
+      musicIcon();
+    };
     m.querySelector("#sAuto").onchange = (e) => {
       G.auto = e.target.checked;
       document.querySelector("#auto").classList.toggle("on", G.auto);
@@ -4046,6 +4733,7 @@
       m.classList.remove("show");
       G.paused = false;
       updateCont();
+      refreshTitle();
       $("#title").classList.add("show");
     };
   }
@@ -4056,7 +4744,7 @@
     for (const t of G.towers) if (!mvp || t.pops > mvp.pops) mvp = t;
     const mv = mvp ? '<div class="mvp"><span class="por" style="background-image:url(assets/chars/' + mvp.def.sprite + '.png)"></span><div><small>MVP</small><b>' + mvp.def.name + "</b><span>" + mvp.def.role + " / " + mvp.tiers.join("-") + '</span><span class="mp">' + fmt(mvp.pops) + " pops</span></div></div>" : "";
     const stats = '<div class="sum"><div><small>Total pops</small><b>' + fmt(G.pops) + "</b></div><div><small>Rounds cleared</small><b>" + fmt(G.roundsCleared || 0) + "</b></div><div><small>Cash earned</small><b>$" + fmt(G.cashEarned) + "</b></div></div>";
-    e.innerHTML = '<div class="tbox small ' + (G.won ? "win" : "lose") + '"><h2>' + (G.won ? "Victory" : "Defeat") + "</h2><p>" + G.map.name + " / " + DIFFS[G.diff].name + "</p>" + stats + mv + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
+    e.innerHTML = '<div class="tbox small ' + (G.won ? "win" : "lose") + '"><h2>' + (G.won ? "Victory" : "Defeat") + "</h2><p>" + G.map.name + " / " + DIFFS[G.diff].name + "</p>" + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + " Mastery point" + (G.pointsEarned > 1 ? "s" : "") + "</p>" : "") + mv + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
     e.classList.add("show");
     const f = e.querySelector("#eFree");
     if (f) f.onclick = () => {
@@ -4072,6 +4760,7 @@
     e.querySelector("#eHome").onclick = () => {
       e.classList.remove("show");
       updateCont();
+      refreshTitle();
       $("#title").classList.add("show");
     };
   }
@@ -4109,8 +4798,11 @@
   }
   function hud() {
     $("#lives").textContent = fmt(G.lives);
+    const sh = $("#shieldStat");
+    sh.style.display = G.shieldMax ? "" : "none";
+    if (G.shieldMax) $("#shield").textContent = G.shield;
     $("#cashv").textContent = fmt(G.cash);
-    $("#round").textContent = G.round + (G.freeplay ? "" : " / " + G.maxRound);
+    $("#round").textContent = G.sandbox ? "Sandbox" : G.round + (G.freeplay ? "" : " / " + G.maxRound);
     document.querySelectorAll(".tcard").forEach((c) => {
       const d = ALL.find((x) => x.id === c.dataset.id);
       const cost = price(d.cost);
@@ -4179,7 +4871,7 @@
   }
   window.__pf = { get G() {
     return G;
-  }, step, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+  }, step, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
 
   // js/main.js
   var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]]);

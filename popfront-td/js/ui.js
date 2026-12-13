@@ -1,9 +1,11 @@
 // DOM UI, input, hotkeys and render loop.
 import { MAPS, W, H } from './maps.js';
 import { TOWERS, HEROES, ALL, HERO_XP } from './towers.js';
-import { G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame } from './engine.js';
+import { G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, sandboxSpawn, sandboxClear, sandboxResetCds, spikeStorm, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame } from './engine.js';
 import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawAmbient } from './render.js';
-import { initAudio, sfx, setMuted, isMuted, setVolume, getVolume } from './audio.js';
+import { initAudio, sfx, setMuted, isMuted, setVolume, getVolume, startMusic, setMusic, isMusicOn } from './audio.js';
+import { PERKS, COLS, loadM, buyPerk, resetM, grant, loadMedals, ABIL_ICON } from './mastery.js';
+import { BT } from './bloons.js';
 import { rbe } from './bloons.js';
 const $ = (s) => document.querySelector(s);
 export const ICON = {
@@ -39,10 +41,12 @@ export function boot() {
   document.addEventListener('pointerdown', () => initAudio(), { once: false, capture: true });
   $('#go').onclick = goPressed; $('#auto').onclick = () => { G.auto = !G.auto; $('#auto').classList.toggle('on', G.auto); sfx.click(); if (G.auto && !G.running) startRound(); };
   $('#mute').onclick = () => { setMuted(!isMuted()); $('#mute').innerHTML = isMuted() ? ICON.mute : ICON.sound; };
-  $('#mute').innerHTML = isMuted() ? ICON.mute : ICON.sound; $('#menuBtn').innerHTML = ICON.menu;
+  $('#mute').innerHTML = isMuted() ? ICON.mute : ICON.sound;
+  $('#musicBtn').onclick = () => { initAudio(); startMusic(); setMusic(!isMusicOn()); musicIcon(); }; musicIcon(); $('#menuBtn').innerHTML = ICON.menu;
   $('#menuBtn').onclick = () => openMenu();
   requestAnimationFrame(loop);
 }
+function musicIcon() { const b = $('#musicBtn'); if (!b) return; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/>' + (isMusicOn() ? '' : '<path d="M3 3l18 18" stroke="#ff6b6b" stroke-width="2.6"/>') + '</svg>'; b.classList.toggle('off', !isMusicOn()); }
 function fit() {
   const st = $('#stage'); const r = st.getBoundingClientRect();
   scale = Math.min(r.width / W, r.height / H); if (!isFinite(scale) || scale <= 0) scale = 0.5;
@@ -122,7 +126,7 @@ function renderInspector() {
   const t = selected, d = t.def;
   el.className = 'insp show ' + (t.x > W / 2 ? 'left' : 'right');
   let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops</div></div><button class="iclose" aria-label="Close">' + ICON.close + '</button></div>';
-  h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + MODES[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
+  h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + (d.modes || MODES)[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
   if (d.hero) {
     const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
     let lv = ''; for (let i = 0; i < 20; i++) lv += '<li class="' + (i < t.lvl ? 'got' : i === t.lvl ? 'next' : '') + '"><b>' + (i + 1) + '</b>' + d.perks[i] + '</li>';
@@ -161,60 +165,90 @@ function renderAbilities(force) {
   const bar = $('#abil');
   if (key !== abKey || force) {
     abKey = key; bar.innerHTML = '';
-    list.forEach((x, i) => { const b = document.createElement('button'); b.className = 'ab'; b.title = x.a.name + ' (' + x.t.def.name + ')'; b.innerHTML = '<img src="assets/icons/' + x.a.icon + '.png" alt=""><span class="sw"></span><kbd>' + 'QWERTYUIOP'[i] + '</kbd>'; b.onclick = () => { useAbility(x.t, x.a); }; bar.appendChild(b); });
+    list.forEach((x, i) => { const b = document.createElement('button'); b.className = 'ab'; b.title = x.a.name + ' (' + x.t.def.name + ')'; b.innerHTML = '<img src="assets/icons/' + (ABIL_ICON[x.a.id] || x.a.icon) + '.png" alt=""><span class="sw"></span><span class="cdn"></span><kbd>' + 'QWERTYUIOP'[i] + '</kbd><span class="al">' + x.a.name + '</span>'; b.onclick = () => { useAbility(x.t, x.a); }; bar.appendChild(b); });
   }
   const btns = bar.children;
-  list.forEach((x, i) => { const b = btns[i]; if (!b) return; const cd = Math.max(0, x.t.acd[x.a.id] || 0); const f = cd / x.a.cd; b.style.setProperty('--cd', (f * 360) + 'deg'); b.classList.toggle('ready', cd <= 0); b.classList.toggle('active', (x.t.aact[x.a.id] || 0) > 0); });
+  list.forEach((x, i) => { const b = btns[i]; if (!b) return; const cd = Math.max(0, x.t.acd[x.a.id] || 0); const f = cd / x.a.cd; b.style.setProperty('--cd', (f * 360) + 'deg'); b.classList.toggle('ready', cd <= 0); const cn = b.querySelector('.cdn'); const txt = cd > 0 ? String(Math.ceil(cd)) : ''; if (cn.textContent !== txt) cn.textContent = txt; b.classList.toggle('active', (x.t.aact[x.a.id] || 0) > 0); });
 }
 // ---------- title / menus ----------
 function buildTitle() {
   const el = $('#title');
-  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
   const mbox = el.querySelector('.maps');
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'mcard' + (i === mapPick ? ' on' : '');
     const c = document.createElement('canvas'); c.width = 320; c.height = 180; b.appendChild(c);
-    b.insertAdjacentHTML('beforeend', '<span class="mt ' + m.tier.toLowerCase() + '">' + m.tier + '</span><b>' + m.name + '</b><small>' + m.blurb + '</small>');
+    b.insertAdjacentHTML('beforeend', '<span class="mt ' + m.tier.toLowerCase() + '">' + m.tier + '</span><span class="medals" data-m="' + i + '"></span><b>' + m.name + '</b><small>' + m.blurb + '</small>');
     b.onclick = () => { mapPick = i; sfx.click(); mbox.querySelectorAll('.mcard').forEach((x, j) => x.classList.toggle('on', j === i)); updateCont(); };
     mbox.appendChild(b);
     requestAnimationFrame(() => c.getContext('2d').drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
   });
   const dbox = el.querySelector('.diffs');
-  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + DIFFS[k].rounds + ' rounds</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
+  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + (DIFFS[k].sandbox ? 'Free build' : DIFFS[k].rounds + ' rounds') + '</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
   const hbox = el.querySelector('.heroes');
   for (const h of HEROES) { const b = document.createElement('button'); b.className = 'hcard' + (h.id === heroPick ? ' on' : ''); b.dataset.id = h.id; b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + '</b><small>' + h.role + '</small><em>' + h.desc + '</em>'; b.onclick = () => { heroPick = h.id; try { localStorage.setItem('pf-hero', h.id); } catch (e) {} sfx.click(); hbox.querySelectorAll('.hcard').forEach(x => x.classList.toggle('on', x === b)); }; hbox.appendChild(b); }
   el.querySelector('#playBtn').onclick = () => { initAudio(); startGame(mapPick, diffPick); };
+  el.querySelector('#mastBtn').onclick = () => openMastery();
+  refreshTitle();
   el.querySelector('#contBtn').onclick = () => { const sv = readSave(mapPick, diffPick); if (sv) { initAudio(); startGame(mapPick, diffPick, sv); } };
   updateCont();
   el.classList.add('show');
 }
+export function refreshTitle() {
+  const md = loadMedals();
+  document.querySelectorAll('.medals').forEach(el => { const m = md[el.dataset.m] || {}; el.innerHTML = [['easy', 'E'], ['medium', 'M'], ['hard', 'H'], ['elite', 'X']].map(([k, l]) => '<i class="md ' + k + (m[k] ? ' got' : '') + '" title="' + DIFFS[k].name + (m[k] ? ' cleared' : '') + '">' + l + '</i>').join(''); });
+  const p = document.querySelector('#mastPts'); if (p) p.textContent = loadM().points + ' pts';
+}
+function openMastery() {
+  const el = $('#mastery'); const d = loadM();
+  let h = '<div class="tbox mast"><h2>Mastery</h2><p class="pts">Points: <b>' + d.points + '</b> <small>Earn 1 every 10 rounds cleared and 1 to 4 for each win (Easy to Elite).</small></p><div class="mcols">';
+  for (const [c, name] of COLS) { h += '<div class="mcol ' + c + '"><h3>' + name + '</h3>'; for (const p of PERKS.filter(x => x.col === c)) { const own = d.owned[p.id], lock = p.req && !d.owned[p.req]; h += '<button class="perk' + (own ? ' own' : lock ? ' lock' : d.points >= p.cost ? ' can' : '') + '" data-id="' + p.id + '"><b>' + p.name + '</b><span>' + p.desc + '</span><em>' + (own ? 'Unlocked' : lock ? 'Needs ' + PERKS.find(x => x.id === p.req).name : p.cost + ' pt' + (p.cost > 1 ? 's' : '')) + '</em></button>'; } h += '</div>'; }
+  h += '</div><div class="playrow"><button class="big alt" id="mReset">Reset points</button><button class="big" id="mClose">Done</button></div></div>';
+  el.innerHTML = h; el.classList.add('show');
+  el.querySelectorAll('.perk').forEach(b => b.onclick = () => { if (buyPerk(b.dataset.id)) { sfx.upgrade(); openMastery(); } else sfx.deny(); });
+  el.querySelector('#mReset').onclick = () => { resetM(); openMastery(); };
+  el.querySelector('#mClose').onclick = () => { el.classList.remove('show'); refreshTitle(); };
+}
+function buildSandbox() {
+  const el = $('#sandbox');
+  if (!G || !G.sandbox) { el.className = ''; el.innerHTML = ''; return; }
+  const types = Object.keys(BT);
+  el.className = 'show';
+  el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map(t => '<option value="' + t + '"' + (t === 'moab' ? ' selected' : '') + '>' + t.toUpperCase() + '</option>').join('') + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map(n => '<button class="sbn" data-n="' + n + '">+' + n + '</button>').join('') + '<button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
+  el.querySelector('#sbTog').onclick = () => el.classList.toggle('min');
+  el.querySelectorAll('.sbn').forEach(b => b.onclick = () => { initAudio(); sandboxSpawn(el.querySelector('#sbType').value, +b.dataset.n, { camo: el.querySelector('#sbCamo').checked, regrow: el.querySelector('#sbRegrow').checked, fort: el.querySelector('#sbFort').checked }); });
+  el.querySelector('#sbClear').onclick = () => sandboxClear();
+  el.querySelector('#sbPops').onclick = () => { G.pops = 0; for (const t of G.towers) t.pops = 0; };
+  el.querySelector('#sbCd').onclick = () => sandboxResetCds();
+}
 function updateCont() { const b = document.querySelector('#contBtn'); if (!b) return; const sv = readSave(mapPick, diffPick); b.style.display = sv ? '' : 'none'; if (sv) { const h = HEROES.find(x => x.id === sv.heroId); b.innerHTML = 'Continue saved run <small>Round ' + sv.round + ' / ' + (h ? h.name : '') + '</small>'; } }
 export function startGame(mi, diff, save) {
-  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.showNums = showNums; buildShop(); placing = null; selected = null; renderInspector(); abKey = '';
+  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.showNums = showNums; buildShop(); buildSandbox(); startMusic(); placing = null; selected = null; renderInspector(); abKey = '';
   $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#menu').classList.remove('show');
   $('#auto').classList.remove('on'); updateGo(); fit(); sfx.start();
 }
 function openMenu() {
   if (!G) return; G.paused = true; const m = $('#menu');
-  m.innerHTML = '<div class="tbox small"><h2>Paused</h2><label class="set">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="' + getVolume() + '"></label><label class="set">Auto-start rounds<input type="checkbox" id="sAuto"' + (G.auto ? ' checked' : '') + '></label><label class="set">Show cash pop-ups<input type="checkbox" id="sNums"' + (showNums ? ' checked' : '') + '></label><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Map select</button></div>';
+  m.innerHTML = '<div class="tbox small"><h2>Paused</h2><label class="set">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="' + getVolume() + '"></label><label class="set">Auto-start rounds<input type="checkbox" id="sAuto"' + (G.auto ? ' checked' : '') + '></label><label class="set">Music<input type="checkbox" id="sMusic"' + (isMusicOn() ? ' checked' : '') + '></label><label class="set">Show cash pop-ups<input type="checkbox" id="sNums"' + (showNums ? ' checked' : '') + '></label><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Map select</button></div>';
   m.classList.add('show');
   m.querySelector('#sVol').oninput = (e) => setVolume(+e.target.value);
+  m.querySelector('#sMusic').onchange = (e) => { setMusic(e.target.checked); musicIcon(); };
   m.querySelector('#sAuto').onchange = (e) => { G.auto = e.target.checked; document.querySelector('#auto').classList.toggle('on', G.auto); };
   m.querySelector('#sNums').onchange = (e) => { showNums = e.target.checked; G.showNums = showNums; try { localStorage.setItem('pf-nums', showNums ? '1' : '0'); } catch (er) {} };
   m.querySelector('#mResume').onclick = () => { G.paused = false; m.classList.remove('show'); };
   m.querySelector('#mRestart').onclick = () => startGame(G.mapIdx, G.diff);
-  m.querySelector('#mHome').onclick = () => { m.classList.remove('show'); G.paused = false; updateCont(); $('#title').classList.add('show'); };
+  m.querySelector('#mHome').onclick = () => { m.classList.remove('show'); G.paused = false; updateCont(); refreshTitle(); $('#title').classList.add('show'); };
 }
 function showEnd() {
   const e = $('#end'); if (e.classList.contains('show')) return;
   let mvp = null; for (const t of G.towers) if (!mvp || t.pops > mvp.pops) mvp = t;
   const mv = mvp ? '<div class="mvp"><span class="por" style="background-image:url(assets/chars/' + mvp.def.sprite + '.png)"></span><div><small>MVP</small><b>' + mvp.def.name + '</b><span>' + mvp.def.role + ' / ' + mvp.tiers.join('-') + '</span><span class="mp">' + fmt(mvp.pops) + ' pops</span></div></div>' : '';
   const stats = '<div class="sum"><div><small>Total pops</small><b>' + fmt(G.pops) + '</b></div><div><small>Rounds cleared</small><b>' + fmt(G.roundsCleared || 0) + '</b></div><div><small>Cash earned</small><b>$' + fmt(G.cashEarned) + '</b></div></div>';
-  e.innerHTML = '<div class="tbox small ' + (G.won ? 'win' : 'lose') + '"><h2>' + (G.won ? 'Victory' : 'Defeat') + '</h2><p>' + G.map.name + ' / ' + DIFFS[G.diff].name + '</p>' + stats + mv + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
+  e.innerHTML = '<div class="tbox small ' + (G.won ? 'win' : 'lose') + '"><h2>' + (G.won ? 'Victory' : 'Defeat') + '</h2><p>' + G.map.name + ' / ' + DIFFS[G.diff].name + '</p>' + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + ' Mastery point' + (G.pointsEarned > 1 ? 's' : '') + '</p>' : '') + mv + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
   e.classList.add('show');
   const f = e.querySelector('#eFree'); if (f) f.onclick = () => { G.over = false; G.won = false; G.freeplay = true; e.classList.remove('show'); saveGame(); updateGo(); };
   const r = e.querySelector('#eRetry'); if (r) r.onclick = () => startGame(G.mapIdx, G.diff);
-  e.querySelector('#eHome').onclick = () => { e.classList.remove('show'); updateCont(); $('#title').classList.add('show'); };
+  e.querySelector('#eHome').onclick = () => { e.classList.remove('show'); updateCont(); refreshTitle(); $('#title').classList.add('show'); };
 }
 // ---------- loop ----------
 let lastT = 0, acc = 0, hudT = 0;
@@ -225,8 +259,9 @@ function loop(ts) {
   if (G) { draw(); if (G.events.length) { for (const ev of G.events) if (ev.type === 'roundEnd' || ev.type === 'roundStart') updateGo(); G.events.length = 0; } hudT -= dt; if (hudT <= 0) { hud(); hudT = 0.1; } renderAbilities(); if (G.over) showEnd(); }
 }
 function hud() {
-  $('#lives').textContent = fmt(G.lives); $('#cashv').textContent = fmt(G.cash);
-  $('#round').textContent = G.round + (G.freeplay ? '' : ' / ' + G.maxRound);
+  $('#lives').textContent = fmt(G.lives);
+  const sh = $('#shieldStat'); sh.style.display = G.shieldMax ? '' : 'none'; if (G.shieldMax) $('#shield').textContent = G.shield; $('#cashv').textContent = fmt(G.cash);
+  $('#round').textContent = G.sandbox ? 'Sandbox' : G.round + (G.freeplay ? '' : ' / ' + G.maxRound);
   document.querySelectorAll('.tcard').forEach(c => { const d = ALL.find(x => x.id === c.dataset.id); const cost = price(d.cost); c.querySelector('.tc').textContent = '$' + fmt(cost); c.classList.toggle('poor', G.cash < cost || (d.hero && G.towers.some(t => t.def.hero))); });
   if (selected) { if (inspSig() !== inspKey) renderInspector(); else { const p = $('#ipops'); if (p) p.textContent = fmt(selected.pops); } }
 }
@@ -260,4 +295,4 @@ function draw() {
 }
 function rangeCircle(g, x, y, r, ok) { g.fillStyle = ok ? 'rgba(255,255,255,.16)' : 'rgba(255,40,40,.22)'; g.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,60,60,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.min(r, 1500), 0, 7); g.fill(); g.stroke(); }
 // test hooks
-window.__pf = { get G() { return G; }, step, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+window.__pf = { get G() { return G; }, step, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };

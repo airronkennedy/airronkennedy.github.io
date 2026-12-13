@@ -50,5 +50,33 @@ export const sfx = {
   leak() { if (!ctx || muted || !gate('leak', 200)) return; tone('sawtooth', 140, 70, 0.3, 0.2); },
   deny() { if (!ctx || muted) return; tone('square', 160, 120, 0.12, 0.12); },
   clink() { if (!ctx || muted || !gate('clink', 70)) return; tone('triangle', 2600, 2400, 0.08, 0.1); tone('sine', 3900, 3700, 0.06, 0.06); },
+  horn() { if (!ctx || muted) return; [98, 147, 196].forEach((f, i) => { const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 0.94, t); o.frequency.linearRampToValueAtTime(f, t + 0.25); fl.type = 'lowpass'; fl.frequency.setValueAtTime(300, t); fl.frequency.linearRampToValueAtTime(1600, t + 0.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.25); g.gain.setValueAtTime(0.16, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 2); o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + 2.1); }); },
   click() { if (!ctx || muted) return; tone('sine', 900, 700, 0.04, 0.12); },
 };
+
+// ---------- background music (scheduled synth loop) ----------
+let musicOn = true, mGain = null, mTimer = null, nextT = 0, stepI = 0;
+try { musicOn = localStorage.getItem('pf-music') !== '0'; } catch (e) {}
+const BPM = 128, SPB = 60 / BPM / 2;
+const LEAD = [76, 0, 79, 81, 79, 0, 76, 74, 72, 0, 74, 76, 74, 72, 69, 0, 76, 0, 79, 81, 84, 0, 83, 81, 79, 0, 76, 74, 76, 0, 0, 0];
+const CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function note(type, f, t, dur, vol) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(mGain); o.start(t); o.stop(t + dur + 0.02); }
+function schedule() {
+  if (!ctx || !mGain) return;
+  while (nextT < ctx.currentTime + 0.3) {
+    const i = stepI % 32, bar = Math.floor(stepI / 8) % 4, ch = CHORDS[bar];
+    if (LEAD[i]) note('square', mtof(LEAD[i]), nextT, SPB * 0.9, 0.05);
+    if (i % 2 === 0) note('triangle', mtof(ch[0] - 12), nextT, SPB * 1.8, 0.12);
+    if (i % 4 === 2) ch.forEach(m => note('sine', mtof(m), nextT, SPB * 1.5, 0.025));
+    if (i % 2 === 1) { const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(0.03, nextT); g.gain.exponentialRampToValueAtTime(0.0001, nextT + 0.05); n.connect(f); f.connect(g); g.connect(mGain); n.start(nextT); n.stop(nextT + 0.06); }
+    nextT += SPB; stepI++;
+  }
+}
+export function startMusic() {
+  if (!ctx || mTimer) return;
+  mGain = ctx.createGain(); mGain.gain.value = musicOn ? 0.5 : 0; mGain.connect(master);
+  nextT = ctx.currentTime + 0.1; mTimer = setInterval(schedule, 120);
+}
+export function setMusic(on) { musicOn = on; if (mGain) mGain.gain.value = on ? 0.5 : 0; try { localStorage.setItem('pf-music', on ? '1' : '0'); } catch (e) {} }
+export function isMusicOn() { return musicOn; }
