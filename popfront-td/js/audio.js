@@ -32,6 +32,7 @@ function burst(dur, vol, type, freq, q = 1, when = 0) {
   n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + dur + 0.05);
 }
 export const sfx = {
+  tick() { if (!ctx || muted) return; tone('square', 1900, 1900, 0.03, 0.07); tone('square', 1300, 1300, 0.03, 0.05, 0.05); },
   pop() { if (!ctx || muted || !gate('pop', 28)) return; const p = 500 + Math.random() * 700; tone('sine', p * 2, p * 0.6, 0.06, 0.22); burst(0.04, 0.18, 'highpass', 2500); },
   crack() { if (!ctx || muted || !gate('crack', 70)) return; burst(0.09, 0.3, 'bandpass', 900, 3); tone('square', 180, 90, 0.06, 0.08); },
   clang() { if (!ctx || muted || !gate('clang', 90)) return; [1, 2.76, 5.4].forEach((m, i) => tone('triangle', 420 * m, 420 * m * 0.98, 0.25 - i * 0.05, 0.08)); },

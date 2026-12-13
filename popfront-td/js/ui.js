@@ -1,8 +1,8 @@
 // DOM UI, input, hotkeys and render loop.
 import { MAPS, W, H } from './maps.js';
 import { TOWERS, HEROES, ALL, HERO_XP } from './towers.js';
-import { ROMAN, paragonInfo, makeParagon, G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, sandboxSpawn, sandboxClear, sandboxResetCds, spikeStorm, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame } from './engine.js';
-import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawDrones, drawVines, drawParagon, drawParagonAura, drawAmbient } from './render.js';
+import { ROMAN, paragonInfo, makeParagon, G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, sandboxSpawn, sandboxClear, sandboxResetCds, spikeStorm, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame, planePos, usePower, onTrack } from './engine.js';
+import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawDrones, drawVines, drawParagon, drawParagonAura, drawAmbient, drawHull, drawPlane } from './render.js';
 import { initAudio, sfx, setMuted, isMuted, setVolume, getVolume, startMusic, setMusic, isMusicOn } from './audio.js';
 import { PERKS, COLS, loadM, buyPerk, resetM, grant, loadMedals, ABIL_ICON } from './mastery.js';
 import { BT } from './bloons.js';
@@ -85,6 +85,7 @@ function onDown(e) {
   if (!G) return;
   G.hover = hover;
   if (!placing && G.coins.some(c => Math.hypot(c.x - x, c.y - y) < 40)) return;
+  if (powerPick) { if (usePower(powerPick, x, y)) { powerPick = null; renderPowers(); } else sfx.deny(); return; }
   if (placing) {
     if (place(placing, x, y)) { const t = G.towers[G.towers.length - 1]; if (!e.shiftKey) { stopPlacing(); } select(t); }
     else { sfx.deny(); if (e.pointerType !== 'mouse') {} }
@@ -277,7 +278,7 @@ function showQtip(fresh) { let q = $('#qtip'); if (q) q.remove(); let seen = fal
 function hideQtip() { const q = $('#qtip'); if (q) q.remove(); try { localStorage.setItem('pf-qtip', '1'); } catch (e) {} }
 function updateCont() { const b = document.querySelector('#contBtn'); if (!b) return; const sv = readSave(mapPick, diffPick); b.style.display = sv ? '' : 'none'; if (sv) { const h = HEROES.find(x => x.id === sv.heroId); b.innerHTML = 'Continue saved run <small>Round ' + sv.round + ' / ' + (h ? h.name : '') + '</small>'; } }
 export function startGame(mi, diff, save) {
-  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.showNums = showNums; buildShop(); buildSandbox(); startMusic(); placing = null; selected = null; abKey = '-'; $('#abil').innerHTML = ''; renderInspector(); abKey = '';
+  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.showNums = showNums; buildShop(); buildSandbox(); startMusic(); placing = null; selected = null; abKey = '-'; $('#abil').innerHTML = ''; buildPowers(); renderInspector(); abKey = '';
   $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#menu').classList.remove('show');
   $('#auto').classList.remove('on'); updateGo(); fit(); sfx.start(); showQtip(!save);
 }
@@ -298,7 +299,9 @@ function showEnd() {
   let mvp = null; for (const t of G.towers) if (!mvp || t.pops > mvp.pops) mvp = t;
   const mv = mvp ? '<div class="mvp"><span class="por" style="background-image:url(assets/chars/' + mvp.def.sprite + '.png)"></span><div><small>MVP</small><b>' + mvp.def.name + '</b><span>' + mvp.def.role + ' / ' + mvp.tiers.join('-') + '</span><span class="mp">' + fmt(mvp.pops) + ' pops</span></div></div>' : '';
   const stats = '<div class="sum"><div><small>Total pops</small><b>' + fmt(G.pops) + '</b></div><div><small>Rounds cleared</small><b>' + fmt(G.roundsCleared || 0) + '</b></div><div><small>Cash earned</small><b>$' + fmt(G.cashEarned) + '</b></div></div>';
-  e.innerHTML = '<div class="tbox small ' + (G.won ? 'win' : 'lose') + '"><h2>' + (G.won ? 'Victory' : 'Defeat') + '</h2><p>' + G.map.name + ' / ' + DIFFS[G.diff].name + '</p>' + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + ' Mastery point' + (G.pointsEarned > 1 ? 's' : '') + '</p>' : '') + mv + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
+  const dl = G.towers.slice().sort((a, b) => b.pops - a.pops); const tot = dl.reduce((n, t) => n + t.pops, 0) || 1, top = dl.length ? Math.max(1, dl[0].pops) : 1;
+  const chart = dl.length ? '<div class="dchart"><h3>Damage Breakdown</h3>' + dl.map(t => '<div class="dbr"><span class="por" style="background-image:url(assets/chars/' + t.def.sprite + '.png)"></span><div class="dbm"><div class="dbt"><b>' + t.def.name + '</b><em class="' + (t.paragon ? 'pg' : t.def.hero ? 'hr' : '') + '">' + (t.paragon ? 'Paragon D' + t.degree : t.def.hero ? 'Lv ' + t.lvl : t.tiers.join('-')) + '</em><span>' + fmt(t.pops) + ' <small>' + (Math.round(t.pops / tot * 1000) / 10) + '%</small></span></div><div class="dbb"><i style="width:' + Math.max(1.5, t.pops / top * 100).toFixed(1) + '%"></i></div></div></div>').join('') + '</div>' : '';
+  e.innerHTML = '<div class="tbox small ' + (G.won ? 'win' : 'lose') + '"><h2>' + (G.won ? 'Victory' : 'Defeat') + '</h2><p>' + G.map.name + ' / ' + DIFFS[G.diff].name + '</p>' + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + ' Mastery point' + (G.pointsEarned > 1 ? 's' : '') + '</p>' : '') + mv + chart + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
   e.classList.add('show');
   const f = e.querySelector('#eFree'); if (f) f.onclick = () => { G.over = false; G.won = false; G.freeplay = true; e.classList.remove('show'); saveGame(); updateGo(); };
   const r = e.querySelector('#eRetry'); if (r) r.onclick = () => startGame(G.mapIdx, G.diff);
@@ -336,20 +339,37 @@ function draw() {
   const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
   for (const b of bl) drawBloon(g, b);
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
-  for (const t of tw) { if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
+  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
   drawAmbient(g, G.map, tm);
+  for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
+  if (G.timeStop > G.time) { g.fillStyle = 'rgba(90,160,255,' + (0.13 + 0.04 * Math.sin(tm * 6)) + ')'; g.fillRect(0, 0, 1280, 720); }
   for (const c of G.coins) drawCoin(g, c, tm);
   for (const p of G.projs) drawProj(g, p);
   for (const p of G.phoenixes) drawPhoenix(g, p, tm);
   for (const f of G.fx) if (G.showNums || (f.k !== 'text' && f.k !== 'callout')) drawFx(g, f);
   if (placing && hover) {
     const ok = canPlace(placing, hover[0], hover[1]) && G.cash >= buyCost(placing, hover[0], hover[1]);
+    if (placing.waterOnly) { g.save(); g.setLineDash([8, 6]); g.lineWidth = 3; g.strokeStyle = 'rgba(110,235,255,' + (0.6 + 0.3 * Math.sin(tm * 5)) + ')'; for (const o of G.map.obstacles) if (o.k === 'water' || o.k === 'canal') { g.beginPath(); if (o.c) g.arc(o.c[0], o.c[1], o.c[2] - 4, 0, 7); else g.rect(o.r[0] + 3, o.r[1] + 3, o.r[2] - 6, o.r[3] - 6); g.stroke(); } g.restore(); g.strokeStyle = ok ? '#7df1ff' : '#ff5a5a'; g.lineWidth = 3; g.beginPath(); g.arc(hover[0], hover[1], placing.foot + 8, 0, 7); g.stroke(); }
     rangeCircle(g, hover[0], hover[1], placing.base.range > 1000 ? 60 : placing.base.range, ok);
     g.fillStyle = ok ? 'rgba(255,255,255,.35)' : 'rgba(255,40,40,.5)'; g.beginPath(); g.arc(hover[0], hover[1], placing.foot, 0, 7); g.fill();
     drawTower(g, { def: placing, x: hover[0], y: hover[1], tiers: [0, 0, 0], face: 1, anim: 0 }, false, tm, 0.75);
   }
+  if (powerPick && powerPick !== 'time' && hover) { const ok = onTrack(hover[0], hover[1]); g.strokeStyle = ok ? '#7df1ff' : '#ff5a5a'; g.lineWidth = 3; g.beginPath(); g.arc(hover[0], hover[1], 22, 0, 7); g.stroke(); }
   for (const f of G.fx) drawOverlayFx(g, f);
 }
 function rangeCircle(g, x, y, r, ok) { g.fillStyle = ok ? 'rgba(255,255,255,.16)' : 'rgba(255,40,40,.22)'; g.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,60,60,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.min(r, 1500), 0, 7); g.fill(); g.stroke(); }
+// ---------- powers ----------
+let powerPick = null;
+const POWERS = [['spikes', 'Road Spikes', 'road-spikes', 'Drop a 25-pierce spike pile anywhere on the track.'], ['trap', 'Camo Trap', 'camo-trap', 'A track rune that strips Camo from the next 100 Camo balloons.'], ['time', 'Time Stop', 'time-stop', 'Slows every balloon by 70% for 8 seconds.']];
+function buildPowers() {
+  let b = $('#pwrBtn');
+  if (!b) { b = document.createElement('button'); b.id = 'pwrBtn'; b.className = 'pwrbtn'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffe066" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Powers</span>'; $('#wrap').appendChild(b); const tr = document.createElement('div'); tr.id = 'pwr'; tr.className = 'pwr'; $('#wrap').appendChild(tr); b.onclick = () => { sfx.click(); $('#pwr').classList.toggle('open'); b.classList.toggle('on', $('#pwr').classList.contains('open')); powerPick = null; renderPowers(); }; }
+  powerPick = null; b.style.display = G.chimps ? 'none' : ''; b.classList.remove('on'); const tr = $('#pwr'); tr.classList.remove('open'); tr.style.display = G.chimps ? 'none' : ''; renderPowers();
+}
+function renderPowers() {
+  const tr = $('#pwr'); if (!tr || !G) return; if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2 };
+  tr.innerHTML = POWERS.map(p => { const off = !G.sandbox && !(G.powers[p[0]] > 0); return '<button class="pw' + (powerPick === p[0] ? ' on' : '') + (off ? ' off' : '') + '" data-k="' + p[0] + '" title="' + p[3] + '"><img src="assets/icons/' + p[2] + '.png" alt=""><b>' + p[1] + '</b><small>' + (G.sandbox ? 'Free' : 'x' + G.powers[p[0]]) + '</small></button>'; }).join('');
+  tr.querySelectorAll('.pw').forEach(x => x.onclick = () => { const k = x.dataset.k; if (x.classList.contains('off')) { sfx.deny(); return; } initAudio(); if (k === 'time') { if (usePower('time')) sfx.ability(); powerPick = null; } else { powerPick = powerPick === k ? null : k; placing = null; } renderPowers(); });
+}
 // test hooks
-window.__pf = { get G() { return G; }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+window.__pf = { usePower, onTrack, canPlace, planePos, renderPowers, get G() { return G; }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
