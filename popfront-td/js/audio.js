@@ -5,9 +5,9 @@ export function initAudio() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : vol;
-  const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+  mcomp = ctx.createDynamicsCompressor(); master.connect(mcomp); mcomp.connect(ctx.destination);
 }
-export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : vol; try { localStorage.setItem('pf-muted', m ? '1' : '0'); } catch (e) {} }
+export function setMuted(m) { muted = m; if (mGain) mGain.gain.value = mLevel(); if (master) master.gain.value = m ? 0 : vol; try { localStorage.setItem('pf-muted', m ? '1' : '0'); } catch (e) {} }
 export function isMuted() { return muted; }
 let vol = 0.5;
 try { vol = +(localStorage.getItem('pf-vol') || 0.5); } catch (e) {}
@@ -76,8 +76,15 @@ function schedule() {
 }
 export function startMusic() {
   if (!ctx || mTimer) return;
-  mGain = ctx.createGain(); mGain.gain.value = musicOn ? 0.5 : 0; mGain.connect(master);
+  mGain = ctx.createGain(); mGain.gain.value = mLevel(); mGain.connect(mcomp || master);
   nextT = ctx.currentTime + 0.1; mTimer = setInterval(schedule, 120);
 }
-export function setMusic(on) { musicOn = on; if (mGain) mGain.gain.value = on ? 0.5 : 0; try { localStorage.setItem('pf-music', on ? '1' : '0'); } catch (e) {} }
+export function setMusic(on) { musicOn = on; if (mGain) mGain.gain.value = mLevel(); try { localStorage.setItem('pf-music', on ? '1' : '0'); } catch (e) {} }
 export function isMusicOn() { return musicOn; }
+
+let mcomp = null, mvol = 0.45;
+try { const v = localStorage.getItem('pf-mvol'); if (v !== null) mvol = +v; } catch (e) {}
+function mLevel() { return musicOn && !muted ? mvol * 0.6 : 0; }
+export function getMusicVolume() { return mvol; }
+export function setMusicVolume(v) { mvol = v; if (mGain) mGain.gain.value = mLevel(); try { localStorage.setItem('pf-mvol', String(v)); } catch (e) {} }
+export function musicLevel() { return mGain ? mGain.gain.value : mLevel(); }

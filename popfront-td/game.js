@@ -373,6 +373,5091 @@
     return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")";
   }
 
+  // js/towers.js
+  var mul = (s, k, v) => {
+    s[k] *= v;
+  };
+  var TOWERS = [
+    {
+      id: "kaed",
+      fx: "glaive",
+      name: "Kaed",
+      role: "Javelineer",
+      cost: 200,
+      sprite: "kaed",
+      key: "1",
+      foot: 19,
+      desc: "Throws javelins. Cheap, quick, reliable.",
+      base: { kind: "proj", proj: "jav", range: 150, rate: 0.95, dmg: 1, pierce: 2, speed: 640, dtype: "sharp", life: 0.6 },
+      paths: [
+        [
+          ["Barbed Tips", 140, "thorn-pike", "+1 pierce.", (s) => {
+            s.pierce += 1;
+          }],
+          ["Serrated Heads", 170, "needle-swarm", "+2 pierce and +1 damage to Ceramics.", (s) => {
+            s.pierce += 2;
+            s.cer += 1;
+          }],
+          ["Ricochet Javelins", 330, "chain-spark", "Javelins bounce to 3 more balloons after a hit.", (s) => {
+            s.bounce += 3;
+            s.pierce += 2;
+          }],
+          ["Tempered Steel", 1900, "riven-anvil", "Pops Lead and every other type. +2 damage, +6 pierce.", (s) => {
+            s.dtype = "normal";
+            s.dmg += 2;
+            s.pierce += 6;
+            s.size = 1.4;
+          }],
+          ["Juggernaut Lance", 13e3, "spire-lance", "A giant rolling lance. +5 damage, 60 pierce, +10 vs Ceramic, +8 vs MOAB-class.", (s) => {
+            s.dmg += 5;
+            s.pierce += 52;
+            s.cer += 10;
+            s.moab += 8;
+            s.bounce += 6;
+            s.size = 2.2;
+            s.speed *= 0.8;
+            s.life = 1.4;
+          }]
+        ],
+        [
+          ["Quick Hands", 100, "swift-feet", "Throws 15% faster.", (s) => mul(s, "rate", 0.85)],
+          ["Very Quick Hands", 190, "rapid-fire", "Throws 20% faster again.", (s) => mul(s, "rate", 0.8)],
+          ["Triple Throw", 400, "armory-projectiles", "Throws 3 javelins in a spread.", (s) => {
+            s.count = 3;
+            s.spread = 18;
+          }],
+          ["Storm Captain", 7200, "tempest-diadem", "Throws 40% faster. Ability: Javelin Storm, 4x attack speed for 8s.", (s) => {
+            mul(s, "rate", 0.6);
+            s.abil = { id: "jstorm", name: "Javelin Storm", icon: "tempest-diadem", cd: 45, dur: 8, type: "rate", mult: 0.25 };
+          }],
+          ["Sky Legion", 36e3, "hundred-stars", "5 javelins per throw, +2 damage. Ability: Legion Barrage, 6x speed for 10s.", (s) => {
+            s.count = 5;
+            s.spread = 30;
+            s.dmg += 2;
+            s.dtype = s.dtype === "sharp" ? "sharp" : s.dtype;
+            s.abil = { id: "legion", name: "Legion Barrage", icon: "hundred-stars", cd: 50, dur: 10, type: "rate", mult: 1 / 6 };
+          }]
+        ],
+        [
+          ["Long Reach", 90, "plumb-line", "+35 range and faster javelins.", (s) => {
+            s.range += 35;
+            s.speed *= 1.25;
+          }],
+          ["Hawk Eye", 120, "bright-mind", "Detects Camo balloons. +25 range.", (s) => {
+            s.camo = true;
+            s.range += 25;
+          }],
+          ["Marked Shots", 550, "critical-ash", "Every 5th javelin crits for 15 damage.", (s) => {
+            s.critEvery = 5;
+            s.critDmg = 15;
+          }],
+          ["Siege Spear", 4e3, "cometfleet-harpoon", "+8 vs MOAB-class, +3 pierce, crits every 4th throw.", (s) => {
+            s.moab += 8;
+            s.pierce += 3;
+            s.critEvery = 4;
+            s.critDmg = 25;
+          }],
+          ["Dragonbane Spear", 2e4, "starfall", "Pops Lead. Crits for 60 every 3rd throw, +25 vs MOAB-class.", (s) => {
+            s.dtype = "normal";
+            s.critEvery = 3;
+            s.critDmg = 60;
+            s.moab += 25;
+            s.range += 30;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "kerrig",
+      fx: "flame",
+      name: "Kerrig",
+      role: "Bladedancer",
+      cost: 280,
+      sprite: "kerrig",
+      key: "2",
+      foot: 19,
+      desc: "Spins and flings 8 blades in every direction.",
+      base: { kind: "ring", proj: "blade", range: 100, rate: 1.2, dmg: 1, pierce: 1, speed: 420, count: 8, dtype: "sharp", life: 0.28 },
+      paths: [
+        [
+          ["Sharper Edges", 150, "greatsword-slash", "+1 pierce per blade.", (s) => {
+            s.pierce += 1;
+          }],
+          ["Ember Steel", 300, "ember-bolt", "Blades burn and pop Lead.", (s) => {
+            s.dtype = "normal";
+            s.burn += 1;
+            s.burnDur = 1.5;
+          }],
+          ["Blade Inferno", 600, "cinder-mantle", "Replaces blades with a ring of fire that hits everything in range.", (s) => {
+            s.kind = "nova";
+            s.fx = "fire";
+            s.dmg += 1;
+            s.pierce = 60;
+            s.rate *= 0.75;
+            s.range += 15;
+          }],
+          ["Crucible Dance", 3500, "molten-well", "+1 damage, stronger burn, +4 vs MOAB-class.", (s) => {
+            s.dmg += 1;
+            s.burn += 2;
+            s.moab += 4;
+            s.pierce += 40;
+          }],
+          ["Sunblade Maelstrom", 45e3, "sunforged-requiem", "Ring of fire nearly every tick. +3 damage, +10 vs MOAB-class.", (s) => {
+            s.dmg += 3;
+            s.rate = 0.12;
+            s.burn += 4;
+            s.moab += 10;
+            s.range += 30;
+          }]
+        ],
+        [
+          ["Faster Spin", 100, "swift-feet", "Attacks 25% faster.", (s) => mul(s, "rate", 0.75)],
+          ["Even Faster Spin", 225, "rapid-fire", "Attacks 25% faster again.", (s) => mul(s, "rate", 0.75)],
+          ["Blade Whirl", 500, "orbit-cinders", "Throws 16 blades.", (s) => {
+            s.count = 16;
+          }],
+          ["Tempest Dance", 3200, "tempest-diadem", "Ability: Blade Tempest, triple speed and +3 damage for 6s.", (s) => {
+            s.abil = { id: "btemp", name: "Blade Tempest", icon: "tempest-diadem", cd: 40, dur: 6, type: "rate", mult: 0.33, dmg: 3 };
+            mul(s, "rate", 0.85);
+          }],
+          ["Thousand Cuts", 32e3, "collapsing-firmament", "24 blades. Ability: Endless Storm, 5x speed and +5 damage for 10s.", (s) => {
+            s.count = 24;
+            s.abil = { id: "estorm", name: "Endless Storm", icon: "collapsing-firmament", cd: 45, dur: 10, type: "rate", mult: 0.2, dmg: 5 };
+          }]
+        ],
+        [
+          ["Long Arms", 100, "plumb-line", "+20 range.", (s) => {
+            s.range += 20;
+            s.life *= 1.2;
+          }],
+          ["Keen Senses", 300, "bright-mind", "Detects Camo. 12 blades.", (s) => {
+            s.camo = true;
+            s.count = Math.max(s.count, 12);
+          }],
+          ["Staggering Blows", 500, "heavy-hits", "+2 pierce, +2 vs Ceramic, knocks balloons back.", (s) => {
+            s.pierce += 2;
+            s.cer += 2;
+            s.knock += 6;
+          }],
+          ["Concussive Edges", 2800, "bellstroke", "Hits stun balloons for 0.5s. +2 damage.", (s) => {
+            s.stun = 0.5;
+            s.dmg += 2;
+          }],
+          ["Riptide Dervish", 16e3, "undertow-covenant", "20 blades, +8 vs MOAB-class, 1s stun, stuns MOABs briefly.", (s) => {
+            s.count = Math.max(s.count, 20);
+            s.moab += 8;
+            s.stun = 1;
+            s.moabStun = 0.3;
+            s.dmg += 1;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "nessa",
+      fx: "spark",
+      name: "Nessa",
+      role: "Ricochet Crossbow",
+      cost: 325,
+      sprite: "nessa",
+      key: "3",
+      foot: 19,
+      desc: "Bolts ricochet from balloon to balloon.",
+      base: { kind: "proj", proj: "bolt", range: 170, rate: 1.1, dmg: 1, pierce: 4, speed: 560, dtype: "sharp", bounce: 3, life: 1.2 },
+      paths: [
+        [
+          ["Split Bolts", 140, "needle-swarm", "+2 pierce, +1 bounce.", (s) => {
+            s.pierce += 2;
+            s.bounce += 1;
+          }],
+          ["Chain Bolts", 250, "chain-spark", "+3 pierce, +3 bounces.", (s) => {
+            s.pierce += 3;
+            s.bounce += 3;
+          }],
+          ["Gravebound Ricochet", 1500, "grave-sigil", "Bolts seek and ricochet up to 12 times. 18 pierce.", (s) => {
+            s.pierce = 18;
+            s.bounce = 12;
+            s.seek = true;
+            mul(s, "rate", 0.75);
+          }],
+          ["Arc Lightning", 3200, "litany-coil", "Bolts become lightning: pop Lead and Purple, +1 damage.", (s) => {
+            s.dtype = "normal";
+            s.dmg += 1;
+            s.proj = "arc";
+            s.pierce += 10;
+            s.bounce += 8;
+          }],
+          ["Endless Ricochet", 28e3, "endless-litany", "60 pierce, +3 damage, attacks twice as fast.", (s) => {
+            s.pierce = 60;
+            s.bounce = 50;
+            s.dmg += 3;
+            mul(s, "rate", 0.5);
+          }]
+        ],
+        [
+          ["Fast Draw", 200, "swift-feet", "Fires 20% faster.", (s) => mul(s, "rate", 0.8)],
+          ["Repeater", 280, "armory-projectiles", "Fires 2 bolts per shot.", (s) => {
+            s.count = 2;
+            s.spread = 10;
+          }],
+          ["Heavy Repeater", 1300, "rapid-fire", "+1 damage and 40% faster.", (s) => {
+            s.dmg += 1;
+            mul(s, "rate", 0.6);
+          }],
+          ["Iron Rain", 3e3, "starglass-rosary", "Ability: Bolt Rain, 20 damage to 60 balloons across the map.", (s) => {
+            s.abil = { id: "brain", name: "Bolt Rain", icon: "starglass-rosary", cd: 40, type: "rain", dmg: 20, n: 60 };
+          }],
+          ["Storm of Bolts", 24e3, "hundred-stars", "Fires 40% faster. Ability: Bolt Tempest, 80 damage to 120 balloons.", (s) => {
+            mul(s, "rate", 0.6);
+            s.count = 3;
+            s.abil = { id: "btempest", name: "Bolt Tempest", icon: "hundred-stars", cd: 40, type: "rain", dmg: 80, n: 120 };
+          }]
+        ],
+        [
+          ["Weighted Bolts", 100, "heavy-hits", "+2 damage to Ceramics. +20 range.", (s) => {
+            s.cer += 2;
+            s.range += 20;
+          }],
+          ["Concussive Shots", 300, "bellstroke", "Hits stun balloons for 0.3s. Detects Camo.", (s) => {
+            s.stun = 0.3;
+            s.camo = true;
+          }],
+          ["Kinetic Ram", 1600, "cathedral-breaker", "Knocks balloons back and +3 vs MOAB-class.", (s) => {
+            s.knock += 8;
+            s.moab += 3;
+          }],
+          ["MOAB Breaker", 3400, "faultline", "+10 vs MOAB-class and briefly stuns them.", (s) => {
+            s.moab += 10;
+            s.moabStun = 0.25;
+          }],
+          ["Titan Splitter", 2e4, "spire-lance", "+30 vs MOAB-class, +10 vs Ceramic, +3 damage.", (s) => {
+            s.moab += 30;
+            s.cer += 10;
+            s.dmg += 3;
+            s.moabKnock = 8;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "pell",
+      fx: "blast",
+      name: "Pell",
+      role: "Bombardier",
+      cost: 525,
+      sprite: "pell",
+      key: "4",
+      foot: 21,
+      desc: "Lobs explosive charges. Cannot pop Black or Zebra.",
+      base: { kind: "proj", proj: "bomb", range: 150, rate: 1.5, dmg: 1, pierce: 14, speed: 420, dtype: "blast", splash: 40, life: 1 },
+      paths: [
+        [
+          ["Bigger Bombs", 350, "brass-thunder", "Larger blast, +8 pierce.", (s) => {
+            s.splash += 12;
+            s.pierce += 8;
+          }],
+          ["Heavy Charges", 650, "heavy-hits", "+1 damage.", (s) => {
+            s.dmg += 1;
+          }],
+          ["Big Boomer", 1100, "last-wager", "+2 damage, huge blast, 40 pierce.", (s) => {
+            s.dmg += 2;
+            s.splash = 80;
+            s.pierce = 40;
+          }],
+          ["Shockwave Payload", 3800, "faultline", "Explosions stun balloons for 1s. +1 damage.", (s) => {
+            s.dmg += 1;
+            s.stun = 1;
+          }],
+          ["Groundbreaker", 5e4, "collapsing-firmament", "+5 damage, 130 blast radius, stuns MOAB-class.", (s) => {
+            s.dmg += 5;
+            s.splash = 130;
+            s.pierce = 100;
+            s.stun = 2;
+            s.moabStun = 0.5;
+          }]
+        ],
+        [
+          ["Faster Reload", 250, "swift-feet", "Attacks 25% faster.", (s) => mul(s, "rate", 0.75)],
+          ["Missile Launcher", 400, "cometfleet-harpoon", "Fast missiles, +30 range.", (s) => {
+            s.speed *= 2;
+            s.range += 30;
+            mul(s, "rate", 0.85);
+            s.proj = "missile";
+          }],
+          ["MOAB Mauler", 900, "cathedral-breaker", "+15 vs MOAB-class.", (s) => {
+            s.moab += 15;
+          }],
+          ["MOAB Assassin", 3e3, "spire-lance", "+15 vs MOAB-class. Ability: Payload Strike, 750 damage to the strongest MOAB-class.", (s) => {
+            s.moab += 15;
+            s.abil = { id: "payload", name: "Payload Strike", icon: "spire-lance", cd: 30, type: "strike", dmg: 750 };
+          }],
+          ["MOAB Eliminator", 25e3, "starfall", "+70 vs MOAB-class. Payload Strike deals 4500 every 10s.", (s) => {
+            s.moab += 70;
+            s.abil = { id: "payload2", name: "Eliminate", icon: "starfall", cd: 10, type: "strike", dmg: 4500 };
+          }]
+        ],
+        [
+          ["Extra Range", 200, "plumb-line", "+28 range.", (s) => {
+            s.range += 28;
+          }],
+          ["Frag Shrapnel", 300, "tide-shards", "Explosions throw 8 sharp fragments.", (s) => {
+            s.frag = 8;
+          }],
+          ["Cluster Charges", 800, "orbit-cinders", "Explosions drop 6 mini bombs.", (s) => {
+            s.cluster = 6;
+          }],
+          ["Recursive Cluster", 2800, "cinder-field", "More, stronger clusters. +1 damage.", (s) => {
+            s.cluster = 10;
+            s.dmg += 1;
+          }],
+          ["Firestorm Blitz", 35e3, "sunforged-requiem", "16 clusters, +3 damage, detects Camo, explosions burn.", (s) => {
+            s.cluster = 16;
+            s.dmg += 3;
+            s.camo = true;
+            s.burn += 3;
+            s.burnDur = 2;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "miren",
+      fx: "frost",
+      name: "Miren",
+      role: "Frostcaller",
+      cost: 500,
+      sprite: "miren",
+      key: "5",
+      foot: 19,
+      desc: "Freezes nearby balloons solid. White and Zebra are immune.",
+      base: { kind: "nova", fx: "frost", range: 90, rate: 2.4, dmg: 1, pierce: 40, dtype: "cold", freeze: 1.5 },
+      paths: [
+        [
+          ["Permafrost", 100, "tide-shards", "Thawed balloons stay 50% slowed.", (s) => {
+            s.slow = 0.5;
+            s.slowDur = 2;
+          }],
+          ["Cold Snap", 350, "clarion-gaze", "Freezes and pops Lead, White and Zebra.", (s) => {
+            s.dtype = "coldplus";
+            s.freezeLead = true;
+          }],
+          ["Ice Shards", 1500, "needle-swarm", "Frozen balloons shatter into 3 shards when popped. Shards cut through ice.", (s) => {
+            s.shards = 3;
+          }],
+          ["Embrittlement", 2200, "hundred-stars", "Frozen balloons take +1 damage from everything. Slows MOABs.", (s) => {
+            s.brittle = 1;
+            s.moabSlow = 0.6;
+            s.camo = true;
+          }],
+          ["Super Brittle", 28e3, "starglass-rosary", "Frozen balloons take +5 damage. +3 damage.", (s) => {
+            s.brittle = 5;
+            s.dmg += 3;
+          }]
+        ],
+        [
+          ["Enhanced Freeze", 225, "swift-feet", "Attacks faster, freezes longer.", (s) => {
+            mul(s, "rate", 0.75);
+            s.freeze += 0.5;
+          }],
+          ["Deep Freeze", 350, "ember-aegis", "+1 damage.", (s) => {
+            s.dmg += 1;
+          }],
+          ["Arctic Wind", 2900, "myrrh-veil", "Aura slows every balloon in range by 60%. +25 range.", (s) => {
+            s.auraSlow = 0.4;
+            s.range += 25;
+          }],
+          ["Snowstorm", 3e3, "tempest-diadem", "Ability: Snowstorm, freezes every balloon on screen for 4s.", (s) => {
+            s.abil = { id: "snow", name: "Snowstorm", icon: "tempest-diadem", cd: 30, type: "freezeAll", dur: 4, dmg: 1 };
+          }],
+          ["Absolute Zero", 26e3, "collapsing-firmament", "Ability freezes everything for 10s and slows MOABs.", (s) => {
+            s.abil = { id: "azero", name: "Absolute Zero", icon: "collapsing-firmament", cd: 20, type: "freezeAll", dur: 10, dmg: 3 };
+            mul(s, "rate", 0.6);
+          }]
+        ],
+        [
+          ["Larger Radius", 100, "plumb-line", "+20 range.", (s) => {
+            s.range += 20;
+          }],
+          ["Re-Freeze", 200, "bright-mind", "Detects Camo. Freezes longer.", (s) => {
+            s.camo = true;
+            s.freeze += 0.4;
+          }],
+          ["Cryo Lance", 2e3, "spire-lance", "Fires freezing bolts at long range.", (s) => {
+            s.kind = "proj";
+            s.proj = "ice";
+            s.range += 100;
+            s.splash = 34;
+            s.speed = 520;
+            s.pierce = 8;
+            s.rate = 0.9;
+            s.life = 1.2;
+          }],
+          ["Icicle Drill", 2e3, "thorn-pike", "+6 vs MOAB-class, slows MOABs.", (s) => {
+            s.moab += 6;
+            s.moabSlow = 0.6;
+            s.dmg += 1;
+          }],
+          ["Icicle Spire", 3e4, "tempest-diadem", "+3 damage, +20 vs MOAB-class, huge pierce.", (s) => {
+            s.dmg += 3;
+            s.moab += 20;
+            s.pierce += 30;
+            s.splash += 20;
+            mul(s, "rate", 0.5);
+          }]
+        ]
+      ]
+    },
+    {
+      id: "ismer",
+      fx: "flame",
+      name: "Ismer",
+      role: "Pyromancer",
+      cost: 400,
+      sprite: "ismer",
+      key: "6",
+      foot: 19,
+      desc: "Casts magic orbs. Cannot pop Purple.",
+      base: { kind: "proj", proj: "orb", range: 175, rate: 1.1, dmg: 1, pierce: 3, speed: 450, dtype: "magic", life: 1 },
+      paths: [
+        [
+          ["Guided Orbs", 150, "clarion-gaze", "Orbs seek their target.", (s) => {
+            s.seek = true;
+          }],
+          ["Arcane Blast", 600, "ember-bolt", "+1 damage, faster orbs.", (s) => {
+            s.dmg += 1;
+            s.speed *= 1.3;
+          }],
+          ["Arcane Mastery", 1300, "bright-mind", "+1 damage, +4 pierce, much faster, +30 range.", (s) => {
+            s.dmg += 1;
+            s.pierce += 4;
+            mul(s, "rate", 0.55);
+            s.range += 30;
+          }],
+          ["Arcane Spike", 9e3, "spire-lance", "+2 damage, +10 vs MOAB-class.", (s) => {
+            s.dmg += 2;
+            s.moab += 10;
+          }],
+          ["Archmage Sovereign", 32e3, "open-eye-sermon", "Three orbs per cast, +4 damage, detects Camo.", (s) => {
+            s.dmg += 4;
+            s.pierce += 10;
+            s.count = 3;
+            s.spread = 14;
+            s.camo = true;
+          }]
+        ],
+        [
+          ["Fireball", 300, "cinder-mantle", "Adds a fireball that explodes every 2.2s.", (s) => {
+            s.alts.push({ id: "fireball", every: 2.2, kind: "proj", proj: "fireball", dmg: 1, pierce: 12, splash: 32, dtype: "normal", speed: 420, life: 1.2, burn: 1, burnDur: 1.5 });
+          }],
+          ["Wall of Embers", 800, "cinder-field", "Drops a wall of fire on the track every 5.5s.", (s) => {
+            s.alts.push({ id: "firewall", every: 5.5, kind: "firewall", dmg: 1, dur: 4.5, r: 34 });
+          }],
+          ["Dragon's Breath", 3e3, "molten-well", "Adds a constant flamethrower.", (s) => {
+            s.alts.push({ id: "flame", every: 0.1, kind: "proj", proj: "flame", dmg: 1, pierce: 4, dtype: "normal", speed: 520, life: 0.3, burn: 1, burnDur: 1 });
+          }],
+          ["Phoenix Rising", 4200, "second-wind", "Ability: Phoenix, a fire bird that blasts balloons for 20s.", (s) => {
+            s.abil = { id: "phoenix", name: "Phoenix", icon: "second-wind", cd: 60, dur: 20, type: "phoenix", dmg: 3 };
+          }],
+          ["Eternal Phoenix", 54e3, "sunforged-requiem", "A permanent phoenix. Ability summons a second, stronger one.", (s) => {
+            s.permPhoenix = true;
+            s.abil = { id: "phoenix2", name: "Lord Phoenix", icon: "sunforged-requiem", cd: 60, dur: 20, type: "phoenix", dmg: 12 };
+          }]
+        ],
+        [
+          ["Sight Rune", 300, "open-eye-sermon", "Detects Camo.", (s) => {
+            s.camo = true;
+          }],
+          ["Ember Brands", 400, "ember-pull", "Orbs burn balloons.", (s) => {
+            s.burn += 1;
+            s.burnDur = 3;
+          }],
+          ["Shimmer", 2e3, "myrrh-veil", "Removes Camo from balloons in range.", (s) => {
+            s.decamo = true;
+          }],
+          ["Necrotic Spirits", 2500, "grave-sigil", "Adds two seeking spirits with 20 pierce.", (s) => {
+            s.alts.push({ id: "spirit", every: 1.6, kind: "proj", proj: "spirit", count: 2, spread: 40, dmg: 1, pierce: 20, dtype: "normal", speed: 260, life: 3, seek: true });
+          }],
+          ["Lich Ascendant", 24e3, "waxen-vow", "Hits strip Regrow, Camo and Fortified. +20 vs MOAB-class.", (s) => {
+            s.strip = true;
+            s.moab += 20;
+            s.dmg += 2;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "ondra",
+      fx: "spark",
+      name: "Ondra",
+      role: "Longshot",
+      cost: 350,
+      sprite: "ondra",
+      key: "7",
+      foot: 19,
+      desc: "Hits anything she can see, anywhere on the map.",
+      base: { kind: "hitscan", range: 2e3, rate: 1.6, dmg: 2, pierce: 1, dtype: "sharp" },
+      paths: [
+        [
+          ["Full Metal Rounds", 350, "riven-anvil", "Pops Lead. 4 damage.", (s) => {
+            s.dtype = "normal";
+            s.dmg = 4;
+          }],
+          ["Large Calibre", 1300, "brass-thunder", "7 damage.", (s) => {
+            s.dmg = 7;
+          }],
+          ["Deadly Precision", 2500, "critical-ash", "20 damage, +15 vs Ceramic.", (s) => {
+            s.dmg = 20;
+            s.cer += 15;
+          }],
+          ["Maim Rounds", 5e3, "faultline", "30 damage. Stuns MOAB-class for 1.5s.", (s) => {
+            s.dmg = 30;
+            s.moabStun = 1.5;
+            s.stun = 1.5;
+          }],
+          ["Cripple Shot", 27e3, "cathedral-breaker", "60 damage. Hit balloons take +5 damage from all sources.", (s) => {
+            s.dmg = 60;
+            s.cripple = 5;
+            s.moabStun = 3;
+          }]
+        ],
+        [
+          ["Night Vision", 300, "bright-mind", "Detects Camo.", (s) => {
+            s.camo = true;
+          }],
+          ["Shrapnel Shot", 450, "tide-shards", "Hits spray 5 sharp fragments.", (s) => {
+            s.frag = 5;
+          }],
+          ["Bouncing Bullet", 3200, "chain-spark", "Bullets bounce to 3 more balloons. +1 damage.", (s) => {
+            s.bounce = 3;
+            s.dmg += 1;
+          }],
+          ["Supply Ops", 7500, "chest", "Bounces 5 times. Ability: Airdrop Cache, gain $1200.", (s) => {
+            s.bounce = 5;
+            s.abil = { id: "cache", name: "Airdrop Cache", icon: "chest", cd: 60, type: "cash", amt: 1200 };
+          }],
+          ["Elite Ops", 14e3, "lucky-star", "Fires twice as fast. Ability: Covert Strike, 500 to every MOAB-class.", (s) => {
+            mul(s, "rate", 0.5);
+            s.abil = { id: "covert", name: "Covert Strike", icon: "lucky-star", cd: 45, type: "moabAll", dmg: 500 };
+          }]
+        ],
+        [
+          ["Fast Firing", 400, "swift-feet", "Fires 30% faster.", (s) => mul(s, "rate", 0.7)],
+          ["Even Faster Firing", 400, "rapid-fire", "Fires 30% faster again.", (s) => mul(s, "rate", 0.7)],
+          ["Semi-Automatic", 3500, "armory-attack-speed", "Fires 3x faster.", (s) => mul(s, "rate", 0.33)],
+          ["Full Auto", 4750, "needle-swarm", "Fires 2x faster, +1 damage.", (s) => {
+            mul(s, "rate", 0.5);
+            s.dmg += 1;
+          }],
+          ["Elite Defender", 13e3, "last-vow", "Fires faster still, and doubles speed when balloons reach the last stretch.", (s) => {
+            mul(s, "rate", 0.6);
+            s.eliteDef = true;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "wenna",
+      fx: "rune",
+      name: "Wenna",
+      role: "Lanternkeeper",
+      cost: 1e3,
+      sprite: "wenna",
+      key: "8",
+      foot: 26,
+      desc: "Support. Towers in her light get +15% range.",
+      base: { kind: "support", range: 140, support: { range: 1.15 } },
+      paths: [
+        [
+          ["Brighter Lantern", 400, "votive-charge", "+25 light radius.", (s) => {
+            s.range += 25;
+          }],
+          ["Steady Drums", 1500, "bellstroke", "Towers in light attack 15% faster.", (s) => {
+            s.support.rate = 0.85;
+          }],
+          ["Drillmaster", 2500, "armory-experience", "Towers in light get +1 pierce.", (s) => {
+            s.support.pierce = 1;
+          }],
+          ["Lantern Dawn", 6e3, "last-vow", "Towers in light get +1 damage.", (s) => {
+            s.support.dmg = 1;
+          }],
+          ["Sunbearer", 25e3, "sunforged-requiem", "Towers in light get +2 damage and pop every balloon type.", (s) => {
+            s.support.dmg = 2;
+            s.support.allTypes = true;
+          }]
+        ],
+        [
+          ["Watchtower Lens", 1800, "open-eye-sermon", "Towers in light detect Camo.", (s) => {
+            s.support.camo = true;
+          }],
+          ["Kindling", 3500, "ember-pull", "Towers in light pop Lead.", (s) => {
+            s.support.lead = true;
+          }],
+          ["Hall of Wardens", 5e3, "sunken-nave", "Upgrades for towers in light cost 15% less.", (s) => {
+            s.support.discount = 0.15;
+          }],
+          ["Call to Arms", 2e4, "vesper-peal", "Ability: Call to Arms, towers in light attack 2x faster for 12s.", (s) => {
+            s.abil = { id: "cta", name: "Call to Arms", icon: "vesper-peal", cd: 45, dur: 12, type: "auraRate", mult: 0.5 };
+          }],
+          ["Homeland Vigil", 4e4, "banked-caldera", "Ability: every tower on the map attacks 2x faster for 20s.", (s) => {
+            s.abil = { id: "vigil", name: "Homeland Vigil", icon: "banked-caldera", cd: 60, dur: 20, type: "globalRate", mult: 0.5 };
+          }]
+        ],
+        [
+          ["Guild Discount", 500, "armory-gold", "Towers bought in light cost 10% less.", (s) => {
+            s.support.buyDiscount = 0.1;
+          }],
+          ["Trade Charter", 500, "armory-rerolls", "Upgrades in light cost 5% less.", (s) => {
+            s.support.discount = Math.max(s.support.discount || 0, 0.05);
+          }],
+          ["Lantern Town", 1e4, "armory-field-coins", "Pops by towers in light give 50% more cash.", (s) => {
+            s.support.popCash = 0.5;
+          }],
+          ["Market City", 15e3, "armory-pickup", "Earn $1500 at the end of each round.", (s) => {
+            s.income = 1500;
+          }],
+          ["Golden Exchange", 3e4, "lucky-star", "Earn $4000 each round.", (s) => {
+            s.income = 4e3;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "twen",
+      fx: "coin",
+      name: "Twen",
+      role: "Coinsmith",
+      cost: 1250,
+      sprite: "twen",
+      key: "9",
+      foot: 22,
+      desc: "Forges coins every round. 4 coins worth $20 each.",
+      base: { kind: "farm", range: 60, coins: 4, coinVal: 20 },
+      paths: [
+        [
+          ["Bigger Purse", 500, "armory-field-coins", "+2 coins per round.", (s) => {
+            s.coins += 2;
+          }],
+          ["Busy Forge", 600, "hearth-nail", "+3 coins per round.", (s) => {
+            s.coins += 3;
+          }],
+          ["Coin Mint", 3e3, "riven-anvil", "Forges ingots worth $70 instead.", (s) => {
+            s.coinVal = 70;
+            s.coins = Math.max(4, s.coins - 3);
+          }],
+          ["Royal Mint", 19e3, "banked-caldera", "Ingots worth $300.", (s) => {
+            s.coinVal = 300;
+          }],
+          ["Treasury of Ages", 1e5, "lucky-star", "Ingots worth $1200.", (s) => {
+            s.coinVal = 1200;
+          }]
+        ],
+        [
+          ["Long-Life Coins", 300, "armory-field-magnet", "Coins worth +$5 and are pulled to you.", (s) => {
+            s.coinVal += 5;
+            s.magnet = true;
+          }],
+          ["Valuable Coins", 800, "armory-gold", "Coins worth 25% more.", (s) => {
+            s.coinVal = Math.round(s.coinVal * 1.25);
+          }],
+          ["Ledger Hall", 3650, "chest", "+$200 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 200;
+          }],
+          ["Grand Exchange", 7200, "armory-pickup", "Ability: Collect Taxes, gain $2000.", (s) => {
+            s.abil = { id: "tax", name: "Collect Taxes", icon: "armory-pickup", cd: 60, type: "cash", amt: 2e3 };
+          }],
+          ["Gilded Monopoly", 6e4, "starglass-rosary", "+$400 per round. Ability: Monopoly, gain $5000.", (s) => {
+            s.bonus = (s.bonus || 0) + 400;
+            s.abil = { id: "mono", name: "Monopoly", icon: "starglass-rosary", cd: 60, type: "cash", amt: 5e3 };
+          }]
+        ],
+        [
+          ["Market Cart", 250, "armory-pickup", "+$40 each round. Coins collect themselves.", (s) => {
+            s.bonus = (s.bonus || 0) + 40;
+            s.autoCollect = true;
+          }],
+          ["Wholesale", 400, "armory-rerolls", "Coins worth 20% more.", (s) => {
+            s.coinVal = Math.round(s.coinVal * 1.2);
+          }],
+          ["Trade Caravan", 2700, "armory-move-speed", "+$300 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 300;
+          }],
+          ["Caravan Network", 15e3, "armory-field-turret", "+$800 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 800;
+          }],
+          ["Wealth of Nations", 25e3, "hundred-stars", "+$2000 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 2e3;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "taren",
+      name: "Taren",
+      role: "Brewmaster",
+      cost: 550,
+      sprite: "taren",
+      key: "z",
+      foot: 19,
+      fx: "brew",
+      desc: "Throws acid potions that pop Lead and burn away layers. Brews power up nearby towers.",
+      base: { kind: "proj", proj: "potion", range: 150, rate: 1.6, dmg: 1, pierce: 8, speed: 420, dtype: "normal", splash: 24, burn: 1, burnDur: 2, burnCol: "acid", life: 1 },
+      paths: [
+        [
+          ["Larger Potions", 250, "molten-well", "Bigger splash, +4 pierce.", (s) => {
+            s.splash += 8;
+            s.pierce += 4;
+          }],
+          ["Acid Dip", 350, "ember-pull", "Brews a nearby tower every 4s: it pops Lead and deals +1 to MOAB-class for 10s.", (s) => {
+            s.alts.push({ id: "brew", every: 4, kind: "brew", dur: 10, lead: true, moab: 1, dmg: 0, pierce: 0, rate: 1, range: 1 });
+          }],
+          ["Berserker Brew", 1250, "second-wind", "Brews now also give +1 damage, +2 pierce, +10% range and 15% faster attacks for 12s.", (s) => {
+            const b = s.alts.find((a) => a.id === "brew");
+            Object.assign(b, { every: 3, dur: 12, dmg: 1, pierce: 2, range: 1.1, rate: 0.85 });
+          }],
+          ["Stronger Stimulant", 3e3, "vital-spark", "Brews give +2 damage, +4 pierce and 25% faster attacks. Brews every 2s.", (s) => {
+            const b = s.alts.find((a) => a.id === "brew");
+            Object.assign(b, { every: 2, dur: 15, dmg: 2, pierce: 4, rate: 0.75, range: 1.15 });
+          }],
+          ["Permanent Brew", 6e4, "starglass-rosary", "Brews never wear off. +3 damage, +6 pierce, +1 vs MOAB-class.", (s) => {
+            const b = s.alts.find((a) => a.id === "brew");
+            Object.assign(b, { every: 1, dur: 1e9, dmg: 3, pierce: 6, rate: 0.7, range: 1.2, moab: 2 });
+          }]
+        ],
+        [
+          ["Stronger Acid", 250, "cinder-field", "Acid burns twice as hard and lasts longer.", (s) => {
+            s.burn += 1;
+            s.burnDur = 3;
+          }],
+          ["Perishing Potions", 400, "heavy-hits", "+5 vs MOAB-class, +3 vs Ceramic.", (s) => {
+            s.moab += 5;
+            s.cer += 3;
+          }],
+          ["Unstable Concoction", 3e3, "last-wager", "Hit MOAB-class carry a concoction. When they pop, it explodes for 60 damage.", (s) => {
+            s.unstable = 60;
+          }],
+          ["Transforming Tonic", 4500, "myrrh-veil", "Ability: Tonic, Taren becomes a monster for 20s: 8x speed, +4 damage.", (s) => {
+            s.abil = { id: "tonic", name: "Transforming Tonic", icon: "myrrh-veil", cd: 60, dur: 20, type: "rate", mult: 0.125, dmg: 4 };
+          }],
+          ["Total Transformation", 45e3, "collapsing-firmament", "Ability: Taren and the 4 closest towers transform for 20s: 6x speed, +6 damage.", (s) => {
+            s.unstable = 120;
+            s.abil = { id: "ttrans", name: "Total Transformation", icon: "collapsing-firmament", cd: 50, dur: 20, type: "transform", n: 4, mult: 1 / 6, dmg: 6 };
+          }]
+        ],
+        [
+          ["Faster Throwing", 300, "swift-feet", "Throws 20% faster.", (s) => mul(s, "rate", 0.8)],
+          ["Acid Pool", 400, "tide-shards", "Drops a pool of acid on the track every 3s.", (s) => {
+            s.alts.push({ id: "pool", every: 3, kind: "field", fk: "acid", dmg: 1, dur: 6, r: 26, pierce: 14, dtype: "normal" });
+          }],
+          ["Lead to Gold", 1e3, "armory-gold", "Lead balloons popped by Taren pay $50.", (s) => {
+            s.leadGold = 50;
+            s.camo = true;
+          }],
+          ["Rubber to Gold", 3e3, "armory-field-coins", "Hit balloons turn golden: every layer popped pays +$1 more.", (s) => {
+            s.gold = true;
+          }],
+          ["Bloon Master Alchemist", 6e4, "unending-vigil", "Shrinks any non-MOAB balloon it hits down to a Red. +2 damage.", (s) => {
+            s.shrink = true;
+            s.dmg += 2;
+            mul(s, "rate", 0.6);
+          }]
+        ]
+      ]
+    },
+    {
+      id: "syla",
+      name: "Syla",
+      role: "Shadowblade",
+      cost: 400,
+      sprite: "syla",
+      key: "x",
+      foot: 18,
+      fx: "shadow",
+      desc: "Fast shuriken thrower. Sees Camo from the start.",
+      base: { kind: "proj", proj: "shuriken", range: 165, rate: 0.7, dmg: 1, pierce: 2, speed: 720, dtype: "sharp", camo: true, life: 0.7 },
+      paths: [
+        [
+          ["Ninja Discipline", 300, "swift-feet", "Attacks 20% faster, +15 range.", (s) => {
+            mul(s, "rate", 0.8);
+            s.range += 15;
+          }],
+          ["Sharp Shurikens", 350, "thorn-pike", "+2 pierce.", (s) => {
+            s.pierce += 2;
+          }],
+          ["Double Shot", 850, "armory-projectiles", "Throws 2 shurikens.", (s) => {
+            s.count = 2;
+            s.spread = 12;
+          }],
+          ["Bloonjitsu", 2800, "needle-swarm", "Throws 5 shurikens.", (s) => {
+            s.count = 5;
+            s.spread = 20;
+          }],
+          ["Grandmaster", 35e3, "hundred-stars", "8 shurikens, 2x speed, +2 damage. Shurikens cut through ice.", (s) => {
+            s.count = 8;
+            s.spread = 30;
+            mul(s, "rate", 0.5);
+            s.dmg += 2;
+            s.popFrozen = true;
+          }]
+        ],
+        [
+          ["Distraction", 250, "ember-pull", "Hits push balloons back.", (s) => {
+            s.knock += 7;
+          }],
+          ["Counter-Espionage", 350, "open-eye-sermon", "Hits strip Camo from balloons.", (s) => {
+            s.decamoHit = true;
+          }],
+          ["Shinobi Tactics", 900, "grave-sigil", "Every Shadowblade in range attacks 10% faster (stacks up to 20).", (s) => {
+            s.shinobi = true;
+          }],
+          ["Bloon Sabotage", 5e3, "undertow-covenant", "Ability: Sabotage, every balloon moves at half speed for 15s.", (s) => {
+            s.abil = { id: "sabo", name: "Sabotage", icon: "undertow-covenant", cd: 60, dur: 15, type: "sabotage", mult: 0.5 };
+          }],
+          ["Grand Saboteur", 22e3, "waxen-vow", "Sabotage lasts 30s, and MOAB-class arriving during it have 40% less health.", (s) => {
+            s.abil = { id: "gsabo", name: "Grand Sabotage", icon: "waxen-vow", cd: 60, dur: 30, type: "sabotage", mult: 0.5, weaken: 0.6 };
+          }]
+        ],
+        [
+          ["Seeking Shuriken", 250, "clarion-gaze", "Shurikens seek balloons.", (s) => {
+            s.seek = true;
+          }],
+          ["Caltrops", 450, "iron-bark", "Scatters caltrops on the track every 4.4s.", (s) => {
+            s.alts.push({ id: "caltrops", every: 4.4, kind: "field", fk: "spikes", dmg: 1, dur: 10, r: 16, pierce: 6, dtype: "sharp" });
+          }],
+          ["Flash Bomb", 2750, "lucky-star", "Throws a flash bomb every 4s that stuns balloons for 1s.", (s) => {
+            s.alts.push({ id: "flash", every: 4, kind: "proj", proj: "flash", dmg: 1, pierce: 50, splash: 55, dtype: "blast", stun: 1, speed: 500, life: 1 });
+          }],
+          ["Sticky Bomb", 5e3, "cinder-mantle", "Every 6s sticks a bomb to the strongest MOAB-class. It blows for 500.", (s) => {
+            s.alts.push({ id: "sticky", every: 6, kind: "sticky", dmg: 500, fuse: 3 });
+          }],
+          ["Master Bomber", 4e4, "starfall", "Sticky bombs every 3s for 1000. Bigger flash bombs.", (s) => {
+            s.alts = s.alts.map((a) => a.id === "sticky" ? Object.assign({}, a, { every: 3, dmg: 1e3 }) : a.id === "flash" ? Object.assign({}, a, { every: 2.5, splash: 80, dmg: 3 }) : a);
+          }]
+        ]
+      ]
+    },
+    {
+      id: "joryn",
+      name: "Joryn",
+      role: "Trapmaker",
+      cost: 1e3,
+      sprite: "joryn",
+      key: "c",
+      foot: 20,
+      fx: "glaive",
+      modes: ["Normal", "Close", "Far", "Smart"],
+      desc: "Lays piles of spikes right on the track. Piles clear at the end of each round.",
+      base: { kind: "spike", range: 120, rate: 1.75, dmg: 1, pierce: 5, dtype: "sharp", pileLife: 25 },
+      paths: [
+        [
+          ["Bigger Stacks", 600, "iron-bark", "+5 spikes per pile.", (s) => {
+            s.pierce += 5;
+          }],
+          ["White Hot Spikes", 600, "molten-well", "Spikes pop Lead and Frozen balloons.", (s) => {
+            s.dtype = "normal";
+            s.popFrozen = true;
+          }],
+          ["Spiked Balls", 2300, "heavy-hits", "+1 damage, +3 vs Ceramic.", (s) => {
+            s.dmg += 1;
+            s.cer += 3;
+          }],
+          ["Spiked Mines", 9e3, "last-wager", "When a pile runs out it explodes for 10 damage.", (s) => {
+            s.mine = { dmg: 10, r: 60 };
+          }],
+          ["Super Mines", 12e4, "collapsing-firmament", "Piles become plasma mines that blast for 200 and stun MOAB-class.", (s) => {
+            s.mine = { dmg: 200, r: 120, stun: 1 };
+            s.dmg += 2;
+            s.rate *= 1.6;
+          }]
+        ],
+        [
+          ["Faster Production", 800, "swift-feet", "Makes piles 20% faster.", (s) => {
+            s.rate *= 0.8;
+          }],
+          ["Even Faster Production", 1100, "rapid-fire", "Makes piles 25% faster.", (s) => {
+            s.rate *= 0.75;
+          }],
+          ["MOAB SHREDR", 4e3, "thorn-pike", "+8 vs MOAB-class.", (s) => {
+            s.moab += 8;
+          }],
+          ["Spike Storm", 5500, "uncounted-needles", "Ability: Spike Storm, carpets the whole track in 120 piles.", (s) => {
+            s.abil = { id: "sstorm", name: "Spike Storm", icon: "uncounted-needles", cd: 60, type: "spikeStorm", n: 120 };
+          }],
+          ["Carpet of Spikes", 4e4, "cinder-field", "Drops a 30-pile Spike Storm every 15s. Ability drops 300 piles.", (s) => {
+            s.alts.push({ id: "carpet", every: 15, kind: "storm", n: 30 });
+            s.abil = { id: "carpet", name: "Carpet of Spikes", icon: "cinder-field", cd: 40, type: "spikeStorm", n: 300 };
+          }]
+        ],
+        [
+          ["Long Reach", 150, "plumb-line", "+40 range. Pick Normal, Close, Far or Smart placement with targeting.", (s) => {
+            s.range += 40;
+          }],
+          ["Smart Spikes", 400, "bright-mind", "+2 spikes per pile, piles land ahead of the leading balloon.", (s) => {
+            s.pierce += 2;
+            s.smart = true;
+          }],
+          ["Long Life Spikes", 1400, "second-wind", "Piles last twice as long and stay through the end of the round.", (s) => {
+            s.pileLife *= 2;
+            s.longLife = true;
+          }],
+          ["Deadly Spikes", 3500, "critical-ash", "+2 damage, +5 vs Ceramic.", (s) => {
+            s.dmg += 2;
+            s.cer += 5;
+          }],
+          ["Perma-Spike", 3e4, "unending-vigil", "Huge 40-spike piles that persist across rounds.", (s) => {
+            s.pierce += 30;
+            s.pileLife = 1e9;
+            s.longLife = true;
+            s.perma = true;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "adeyo",
+      name: "Adeyo",
+      role: "Void Sovereign",
+      cost: 2500,
+      sprite: "adeyo",
+      key: "v",
+      foot: 22,
+      fx: "shadow",
+      desc: "Endgame powerhouse. A torrent of void darts, many per second.",
+      base: { kind: "proj", proj: "vdart", range: 200, rate: 0.06, dmg: 1, pierce: 1, speed: 950, dtype: "sharp", life: 0.45 },
+      paths: [
+        [
+          ["Laser Blasts", 2500, "chain-spark", "Energy lasers: +1 pierce and cut through ice.", (s) => {
+            s.proj = "laser";
+            s.dtype = "magic";
+            s.popFrozen = true;
+            s.pierce += 1;
+          }],
+          ["Plasma Blasts", 5e3, "litany-coil", "Plasma: +1 damage, +2 pierce, 2x speed.", (s) => {
+            s.proj = "plasma";
+            s.dmg += 1;
+            s.pierce += 2;
+            s.rate *= 0.5;
+          }],
+          ["Sun Avatar", 2e4, "sunforged-requiem", "Three sun beams per shot: +2 damage, 8 pierce, pops every type.", (s) => {
+            s.proj = "sunbeam";
+            s.count = 3;
+            s.spread = 12;
+            s.dmg += 2;
+            s.pierce = 8;
+            s.dtype = "normal";
+          }],
+          ["Sun Temple", 1e5, "sunken-nave", "5 beams, +5 damage, 20 pierce. Towers in range get +1 damage and +10% range.", (s) => {
+            s.count = 5;
+            s.spread = 20;
+            s.dmg += 5;
+            s.pierce = 20;
+            s.support = { dmg: 1, range: 1.1 };
+          }],
+          ["True Sovereign", 5e5, "lucky-star", "7 golden beams, +10 damage, +15 vs MOAB-class. Every tower on the map gets +2 damage.", (s) => {
+            s.count = 7;
+            s.spread = 28;
+            s.dmg += 10;
+            s.moab += 15;
+            s.support = { dmg: 2, range: 1.15, global: true };
+            s.size = 1.4;
+          }]
+        ],
+        [
+          ["Super Range", 1e3, "plumb-line", "+50 range, faster darts.", (s) => {
+            s.range += 50;
+            s.speed *= 1.2;
+            s.life *= 1.3;
+          }],
+          ["Epic Range", 1400, "clarion-gaze", "+60 range, +1 pierce.", (s) => {
+            s.range += 60;
+            s.pierce += 1;
+            s.life *= 1.3;
+          }],
+          ["Robo-Dualist", 8e3, "armory-field-turret", "Fires two independent streams. Every 15th shot crits for 10.", (s) => {
+            s.dual = true;
+            s.critEvery = 15;
+            s.critDmg = 10;
+          }],
+          ["Tech Annihilator", 12e3, "cathedral-breaker", "Ability: Annihilate, 2000 damage to every balloon near Adeyo.", (s) => {
+            s.abil = { id: "annih", name: "Annihilate", icon: "cathedral-breaker", cd: 45, type: "annihilate", dmg: 2e3, r: 260 };
+          }],
+          ["Anti-Bloon Sovereign", 7e4, "unending-vigil", "+4 damage. Annihilate deals 8000 every 30s.", (s) => {
+            s.dmg += 4;
+            s.abil = { id: "annih2", name: "Anti-Bloon", icon: "unending-vigil", cd: 30, type: "annihilate", dmg: 8e3, r: 320 };
+          }]
+        ],
+        [
+          ["Knockback", 3e3, "heavy-hits", "Darts push balloons back and slow MOAB-class.", (s) => {
+            s.knock += 6;
+            s.moabSlow = 0.8;
+          }],
+          ["Ultravision", 1200, "open-eye-sermon", "Detects Camo. +30 range.", (s) => {
+            s.camo = true;
+            s.range += 30;
+          }],
+          ["Dark Knight", 5500, "grave-sigil", "Pops Purple, +3 vs MOAB-class. Ability: Darkshift, teleports to the front of the wave.", (s) => {
+            s.dtype = "normal";
+            s.moab += 3;
+            s.abil = { id: "dshift", name: "Darkshift", icon: "grave-sigil", cd: 20, type: "darkshift" };
+          }],
+          ["Dark Champion", 6e4, "sunken-nave", "+2 damage, +6 vs MOAB-class. Darkshift every 8s.", (s) => {
+            s.dmg += 2;
+            s.moab += 6;
+            s.abil = { id: "dshift2", name: "Dark Champion", icon: "sunken-nave", cd: 8, type: "darkshift" };
+          }],
+          ["Legend of the Night", 24e4, "collapsing-firmament", "A black hole swallows any balloon about to leak (30s recharge). +3 damage.", (s) => {
+            s.dmg += 3;
+            s.blackHole = 30;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "vessa",
+      fx: "brew",
+      name: "Vessa",
+      role: "Mirebinder",
+      cost: 275,
+      sprite: "vessa",
+      key: "b",
+      foot: 18,
+      desc: "Flings sticky mire that slows balloons. Later paths melt crowds and pin blimps in place.",
+      base: { kind: "proj", proj: "glob", range: 160, rate: 1, dmg: 0, pierce: 1, speed: 520, dtype: "normal", slow: 0.5, slowDur: 6, glue: true, life: 0.8, hitCol: "#9be05a" },
+      paths: [
+        [
+          ["Soaking Mire", 200, "myrrh-veil", "Mire soaks through every layer, so popped children stay slowed.", (s) => {
+            s.soak = true;
+          }],
+          ["Corrosive Mire", 300, "cinder-field", "Mire eats through balloons, popping 1 layer every second.", (s) => {
+            s.burn = 1;
+            s.burnDur = 6;
+            s.burnCol = "acid";
+          }],
+          ["Dissolver", 2500, "molten-well", "Pops 3 layers per second and strips Regrow.", (s) => {
+            s.burn = 3;
+            s.stripRegrow = true;
+          }],
+          ["Liquefier", 5e3, "banked-caldera", "Pops 7 layers per second and attacks faster.", (s) => {
+            s.burn = 7;
+            s.rate *= 0.75;
+          }],
+          ["Bloon Solver", 22e3, "collapsing-firmament", "Pops 18 layers per second, melts Ceramics and leaves acid puddles on pops.", (s) => {
+            s.burn = 18;
+            s.cer += 8;
+            s.moab += 4;
+            s.popPuddle = 0.25;
+            s.rate *= 0.6;
+            s.pierce += 2;
+          }]
+        ],
+        [
+          ["Bigger Globs", 100, "heavy-hits", "Globs hit 2 balloons.", (s) => {
+            s.pierce += 1;
+          }],
+          ["Mire Splatter", 970, "tide-shards", "Globs splatter, slowing 6 balloons in an area.", (s) => {
+            s.splash = 30;
+            s.pierce = 6;
+          }],
+          ["Mire Hose", 1950, "rapid-fire", "Shoots mire 2.5x as fast.", (s) => {
+            s.rate *= 0.4;
+          }],
+          ["Mire Strike", 3200, "ash-thurible", "Ability: Mire Strike coats every balloon on screen. Mired balloons take +2 damage from every hit.", (s) => {
+            s.abil = { id: "mstrike", name: "Mire Strike", icon: "ash-thurible", cd: 30, type: "mireAll", dur: 0, len: 10, bonus: 2 };
+          }],
+          ["Mire Storm", 15e3, "uncounted-coals", "Coats the whole screen every 3s. Mired balloons turn brittle and take +3 damage. Ability lasts longer.", (s) => {
+            s.alts.push({ id: "mstormA", every: 3, kind: "mireAll", len: 4, bonus: 3 });
+            s.abil = { id: "mstorm", name: "Mire Storm", icon: "uncounted-coals", cd: 20, type: "mireAll", dur: 0, len: 14, bonus: 3 };
+          }]
+        ],
+        [
+          ["Stickier Mire", 120, "iron-bark", "Slow lasts almost twice as long.", (s) => {
+            s.slowDur = 11;
+          }],
+          ["Stronger Slow", 400, "undertow-covenant", "Slows balloons by 65%.", (s) => {
+            s.slow = 0.65;
+          }],
+          ["MOAB Mire", 3400, "cometfleet-harpoon", "Mire slows MOAB, BFB, ZOMG and DDT blimps to 55% speed.", (s) => {
+            s.moabSlow = 0.55;
+            s.pierce += 1;
+          }],
+          ["Relentless Mire", 3e3, "faultline", "Each pop of a mired balloon stuns nearby balloons for a moment.", (s) => {
+            s.popStun = 0.5;
+            s.range += 15;
+          }],
+          ["Super Mire", 28e3, "waxen-vow", "Mire pins MOAB-class blimps in place for 1.6s, and they crawl at 30% speed after.", (s) => {
+            s.moabSlow = 0.3;
+            s.moabPin = 1.6;
+            s.rate *= 0.8;
+            s.camo = true;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "orlan",
+      fx: "spark",
+      name: "Orlan",
+      role: "Stormcaller",
+      cost: 425,
+      sprite: "orlan",
+      key: "n",
+      foot: 19,
+      desc: "Hurls a spread of 5 thorns. Commands lightning, tornadoes, living brambles and wrath.",
+      base: { kind: "proj", proj: "thorn", range: 160, rate: 1.1, dmg: 1, pierce: 1, speed: 620, count: 5, spread: 12, dtype: "sharp", life: 0.42 },
+      paths: [
+        [
+          ["Hard Thorns", 250, "thorn-pike", "Thorns pop Lead and Frozen balloons. +1 pierce.", (s) => {
+            s.dtype = "normal";
+            s.popFrozen = true;
+            s.pierce += 1;
+          }],
+          ["Heart of Thunder", 1e3, "chain-spark", "Calls chain lightning that arcs through 7 balloons.", (s) => {
+            s.alts.push({ id: "thunder", every: 2.2, kind: "chain", dmg: 1, n: 7 });
+          }],
+          ["Druid of the Storm", 1650, "tempest-diadem", "Summons tornadoes that blow balloons back along the track.", (s) => {
+            s.alts.push({ id: "tornado", every: 2.6, proj: "tornado", dmg: 0, pierce: 30, speed: 260, knock: 70, life: 1.6, size: 1.2, dtype: "normal" });
+          }],
+          ["Ball Lightning", 4500, "vital-spark", "Hurls freezing ball lightning that seeks and shocks balloons.", (s) => {
+            s.alts.push({ id: "ball", every: 3.2, proj: "orb", dmg: 2, pierce: 40, speed: 240, life: 3, seek: true, freeze: 0.6, dtype: "normal", camo: true });
+            s.alts.find((a) => a.id === "thunder").dmg = 3;
+          }],
+          ["Superstorm", 6e4, "collapsing-firmament", "Giant tornadoes blow back MOABs and DDTs and shred everything inside.", (s) => {
+            const t = s.alts.find((a) => a.id === "tornado");
+            Object.assign(t, { every: 1.4, dmg: 10, pierce: 120, knock: 150, moabKnock: 90, size: 2.6, life: 2.2, moab: 30 });
+            s.alts.find((a) => a.id === "thunder").n = 14;
+            s.dmg += 3;
+          }]
+        ],
+        [
+          ["Thorn Swarm", 250, "needle-swarm", "Throws 8 thorns per attack.", (s) => {
+            s.count = 8;
+            s.spread = 10;
+          }],
+          ["Heart of Oak", 350, "hearth-nail", "Thorns strip Regrow from balloons.", (s) => {
+            s.stripRegrow = true;
+          }],
+          ["Druid of the Jungle", 950, "litany-coil", "Vines grab and instantly destroy the strongest non-blimp balloon, leaving briars behind.", (s) => {
+            s.alts.push({ id: "vine", every: 1.6, kind: "vine", briar: 6, bp: 12 });
+          }],
+          ["Jungle's Bounty", 5e3, "field-medkit", "Ability: Jungle's Bounty grants $350 and 10 lives.", (s) => {
+            s.abil = { id: "bounty", name: "Jungle's Bounty", icon: "field-medkit", cd: 45, type: "bounty", amt: 350, lives: 10 };
+            const v = s.alts.find((a) => a.id === "vine");
+            v.every = 1.1;
+          }],
+          ["Spirit of the Forest", 35e3, "endless-litany", "Covers the entire track in permanent bramble vines that damage every balloon, strongest near Orlan.", (s) => {
+            s.forest = { dmg: 2, near: 12 };
+            s.alts.find((a) => a.id === "vine").every = 0.6;
+          }]
+        ],
+        [
+          ["Druidic Reach", 100, "plumb-line", "+30 range and +1 pierce.", (s) => {
+            s.range += 30;
+            s.pierce += 1;
+          }],
+          ["Heart of Vengeance", 300, "ember-pull", "Attacks faster for every life you have lost, up to double speed.", (s) => {
+            s.vengeance = true;
+          }],
+          ["Druid of Wrath", 600, "brass-thunder", "Attack speed builds up while balloons stay in range, up to 2x.", (s) => {
+            s.wrath = true;
+            s.camo = true;
+          }],
+          ["Poplust", 2500, "votive-charge", "Each Poplust Stormcaller nearby (up to 5) boosts speed and pierce of all of them.", (s) => {
+            s.poplust = true;
+            s.dmg += 1;
+          }],
+          ["Avatar of Wrath", 45e3, "open-eye-sermon", "Massive damage that scales with the total balloon strength on screen.", (s) => {
+            s.avatar = true;
+            s.dmg += 4;
+            s.moab += 6;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "halven",
+      fx: "spark",
+      name: "Halven",
+      role: "Corsair",
+      cost: 500,
+      sprite: "halven",
+      key: "m",
+      foot: 22,
+      waterOnly: true,
+      desc: "Water only. A corsair ship that fires bolts from both sides. Place it in ponds and canals.",
+      base: { kind: "proj", proj: "bolt", range: 170, rate: 1, dmg: 1, pierce: 4, speed: 700, count: 2, spread: 8, dtype: "sharp", life: 0.5 },
+      paths: [
+        [
+          ["Faster Shooting", 350, "rapid-fire", "Shoots 25% faster.", (s) => mul(s, "rate", 0.75)],
+          ["Double Shot", 550, "armory-projectiles", "Fires 4 bolts per volley.", (s) => {
+            s.count = 4;
+            s.spread = 12;
+          }],
+          ["Destroyer", 2950, "brass-thunder", "Ultra-fast volleys: shoots 5x faster.", (s) => mul(s, "rate", 0.2)],
+          ["Sky Carrier", 7200, "cometfleet-harpoon", "Launches 3 mini-planes that circle the whole map and fire bolts at anything they see.", (s) => {
+            s.planes = { n: 3, rate: 0.35, dmg: 2, pierce: 3 };
+            s.range += 20;
+          }],
+          ["Carrier Flagship", 25e3, "hundred-stars", "3 upgraded aces that also fire seeking missiles. Nearby water towers attack 20% faster.", (s) => {
+            s.planes = { n: 3, rate: 0.12, dmg: 5, pierce: 6, missile: { every: 1.2, dmg: 12, moab: 20 } };
+            s.support = { rate: 0.8, water: true };
+            s.dmg += 1;
+          }]
+        ],
+        [
+          ["Grape Shot", 500, "tide-shards", "Adds a burst of 5 grapes.", (s) => {
+            s.alts.push({ id: "grape", every: 1, proj: "bolt", count: 5, spread: 14, dmg: 1, pierce: 1, speed: 620, life: 0.45, dtype: "sharp" });
+          }],
+          ["Hot Shot", 500, "molten-well", "Burning grapes pop Lead and Frozen balloons.", (s) => {
+            const g = s.alts.find((a) => a.id === "grape");
+            Object.assign(g, { dtype: "normal", popFrozen: true, burn: 1, burnDur: 3, proj: "fireball" });
+          }],
+          ["Cannon Ship", 1200, "heavy-hits", "Adds heavy explosive cannonballs.", (s) => {
+            s.alts.push({ id: "cannon", every: 1.6, proj: "bomb", dmg: 3, pierce: 25, splash: 45, speed: 560, life: 0.8, dtype: "normal", moab: 4 });
+          }],
+          ["MOAB Takedown", 6500, "moab-takedown", "Ability: MOAB Takedown harpoons the strongest MOAB or BFB and reels it in for an instant kill and bonus cash.", (s) => {
+            s.abil = { id: "takedown", name: "MOAB Takedown", icon: "moab-takedown", cd: 30, type: "harpoon", n: 1, cash: 1 };
+            s.moab += 3;
+          }],
+          ["Pirate Lord", 26e3, "pirate-lord", "Ability: grabs up to 3 blimps at once, ZOMGs and DDTs included, for double cash.", (s) => {
+            s.abil = { id: "pirate", name: "Pirate Lord", icon: "pirate-lord", cd: 30, type: "harpoon", n: 3, big: true, cash: 2 };
+            s.moab += 8;
+            s.dmg += 1;
+          }]
+        ],
+        [
+          ["Long Range", 180, "plumb-line", "+60 range.", (s) => {
+            s.range += 60;
+            s.speed *= 1.2;
+          }],
+          ["Crow's Nest", 400, "bright-mind", "Detects Camo balloons.", (s) => {
+            s.camo = true;
+            s.range += 15;
+          }],
+          ["Merchant Vessel", 2300, "chest", "Earns $250 at the end of each round.", (s) => {
+            s.bonus = 250;
+            s.merchant = true;
+          }],
+          ["Favored Trades", 5500, "armory-gold", "Earns $550 per round. Towers nearby sell for 10% more.", (s) => {
+            s.bonus = 550;
+            s.favored = true;
+          }],
+          ["Trade Empire", 23e3, "starglass-rosary", "Earns $1,000 per round. Every other Merchant Corsair earns 25% more and gets +1 damage and pierce.", (s) => {
+            s.bonus = 1e3;
+            s.tradeEmpire = true;
+            s.dmg += 1;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "depth",
+      fx: "spark",
+      name: "Depthcaller",
+      role: "Submarine",
+      cost: 325,
+      sprite: "orrin",
+      key: "l",
+      foot: 20,
+      waterOnly: true,
+      desc: "Water only. A submarine that fires homing darts. Can strike anywhere other towers can see.",
+      base: { kind: "proj", proj: "bolt", range: 150, rate: 0.75, dmg: 1, pierce: 2, speed: 700, seek: true, dtype: "sharp", life: 0.7 },
+      paths: [
+        [
+          ["Longer Range", 130, "plumb-line", "+40 range.", (s) => {
+            s.range += 40;
+          }],
+          ["Advanced Intel", 500, "clarion-gaze", "Can shoot any balloon inside another tower's range anywhere on the map.", (s) => {
+            s.intel = true;
+            s.life = 2.6;
+            s.speed = 820;
+          }],
+          ["Submerge and Support", 700, "undertow-covenant", "Submerges and strips Camo from balloons in range.", (s) => {
+            s.decamo = true;
+            s.camo = true;
+          }],
+          ["Bloontonium Reactor", 2500, "vital-spark", "A damaging water-ring pulse. Water tower abilities recharge 15% faster.", (s) => {
+            s.reactor = true;
+            s.alts.push({ id: "reactor", every: 0.5, kind: "nova", r: 120, dmg: 2, pierce: 60 });
+          }],
+          ["Energizer", 22e3, "votive-charge", "Every ability on the map recharges 20% faster and heroes gain 50% more XP.", (s) => {
+            s.energizer = true;
+            s.alts.find((a) => a.id === "reactor").dmg = 6;
+            s.dmg += 1;
+          }]
+        ],
+        [
+          ["Barbed Darts", 300, "thorn-pike", "+2 pierce.", (s) => {
+            s.pierce += 2;
+          }],
+          ["Heat-tipped Darts", 400, "molten-well", "Pops Lead and Frozen balloons. +1 damage.", (s) => {
+            s.dtype = "normal";
+            s.popFrozen = true;
+            s.dmg += 1;
+          }],
+          ["Ballistic Missile", 1300, "cometfleet-harpoon", "Adds global-range homing explosive missiles.", (s) => {
+            s.alts.push({ id: "bmis", every: 1.5, kind: "gmissile", proj: "bomb", dmg: 4, pierce: 20, splash: 45, speed: 600, life: 3.5, seek: true, dtype: "normal", moab: 6, camo: true });
+          }],
+          ["First Strike Capability", 13e3, "first-strike", "Ability: First Strike launches a 10,000 damage nuclear missile at the strongest blimp or Boss.", (s) => {
+            s.abil = { id: "fstrike", name: "First Strike", icon: "first-strike", cd: 45, type: "nuke", dmg: 1e4, r: 120 };
+            s.alts.find((a) => a.id === "bmis").dmg = 10;
+          }],
+          ["Pre-Emptive Strike", 32e3, "brass-thunder", "Fires a 750 damage missile at every MOAB-class blimp the instant it spawns.", (s) => {
+            s.preempt = 750;
+          }]
+        ],
+        [
+          ["Twin Guns", 450, "armory-projectiles", "Fires 2 darts.", (s) => {
+            s.count = 2;
+            s.spread = 8;
+          }],
+          ["Airburst Darts", 1e3, "tide-shards", "Darts burst into 3 on impact.", (s) => {
+            s.frag = 3;
+          }],
+          ["Triple Guns", 1100, "rapid-fire", "Fires 3 darts, 20% faster.", (s) => {
+            s.count = 3;
+            s.spread = 10;
+            mul(s, "rate", 0.8);
+          }],
+          ["Armor Piercing Darts", 3e3, "spire-lance", "+1 damage, +8 vs MOAB-class.", (s) => {
+            s.dmg += 1;
+            s.moab += 8;
+          }],
+          ["Sub Commander", 25e3, "unending-vigil", "Doubles damage and adds +4 pierce for every Depthcaller nearby, itself included.", (s) => {
+            s.subCmd = true;
+            s.dmg += 2;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "sky",
+      fx: "spark",
+      name: "Skywing",
+      role: "Aircraft",
+      cost: 800,
+      sprite: "rhedan",
+      key: "k",
+      foot: 20,
+      pad: true,
+      modes: ["Circle", "Figure-8", "Wing-Chase"],
+      desc: "Launches an aircraft from its airfield that flies over the map firing darts. Pick a flight path in the inspector: Circle, Figure-8 or Wing-Chase.",
+      base: { kind: "ace", proj: "jav", range: 170, rate: 0.55, dmg: 1, pierce: 5, speed: 720, dtype: "sharp", life: 0.5, count: 1, ring: 0 },
+      paths: [
+        [
+          ["Rapid Fire", 650, "rapid-fire", "Shoots 30% faster.", (s) => {
+            s.rate *= 0.7;
+          }],
+          ["Lots More Darts", 650, "armory-projectiles", "Fires a radial ring of 12 darts.", (s) => {
+            s.ring = 12;
+          }],
+          ["Fighter Plane", 4200, "cometfleet-harpoon", "Adds seeking anti-MOAB missiles.", (s) => {
+            s.alts.push({ id: "fmis", kind: "acemis", every: 1, n: 2, dmg: 18, moab: 20 });
+          }],
+          ["Operation: Dart Storm", 18e3, "needle-swarm", "A 16-dart radial volley, twice as often.", (s) => {
+            s.ring = 16;
+            s.rate *= 0.5;
+            s.dtype = "normal";
+          }],
+          ["Sky Shredder", 3e4, "starfall", "A rapid 32-dart storm and heavy anti-MOAB missiles.", (s) => {
+            s.ring = 32;
+            s.rate *= 0.6;
+            s.dmg += 2;
+            const m = s.alts.find((a) => a.id === "fmis");
+            Object.assign(m, { every: 0.5, n: 4, dmg: 60, moab: 60 });
+          }]
+        ],
+        [
+          ["Exploding Pineapple", 200, "molten-well", "Drops an exploding pineapple every 2 seconds.", (s) => {
+            s.alts.push({ id: "pine", kind: "pine", every: 2, dmg: 3, splash: 60, pierce: 30 });
+          }],
+          ["Spy Plane", 350, "clarion-gaze", "Detects Camo balloons.", (s) => {
+            s.camo = true;
+          }],
+          ["Bomber Ace", 1100, "heavy-hits", "Drops bomb salvos whenever it flies over the track.", (s) => {
+            s.alts.push({ id: "bomber", kind: "bombrun", every: 1.1, n: 3, dmg: 4, splash: 55, pierce: 30, moab: 4 });
+          }],
+          ["Ground Zero", 14e3, "ground-zero", "Ability: Ground Zero drops a 1,200 damage bomb on the whole screen.", (s) => {
+            s.abil = { id: "gz", name: "Ground Zero", icon: "ground-zero", cd: 60, type: "gz", dmg: 1200 };
+            s.alts.find((a) => a.id === "bomber").dmg = 10;
+          }],
+          ["Tsar Bomba", 35e3, "tsar-bomba", "Ability: Tsar Bomba deals 4,000 damage to the whole screen and stuns surviving blimps for 8 seconds.", (s) => {
+            s.abil = { id: "tsar", name: "Tsar Bomba", icon: "tsar-bomba", cd: 60, type: "gz", dmg: 4e3, stun: 8 };
+            s.alts.find((a) => a.id === "bomber").dmg = 30;
+          }]
+        ],
+        [
+          ["Sharper Darts", 450, "thorn-pike", "+3 pierce.", (s) => {
+            s.pierce += 3;
+          }],
+          ["Centered Path", 300, "plumb-line", "Flies 25% faster with +20 range.", (s) => {
+            s.aceSpd = 1.25;
+            s.range += 20;
+          }],
+          ["Neva-Miss Targeting", 2200, "clarion-gaze", "Darts strongly home in on balloons and never miss.", (s) => {
+            s.seek = true;
+            s.hom = 22;
+            s.range += 40;
+            s.life = 0.9;
+          }],
+          ["Spectre", 24e3, "brass-thunder", "Rapid alternating homing darts and explosive bombs.", (s) => {
+            s.rate *= 0.35;
+            s.count = 2;
+            s.spread = 8;
+            s.dtype = "normal";
+            s.dmg += 1;
+            s.alts.push({ id: "spbomb", kind: "aceshot", every: 0.25, proj: "bomb", dmg: 4, splash: 45, pierce: 20, moab: 4, count: 1, speed: 600, life: 0.9 });
+          }],
+          ["Flying Fortress", 9e4, "unending-vigil", "Triple streams of homing darts and triple streams of bombs.", (s) => {
+            s.count = 3;
+            s.spread = 12;
+            s.dmg += 3;
+            s.rate *= 0.8;
+            s.moab += 4;
+            Object.assign(s.alts.find((a) => a.id === "spbomb"), { count: 3, dmg: 10, every: 0.2 });
+          }]
+        ]
+      ]
+    },
+    {
+      id: "iron",
+      fx: "spark",
+      name: "Ironclad",
+      role: "Gun Turret",
+      cost: 850,
+      sprite: "drosk",
+      key: "j",
+      foot: 20,
+      gun: true,
+      modes: ["Follow Cursor", "Lock Target", "Auto-Target"],
+      desc: "A heavy rotating gun turret with unlimited range. Aims at your pointer, at a locked point, or (with B.A.D.S.) auto-aims. Tab switches aiming mode.",
+      base: { kind: "gun", proj: "jav", range: 2e3, rate: 0.2, dmg: 1, pierce: 1, speed: 950, dtype: "sharp", life: 0.9, count: 1, spread: 10, swivel: 4, barrels: 1 },
+      paths: [
+        [
+          ["Focused Firing", 300, "plumb-line", "Much tighter spread.", (s) => {
+            s.spread = 3;
+          }],
+          ["Laser Shock", 900, "chain-spark", "Balloons hit take +1 damage from follow-up hits for 1 second.", (s) => {
+            s.shock = 1;
+          }],
+          ["Laser Cannon", 3e3, "orbital-lance", "Fires piercing violet energy bolts.", (s) => {
+            s.proj = "laser";
+            s.dtype = "energy";
+            s.pierce += 3;
+            s.dmg += 1;
+            s.speed = 1200;
+          }],
+          ["Plasma Accelerator", 12e3, "votive-charge", "A continuous plasma beam to the aim point that deals rapid damage.", (s) => {
+            s.beam = { dmg: 3, w: 12, len: "aim", col: "#c58cff", proj: "plasma", pierce: 40 };
+            s.beamOnly = true;
+          }],
+          ["Ray of Doom", 58e3, "sunforged-requiem", "A colossal crimson laser across the whole screen that vaporizes every balloon on the line.", (s) => {
+            s.beam = { dmg: 12, w: 24, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 };
+            s.beamOnly = true;
+            s.moab += 6;
+          }]
+        ],
+        [
+          ["Faster Barrel Spin", 900, "rapid-fire", "Fires 25% faster.", (s) => {
+            s.rate *= 0.75;
+          }],
+          ["Powerful Darts", 1100, "thorn-pike", "+2 pierce and faster darts.", (s) => {
+            s.pierce += 2;
+            s.speed *= 1.3;
+          }],
+          ["Hydra Rocket Pods", 3200, "cometfleet-harpoon", "Adds explosive rockets that pop Lead.", (s) => {
+            s.alts.push({ id: "hydra", kind: "rocket", every: 0.7, count: 2, dmg: 2, splash: 40, pierce: 15, moab: 2 });
+          }],
+          ["Rocket Storm", 7500, "dread-barrage", "Ability: Rocket Storm sprays a cone of 44 explosive rockets.", (s) => {
+            s.abil = { id: "rstorm", name: "Rocket Storm", icon: "rocket-storm", cd: 30, type: "rstorm", n: 44, dmg: 6 };
+            s.alts.find((a) => a.id === "hydra").count = 3;
+          }],
+          ["M.A.D.", 45e3, "moab-takedown", "MOAB Assured Destroyer: huge anti-blimp mega-rockets.", (s) => {
+            s.alts.push({ id: "mad", kind: "mad", every: 1.2, dmg: 20, moab: 600, splash: 70, pierce: 30 });
+            s.abil.n = 60;
+          }]
+        ],
+        [
+          ["Faster Swivel", 300, "plumb-line", "Turns twice as fast.", (s) => {
+            s.swivel = 9;
+          }],
+          ["Buckshot", 1200, "tide-shards", "Fires a 6-pellet shotgun blast that knocks balloons back.", (s) => {
+            s.count = 6;
+            s.spread = 22;
+            s.dmg += 1;
+            s.knock = 8;
+            s.rate *= 1.2;
+          }],
+          ["Rapid Shot", 2200, "armory-projectiles", "Fires 30% faster and pops Lead.", (s) => {
+            s.rate *= 0.7;
+            s.dtype = "normal";
+          }],
+          ["Bloon Area Denial System", 21e3, "unending-vigil", "B.A.D.S.: 4 barrels and the Auto-Target aiming mode.", (s) => {
+            s.barrels = 4;
+            s.autoAim = true;
+            s.camo = true;
+            s.swivel = 14;
+          }],
+          ["Bloon Exclusion Zone", 52e3, "brass-thunder", "B.E.Z.: 6 barrels of relentless auto-aiming, knockback hail.", (s) => {
+            s.barrels = 6;
+            s.knock = 14;
+            s.dmg += 2;
+            s.rate *= 0.6;
+            s.moab += 4;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "forge",
+      fx: "spark",
+      name: "Forgehand",
+      role: "Engineer",
+      cost: 400,
+      sprite: "tovik",
+      key: "h",
+      foot: 20,
+      desc: "Fires nails and builds gadgets: sentry turrets, cleansing foam, tower overclocks and bloon traps.",
+      base: { kind: "proj", proj: "jav", range: 150, rate: 0.7, dmg: 1, pierce: 3, speed: 700, dtype: "sharp", life: 0.5 },
+      paths: [
+        [
+          ["Sentry Gun", 500, "armory-projectiles", "Builds small sentry turrets nearby that shoot balloons.", (s) => {
+            s.sentry = { every: 7, life: 20, kinds: ["basic"], max: 3 };
+          }],
+          ["Faster Engineering", 400, "rapid-fire", "Builds sentries much more often.", (s) => {
+            s.sentry.every = 4.5;
+          }],
+          ["Sprockets", 600, "overclock-core", "Forgehand and his sentries attack faster.", (s) => {
+            s.rate *= 0.8;
+            s.sentry.fast = 0.65;
+          }],
+          ["Sentry Expert", 2500, "riven-anvil", "Builds Elemental Sentries: Crushing, Boom, Cold and Energy.", (s) => {
+            s.sentry.kinds = ["crush", "boom", "cold", "energy"];
+            s.sentry.max = 4;
+          }],
+          ["Sentry Champion", 3e4, "votive-charge", "Rapid Plasma Sentries that explode for heavy damage when they expire.", (s) => {
+            Object.assign(s.sentry, { kinds: ["plasma"], every: 1.5, life: 10, max: 6 });
+          }]
+        ],
+        [
+          ["Larger Service Area", 250, "plumb-line", "+40 range.", (s) => {
+            s.range += 40;
+          }],
+          ["Deconstruction", 350, "heavy-hits", "+2 damage to MOAB-class and +1 to Ceramics and Fortified.", (s) => {
+            s.moab += 2;
+            s.cer += 1;
+          }],
+          ["Cleansing Foam", 800, "tide-shards", "Sprays foam onto the track that strips Camo and Regrow and pops Lead.", (s) => {
+            s.alts.push({ id: "foam", kind: "foam", every: 2.2, dmg: 1, r: 34, dur: 6 });
+          }],
+          ["Overclock", 13e3, "overclock-core", "Ability: Overclock makes the strongest friendly tower attack 66% faster for 30 seconds.", (s) => {
+            s.abil = { id: "eoc", name: "Overclock", icon: "overclock-core", cd: 45, type: "eoc", dur: 30, mult: 1.66 };
+          }],
+          ["Ultraboost", 6e4, "ultraboost", "Each Overclock also gives a permanent +4% attack speed stack, up to 10.", (s) => {
+            Object.assign(s.abil, { name: "Ultraboost", icon: "ultraboost", ultra: true, cd: 35 });
+          }]
+        ],
+        [
+          ["Oversize Nails", 450, "thorn-pike", "+1 damage and +5 pierce.", (s) => {
+            s.dmg += 1;
+            s.pierce += 5;
+          }],
+          ["Pin", 300, "iron-bark", "Nails briefly pin regular balloons in place.", (s) => {
+            s.stun = 0.5;
+          }],
+          ["Double Gun", 1e3, "rapid-fire", "Fires 2 nails, 20% faster.", (s) => {
+            s.count = 2;
+            s.spread = 8;
+            s.rate *= 0.8;
+          }],
+          ["Bloon Trap", 3200, "chest", "Drops a trap on the track that swallows up to 500 RBE of balloons, then bursts into cash.", (s) => {
+            s.alts.push({ id: "trap", kind: "btrap", every: 3, cap: 500, cash: 1, big: false });
+          }],
+          ["XXXL Trap", 48e3, "xxxl-trap", "A colossal trap that swallows MOABs, BFBs, ZOMGs and DDTs whole for big cash.", (s) => {
+            Object.assign(s.alts.find((a) => a.id === "trap"), { cap: 12e3, cash: 1.5, big: true, every: 2 });
+          }]
+        ]
+      ]
+    },
+    {
+      id: "heli",
+      fx: "spark",
+      name: "Windrider",
+      role: "Heli-Pilot",
+      cost: 1600,
+      sprite: "ruen",
+      key: "g",
+      foot: 20,
+      heli: true,
+      modes: ["Pursuit", "Follow Cursor", "Lock In Place"],
+      desc: "Flies a rotor helicopter from a helipad anywhere on the map. Pursuit chases the lead balloons, Follow Cursor tracks your pointer and Lock In Place hovers where you set it. Tab switches flight mode.",
+      base: { kind: "heli", proj: "jav", range: 190, rate: 0.6, dmg: 1, pierce: 3, speed: 760, dtype: "sharp", life: 0.55, count: 2, spread: 8, hspd: 240 },
+      paths: [
+        [
+          ["Quad Darts", 800, "armory-projectiles", "Fires 4 darts at a time.", (s) => {
+            s.count = 4;
+          }],
+          ["Pursuit Boost", 500, "rapid-fire", "Flies 50% faster and tracks targets more tightly.", (s) => {
+            s.hspd *= 1.5;
+            s.track = 1;
+          }],
+          ["Razor Rotors", 1750, "greatsword-slash", "Spinning rotor blades pop balloons directly beneath the helicopter, including Lead.", (s) => {
+            s.rotor = { dmg: 2, r: 46, every: 0.2 };
+          }],
+          ["Apache Dartship", 19600, "dread-barrage", "Rapid darts, a machine gun and explosive rockets.", (s) => {
+            s.rate *= 0.6;
+            s.dmg += 1;
+            s.dtype = "normal";
+            s.alts.push({ id: "mg", kind: "hshot", every: 0.07, proj: "bullet", dmg: 2, pierce: 2, speed: 1100, life: 0.5 });
+            s.alts.push({ id: "rk", kind: "hshot", every: 0.8, proj: "missile", dmg: 4, pierce: 20, splash: 45, moab: 4, speed: 650, life: 1.2, count: 2 });
+          }],
+          ["Apache Prime", 45e3, "orbital-lance", "A massive plasma-laser cannon and heavy homing rockets.", (s) => {
+            s.dmg += 2;
+            s.moab += 4;
+            s.alts.push({ id: "pl", kind: "hshot", every: 0.25, proj: "laser", dmg: 12, pierce: 12, moab: 20, speed: 1300, life: 0.6, laser: 1 });
+            Object.assign(s.alts.find((a) => a.id === "rk"), { every: 0.5, dmg: 15, moab: 30, splash: 60, count: 3, seek: 1 });
+          }]
+        ],
+        [
+          ["Bigger Jets", 300, "plumb-line", "Flies 25% faster and +20 range.", (s) => {
+            s.hspd *= 1.25;
+            s.range += 20;
+          }],
+          ["IFR", 600, "clarion-gaze", "Can detect and shoot Camo balloons.", (s) => {
+            s.camo = true;
+          }],
+          ["Downdraft", 3e3, "tide-shards", "Rotor wash blows regular balloons back along the track.", (s) => {
+            s.downdraft = { every: 1.1, r: 80, push: 70 };
+          }],
+          ["Support Chinook", 12e3, "chest", "Ability: Supply Drop gives $1,800 and 10 lives (no income in CHIMPS).", (s) => {
+            s.abil = { id: "chinook", name: "Supply Drop", icon: "supply-drop", cd: 60, type: "chinook", amt: 1800, lives: 10 };
+          }],
+          ["Special Poperations", 3e4, "brass-thunder", "Supply Drop gives $3,200 and lands a Marine Gunner on the map for 30 seconds.", (s) => {
+            Object.assign(s.abil, { name: "Special Poperations", icon: "special-poperations", amt: 3200, marine: 30, cd: 50 });
+          }]
+        ],
+        [
+          ["Faster Darts", 250, "thorn-pike", "Darts fly faster and +1 pierce.", (s) => {
+            s.speed *= 1.3;
+            s.pierce += 1;
+          }],
+          ["Faster Firing", 350, "rapid-fire", "Fires 30% faster.", (s) => {
+            s.rate *= 0.7;
+          }],
+          ["MOAB Shove", 3e3, "heavy-hits", "Pushes MOAB, BFB and ZOMG blimps back along the track and slows them.", (s) => {
+            s.shove = { r: 110, push: 50, slow: 0.3 };
+          }],
+          ["Comanche Defense", 8500, "needle-swarm", "Calls in 3 mini-helis for 15 seconds whenever balloons pass halfway down the track.", (s) => {
+            s.minis = { n: 3, dur: 15, cd: 25 };
+          }],
+          ["Comanche Commander", 35e3, "unending-vigil", "Three permanent mini-helis escort the main chopper.", (s) => {
+            s.minis = { n: 3, perm: true };
+            s.rate *= 0.8;
+            s.dmg += 1;
+          }]
+        ]
+      ]
+    }
+  ];
+  var HEROES = [
+    {
+      id: "corvin",
+      name: "Corvin",
+      role: "Gunslinger Hero",
+      cost: 600,
+      sprite: "corvin",
+      key: "0",
+      foot: 20,
+      hero: true,
+      fx: "spark",
+      desc: "Quick-draw pistols that pop every type. Abilities: Quickdraw (Lv 3), Dead-Eye Volley (Lv 10).",
+      base: { kind: "proj", proj: "bullet", range: 170, rate: 0.6, dmg: 1, pierce: 2, speed: 900, dtype: "normal", life: 0.4 },
+      perks: ["Twin pistols", "Attacks 10% faster", "Ability: Quickdraw", "+1 pierce", "Detects Camo", "+1 damage", "+20 range", "Fires 2 bullets", "+3 vs MOAB-class", "Ability: Dead-Eye Volley", "Attacks 15% faster", "+2 pierce", "+1 damage", "+5 vs MOAB-class", "Attacks 15% faster", "Fires 3 bullets", "+2 damage", "+10 vs MOAB-class", "Attacks 20% faster", "Dead-Eye deals 6000, +3 damage"],
+      lv(s, lvl) {
+        if (lvl >= 2) s.rate *= 0.9;
+        if (lvl >= 4) s.pierce += 1;
+        if (lvl >= 5) s.camo = true;
+        if (lvl >= 6) s.dmg += 1;
+        if (lvl >= 7) s.range += 20;
+        if (lvl >= 8) {
+          s.count = 2;
+          s.spread = 8;
+        }
+        if (lvl >= 9) s.moab += 3;
+        if (lvl >= 11) s.rate *= 0.85;
+        if (lvl >= 12) s.pierce += 2;
+        if (lvl >= 13) s.dmg += 1;
+        if (lvl >= 14) s.moab += 5;
+        if (lvl >= 15) s.rate *= 0.85;
+        if (lvl >= 16) s.count = 3;
+        if (lvl >= 17) s.dmg += 2;
+        if (lvl >= 18) s.moab += 10;
+        if (lvl >= 19) s.rate *= 0.8;
+        if (lvl >= 20) {
+          s.dmg += 3;
+          s.pierce += 4;
+        }
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "quick", name: "Quickdraw", icon: "brass-thunder", cd: 50, dur: 8, type: "rate", mult: 0.33 });
+        if (lvl >= 10) s.abils.push({ id: "deadeye", name: "Dead-Eye Volley", icon: "critical-ash", cd: 60, type: "strike", dmg: lvl >= 20 ? 6e3 : 2e3 });
+      }
+    },
+    {
+      id: "aurel",
+      name: "Aurel",
+      role: "Paladin Hero",
+      cost: 750,
+      sprite: "aurel",
+      key: "0",
+      foot: 21,
+      hero: true,
+      fx: "rune",
+      desc: "Sweeping blade strikes around him. Abilities: Rally Banner (Lv 3), Judgement (Lv 10).",
+      base: { kind: "nova", fx: "slash", range: 75, rate: 0.9, dmg: 1, pierce: 6, dtype: "normal" },
+      perks: ["Sweeping strikes", "+2 pierce", "Ability: Rally Banner", "Attacks 15% faster", "+1 damage", "Detects Camo", "+15 range", "+4 vs MOAB-class", "+4 pierce", "Ability: Judgement", "+1 damage", "Attacks 15% faster", "Strikes stun for 0.4s", "+8 vs MOAB-class", "+20 range", "+2 damage", "Rally Banner lasts 15s", "+15 vs MOAB-class", "Attacks 25% faster", "Judgement deals 5000, +3 damage"],
+      lv(s, lvl) {
+        if (lvl >= 2) s.pierce += 2;
+        if (lvl >= 4) s.rate *= 0.85;
+        if (lvl >= 5) s.dmg += 1;
+        if (lvl >= 6) s.camo = true;
+        if (lvl >= 7) s.range += 15;
+        if (lvl >= 8) s.moab += 4;
+        if (lvl >= 9) s.pierce += 4;
+        if (lvl >= 11) s.dmg += 1;
+        if (lvl >= 12) s.rate *= 0.85;
+        if (lvl >= 13) s.stun = 0.4;
+        if (lvl >= 14) s.moab += 8;
+        if (lvl >= 15) s.range += 20;
+        if (lvl >= 16) s.dmg += 2;
+        if (lvl >= 18) s.moab += 15;
+        if (lvl >= 19) s.rate *= 0.75;
+        if (lvl >= 20) s.dmg += 3;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "rally", name: "Rally Banner", icon: "vesper-peal", cd: 45, dur: lvl >= 17 ? 15 : 10, type: "zoneRate", r: 220, mult: 0.5 });
+        if (lvl >= 10) s.abils.push({ id: "judge", name: "Judgement", icon: "sunforged-requiem", cd: 60, type: "smite", dmg: lvl >= 20 ? 5e3 : 1500, all: 20 });
+      }
+    },
+    {
+      id: "ilsabet",
+      name: "Ilsabet",
+      role: "Verdant Witch Hero",
+      cost: 700,
+      sprite: "ilsabet",
+      key: "0",
+      foot: 19,
+      hero: true,
+      fx: "frost",
+      desc: "Chain lightning that arcs between balloons. Abilities: Briar Snare (Lv 3), Verdant Storm (Lv 10).",
+      base: { kind: "proj", proj: "arc", range: 180, rate: 1, dmg: 1, pierce: 4, speed: 650, dtype: "normal", bounce: 3, life: 0.8 },
+      perks: ["Chain lightning", "+1 bounce", "Ability: Briar Snare", "Attacks 15% faster", "Detects Camo", "+1 damage", "+2 bounces", "+20 range", "+3 pierce", "Ability: Verdant Storm", "+1 damage", "Attacks 15% faster", "+5 vs MOAB-class", "+3 bounces", "+2 damage", "Fires 2 bolts", "Briar Snare lasts 4s", "+10 vs MOAB-class", "Attacks 25% faster", "Verdant Storm hits 300 balloons for 120"],
+      lv(s, lvl) {
+        if (lvl >= 2) s.bounce += 1;
+        if (lvl >= 4) s.rate *= 0.85;
+        if (lvl >= 5) s.camo = true;
+        if (lvl >= 6) s.dmg += 1;
+        if (lvl >= 7) s.bounce += 2;
+        if (lvl >= 8) s.range += 20;
+        if (lvl >= 9) s.pierce += 3;
+        if (lvl >= 11) s.dmg += 1;
+        if (lvl >= 12) s.rate *= 0.85;
+        if (lvl >= 13) s.moab += 5;
+        if (lvl >= 14) s.bounce += 3;
+        if (lvl >= 15) s.dmg += 2;
+        if (lvl >= 16) {
+          s.count = 2;
+          s.spread = 14;
+        }
+        if (lvl >= 18) s.moab += 10;
+        if (lvl >= 19) s.rate *= 0.75;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "snare", name: "Briar Snare", icon: "iron-bark", cd: 40, type: "stunAll", dur: lvl >= 17 ? 4 : 2 });
+        if (lvl >= 10) s.abils.push({ id: "vstorm", name: "Verdant Storm", icon: "tempest-diadem", cd: 60, type: "rain", dmg: lvl >= 20 ? 120 : 40, n: lvl >= 20 ? 300 : 150 });
+      }
+    },
+    {
+      id: "edran",
+      name: "Edran",
+      role: "Tactician Hero",
+      cost: 750,
+      sprite: "edran",
+      key: "0",
+      foot: 19,
+      hero: true,
+      fx: "coin",
+      desc: "Orbiting arcane drones and bonus cash every round. Lv 8 gives every tower Camo detection. Abilities: Overclock (Lv 3), Siphon Surge (Lv 10).",
+      base: { kind: "proj", proj: "laser", range: 180, rate: 0.7, dmg: 1, pierce: 2, speed: 900, dtype: "normal", life: 0.4, drones: 1, income: 30 },
+      perks: ["Arcane drone, +$30 each round", "Attacks 10% faster", "Ability: Overclock", "+1 pierce, +$15 income per level", "Second drone", "+1 damage", "+25 range", "Global Camo detection for every tower", "+3 vs MOAB-class", "Ability: Siphon Surge", "Attacks 15% faster", "Third drone", "+1 damage", "+2 pierce", "Attacks 15% faster", "+6 vs MOAB-class", "+2 damage", "Attacks 15% faster", "+30 range", "+$200 bonus income each round"],
+      lv(s, lvl) {
+        s.income = 15 + lvl * 15 + (lvl >= 20 ? 200 : 0);
+        if (lvl >= 2) s.rate *= 0.9;
+        if (lvl >= 4) s.pierce += 1;
+        if (lvl >= 5) s.drones = 2;
+        if (lvl >= 6) s.dmg += 1;
+        if (lvl >= 7) s.range += 25;
+        if (lvl >= 8) {
+          s.camo = true;
+          s.support = { camo: true, global: true };
+        }
+        if (lvl >= 9) s.moab += 3;
+        if (lvl >= 11) s.rate *= 0.85;
+        if (lvl >= 12) s.drones = 3;
+        if (lvl >= 13) s.dmg += 1;
+        if (lvl >= 14) s.pierce += 2;
+        if (lvl >= 15) s.rate *= 0.85;
+        if (lvl >= 16) s.moab += 6;
+        if (lvl >= 17) s.dmg += 2;
+        if (lvl >= 18) s.rate *= 0.85;
+        if (lvl >= 19) s.range += 30;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "overclk", name: "Overclock", icon: "overclock-core", cd: 45, type: "overclock", dur: 10 });
+        if (lvl >= 10) s.abils.push({ id: "siphon", name: "Siphon Surge", icon: "siphon-surge", cd: 60, type: "siphon", dur: 12 });
+      }
+    },
+    {
+      id: "selka",
+      name: "Selka",
+      role: "Water Admiral Hero",
+      cost: 800,
+      sprite: "selka",
+      key: "0",
+      foot: 19,
+      hero: true,
+      fx: "spark",
+      amphibious: true,
+      desc: "Amphibious: place her on land or water. Revolver shots and floating naval mines, and she speeds up water towers. Abilities: Naval Tactics (Lv 3), Mega Mine (Lv 10).",
+      base: { kind: "proj", proj: "bullet", range: 175, rate: 0.55, dmg: 1, pierce: 2, speed: 950, dtype: "normal", life: 0.4 },
+      perks: ["Revolver and naval mines", "Attacks 10% faster", "Ability: Naval Tactics", "Water towers attack 10% faster", "+1 pierce", "Detects Camo", "Up to 8 mines", "+1 damage", "Mines deal 20", "Ability: Mega Mine", "Attacks 15% faster", "+3 vs MOAB-class", "Bigger mine blasts that stun", "+2 pierce", "Mines every 1.8s", "+2 damage", "Mines deal 60", "+8 vs MOAB-class", "Attacks 20% faster", "Mega Mine deals 30,000"],
+      lv(s, lvl) {
+        s.alts = [{ id: "nmine", every: lvl >= 15 ? 1.8 : 3, kind: "nmine", max: lvl >= 7 ? 8 : 5, mine: { dmg: lvl >= 17 ? 60 : lvl >= 9 ? 20 : 6, r: lvl >= 13 ? 80 : 55, stun: lvl >= 13 ? 0.4 : 0 } }];
+        if (lvl >= 2) s.rate *= 0.9;
+        if (lvl >= 4) s.support = { rate: 0.9, water: true, global: true };
+        if (lvl >= 5) s.pierce += 1;
+        if (lvl >= 6) s.camo = true;
+        if (lvl >= 8) s.dmg += 1;
+        if (lvl >= 11) s.rate *= 0.85;
+        if (lvl >= 12) s.moab += 3;
+        if (lvl >= 14) s.pierce += 2;
+        if (lvl >= 16) s.dmg += 2;
+        if (lvl >= 18) s.moab += 8;
+        if (lvl >= 19) s.rate *= 0.8;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "naval", name: "Naval Tactics", icon: "naval-tactics", cd: 40, type: "naval", dur: 10, r: 260 });
+        if (lvl >= 10) s.abils.push({ id: "mmine", name: "Mega Mine", icon: "mega-mine", cd: 50, type: "megamine", dmg: lvl >= 20 ? 3e4 : 8e3, r: 220, stun: 2.5 });
+      }
+    },
+    {
+      id: "vyrra",
+      name: "Vyrra",
+      role: "Twin-Blade Hero",
+      cost: 650,
+      sprite: "maera",
+      key: "0",
+      foot: 19,
+      hero: true,
+      fx: "glaive",
+      desc: "Short range, blistering twin-blade slashes and built-in Camo sight. Deals extra damage to stunned, slowed and MOAB-class balloons as she levels. Abilities: Leaping Sword (Lv 3), Sword Charge (Lv 10).",
+      base: { kind: "nova", fx: "slash", range: 62, rate: 0.2, dmg: 1, pierce: 4, dtype: "normal", camo: true },
+      perks: ["Twin blades and Camo sight", "Attacks 10% faster", "Ability: Leaping Sword", "+1 damage to stunned, slowed or frozen", "+2 pierce", "+2 vs MOAB-class", "+10 range", "+1 damage", "+3 damage to stunned, slowed or frozen", "Ability: Sword Charge", "Attacks 15% faster", "+6 vs MOAB-class", "+3 pierce", "+1 damage", "Attacks 15% faster", "+6 damage to stunned, slowed or frozen", "Blade storm lasts 6s", "+15 vs MOAB-class", "Attacks 20% faster", "Sword Charge deals 6000, +3 damage"],
+      lv(s, lvl) {
+        if (lvl >= 2) s.rate *= 0.9;
+        if (lvl >= 4) s.vsStun = 1;
+        if (lvl >= 5) s.pierce += 2;
+        if (lvl >= 6) s.moab += 2;
+        if (lvl >= 7) s.range += 10;
+        if (lvl >= 8) s.dmg += 1;
+        if (lvl >= 9) s.vsStun = 3;
+        if (lvl >= 11) s.rate *= 0.85;
+        if (lvl >= 12) s.moab += 6;
+        if (lvl >= 13) s.pierce += 3;
+        if (lvl >= 14) s.dmg += 1;
+        if (lvl >= 15) s.rate *= 0.85;
+        if (lvl >= 16) s.vsStun = 6;
+        if (lvl >= 18) s.moab += 15;
+        if (lvl >= 19) s.rate *= 0.8;
+        if (lvl >= 20) s.dmg += 3;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "leap", name: "Leaping Sword", icon: "leaping-sword", cd: 35, type: "leap", dmg: lvl >= 20 ? 1500 : 400, r: 90, storm: lvl >= 17 ? 6 : 4, sdmg: lvl >= 20 ? 40 : 10 });
+        if (lvl >= 10) s.abils.push({ id: "charge", name: "Sword Charge", icon: "sword-charge", cd: 55, type: "charge", dmg: lvl >= 20 ? 6e3 : 1500, all: lvl >= 20 ? 60 : 20 });
+      }
+    }
+  ];
+  var HERO = HEROES[0];
+  var HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
+  var heroLevelCost = (t) => Math.max(50, Math.round((HERO_XP(t.lvl) - t.xp) * 0.9 / 5) * 5);
+  var ALL = TOWERS.concat(HEROES);
+  var PARAGONS = {
+    kaed: { name: "Apex Javelineer", cost: 18e4, icon: "starfall", desc: "Triple plasma-bolt volleys that bounce off the map edges and shred blimps. Ability: Apex Volley.", stats: (s) => Object.assign(s, { kind: "proj", proj: "plasma", range: 320, rate: 0.14, dmg: 14, pierce: 45, speed: 1150, count: 3, spread: 10, dtype: "normal", camo: true, life: 1.6, edgeBounce: 3, bounce: 2, moab: 30, cer: 14, size: 1.6, abil: { id: "apex", name: "Apex Volley", icon: "armory-banish", cd: 30, dur: 8, type: "rate", mult: 0.3 } }) },
+    nessa: { name: "Glaive Dominus", cost: 24e4, icon: "chain-spark", desc: "A permanent storm of orbiting glaives, rapid ricochet bolts, and a heavy glaive that knocks blimps back.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 270, rate: 0.07, dmg: 10, pierce: 30, speed: 900, dtype: "normal", camo: true, bounce: 10, life: 1.3, cer: 10, moab: 12, size: 1.4, orbit: { n: 6, r: 80, dmg: 25 }, alts: [{ id: "mglaive", every: 1.2, proj: "blade", dmg: 120, pierce: 30, speed: 700, moabKnock: 10, knock: 14, life: 1, size: 3, moab: 300 }] }) },
+    syla: { name: "Ascended Shadow", cost: 28e4, icon: "grave-sigil", desc: "Permanent global Sabotage, a seeking shuriken storm, sticky blimp bombs, and Camo sight for every tower.", stats: (s) => Object.assign(s, { kind: "proj", proj: "shuriken", range: 250, rate: 0.05, dmg: 9, pierce: 10, speed: 900, count: 4, spread: 14, seek: true, camo: true, dtype: "normal", life: 1, moab: 10, permSab: 0.65, support: { camo: true, global: true }, alts: [{ id: "psticky", every: 0.7, kind: "sticky", fuse: 1, dmg: 3e3 }] }) },
+    kerrig: { name: "Crucible of Blades", cost: 3e5, icon: "sunforged-requiem", desc: "A blazing 360-degree inferno ring and a maelstrom of blades. Ability: Mega Meteor.", stats: (s) => Object.assign(s, { kind: "ring", proj: "blade", range: 200, rate: 0.09, dmg: 10, pierce: 18, speed: 620, count: 32, dtype: "normal", camo: true, life: 0.45, burn: 20, burnDur: 3, moab: 15, cer: 8, size: 1.3, alts: [{ id: "inferno", every: 0.3, kind: "nova", r: 170, dmg: 30, pierce: 200 }], abil: { id: "meteor", name: "Mega Meteor", icon: "prayer-knot", cd: 25, type: "meteor", dmg: 25e3, r: 180 } }) },
+    pell: { name: "Dreadnought Artillery", cost: 22e4, icon: "dread-barrage", desc: "Massive triple cluster shells that stun and shred blimps. Ability: Carpet Barrage rains explosions across the whole track.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bomb", range: 300, rate: 0.22, dmg: 30, pierce: 60, speed: 720, count: 3, spread: 14, dtype: "normal", camo: true, splash: 70, cluster: 8, life: 1.2, size: 2, moab: 40, stun: 0.3, moabStun: 0.4, abil: { id: "carpetB", name: "Carpet Barrage", icon: "dread-barrage", cd: 30, type: "carpet", n: 40, dmg: 900, r: 60 } }) },
+    ondra: { name: "Orbital Marksman", cost: 26e4, icon: "orbital-lance", desc: "A global hyper-speed railgun that melts blimps and throws bouncing shrapnel. Ability: Orbital Strike blasts every blimp and drops a supply crate.", stats: (s) => Object.assign(s, { kind: "hitscan", range: 2e3, rate: 0.05, dmg: 60, pierce: 1, dtype: "normal", camo: true, moab: 200, frag: 6, bounce: 4, rail: true, abil: { id: "orbital", name: "Orbital Strike", icon: "orbital-lance", cd: 35, type: "orbital", dmg: 3e4, crate: 2500 } }) },
+    ismer: { name: "Magus Eternal", cost: 28e4, icon: "solar-cataclysm", desc: "Two permanent golden phoenixes, relentless meteor salvos and fire walls on the track. Ability: Solar Cataclysm.", stats: (s) => Object.assign(s, { kind: "proj", proj: "fireball", range: 300, rate: 0.08, dmg: 25, pierce: 20, speed: 800, dtype: "normal", camo: true, splash: 30, burn: 30, burnDur: 3, life: 1, moab: 20, phx: 2, phxDmg: 60, alts: [{ id: "meteors", every: 1.2, kind: "meteor", n: 5, dmg: 400, r: 60 }, { id: "pwall", every: 2, kind: "firewall", r: 42, dmg: 30, dur: 4 }], abil: { id: "solar", name: "Solar Cataclysm", icon: "solar-cataclysm", cd: 40, type: "smite", dmg: 4e4, all: 9999 } }) },
+    joryn: { name: "Iron Bastion", cost: 24e4, icon: "bastion-storm", desc: "Blankets nearby track in explosive Super-Mines and fires an automatic Bastion Storm every 12 seconds. Ability: Bastion Barrage.", stats: (s) => Object.assign(s, { kind: "spike", range: 200, rate: 0.08, dmg: 8, pierce: 40, dtype: "normal", camo: true, popFrozen: true, moab: 20, cer: 10, pileLife: 30, longLife: true, mine: { dmg: 2e3, r: 90, stun: 0.6 }, alts: [{ id: "bstorm", every: 12, kind: "storm", n: 60 }], abil: { id: "bastion", name: "Bastion Barrage", icon: "bastion-storm", cd: 40, type: "spikeStorm", n: 400 } }) },
+    miren: { name: "Absolute Frostweaver", cost: 2e5, icon: "absolute-frostweaver", desc: "A permanent sub-zero aura that freezes everything nearby and even chills BADs. Frozen balloons shatter for triple damage. Ability: Ice Age.", stats: (s) => Object.assign(s, { kind: "nova", fx: "frost", range: 240, rate: 0.3, dmg: 12, pierce: 500, dtype: "normal", freeze: 1.4, freezeLead: true, popFrozen: true, camo: true, moab: 40, cer: 20, shatter: 3, frostAura: true, moabSlow: 0.5, alts: [], abil: { id: "iceage", name: "Ice Age", icon: "ice-age", cd: 40, type: "iceAge", dur: 10, dmg: 500 } }) },
+    vessa: { name: "Primordial Mire", cost: 21e4, icon: "primordial-mire", desc: "A global corrosive mire that melts Ceramics and blimps and leaves every balloon brittle for +4 damage. Ability: Mire Cataclysm locks the whole track down.", stats: (s) => Object.assign(s, { kind: "proj", proj: "glob", range: 2e3, rate: 0.1, dmg: 6, pierce: 20, speed: 900, life: 2, dtype: "normal", camo: true, splash: 45, slow: 0.6, slowDur: 4, moabSlow: 0.5, burn: 60, burnDur: 5, burnCol: "acid", cer: 30, moab: 40, soak: true, stripRegrow: true, seek: true, alts: [{ id: "pmire", every: 2, kind: "mireAll", len: 4, bonus: 4 }], abil: { id: "mcata", name: "Mire Cataclysm", icon: "mire-cataclysm", cd: 45, type: "cataclysm", dur: 6, len: 15, bonus: 8, dmg: 800 } }) },
+    orlan: { name: "Tempest Sovereign", cost: 23e4, icon: "tempest-sovereign", desc: "Permanent map-wide bramble vines, chained superstorms that hurl blimps back, and Avatar of Wrath damage that grows with the threat. Ability: Sovereign Tempest.", stats: (s) => Object.assign(s, { kind: "proj", proj: "thorn", range: 300, rate: 0.1, dmg: 14, pierce: 10, speed: 800, count: 12, spread: 10, life: 0.6, dtype: "normal", camo: true, popFrozen: true, moab: 25, cer: 12, stripRegrow: true, wrath: true, avatar: true, forest: { dmg: 20, near: 80 }, alts: [{ id: "sthunder", every: 0.7, kind: "chain", dmg: 60, n: 30 }, { id: "sstorm", every: 1, proj: "tornado", dmg: 40, pierce: 300, speed: 280, knock: 160, moabKnock: 60, life: 2.4, size: 3, dtype: "normal", moab: 80, camo: true }], abil: { id: "stemp", name: "Sovereign Tempest", icon: "sovereign-tempest", cd: 40, type: "rain", dmg: 5e3, n: 500 } }) },
+    adeyo: { name: "True Astral Sovereign", cost: 4e5, icon: "astral-sovereign", desc: "The ultimate Paragon. Triple golden-void sunbeams, a global Darkshift to the front of every wave, a black hole that swallows leaks, and +3 damage for every tower. Ability: Supernova.", stats: (s) => Object.assign(s, { kind: "proj", proj: "sunbeam", range: 460, rate: 0.035, dmg: 40, pierce: 45, speed: 1300, count: 3, spread: 9, life: 0.8, dtype: "normal", camo: true, popFrozen: true, moab: 120, cer: 30, size: 1.8, blackHole: 4, support: { dmg: 3, range: 1.15, global: true }, alts: [{ id: "gshift", every: 6, kind: "gshift" }], abil: { id: "snova", name: "Supernova", icon: "supernova", cd: 50, type: "supernova", dmg: 2e5, all: 99999 } }) },
+    taren: { name: "Grand Alchemist", cost: 22e4, icon: "grand-alchemist", desc: "A permanent map-wide God-Brew: every tower gets +3 damage, +4 pierce, 25% faster attacks and pops Lead and Frozen. Rapid acid-gold flasks. Ability: Transmute Beam shrinks every non-Boss blimp to a Red.", stats: (s) => Object.assign(s, { kind: "proj", proj: "potion", range: 280, rate: 0.08, dmg: 20, pierce: 30, speed: 700, count: 3, spread: 14, dtype: "normal", camo: true, splash: 50, burn: 40, burnDur: 3, burnCol: "acid", life: 1, moab: 30, cer: 20, support: { global: true, dmg: 3, pierce: 4, rate: 0.8, lead: true, popFrozen: true }, alts: [], abil: { id: "tbeam", name: "Transmute Beam", icon: "transmute-beam", cd: 50, type: "transmute" } }) },
+    wenna: { name: "Citadel Beacon", cost: 25e4, icon: "citadel-beacon", desc: "A global beacon: every tower attacks 30% faster with 25% more range and Camo sight, and every ability recharges 20% faster. Fires radiant pulse waves. Ability: Beacon Overdrive.", stats: (s) => Object.assign(s, { kind: "nova", fx: "rune", range: 260, rate: 0.6, dmg: 25, pierce: 300, dtype: "normal", camo: true, moab: 40, cer: 20, support: { global: true, rate: 0.77, range: 1.25, camo: true }, alts: [], abil: { id: "bover", name: "Beacon Overdrive", icon: "beacon-overdrive", cd: 45, type: "overdrive", dur: 10 } }) },
+    twen: { name: "Gilded Sovereign", cost: 23e4, icon: "gilded-sovereign", desc: "Collects every coin on screen, drops golden cash crates all round, pays $5,000 at the end of each round and fires golden coin volleys. Ability: Golden Bailout.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bullet", range: 260, rate: 0.07, dmg: 15, pierce: 6, speed: 900, count: 5, spread: 24, life: 0.6, dtype: "normal", camo: true, moab: 30, magnetAll: true, bonus: 5e3, alts: [{ id: "gcrate", every: 3.5, kind: "gcrate", val: 1500 }], abil: { id: "bail", name: "Golden Bailout", icon: "golden-bailout", cd: 60, type: "bailout", cash: 15e3, lives: 50 } }) },
+    halven: { name: "Navarch of the Seas", cost: 26e4, icon: "navarch", desc: "6 flagship jets with darts and missiles, automatic grappling hooks that reel in MOABs, BFBs and ZOMGs, and a buff for every water tower. Ability: Colossal Hook can even reel in a BAD.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 300, rate: 0.05, dmg: 12, pierce: 10, speed: 900, count: 4, spread: 12, life: 0.6, dtype: "normal", camo: true, moab: 40, planes: { n: 6, rate: 0.06, dmg: 20, pierce: 8, missile: { every: 0.6, dmg: 150, moab: 300 } }, support: { rate: 0.7, water: true, global: true, dmg: 2 }, alts: [{ id: "ahook", every: 3, start: 0.6, kind: "autohook", n: 1 }], abil: { id: "chook", name: "Colossal Hook", icon: "colossal-hook", cd: 45, type: "colossal" } }) },
+    depth: { name: "Abyssal Leviathan", cost: 27e4, icon: "abyssal-leviathan", desc: "Every ability on the map recharges 30% faster and heroes gain 75% more XP. Rapid armor-piercing homing torpedoes and a Pre-Emptive barrage on every MOAB-class blimp that spawns. Ability: Final Strike.", stats: (s) => Object.assign(s, { kind: "proj", proj: "missile", range: 320, rate: 0.06, dmg: 18, pierce: 6, speed: 760, count: 3, spread: 12, seek: true, hom: 14, splash: 30, dtype: "normal", camo: true, life: 1.6, moab: 40, intel: true, preempt: 4e3, preBarrage: 3, leviathan: true, alts: [{ id: "torp", every: 0.8, kind: "gmissile", proj: "missile", dmg: 60, pierce: 30, splash: 60, speed: 640, life: 3.5, seek: true, dtype: "normal", moab: 200, camo: true }], abil: { id: "final", name: "Final Strike", icon: "final-strike", cd: 50, type: "finalstrike", dmg: 18e3, r: 160, fall: 8, fdmg: 120 } }) },
+    sky: { name: "Goliath Doomship", cost: 3e5, icon: "goliath-doomship", desc: "A massive winged dreadnought that sweeps the map with triple homing dart streams, radial volleys, bombs and anti-MOAB missiles. Ability: Carpet Bombing Run lays a line of super-bombs down the whole track.", stats: (s) => Object.assign(s, { kind: "ace", doom: true, proj: "bolt", range: 260, rate: 0.05, dmg: 16, pierce: 12, speed: 900, count: 3, spread: 14, seek: true, hom: 22, dtype: "normal", camo: true, life: 0.9, moab: 30, aceSpd: 0.8, ring: 0, alts: [{ id: "dring", kind: "acering", every: 0.6, n: 24, dmg: 10, pierce: 6 }, { id: "dmis", kind: "acemis", every: 0.4, n: 4, dmg: 250, moab: 400 }, { id: "dbomb", kind: "aceshot", every: 0.2, proj: "bomb", dmg: 30, splash: 60, pierce: 40, moab: 30, count: 3, speed: 650, life: 0.9 }], abil: { id: "crun", name: "Carpet Bombing Run", icon: "carpet-bombing", cd: 45, type: "bombrun", dmg: 5e3, all: 300, r: 60 } }) },
+    iron: { name: "Omni-Obliterator", cost: 32e4, icon: "omni-obliterator", desc: "A permanent crimson Ray of Doom, M.A.D. mega-rockets and a 6-barrel auto-aiming hailstorm. Ability: Obliteration Beam sweeps a 360-degree plasma beam across the whole map.", stats: (s) => Object.assign(s, { kind: "gun", proj: "bolt", range: 2e3, rate: 0.05, dmg: 14, pierce: 8, speed: 1200, dtype: "normal", camo: true, life: 1, count: 2, spread: 6, swivel: 18, barrels: 6, autoAim: true, knock: 10, moab: 30, beam: { dmg: 40, w: 30, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 }, alts: [{ id: "mad", kind: "mad", every: 0.6, dmg: 80, moab: 2500, splash: 90, pierce: 60 }], abil: { id: "oblit", name: "Obliteration Beam", icon: "obliteration-beam", cd: 45, type: "oblit", dmg: 3e3, all: 200, dur: 2 } }) },
+    forge: { name: "Master Builder", cost: 28e4, icon: "master-builder", desc: "Three colossal Mega-Sentries (Laser, Plasma-Bomb, Frost-Cannon), endless Plasma Sentries, XXXL traps and a +10% attack speed self-overclock every round, up to 10 stacks. Ability: Mega-Sentry Overdrive.", stats: (s) => Object.assign(s, { kind: "proj", proj: "jav", range: 260, rate: 0.06, dmg: 12, pierce: 20, speed: 900, count: 3, spread: 10, dtype: "normal", camo: true, life: 0.7, moab: 20, megas: true, selfOc: true, sentry: { every: 1.2, life: 8, kinds: ["plasma"], max: 8 }, alts: [{ id: "foam", kind: "foam", every: 1.5, dmg: 6, r: 44, dur: 6 }, { id: "trap", kind: "btrap", every: 1.5, cap: 4e4, cash: 1.5, big: true }], abil: { id: "megaod", name: "Mega-Sentry Overdrive", icon: "mega-overdrive", cd: 45, type: "megaod", dur: 8, dmg: 3e3, r: 340 } }) },
+    heli: { name: "Sky Sovereign", cost: 3e5, icon: "sky-sovereign", desc: "A heavy gunship with Apache Prime plasma-lasers, homing rockets, razor rotors, MOAB Shove and 4 permanent escort gunships. Ability: Air Superiority rains an orbital missile barrage along the whole track and boosts every flying tower.", stats: (s) => Object.assign(s, { kind: "heli", proj: "bolt", range: 260, rate: 0.05, dmg: 10, pierce: 10, speed: 1100, count: 6, spread: 10, dtype: "normal", camo: true, life: 0.6, moab: 20, hspd: 420, track: 1, rotor: { dmg: 30, r: 70, every: 0.15 }, shove: { r: 160, push: 60, slow: 0.3 }, minis: { n: 4, perm: true, big: true }, alts: [{ id: "pl", kind: "hshot", every: 0.08, proj: "laser", dmg: 80, pierce: 20, moab: 150, speed: 1400, life: 0.6, count: 2, laser: 1 }, { id: "rk", kind: "hshot", every: 0.25, proj: "missile", dmg: 60, pierce: 30, splash: 80, moab: 200, speed: 700, life: 1.4, count: 4, seek: 1 }], abil: { id: "airsup", name: "Air Superiority", icon: "air-superiority", cd: 40, type: "airsup", dur: 15, n: 48, dmg: 2500 } }) }
+  };
+  for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
+
+  // js/rounds.js
+  var T = { r: "red", b: "blue", g: "green", y: "yellow", p: "pink", k: "black", w: "white", u: "purple", l: "lead", z: "zebra", n: "rainbow", c: "ceramic", M: "moab", B: "bfb", Z: "zomg", D: "ddt", X: "bad" };
+  var R = [
+    "20 r .9 0",
+    "35 r .6 0",
+    "25 r .6 0|5 b .8 6",
+    "35 r .5 0|18 b .6 4",
+    "5 r .8 0|27 b .5 2",
+    "15 r .5 0|15 b .5 3|4 g .9 8",
+    "20 r .4 0|25 b .4 3|5 g .8 10",
+    "10 r .4 0|20 b .4 2|14 g .5 7",
+    "30 g .4 0",
+    "102 b .18 0",
+    "10 r .5 0|20 b .4 1|12 g .5 4|3 y 1 9",
+    "15 b .4 0|10 g .5 3|5 y .8 6",
+    "50 b .3 0|23 g .35 5",
+    "49 r .25 0|15 b .3 4|10 g .4 7|9 y .5 10",
+    "20 r .3 0|15 g .4 3|12 y .45 7|5 p .6 11",
+    "20 g .3 0|8 y .4 5",
+    "12 y+ .5 0",
+    "80 g .22 0",
+    "10 g .4 0|4 y .5 4|5 y+ .6 7|7 p .5 10",
+    "6 k .7 0",
+    "14 y .4 0|8 p .4 4",
+    "16 w .6 0",
+    "7 k .6 0|7 w .6 4",
+    "1 g~ 1 0|20 b .4 1",
+    "10 u .6 0|31 y+ .3 3",
+    "23 p .35 0|4 z 1 6",
+    "100 r .1 0|60 b .12 3|45 g .15 6|45 y .15 9",
+    "6 l 1.2 0",
+    "25 y+ .3 0|12 p .4 5",
+    "9 l .9 0",
+    "8 z .8 0|4 k+ .6 4|4 w+ .6 6",
+    "25 k .4 0|20 w .4 3|5 u .6 7",
+    "20 y~ .35 0|13 r~ .3 4",
+    "160 y .1 0|6 z .9 8",
+    "35 p .3 0|30 k .3 4|25 w .3 7|5 n 1.2 11",
+    "140 p .12 0|10 g~ .4 6",
+    "25 k .3 0|20 w .3 3|7 l+ .8 6|15 z~ .5 9",
+    "42 p .2 0|17 w .4 3|11 l .7 6|10 z .6 9|2 c 1.5 12",
+    "10 k .4 0|10 w .4 2|20 z .4 5|18 n .5 9",
+    "1 M 1 0",
+    "60 k .2 0|60 z .2 4",
+    "6 n+ .8 0|6 c 1 4",
+    "10 n .5 0|7 c .9 3",
+    "50 z .2 0",
+    "200 p .06 0|8 c 1 6|14 u .3 3",
+    "2 M 1.6 0|20 n~ .3 4",
+    "70 p~ .15 0|12 c+ .7 6|20 u .25 2",
+    "120 p .08 0|50 c .35 4",
+    "343 g .03 0|20 z .3 6|20 n .3 9|10 c+ 1 12",
+    "20 l .5 0|8 c# .9 4|2 M 2 9",
+    "10 n .5 0|28 c .5 3",
+    "25 n+ .3 0|10 c 1 3|2 M 2 8",
+    "80 p~ .1 0|3 M 2 5",
+    "35 c .3 0|2 M 2 6",
+    "45 c .25 0",
+    "40 n+ .3 0|1 B 1 6",
+    "40 n .2 0|10 c+ .5 3|1 B 1 8",
+    "20 n .3 0|5 M .8 4|29 c .3 6",
+    "50 l# .25 0|35 c .3 5",
+    "28 n~+ .2 0|8 M .7 4",
+    "20 c+ .3 0|5 M .6 4",
+    "3 B 1.6 0|30 c .2 3|30 u .15 1",
+    "76 l .12 0|25 c# .3 6",
+    "9 M .5 0",
+    "3 B 1 0|60 c .15 3",
+    "1 Z 1 0",
+    "15 c# .3 0|8 M .6 3",
+    "29 n~ .2 0|4 B 1 4",
+    "60 c .1 0|20 c~ .3 4",
+    "200 n .05 0|4 M .8 6",
+    "10 M# .5 0",
+    "7 B .8 0",
+    "1 Z 1 0|8 D .6 4",
+    "10 M .5 0|4 B .8 3|2 Z 2 6",
+    "5 D .6 0|30 c# .2 3|3 B 1 6",
+    "50 c~+ .1 0|8 B .6 4|40 u .1 2",
+    "3 Z 1.5 0|8 D .5 4",
+    "6 B# .6 0|1 Z 1 4|12 D .4 6",
+    "2 Z# 2 0|6 D .4 4|10 B .5 6",
+    "6 Z 1.2 0|14 D .3 4|20 c# .2 8",
+    "12 M# .4 0|6 B .7 3",
+    "40 c#+ .1 0|4 Z 1.2 3",
+    "8 B# .5 0|10 D .3 4",
+    "20 M# .25 0|3 Z# 1.5 4",
+    "60 c~#+ .08 0|10 B .4 3",
+    "5 Z .9 0|12 M# .3 4",
+    "18 D .25 0|6 B# .5 4",
+    "30 M# .2 0|5 Z# 1 3",
+    "10 B# .3 0|4 Z# 1 3|30 c# .1 6",
+    "30 D .15 0|4 Z 1 4",
+    "12 Z .6 0",
+    "20 B# .3 0|8 Z# .8 4",
+    "45 D .1 0|6 Z# .8 4",
+    "50 M# .1 0|10 Z .5 4",
+    "60 D .08 0|4 B# .5 4",
+    "14 Z# .5 0|20 B# .2 4",
+    "25 Z .35 0|40 D .1 6",
+    "40 B# .15 0|16 Z# .4 4|60 u .08 2",
+    "80 D .06 0|10 Z# .5 4",
+    "1 X 1 0|20 D .3 8|6 Z# 1 12"
+  ];
+  function parse(src) {
+    return src.split("|").map((g) => {
+      const [n, code, sp, st] = g.trim().split(/\s+/);
+      return { n: +n, type: T[code[0]], camo: code.includes("~"), regrow: code.includes("+"), fort: code.includes("#"), spacing: +sp, start: +st };
+    });
+  }
+  var ROUNDS = R.map(parse);
+  function roundSpec(r) {
+    if (r <= ROUNDS.length) return ROUNDS[r - 1];
+    const k = r - 80, out = [];
+    if (r % 20 === 0) out.push({ n: Math.floor(r / 100) + 1, type: "bad", fort: r > 120, spacing: 3, start: 6 });
+    out.push({ n: 10 + k, type: "ceramic", fort: true, regrow: true, camo: k % 2 === 0, spacing: 0.2, start: 0 });
+    out.push({ n: 2 + Math.floor(k / 2), type: "bfb", fort: k > 4, spacing: 0.6, start: 3 });
+    out.push({ n: 1 + Math.floor(k / 3), type: "zomg", fort: k > 6, spacing: 1.2, start: 6 });
+    out.push({ n: 4 + k, type: "ddt", spacing: 0.4, start: 8 });
+    return out;
+  }
+  function hpScale(r) {
+    return r <= 80 ? 1 : r <= 100 ? 1 + (r - 80) * 0.02 : 1.4 + (r - 100) * 0.05;
+  }
+  function speedScale(r) {
+    return r <= 80 ? 1 : 1 + Math.min(0.6, (r - 80) * 0.02);
+  }
+
+  // js/audio.js
+  var ctx = null;
+  var master = null;
+  var muted = false;
+  var last = {};
+  function initAudio() {
+    if (ctx) {
+      if (ctx.state === "suspended") ctx.resume();
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : vol;
+    mcomp = ctx.createDynamicsCompressor();
+    master.connect(mcomp);
+    mcomp.connect(ctx.destination);
+  }
+  function setMuted(m) {
+    muted = m;
+    if (mGain) mGain.gain.value = mLevel();
+    if (master) master.gain.value = m ? 0 : vol;
+    try {
+      localStorage.setItem("pf-muted", m ? "1" : "0");
+    } catch (e) {
+    }
+  }
+  function isMuted() {
+    return muted;
+  }
+  var vol = 0.5;
+  try {
+    vol = +(localStorage.getItem("pf-vol") || 0.5);
+  } catch (e) {
+  }
+  function getVolume() {
+    return vol;
+  }
+  function setVolume(v) {
+    vol = v;
+    if (master && !muted) master.gain.value = v;
+    try {
+      localStorage.setItem("pf-vol", String(v));
+    } catch (e) {
+    }
+  }
+  try {
+    muted = localStorage.getItem("pf-muted") === "1";
+  } catch (e) {
+  }
+  function gate(name, ms) {
+    const t = performance.now();
+    if (last[name] && t - last[name] < ms) return false;
+    last[name] = t;
+    return true;
+  }
+  var noiseBuf = null;
+  function noise() {
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    return s;
+  }
+  function env(g, t, a, peak, dec) {
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + a + dec);
+  }
+  function tone(type, f0, f1, dur, vol2, when = 0) {
+    const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    env(g, t, 4e-3, vol2, dur);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function burst(dur, vol2, type, freq, q = 1, when = 0) {
+    const t = ctx.currentTime + when, n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    env(g, t, 3e-3, vol2, dur);
+    n.connect(f);
+    f.connect(g);
+    g.connect(master);
+    n.start(t);
+    n.stop(t + dur + 0.05);
+  }
+  var sfx = {
+    tick() {
+      if (!ctx || muted) return;
+      tone("square", 1900, 1900, 0.03, 0.07);
+      tone("square", 1300, 1300, 0.03, 0.05, 0.05);
+    },
+    pop() {
+      if (!ctx || muted || !gate("pop", 28)) return;
+      const p = 500 + Math.random() * 700;
+      tone("sine", p * 2, p * 0.6, 0.06, 0.22);
+      burst(0.04, 0.18, "highpass", 2500);
+    },
+    crack() {
+      if (!ctx || muted || !gate("crack", 70)) return;
+      burst(0.09, 0.3, "bandpass", 900, 3);
+      tone("square", 180, 90, 0.06, 0.08);
+    },
+    clang() {
+      if (!ctx || muted || !gate("clang", 90)) return;
+      [1, 2.76, 5.4].forEach((m, i) => tone("triangle", 420 * m, 420 * m * 0.98, 0.25 - i * 0.05, 0.08));
+    },
+    freeze() {
+      if (!ctx || muted || !gate("freeze", 150)) return;
+      burst(0.3, 0.16, "highpass", 6e3);
+      for (let i = 0; i < 4; i++) tone("sine", 2400 + i * 500, 3200 + i * 300, 0.06, 0.04, i * 0.03);
+    },
+    boom() {
+      if (!ctx || muted || !gate("boom", 60)) return;
+      burst(0.35, 0.45, "lowpass", 700);
+      tone("sine", 140, 40, 0.3, 0.35);
+    },
+    throw() {
+      if (!ctx || muted || !gate("throw", 45)) return;
+      burst(0.05, 0.07, "bandpass", 1800, 2);
+    },
+    shot() {
+      if (!ctx || muted || !gate("shot", 60)) return;
+      burst(0.08, 0.25, "bandpass", 1400, 1);
+      tone("square", 300, 80, 0.05, 0.08);
+    },
+    zap() {
+      if (!ctx || muted || !gate("zap", 60)) return;
+      tone("sawtooth", 900, 1600, 0.08, 0.06);
+    },
+    place() {
+      if (!ctx || muted) return;
+      tone("sine", 220, 120, 0.12, 0.35);
+      burst(0.06, 0.2, "lowpass", 600);
+    },
+    upgrade() {
+      if (!ctx || muted) return;
+      [523, 659, 784, 1047].forEach((f, i) => tone("triangle", f, f, 0.18, 0.18, i * 0.06));
+    },
+    cash() {
+      if (!ctx || muted || !gate("cash", 80)) return;
+      tone("sine", 1320, 1320, 0.07, 0.15);
+      tone("sine", 1760, 1760, 0.12, 0.15, 0.06);
+    },
+    sell() {
+      if (!ctx || muted) return;
+      tone("sine", 1500, 600, 0.2, 0.18);
+    },
+    ability() {
+      if (!ctx || muted) return;
+      tone("sawtooth", 200, 1200, 0.4, 0.14);
+      burst(0.4, 0.15, "bandpass", 2e3, 0.7);
+    },
+    roundClear() {
+      if (!ctx || muted) return;
+      [392, 494, 587, 784].forEach((f, i) => tone("triangle", f, f, 0.5, 0.12, i * 0.02));
+    },
+    start() {
+      if (!ctx || muted) return;
+      tone("square", 330, 660, 0.15, 0.1);
+    },
+    leak() {
+      if (!ctx || muted || !gate("leak", 200)) return;
+      tone("sawtooth", 140, 70, 0.3, 0.2);
+    },
+    deny() {
+      if (!ctx || muted) return;
+      tone("square", 160, 120, 0.12, 0.12);
+    },
+    clink() {
+      if (!ctx || muted || !gate("clink", 70)) return;
+      tone("triangle", 2600, 2400, 0.08, 0.1);
+      tone("sine", 3900, 3700, 0.06, 0.06);
+    },
+    horn() {
+      if (!ctx || muted) return;
+      [98, 147, 196].forEach((f, i) => {
+        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(f * 0.94, t);
+        o.frequency.linearRampToValueAtTime(f, t + 0.25);
+        fl.type = "lowpass";
+        fl.frequency.setValueAtTime(300, t);
+        fl.frequency.linearRampToValueAtTime(1600, t + 0.6);
+        g.gain.setValueAtTime(1e-4, t);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.25);
+        g.gain.setValueAtTime(0.16, t + 1.2);
+        g.gain.exponentialRampToValueAtTime(1e-4, t + 2);
+        o.connect(fl);
+        fl.connect(g);
+        g.connect(master);
+        o.start(t);
+        o.stop(t + 2.1);
+      });
+    },
+    click() {
+      if (!ctx || muted) return;
+      tone("sine", 900, 700, 0.04, 0.12);
+    }
+  };
+  var musicOn = true;
+  var mGain = null;
+  var mTimer = null;
+  var nextT = 0;
+  var stepI = 0;
+  try {
+    musicOn = localStorage.getItem("pf-music") !== "0";
+  } catch (e) {
+  }
+  var BPM = 128;
+  var SPB = 60 / BPM / 2;
+  var LEAD = [76, 0, 79, 81, 79, 0, 76, 74, 72, 0, 74, 76, 74, 72, 69, 0, 76, 0, 79, 81, 84, 0, 83, 81, 79, 0, 76, 74, 76, 0, 0, 0];
+  var CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  var mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function note(type, f, t, dur, vol2) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.exponentialRampToValueAtTime(vol2, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+    o.connect(g);
+    g.connect(mGain);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+  function schedule() {
+    if (!ctx || !mGain) return;
+    while (nextT < ctx.currentTime + 0.3) {
+      const i = stepI % 32, bar = Math.floor(stepI / 8) % 4, ch = CHORDS[bar];
+      if (LEAD[i]) note("square", mtof(LEAD[i]), nextT, SPB * 0.9, 0.05);
+      if (i % 2 === 0) note("triangle", mtof(ch[0] - 12), nextT, SPB * 1.8, 0.12);
+      if (i % 4 === 2) ch.forEach((m) => note("sine", mtof(m), nextT, SPB * 1.5, 0.025));
+      if (i % 2 === 1) {
+        const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        f.type = "highpass";
+        f.frequency.value = 7e3;
+        g.gain.setValueAtTime(0.03, nextT);
+        g.gain.exponentialRampToValueAtTime(1e-4, nextT + 0.05);
+        n.connect(f);
+        f.connect(g);
+        g.connect(mGain);
+        n.start(nextT);
+        n.stop(nextT + 0.06);
+      }
+      nextT += SPB;
+      stepI++;
+    }
+  }
+  function startMusic() {
+    if (!ctx || mTimer) return;
+    mGain = ctx.createGain();
+    mGain.gain.value = mLevel();
+    mGain.connect(mcomp || master);
+    nextT = ctx.currentTime + 0.1;
+    mTimer = setInterval(schedule, 120);
+  }
+  function setMusic(on) {
+    musicOn = on;
+    if (mGain) mGain.gain.value = mLevel();
+    try {
+      localStorage.setItem("pf-music", on ? "1" : "0");
+    } catch (e) {
+    }
+  }
+  function isMusicOn() {
+    return musicOn;
+  }
+  var mcomp = null;
+  var mvol = 0.45;
+  try {
+    const v = localStorage.getItem("pf-mvol");
+    if (v !== null) mvol = +v;
+  } catch (e) {
+  }
+  function mLevel() {
+    return musicOn && !muted ? mvol * 0.6 : 0;
+  }
+  function getMusicVolume() {
+    return mvol;
+  }
+  function setMusicVolume(v) {
+    mvol = v;
+    if (mGain) mGain.gain.value = mLevel();
+    try {
+      localStorage.setItem("pf-mvol", String(v));
+    } catch (e) {
+    }
+  }
+  function musicLevel() {
+    return mGain ? mGain.gain.value : mLevel();
+  }
+
+  // js/mastery.js
+  var CAT = { kaed: "primary", kerrig: "primary", nessa: "primary", pell: "primary", miren: "primary", ondra: "military", syla: "military", joryn: "military", vessa: "primary", orlan: "magic", ismer: "magic", taren: "magic", adeyo: "magic", wenna: "support", twen: "support" };
+  var COLS = [["primary", "Primary"], ["military", "Military"], ["magic", "Magic"], ["support", "Support"]];
+  var PERKS = [
+    { id: "cash", col: "primary", name: "Bonus Starting Cash", desc: "+$200 starting cash.", cost: 1 },
+    { id: "freekaed", col: "primary", name: "Free First Javelineer", desc: "Your first Kaed each game costs $0.", cost: 1 },
+    { id: "edges", col: "primary", name: "Sharper Edges", desc: "+1 pierce for Primary towers.", cost: 2 },
+    { id: "hands", col: "primary", name: "Drilled Hands", desc: "Primary towers attack 5% faster.", cost: 2, req: "edges" },
+    { id: "ordnance", col: "military", name: "Heavy Ordnance", desc: "+10% damage to MOAB-class for Military towers.", cost: 1 },
+    { id: "overclock", col: "military", name: "Overclocked Abilities", desc: "All ability cooldowns 15% shorter.", cost: 2 },
+    { id: "eagle", col: "military", name: "Eagle Eye", desc: "+10% range for Military towers.", cost: 1 },
+    { id: "supply", col: "military", name: "Supply Line", desc: "+$50 at the end of every round.", cost: 2, req: "eagle" },
+    { id: "resonance", col: "magic", name: "Arcane Resonance", desc: "+10% range for Magic towers.", cost: 1 },
+    { id: "shield", col: "magic", name: "Mana Shield", desc: "25 shield lives absorb leaks first and regrow 5 each round.", cost: 2 },
+    { id: "deepmana", col: "magic", name: "Deep Mana", desc: "Mana Shield holds 50 and regrows 10 each round.", cost: 2, req: "shield" },
+    { id: "focus", col: "magic", name: "Spell Focus", desc: "Magic towers attack 7% faster.", cost: 1 },
+    { id: "heroic", col: "support", name: "Heroic Training", desc: "Heroes start at Level 3 and gain 15% more XP.", cost: 2 },
+    { id: "discount", col: "support", name: "Mastery Discounts", desc: "Towers cost 5% less. Selling refunds 75%.", cost: 1 },
+    { id: "market", col: "support", name: "Market Boom", desc: "+15% cash from Twen.", cost: 1 },
+    { id: "spikes", col: "support", name: "Spike Masters", desc: "Spike piles get +3 pierce and last 50% longer.", cost: 1 }
+  ];
+  var KEY = "pf-mastery";
+  var MKEY = "pf-medals";
+  function loadM() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (d) return d;
+    } catch (e) {
+    }
+    return { points: 0, owned: {} };
+  }
+  function saveM(d) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch (e) {
+    }
+  }
+  function grant(n) {
+    const d = loadM();
+    d.points += n;
+    saveM(d);
+    return d;
+  }
+  function buyPerk(id) {
+    const d = loadM(), p = PERKS.find((x) => x.id === id);
+    if (!p || d.owned[id] || d.points < p.cost || p.req && !d.owned[p.req]) return false;
+    d.points -= p.cost;
+    d.owned[id] = true;
+    saveM(d);
+    return true;
+  }
+  function resetM() {
+    const d = loadM();
+    for (const id in d.owned) {
+      const p = PERKS.find((x) => x.id === id);
+      if (p) d.points += p.cost;
+    }
+    d.owned = {};
+    saveM(d);
+    return d;
+  }
+  function loadMedals() {
+    try {
+      return JSON.parse(localStorage.getItem(MKEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+  function awardMedal(map, diff) {
+    const m = loadMedals();
+    m[map] = m[map] || {};
+    m[map][diff] = true;
+    try {
+      localStorage.setItem(MKEY, JSON.stringify(m));
+    } catch (e) {
+    }
+  }
+  var ABIL_ICON = { jstorm: "tempest-diadem", legion: "hundred-stars", btemp: "greatsword-slash", estorm: "orbit-cinders", brain: "starglass-rosary", btempest: "needle-swarm", payload: "spire-lance", payload2: "starfall", snow: "tide-shards", azero: "clarion-gaze", phoenix: "second-wind", phoenix2: "sunforged-requiem", cache: "chest", covert: "lucky-star", cta: "vesper-peal", vigil: "banked-caldera", tax: "armory-pickup", mono: "armory-gold", tonic: "myrrh-veil", ttrans: "collapsing-firmament", sabo: "undertow-covenant", gsabo: "waxen-vow", quick: "brass-thunder", deadeye: "critical-ash", rally: "bellstroke", judge: "last-vow", snare: "iron-bark", vstorm: "litany-coil", sstorm: "uncounted-needles", carpet: "cinder-field", annih: "cathedral-breaker", annih2: "unending-vigil", dshift: "grave-sigil", dshift2: "sunken-nave", mstrike: "ash-thurible", mstorm: "uncounted-coals", bounty: "field-medkit", apex: "armory-banish", meteor: "prayer-knot", carpetB: "dread-barrage", orbital: "orbital-lance", solar: "solar-cataclysm", bastion: "bastion-storm", overclk: "overclock-core", siphon: "siphon-surge" };
+
+  // js/engine.js
+  var STEP = 1 / 60;
+  var BASE_SPEED = 72;
+  var MODES = ["First", "Last", "Close", "Strong"];
+  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 }, chimps: { name: "CHIMPS", rounds: 100, lives: 1, cost: 1.08, chimps: true }, boss: { name: "Boss", rounds: 120, lives: 150, cost: 1, boss: true, cash: 850 }, halfcash: { name: "Half Cash", rounds: 60, lives: 150, cost: 1, half: true }, dblhp: { name: "Double HP MOABs", rounds: 60, lives: 150, cost: 1, dbl: true }, sandbox: { name: "Sandbox", rounds: 1e9, lives: 99999, cost: 1, sandbox: true } };
+  var G = null;
+  var uid = 1;
+  var DEF = { range: 150, rate: 1, dmg: 1, pierce: 1, speed: 500, count: 1, spread: 0, dtype: "sharp", camo: false, seek: false, bounce: 0, splash: 0, moab: 0, cer: 0, slow: 0, slowDur: 0, burn: 0, burnDur: 0, stun: 0, moabStun: 0, knock: 0, moabKnock: 0, life: 1, size: 1, freeze: 0, frag: 0, cluster: 0, shards: 0, brittle: 0, critEvery: 0, critDmg: 0, cripple: 0 };
+  var price = (c) => Math.max(5, Math.round(c * DIFFS[G.diff].cost / 5) * 5);
+  function newGame(mapIdx, diff, heroId) {
+    const map = MAPS[mapIdx], d = DIFFS[diff];
+    const M = d.chimps ? {} : loadM().owned;
+    G = { M, powers: { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 }, timeStop: 0, bossMode: !!d.boss, boss: null, bossKills: 0, surges: 0, chimps: !!d.chimps, livesLost: 0, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: d.cash || 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
+    if (M.cash) G.cash += 200;
+    G.halfCash = !!d.half;
+    G.dblHp = !!d.dbl;
+    if (d.sandbox) G.cash = 999999;
+    return G;
+  }
+  function emit(type, data) {
+    G.events.push({ type, ...data });
+  }
+  function defOf(id) {
+    return HEROES.find((h) => h.id === id) || TOWERS.find((t) => t.id === id);
+  }
+  function earn(n) {
+    if (G.halfCash) n *= 0.5;
+    G.cash += n;
+    G.cashEarned += n;
+  }
+  function baseStats(t) {
+    const s = Object.assign({}, DEF, JSON.parse(JSON.stringify(t.def.base)), { alts: [] });
+    if (t.def.hero) {
+      t.def.lv(s, t.lvl);
+      return s;
+    }
+    if (t.paragon) {
+      t.def.paragon.stats(s);
+      paragonScale(s, t.degree || 1);
+      return s;
+    }
+    for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (t.tiers[p] >= tier) t.def.paths[p][tier - 1][4](s);
+    return s;
+  }
+  function abilitiesOf(t) {
+    const b = t.base;
+    return b.abils ? b.abils : b.abil ? [b.abil] : [];
+  }
+  function refresh(t) {
+    t.base = baseStats(t);
+    for (const a of abilitiesOf(t)) if (!(a.id in t.acd)) t.acd[a.id] = a.cd * 0.35;
+    G.dirty = true;
+  }
+  function canPlace(def, x, y) {
+    const f = def.foot;
+    if (x < f || y < f || x > W - f || y > H - f) return false;
+    const tw = G.map.trackW / 2 + f * 0.55;
+    for (const p of G.map.built) if (distToPath(p, x, y) < tw) return false;
+    const wet = (o) => o.k === "water" || o.k === "canal";
+    if (G.map.sea) {
+      const onIsl = G.map.obstacles.some((o) => o.k === "island" && inObs(o, x, y, def.waterOnly ? f * 0.3 : -f * 0.35));
+      if (def.waterOnly ? onIsl : !def.amphibious && !onIsl) return false;
+    } else if (def.waterOnly && !G.map.obstacles.some((o) => wet(o) && inObs(o, x, y, -f * 0.35))) return false;
+    for (const o of G.map.obstacles) {
+      if (o.k === "island") continue;
+      if ((def.waterOnly || def.amphibious) && wet(o)) continue;
+      if (o.c) {
+        if (Math.hypot(x - o.c[0], y - o.c[1]) < o.c[2] + f * 0.45) return false;
+      } else {
+        const [rx, ry, rw, rh] = o.r;
+        const cx = Math.max(rx, Math.min(x, rx + rw)), cy = Math.max(ry, Math.min(y, ry + rh));
+        if (Math.hypot(x - cx, y - cy) < f * 0.6) return false;
+      }
+    }
+    for (const t of G.towers) if (Math.hypot(t.x - x, t.y - y) < (f + t.def.foot) * 0.92) return false;
+    return true;
+  }
+  function buyCost(def, x, y) {
+    let disc = 0;
+    for (const w of G.towers) if (w.base.support && w.base.support.buyDiscount && Math.hypot(w.x - x, w.y - y) <= w.base.range) disc = Math.max(disc, w.base.support.buyDiscount);
+    if (def.id === "kaed" && G.freeKaed) return 0;
+    return price(def.cost * (1 - disc) * (G.M.discount ? 0.95 : 1));
+  }
+  function place(def, x, y) {
+    if (def.hero && G.towers.some((t2) => t2.def.hero)) return null;
+    const cost = buyCost(def, x, y);
+    if (!canPlace(def, x, y) || G.cash < cost) return null;
+    G.cash -= cost;
+    const t = { id: uid++, def, x, y, tiers: [0, 0, 0], spent: cost, pops: 0, cd: 0.2, altT: {}, mode: 0, camoPri: false, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
+    if (def.id === "kaed" && G.freeKaed) G.freeKaed = false;
+    if (def.hero && G.M.heroic) t.lvl = 3;
+    refresh(t);
+    G.towers.push(t);
+    sfx.place();
+    emit("place", { t });
+    return t;
+  }
+  function upgradeInfo(t, p) {
+    if (t.def.hero) return { state: "none" };
+    const cur = t.tiers[p];
+    if (cur >= 5) return { state: "max" };
+    const others = [0, 1, 2].filter((i) => i !== p);
+    const lockedOther = cur === 0 && others.every((i) => t.tiers[i] > 0);
+    const capped = cur + 1 > 2 && others.some((i) => t.tiers[i] > 2);
+    const u = t.def.paths[p][cur];
+    const cost = price(u[1] * (1 - (t.eff ? t.eff.discount || 0 : 0)));
+    if (lockedOther || capped) return { state: "locked", u, cost, tier: cur + 1 };
+    return { state: G.cash >= cost ? "ok" : "poor", u, cost, tier: cur + 1 };
+  }
+  function upgrade(t, p) {
+    const inf = upgradeInfo(t, p);
+    if (inf.state !== "ok") {
+      sfx.deny();
+      return false;
+    }
+    G.cash -= inf.cost;
+    t.spent += inf.cost;
+    t.tiers[p]++;
+    refresh(t);
+    sfx.upgrade();
+    emit("upgrade", { t, p });
+    burst2(t, ["#ffd23a", "#4fd1ff", "#ff6b9a"][p], inf.u[0]);
+    return true;
+  }
+  function burst2(t, col, txt) {
+    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 70, life: 0.5, max: 0.5, col });
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * 6.283;
+      G.fx.push({ k: "spark", x: t.x, y: t.y - 20, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 60, col, life: 0.6, max: 0.6 });
+    }
+    if (txt) G.fx.push({ k: "callout", x: t.x, y: t.y - 70, txt, col, life: 1.4, max: 1.4 });
+  }
+  function heroLevelUp(t) {
+    if (!t.def.hero || t.lvl >= 20) return false;
+    const c = heroLevelCost(t);
+    if (G.cash < c) {
+      sfx.deny();
+      return false;
+    }
+    G.cash -= c;
+    t.spent += c;
+    t.xp = HERO_XP(t.lvl);
+    t.lvl++;
+    refresh(t);
+    sfx.upgrade();
+    burst2(t, "#c58cff", "Level " + t.lvl);
+    return true;
+  }
+  function paragonScale(s, deg) {
+    const k = 1 + deg / 100;
+    s.dmg = Math.round(s.dmg * k + Math.floor(deg / 10));
+    s.pierce = Math.round(s.pierce * (1 + deg / 50));
+    s.rate /= 1 + deg * 6e-3;
+    s.moab = Math.round((s.moab || 0) * k);
+    s.boss = 1 + deg * 0.02;
+    if (s.orbit) s.orbit.dmg = Math.round(s.orbit.dmg * k);
+    for (const a of s.alts || []) if (a.dmg) a.dmg = Math.round(a.dmg * k);
+  }
+  function paragonInfo(t) {
+    const P = t.def.paragon;
+    if (!P || t.paragon || t.def.hero || !G) return null;
+    if (!t.tiers.some((x) => x >= 5)) return null;
+    if (G.towers.some((o) => o.paragon && o.def.id === t.def.id)) return null;
+    const same = G.towers.filter((o) => o.def.id === t.def.id && !o.paragon);
+    const has = [0, 1, 2].map((p) => same.some((o) => o.tiers[p] >= 5));
+    const cost = G.sandbox ? 0 : price(P.cost);
+    const ready = has.every(Boolean);
+    return { ready, has, cost, ok: ready && G.cash >= cost, P, same, degree: paragonDegree(same) };
+  }
+  function paragonDegree(list) {
+    let pops = 0, spent = 0, tiers = 0;
+    for (const o of list) {
+      pops += o.pops;
+      spent += o.spent;
+      tiers += o.tiers[0] + o.tiers[1] + o.tiers[2];
+    }
+    const power = Math.min(9e4, pops) + spent * 0.15 + Math.max(0, tiers - 21) * 1500;
+    return Math.max(1, Math.min(100, 1 + Math.floor(99 * Math.pow(Math.min(1, power / 2e5), 0.55))));
+  }
+  function makeParagon(t) {
+    const inf = paragonInfo(t);
+    if (!inf || !inf.ok) {
+      sfx.deny();
+      return null;
+    }
+    G.cash -= inf.cost;
+    let pops = 0, spent = inf.cost;
+    for (const o of inf.same) {
+      pops += o.pops;
+      spent += o.spent;
+    }
+    G.towers = G.towers.filter((o) => !inf.same.includes(o));
+    G.phoenixes = G.phoenixes.filter((p2) => !inf.same.includes(p2.t));
+    const p = { id: uid++, def: t.def, x: t.x, y: t.y, tiers: [5, 5, 5], paragon: true, degree: inf.degree, spent, pops, dmgDone: 0, cd: 0.4, altT: {}, mode: t.mode, camoPri: false, face: t.face, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
+    refresh(p);
+    G.towers.push(p);
+    G.paragons = (G.paragons || 0) + 1;
+    G.fx.push({ k: "flash", col: "rgba(255,240,255,.75)", life: 0.8, max: 0.8 });
+    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: p.x, y: p.y, r: 10 + i * 20, R: 260 + i * 120, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, col: ["#ffd23a", "#c58cff", "#7df1ff"][i] });
+    for (let i = 0; i < 36; i++) {
+      const a = i / 36 * 6.283;
+      G.fx.push({ k: "spark", x: p.x, y: p.y - 20, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320 - 60, col: i % 2 ? "#ffd23a" : "#c58cff", life: 0.9, max: 0.9 });
+    }
+    G.fx.push({ k: "callout", x: p.x, y: p.y - 90, txt: inf.P.name + "  Degree " + inf.degree, col: "#ffd23a", life: 2.4, max: 2.4 });
+    G.shake = 14;
+    sfx.horn();
+    sfx.ability();
+    emit("paragon", { t: p });
+    return p;
+  }
+  var sellValue = (t) => Math.floor(t.spent * ((G.M.discount ? 0.75 : 0.7) + (G.towers.some((w) => w !== t && w.base && w.base.favored && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) ? 0.1 : 0)));
+  function sell(t) {
+    if (G.chimps) {
+      sfx.deny();
+      return false;
+    }
+    G.cash += sellValue(t);
+    G.towers = G.towers.filter((x) => x !== t);
+    G.phoenixes = G.phoenixes.filter((p) => p.t !== t);
+    G.dirty = true;
+    sfx.sell();
+    G.fx.push({ k: "text", x: t.x, y: t.y - 30, txt: "+$" + sellValue(t), col: "#ffe066", life: 1, max: 1 });
+  }
+  function computeEff() {
+    G.cdMul = 1 + (G.towers.some((w) => w.paragon && w.def.id === "wenna") ? 0.25 : 0) + (G.towers.some((w) => w.base.energizer) ? 0.25 : 0) + (G.towers.some((w) => w.base.leviathan) ? 0.43 : 0);
+    G.reactor = G.towers.some((w) => w.base.reactor);
+    const globalRate = G.towers.some((w) => abilitiesOf(w).some((a) => a.type === "globalRate" && w.aact[a.id] > 0));
+    for (const t of G.towers) {
+      const e = Object.assign({}, t.base);
+      let rMul = 1, rate = 1, pierce = 0, dmg = 0, disc = 0, pc = 0;
+      if (t.base.kind !== "support") for (const w of G.towers) {
+        const sp = w.base.support;
+        if (!sp || w === t) continue;
+        if (sp.water && !t.def.waterOnly) continue;
+        if (!sp.global && Math.hypot(w.x - t.x, w.y - t.y) > w.base.range) continue;
+        rMul = Math.max(rMul, sp.range || 1);
+        rate = Math.min(rate, sp.rate || 1);
+        pierce = Math.max(pierce, sp.pierce || 0);
+        dmg = Math.max(dmg, sp.dmg || 0);
+        if (sp.camo && !(t.jamT > G.time)) e.camo = true;
+        if (sp.lead) e.lead = true;
+        if (sp.popFrozen) e.popFrozen = true;
+        if (sp.allTypes) {
+          e.dtype = "normal";
+          e.allTypes = true;
+        }
+        disc = Math.max(disc, sp.discount || 0);
+        pc = Math.max(pc, sp.popCash || 0);
+        for (const a of abilitiesOf(w)) if (a.type === "auraRate" && w.aact[a.id] > 0) rate *= a.mult;
+      }
+      for (const a of abilitiesOf(t)) if (a.type === "rate" && t.aact[a.id] > 0) {
+        rate *= a.mult;
+        dmg += a.dmg || 0;
+      }
+      if (t.brew && t.brew.until > G.time) {
+        const b = t.brew;
+        dmg += b.dmg;
+        pierce += b.pierce;
+        rMul *= b.range;
+        rate *= b.rate;
+        if (b.lead) e.lead = true;
+        e.moab = (e.moab || 0) + (b.moab || 0);
+      }
+      if (t.overclock > G.time) rate /= t.ocMul || 1.8;
+      if (t.ubStacks) rate /= 1 + 0.04 * t.ubStacks;
+      if (t.selfStacks) rate /= 1 + 0.1 * t.selfStacks;
+      if (t.transform && t.transform.until > G.time) {
+        rate *= t.transform.mult;
+        dmg += t.transform.dmg;
+      }
+      if (t.def.id === "syla") {
+        let n = 0;
+        for (const w of G.towers) if (w.base.shinobi && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) n++;
+        rate *= Math.pow(0.9, Math.min(20, n));
+      }
+      for (const w of G.towers) for (const a of abilitiesOf(w)) if (a.type === "zoneRate" && w.aact[a.id] > 0 && Math.hypot(w.x - t.x, w.y - t.y) <= a.r) rate *= a.mult;
+      if (globalRate) rate *= 0.5;
+      if (G.airSup > G.time && (t.base.kind === "ace" || t.base.kind === "heli")) rate *= 0.6;
+      if (G.overdrive > G.time) rate /= 1.6;
+      if (G.boostT > G.time) rate *= 0.5;
+      if (t.naval && t.naval.until > G.time) {
+        rate *= t.naval.w ? 0.45 : 0.667;
+        pierce += t.naval.w ? 4 : 2;
+        e.camo = true;
+        e.lead = true;
+      }
+      if (e.eliteDef && G.bloons.some((b) => b.d / G.map.built[b.path].length > 0.75)) rate *= 0.5;
+      e.range = t.base.kind === "hitscan" || t.base.kind === "support" || t.base.kind === "farm" ? t.base.range : t.base.range * rMul;
+      e.rate = t.base.rate * rate;
+      e.pierce = t.base.pierce + pierce;
+      e.dmg = (t.base.dmg || 0) + dmg;
+      e.discount = disc;
+      e.popBonus = pc;
+      if (t.base.wrath) e.rate /= 1 + 0.1 * (t.wrath || 0);
+      if (t.base.vengeance) e.rate /= 1 + Math.min(1, G.livesLost * 0.02);
+      if (t.base.poplust) {
+        let n = 1;
+        for (const w of G.towers) if (w !== t && w.base.poplust && Math.hypot(w.x - t.x, w.y - t.y) <= 220) n++;
+        n = Math.min(5, n);
+        e.rate *= Math.pow(0.88, n);
+        e.pierce = Math.round(e.pierce * (1 + 0.15 * n));
+        e.poplustN = n;
+      }
+      if (t.base.avatar) {
+        if (G._rbeStep !== G.stepN) {
+          G._rbeStep = G.stepN;
+          G._rbe = 0;
+          for (const b of G.bloons) if (!b.dead) G._rbe += rbe(b.type, b.fort);
+        }
+        e.dmg += Math.min(40, Math.floor(G._rbe / 250));
+      }
+      if (t.def.id === "depth" && G.towers.some((w) => w.base.subCmd && (w === t || Math.hypot(w.x - t.x, w.y - t.y) <= 320))) {
+        e.dmg *= 2;
+        e.pierce += 4;
+      }
+      if (t.base.merchant && !t.base.tradeEmpire && G.towers.some((w) => w.base.tradeEmpire)) {
+        e.dmg += 1;
+        e.pierce += 1;
+      }
+      const cat = CAT[t.def.id], M = G.M;
+      if (cat === "primary") {
+        if (M.edges) e.pierce += 1;
+        if (M.hands) e.rate *= 0.95;
+      }
+      if (cat === "military") {
+        if (M.ordnance) e.moabMul = 1.1;
+        if (M.eagle && e.range < 1e3) e.range *= 1.1;
+      }
+      if (cat === "magic") {
+        if (M.resonance && e.range < 1e3) e.range *= 1.1;
+        if (M.focus) e.rate *= 0.93;
+      }
+      if (e.kind === "spike" && M.spikes) {
+        e.pierce += 3;
+        e.pileLife *= 1.5;
+      }
+      t.eff = e;
+    }
+  }
+  function makeBloon(type, o, path, d) {
+    const def = BT[type], fort = !!o.fort && !!def.hp;
+    const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G.round) * (G.sabotage > 0 ? G.sabWeaken : 1) : 1)) : 0;
+    const b = { id: uid++, type, hp, maxhp: hp, camo: !!o.camo || type === "ddt", regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
+    if (type === "boss") {
+      b.bossTier = o.bossTier || 1;
+      b.hp = b.maxhp = BOSS_HP[b.bossTier - 1];
+      b.skulls = 0;
+      b.vortex = !!o.vortex;
+      b.phantom = !!o.phantom;
+      if (b.phantom) b.camo = true;
+      G.boss = b;
+    }
+    if (G.dblHp && def.moab && type !== "boss") {
+      b.hp *= 2;
+      b.maxhp = b.hp;
+    }
+    const p = posAt(G.map.built[path], d);
+    b.x = p[0];
+    b.y = p[1];
+    b.ang = p[2];
+    return b;
+  }
+  var popCash = () => G.round <= 50 ? 1 : G.round <= 60 ? 0.5 : G.round <= 85 ? 0.2 : G.round <= 100 ? 0.1 : 0.05;
+  var ENERGY = ["fireball", "plasma", "laser", "arc", "sunbeam", "flame", "orb"];
+  function immune(b, src) {
+    if (b.type === "purple") {
+      if (src.boss || src.allTypes) return false;
+      if (["magic", "energy", "fire", "plasma"].includes(src.dtype) || ENERGY.includes(src.proj)) {
+        G.purpleBlocks = (G.purpleBlocks || 0) + 1;
+        if (G.fx.length < 400) G.fx.push({ k: "spark", x: b.x, y: b.y - 6, vx: (Math.random() - 0.5) * 80, vy: -90, col: "#ff5ce1", life: 0.3, max: 0.3 });
+        return true;
+      }
+      return false;
+    }
+    const dt = src.dtype;
+    if (dt === "normal") return false;
+    const imm = BT[b.type].imm;
+    if (!imm) return false;
+    if (dt === "coldplus") return false;
+    if (dt === "sharp" && src.lead && imm.includes("sharp") && b.type === "lead") return false;
+    return imm.includes(dt);
+  }
+  function hit(b, dmg, src, proj, raw) {
+    if (b.dead) return;
+    if (immune(b, src)) {
+      if (b.type === "lead" || b.type === "ddt") sfx.clang();
+      return;
+    }
+    if (b.frozen > 0 && src.dtype === "sharp" && !src.popFrozen) {
+      sfx.clink();
+      G.fx.push({ k: "spark", x: b.x, y: b.y, vx: 0, vy: -60, col: "#dff8ff", life: 0.25, max: 0.25 });
+      G.frozenBounces = (G.frozenBounces || 0) + 1;
+      return "frozen";
+    }
+    if (src.decamoHit && b.type !== "ddt") b.camo = false;
+    if (src.stripRegrow) b.regrow = false;
+    if (src.gold) b.gold = true;
+    if (src.unstable && BT[b.type].moab) b.unstable = Math.max(b.unstable || 0, src.unstable);
+    if (src.shrink && !BT[b.type].moab && b.type !== "red") {
+      b.type = "red";
+      b.hp = b.maxhp = 0;
+      b.fort = false;
+      b.regrow = false;
+      G.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 26, life: 0.3, max: 0.3, col: "#ffd23a" });
+    }
+    const def = BT[b.type];
+    let total = dmg;
+    if (!raw) {
+      if (def.moab) total += src.moab || 0;
+      if (b.type === "ceramic") total += src.cer || 0;
+      if (b.frozen > 0) total += b.brittle;
+      total += b.cripple;
+      if (def.moab && src.moabMul) total *= src.moabMul;
+      if (dmg > 0 && b.mired > G.time) total += b.miredAmt || 2;
+      if (src.vsStun && (b.stun > 0 || b.slowT > 0 || b.frozen > 0)) total += src.vsStun;
+      if (b.shockT > G.time) total += 1;
+      if (src.shock) b.shockT = G.time + 1;
+    }
+    if (def.bad && src.boss) total *= src.boss;
+    if (b.frozen > 0 && src.shatter) {
+      total *= src.shatter;
+      G.shatters = (G.shatters || 0) + 1;
+    }
+    if (total <= 0) {
+      status(b, src);
+      return;
+    }
+    if (src.tower) src.tower.dmgDone = (src.tower.dmgDone || 0) + total;
+    if (b.hp > 0) {
+      b.hp -= total;
+      if (b.type === "boss" && b.hp > 0) bossCheck(b);
+      if (b.hp > 0) {
+        if (b.type === "ceramic") sfx.crack();
+        status(b, src);
+        return;
+      }
+      popInto(b, Math.max(0, -b.hp), src, proj);
+    } else popInto(b, total - 1, src, proj);
+  }
+  function status(b, src) {
+    const moab = BT[b.type].moab;
+    if (BT[b.type].bad) {
+      if (src.burn) {
+        b.burnDps = Math.max(b.burnDps, src.burn);
+        b.burnT = Math.max(b.burnT, src.burnDur || 1.5);
+        b.burnSrc = src;
+      }
+      if (src.cripple) b.cripple = Math.max(b.cripple, src.cripple);
+      return;
+    }
+    if (src.stun && !moab) b.stun = Math.max(b.stun, src.stun);
+    if (src.moabStun && moab) b.stun = Math.max(b.stun, src.moabStun);
+    if (src.knock && !moab) b.d = Math.max(0, b.d - src.knock);
+    if (src.moabKnock && moab) b.d = Math.max(0, b.d - src.moabKnock);
+    if (src.slow) {
+      b.slowT = Math.max(b.slowT, src.slowDur || 1);
+      b.slowM = Math.min(b.slowM, 1 - src.slow);
+    }
+    if (src.moabSlow && moab) {
+      b.slowT = Math.max(b.slowT, 1);
+      b.slowM = Math.min(b.slowM, src.moabSlow);
+    }
+    if (src.burn) {
+      b.burnDps = Math.max(b.burnDps, src.burn);
+      b.burnT = Math.max(b.burnT, src.burnDur || 1.5);
+      b.burnSrc = src;
+    }
+    if (src.cripple) b.cripple = Math.max(b.cripple, src.cripple);
+    if (src.soak) b.soak = true;
+    if (src.moabPin && moab && !(b.pinCd > G.time)) {
+      b.stun = Math.max(b.stun, src.moabPin);
+      b.pinCd = G.time + 5;
+    }
+    if (src.strip) {
+      b.regrow = false;
+      b.camo = b.type === "ddt";
+      if (b.fort) {
+        b.fort = false;
+        b.hp = Math.ceil(b.hp / 2);
+        b.maxhp = Math.ceil(b.maxhp / 2);
+      }
+    }
+  }
+  function popInto(b, left, src, proj) {
+    b.dead = true;
+    G.pops++;
+    if (b.type === "boss") bossDown(b);
+    if (src.popStun && b.slowT > 0) {
+      for (const o of G.bloons) if (!o.dead && o !== b && !BT[o.type].moab && Math.abs(o.x - b.x) < 40 && Math.abs(o.y - b.y) < 40) o.stun = Math.max(o.stun, src.popStun);
+    }
+    if (src.popPuddle && Math.random() < src.popPuddle && G.fields.length < 150) G.fields.push({ fk: "acid", x: b.x, y: b.y, r: 22, dmg: 2, life: 3, max: 3, tick: 0, tickRate: 0.3, pierce: 12, src: Object.assign({}, src, { popPuddle: 0, popStun: 0, dtype: "normal", burn: 0 }) });
+    const tw = src.tower;
+    if (tw) tw.pops++;
+    earn((G.siphon > G.time ? 2 : 1) * popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
+    if (b.unstable) {
+      const R2 = 90;
+      G.fx.push({ k: "boom", x: b.x, y: b.y, r: R2, life: 0.5, max: 0.5, col: "#9dff6a" });
+      const us = Object.assign({}, src, { unstable: 0, dtype: "normal" });
+      for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < R2) hit(o, b.unstable, us, null, true);
+    }
+    const def = BT[b.type];
+    if (def.moab) {
+      sfx.boom();
+      G.fx.push({ k: "boom", x: b.x, y: b.y, r: def.r * 1.6, life: 0.5, max: 0.5 });
+      G.shake = Math.max(G.shake || 0, def.r / 6);
+    } else if (b.type === "lead") sfx.clang();
+    else sfx.pop();
+    G.fx.push({ k: "pop", x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r });
+    if (b.frozen > 0 && b.shards) for (let i = 0; i < b.shards; i++) {
+      const a = Math.random() * 6.28;
+      spawnProj({ tower: b.shardT, dtype: "sharp", popFrozen: true, dmg: 1, pierce: 1, speed: 420, life: 0.4, proj: "shard" }, b.x, b.y, a);
+    }
+    const kids = def.kids;
+    for (let i = 0; i < kids.length; i++) {
+      const k = kids[i];
+      const c = makeBloon(k, { camo: b.camo && b.type !== "ddt" || b.type === "ddt", regrow: b.regrow || b.type === "ddt", origin: b.type === "ddt" ? "ceramic" : BT[b.origin] && !BT[b.origin].moab ? b.origin : k, fort: b.fort && BT[k].moab }, b.path, Math.max(0, b.d - i * 7));
+      if (b.type === "ddt") c.regrow = true;
+      if (b.gold) c.gold = true;
+      c.stun = b.stun * 0.5;
+      c.burnT = 0;
+      if (b.soak) {
+        c.soak = true;
+        c.slowT = b.slowT;
+        c.slowM = b.slowM;
+        c.burnT = b.burnT;
+        c.burnDps = b.burnDps;
+        c.burnSrc = b.burnSrc;
+        c.mired = b.mired;
+        c.miredAmt = b.miredAmt;
+      }
+      G.bloons.push(c);
+      if (proj) proj.hitSet.add(c.id);
+      if (left > 0) hit(c, left, src, proj, true);
+    }
+  }
+  function startRound() {
+    if (G.running || G.over) return false;
+    G.round++;
+    G.running = true;
+    G.rtime = 0;
+    if ([40, 60, 80, 100, 120].includes(G.round)) sfx.horn();
+    const spec = roundSpec(G.round), npaths = G.map.built.length;
+    let k = 0;
+    G.spawns = [];
+    for (const g of spec) for (let i = 0; i < g.n; i++) G.spawns.push({ t: g.start + i * g.spacing, type: g.type, camo: g.camo, regrow: g.regrow, fort: g.fort, path: npaths > 1 ? k++ % npaths : 0 });
+    G.spawns.sort((a, b) => a.t - b.t);
+    if (G.bossMode && BOSS_ROUNDS.includes(G.round)) {
+      const tier = BOSS_ROUNDS.indexOf(G.round) + 1;
+      G.spawns.unshift({ t: 2.5, type: "boss", path: 0, bossTier: tier, vortex: G.bossKind === "vortex", phantom: G.bossKind === "phantom" });
+      G.spawns.sort((a, b) => a.t - b.t);
+      G.fx.push({ k: "banner", txt: BN() + " Tier " + ROMAN[tier - 1] + " approaches", life: 2.6, max: 2.6 });
+    }
+    for (const t of G.towers) if (t.base.kind === "farm") {
+      t.coinQ = [];
+      for (let i = 0; i < t.base.coins; i++) t.coinQ.push(1 + i * (9 / t.base.coins));
+    }
+    sfx.start();
+    emit("roundStart", {});
+    return true;
+  }
+  function endRound() {
+    for (const t of G.towers) if (t.base && t.base.selfOc) {
+      t.selfStacks = Math.min(10, (t.selfStacks || 0) + 1);
+      G.dirty = true;
+    }
+    G.running = false;
+    let bonus = 100 + G.round;
+    const te = G.towers.some((t) => t.base.tradeEmpire);
+    for (const t of G.towers) {
+      bonus += Math.round((t.base.bonus || 0) * (te && t.base.merchant && !t.base.tradeEmpire ? 1.25 : 1));
+      bonus += t.base.income || 0;
+      if (t.base.kind === "farm") for (const _ of t.coinQ) bonus += t.base.coinVal;
+      t.coinQ = [];
+    }
+    if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
+    if (G.M.supply) bonus += 50;
+    if (G.chimps) bonus = 0;
+    if (G.halfCash) bonus = Math.round(bonus / 2);
+    G.cash += bonus;
+    G.cashEarned += bonus;
+    G.roundsCleared = G.round;
+    G.fields = G.fields.filter((f) => f.fk !== "pile" || f.longLife);
+    if (G.shieldMax) G.shield = Math.min(G.shieldMax, G.shield + (G.M.deepmana ? 10 : 5));
+    if (!G.sandbox && G.round % 10 === 0) {
+      grant(1);
+      G.pointsEarned = (G.pointsEarned || 0) + 1;
+    }
+    for (const c of G.coins) earn(c.val);
+    G.coins = [];
+    for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
+      t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1) * (G.towers.some((w) => w.base.leviathan) ? 1.75 : G.towers.some((w) => w.base.energizer) ? 1.5 : 1);
+      while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
+        t.lvl++;
+        refresh(t);
+        emit("heroLevel", { t });
+      }
+    }
+    G.fx.push({ k: "banner", txt: "Round " + G.round + " clear  +$" + bonus, life: 1.6, max: 1.6 });
+    sfx.roundClear();
+    emit("roundEnd", { bonus });
+    if (!G.freeplay && G.round >= G.maxRound) {
+      G.won = true;
+      G.over = true;
+      if (G.odyssey && G.odyssey.stage === 2) {
+        G.odysseyDone = true;
+        try {
+          localStorage.setItem("pf-odyssey", "1");
+        } catch (e) {
+        }
+      }
+      if (G.daily) {
+        G.dailyCleared = true;
+        try {
+          localStorage.setItem("pf-daily-" + G.daily.date, "1");
+        } catch (e) {
+        }
+      }
+      clearSave();
+      if (!G.sandbox) {
+        awardMedal(G.mapIdx, G.diff);
+        const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5, boss: 6, halfcash: 4, dblhp: 4 }[G.diff] || 0;
+        grant(pts);
+        G.pointsEarned = (G.pointsEarned || 0) + pts;
+      }
+      emit("win", {});
+      return;
+    }
+    saveGame();
+    if (G.auto) setTimeout(() => G && !G.over && startRound(), 400);
+  }
+  function progress(b) {
+    return b.d / G.map.built[b.path].length;
+  }
+  function pickTarget(t, e, x = t.x, y = t.y, range = e.range) {
+    let best = null, bs = -1e18;
+    const camoOnly = e.camo && t.camoPri && G.bloons.some((b) => b.camo && Math.hypot(b.x - x, b.y - y) <= range + BT[b.type].r);
+    for (const b of G.bloons) {
+      if (b.dead || b.camo && !e.camo) continue;
+      if (camoOnly && !b.camo) continue;
+      const dd = Math.hypot(b.x - x, b.y - y);
+      if (dd > range + BT[b.type].r) continue;
+      let sc;
+      const m = t.mode;
+      if (m === 0) sc = progress(b);
+      else if (m === 1) sc = -progress(b);
+      else if (m === 2) sc = -dd;
+      else sc = BT[b.type].tier * 10 + progress(b);
+      if (e.glue && b.slowT > 0.6 && (!e.moabSlow || !BT[b.type].moab || b.slowM <= e.moabSlow)) sc -= 1e3;
+      if (sc > bs) {
+        bs = sc;
+        best = b;
+      }
+    }
+    return best;
+  }
+  function spawnProj(s, x, y, ang, target) {
+    const sp = s.speed || 500;
+    G.projs.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, sp, ang, life: s.life || 1, pierce: s.pierce || 1, dmg: s.dmg, src: s, hitSet: /* @__PURE__ */ new Set(), bounce: s.bounce || 0, seek: s.seek, target, kind: s.proj || "jav", size: s.size || 1, splash: s.splash || 0, crit: 0, tier: s.tower && s.tower.tiers ? Math.max(...s.tower.tiers) : 0, trail: [] });
+  }
+  function srcOf(t, e, extra) {
+    return Object.assign({ tower: t }, e, extra || {});
+  }
+  function explode(p, x, y) {
+    const s = p.src, R2 = p.splash;
+    let n = s.pierce || 10;
+    sfx.boom();
+    G.fx.push({ k: "boom", x, y, r: R2, life: 0.32, max: 0.32, col: s.proj === "ice" ? "#bfefff" : null });
+    for (const b of G.bloons) {
+      if (n <= 0) break;
+      if (b.dead) continue;
+      if (Math.hypot(b.x - x, b.y - y) <= R2 + BT[b.type].r * 0.6) {
+        applyFreeze(b, s);
+        hit(b, p.dmg, s, null);
+        n--;
+      }
+    }
+    if (s.frag) for (let i = 0; i < s.frag; i++) spawnProj({ tower: s.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.35, proj: "shard", lead: s.lead }, x, y, i / s.frag * 6.283);
+    if (s.cluster) for (let i = 0; i < s.cluster; i++) {
+      const a = i / s.cluster * 6.283;
+      G.projs.push({ x: x + Math.cos(a) * 4, y: y + Math.sin(a) * 4, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, life: 0.3, pierce: 8, dmg: s.dmg, src: Object.assign({}, s, { cluster: 0, frag: 0, splash: 26, pierce: 8 }), hitSet: /* @__PURE__ */ new Set(), bounce: 0, kind: "mini", size: 0.6, splash: 26, fuse: true });
+    }
+  }
+  function applyFreeze(b, s) {
+    if (!s.freeze || b.dead) return;
+    if (BT[b.type].moab) {
+      if (s.moabSlow) {
+        b.slowT = 1.5;
+        b.slowM = Math.min(b.slowM, s.moabSlow);
+      }
+      return;
+    }
+    if ((b.type === "white" || b.type === "zebra" || b.type === "lead") && !s.freezeLead) return;
+    b.frozen = Math.max(b.frozen, s.freeze);
+    b.brittle = s.brittle || 0;
+    b.shards = s.shards || 0;
+    b.shardT = s.tower;
+    if (s.slow) {
+      b.thawSlow = s.slow;
+      b.thawDur = s.slowDur;
+    }
+  }
+  var grid = /* @__PURE__ */ new Map();
+  var CELL = 64;
+  function buildGrid() {
+    grid = /* @__PURE__ */ new Map();
+    for (const b of G.bloons) {
+      if (b.dead) continue;
+      const k = (b.x / CELL | 0) + "," + (b.y / CELL | 0);
+      let a = grid.get(k);
+      if (!a) grid.set(k, a = []);
+      a.push(b);
+    }
+  }
+  function near(x0, y0, x1, y1, pad) {
+    const out = [];
+    const ax = Math.floor((Math.min(x0, x1) - pad) / CELL), bx = Math.floor((Math.max(x0, x1) + pad) / CELL), ay = Math.floor((Math.min(y0, y1) - pad) / CELL), by = Math.floor((Math.max(y0, y1) + pad) / CELL);
+    for (let i = ax; i <= bx; i++) for (let j = ay; j <= by; j++) {
+      const a = grid.get(i + "," + j);
+      if (a) for (const b of a) out.push(b);
+    }
+    return out;
+  }
+  function updateProj(p, dt) {
+    if (p.seek) {
+      if (!p.target || p.target.dead) p.target = nearestBloon(p.x, p.y, p.src.hom ? 520 : 260, p.hitSet, p.src.camo);
+      if (p.target) {
+        const want = Math.atan2(p.target.y - p.y, p.target.x - p.x), cur = Math.atan2(p.vy, p.vx);
+        let d = want - cur;
+        while (d > Math.PI) d -= 6.283;
+        while (d < -Math.PI) d += 6.283;
+        const a = cur + Math.max(-(p.src.hom || 8) * dt, Math.min((p.src.hom || 8) * dt, d));
+        p.vx = Math.cos(a) * p.sp;
+        p.vy = Math.sin(a) * p.sp;
+      }
+    }
+    const x0 = p.x, y0 = p.y;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.ang = Math.atan2(p.vy, p.vx);
+    p.life -= dt;
+    if (p.fuse && p.life <= 0) {
+      explode(p, p.x, p.y);
+      p.dead = true;
+      return;
+    }
+    const pr = 5 * p.size;
+    for (const b of near(x0, y0, p.x, p.y, 60)) {
+      if (b.dead || p.hitSet.has(b.id)) continue;
+      if (distToSeg(b.x, b.y, x0, y0, p.x, p.y) > BT[b.type].r * 0.9 + pr) continue;
+      if (p.splash > 0) {
+        explode(p, b.x, b.y);
+        p.dead = true;
+        return;
+      }
+      p.hitSet.add(b.id);
+      const dmg = p.crit ? p.crit : p.dmg;
+      const hr = hit(b, dmg, p.src, p);
+      applyFreeze(b, p.src);
+      if (hr !== "frozen" && G.fx.length < 400) G.fx.push({ k: "hit", x: b.x, y: b.y, col: p.src.hitCol || "#fff", life: 0.16, max: 0.16 });
+      if (p.src.frag && p.kind !== "shard") for (let i = 0; i < p.src.frag; i++) spawnProj({ tower: p.src.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
+      p.pierce--;
+      if (p.pierce <= 0) {
+        p.dead = true;
+        return;
+      }
+      if (p.bounce > 0) {
+        const nb = nearestBloon(b.x, b.y, 150, p.hitSet, true);
+        if (nb) {
+          p.bounce--;
+          const a = Math.atan2(nb.y - p.y, nb.x - p.x);
+          p.vx = Math.cos(a) * p.sp;
+          p.vy = Math.sin(a) * p.sp;
+          p.life = Math.max(p.life, 0.5);
+          p.target = nb;
+          break;
+        }
+      }
+    }
+    if (p.src.edgeBounce) {
+      if (p.eb === void 0) p.eb = p.src.edgeBounce;
+      if (p.eb > 0 && (p.x < 0 || p.x > W)) {
+        p.vx = -p.vx;
+        p.x = Math.max(0, Math.min(W, p.x));
+        p.eb--;
+        p.hitSet.clear();
+        p.life = Math.max(p.life, 0.8);
+        G.edgeBounces = (G.edgeBounces || 0) + 1;
+      }
+      if (p.eb > 0 && (p.y < 0 || p.y > H)) {
+        p.vy = -p.vy;
+        p.y = Math.max(0, Math.min(H, p.y));
+        p.eb--;
+        p.hitSet.clear();
+        p.life = Math.max(p.life, 0.8);
+        G.edgeBounces = (G.edgeBounces || 0) + 1;
+      }
+    }
+    if (p.life <= 0 || p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) p.dead = true;
+  }
+  function nearestBloon(x, y, r, skip, camo) {
+    let best = null, bd = r;
+    for (const b of G.bloons) {
+      if (b.dead || skip && skip.has(b.id) || b.camo && !camo) continue;
+      const d = Math.hypot(b.x - x, b.y - y);
+      if (d < bd) {
+        bd = d;
+        best = b;
+      }
+    }
+    return best;
+  }
+  function attack(t, e, b) {
+    const ang = Math.atan2(b.y - t.y, b.x - t.x);
+    t.ang = ang;
+    t.face = b.x < t.x ? -1 : 1;
+    t.anim = 1;
+    const src = srcOf(t, e);
+    t.shots++;
+    if (e.drones) {
+      for (let i = 0; i < e.drones; i++) {
+        const da = G.time * 2 + i * 6.283 / e.drones;
+        const dx = t.x + Math.cos(da) * 34, dy = t.y - 40 + Math.sin(da) * 12;
+        spawnProj(src, dx, dy, Math.atan2(b.y - dy, b.x - dx), b);
+      }
+      sfx.zap();
+      return;
+    }
+    if (e.kind === "proj") {
+      const n = e.count || 1;
+      for (let i = 0; i < n; i++) {
+        const a = ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread * Math.PI / 180) : 0);
+        spawnProj(src, t.x + Math.cos(a) * 14, t.y - 14 + Math.sin(a) * 14, a, b);
+        if (e.critEvery && t.shots % e.critEvery === 0) G.projs[G.projs.length - 1].crit = e.critDmg + e.dmg;
+      }
+      if (e.proj === "bomb" || e.proj === "missile") sfx.throw();
+      else if (e.proj === "bullet") sfx.shot();
+      else if (e.proj === "arc") sfx.zap();
+      else sfx.throw();
+    } else if (e.kind === "ring") {
+      const n = e.count;
+      for (let i = 0; i < n; i++) spawnProj(src, t.x, t.y - 10, i / n * 6.283 + t.shots % 2 * (3.1416 / n), null);
+      sfx.throw();
+    } else if (e.kind === "nova") {
+      let n = e.pierce;
+      for (const o of G.bloons) {
+        if (n <= 0) break;
+        if (o.dead || o.camo && !e.camo) continue;
+        if (Math.hypot(o.x - t.x, o.y - t.y) > e.range + BT[o.type].r) continue;
+        applyFreeze(o, src);
+        hit(o, e.dmg, src, null);
+        n--;
+      }
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: e.range, life: 0.35, max: 0.35, col: e.fx === "fire" ? "#ff8a2a" : "#9fe8ff" });
+      if (e.fx === "frost") sfx.freeze();
+      else sfx.boom();
+    } else if (e.kind === "hitscan") {
+      sfx.shot();
+      G.fx.push({ k: "tracer", x: t.x, y: t.y - 16, x2: b.x, y2: b.y, life: 0.12, max: 0.12 });
+      const seen = /* @__PURE__ */ new Set([b.id]);
+      hit(b, e.dmg, src, null);
+      if (e.frag) for (let i = 0; i < e.frag; i++) spawnProj({ tower: t, dtype: "sharp", dmg: 1, pierce: 2, speed: 400, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
+      let cur = b;
+      for (let i = 0; i < (e.bounce || 0); i++) {
+        const nb = nearestBloon(cur.x, cur.y, 170, seen, e.camo);
+        if (!nb) break;
+        seen.add(nb.id);
+        G.fx.push({ k: "tracer", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.1, max: 0.1 });
+        hit(nb, e.dmg, src, null);
+        cur = nb;
+      }
+    }
+  }
+  function altAttack(t, e, a) {
+    if (a.kind === "foam") {
+      const pts = trackPts(t, e.range);
+      if (!pts.length || !G.bloons.length) return false;
+      const p = pts[Math.floor(Math.random() * pts.length)];
+      G.fields.push({ fk: "foam", x: p.x, y: p.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, tickRate: 0.25, src: srcOf(t, e, { dtype: "normal", decamoHit: true, stripRegrow: true, burn: 0, splash: 0, knock: 0, stun: 0, slow: 0 }) });
+      G.foams = (G.foams || 0) + 1;
+      return true;
+    }
+    if (a.kind === "btrap") {
+      if (G.fields.some((f) => f.fk === "btrap" && f.owner === t)) return false;
+      const pts = trackPts(t, e.range);
+      if (!pts.length) return false;
+      const p = pts[Math.floor(Math.random() * pts.length)];
+      G.fields.push({ fk: "btrap", owner: t, x: p.x, y: p.y, r: a.big ? 40 : 28, fill: 0, cap: a.cap, cash: a.cash, big: a.big, life: 1e9, max: 1e9, tick: 0 });
+      G.trapsLaid = (G.trapsLaid || 0) + 1;
+      return true;
+    }
+    if (a.kind === "autohook") {
+      const ok = hook(t, a.n, (b2) => b2.type === "moab" || b2.type === "bfb" || b2.type === "zomg", 1);
+      if (ok) G.autoHooks = (G.autoHooks || 0) + 1;
+      return ok;
+    }
+    if (a.kind === "gmissile") {
+      const b2 = pickTarget(t, e, t.x, t.y, 2e3);
+      if (!b2) return false;
+      spawnProj(srcOf(t, e, a), t.x, t.y - 14, Math.atan2(b2.y - t.y, b2.x - t.x), b2);
+      G.gmissiles = (G.gmissiles || 0) + 1;
+      return true;
+    }
+    if (a.kind === "nmine") {
+      if (!G.running && !G.bloons.length) return false;
+      if (G.fields.filter((f) => f.owner === t).length >= a.max) return false;
+      const pts = trackPts(t, e.range);
+      if (!pts.length) return false;
+      const p = pts[Math.floor(Math.random() * pts.length)];
+      makePile(t, Object.assign({}, e, { mine: a.mine, dmg: 1, longLife: false }), p.x, p.y, 1, 20);
+      G.navalMines = (G.navalMines || 0) + 1;
+      return true;
+    }
+    if (a.kind === "gcrate") {
+      if (!G.running || G.chimps) return false;
+      const an = Math.random() * 6.283, d = 40 + Math.random() * 60;
+      G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(an) * d)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(an) * d * 0.7)), val: a.val, age: 0, auto: true, crate: true, t });
+      G.crates = (G.crates || 0) + 1;
+      return true;
+    }
+    if (a.kind === "gshift") {
+      if (!G.bloons.length) return false;
+      darkshift(t);
+      G.gshifts = (G.gshifts || 0) + 1;
+      return true;
+    }
+    if (a.kind === "meteor") {
+      const pool = G.bloons.filter((o) => !o.dead && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) < e.range * 1.5);
+      if (!pool.length) return false;
+      const s2 = srcOf(t, e, { dtype: "normal", knock: 0 });
+      for (let i = 0; i < a.n; i++) {
+        const m = pool[Math.floor(Math.random() * pool.length)];
+        G.fx.push({ k: "meteor", x: m.x, y: m.y, r: a.r, life: 0.5, max: 0.5 });
+        for (const o of G.bloons.slice()) if (!o.dead && Math.abs(o.x - m.x) < a.r && Math.hypot(o.x - m.x, o.y - m.y) < a.r) hit(o, a.dmg, s2, null);
+      }
+      G.meteors = (G.meteors || 0) + 1;
+      sfx.boom();
+      return true;
+    }
+    if (a.kind === "mireAll") {
+      if (!G.bloons.length) return false;
+      mireAll(t, a);
+      return true;
+    }
+    if (a.kind === "brew") {
+      const cand = G.towers.filter((o2) => o2 !== t && o2.base.kind !== "support" && o2.base.kind !== "farm" && Math.hypot(o2.x - t.x, o2.y - t.y) <= e.range && !(o2.brew && o2.brew.until > G.time + 1));
+      if (!cand.length) return false;
+      const o = cand[0];
+      o.brew = { until: G.time + a.dur, dmg: a.dmg, pierce: a.pierce, range: a.range, rate: a.rate, lead: a.lead, moab: a.moab };
+      G.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: o.x, y2: o.y - 30, life: 0.45, max: 0.45 });
+      G.dirty = true;
+      return true;
+    }
+    const b = pickTarget(t, Object.assign({}, e, { range: e.range }));
+    if (!b) return false;
+    if (a.kind === "nova") {
+      let n2 = a.pierce || 999;
+      const s2 = srcOf(t, e, { knock: 0 });
+      for (const o of G.bloons.slice()) {
+        if (n2 <= 0) break;
+        if (o.dead || o.camo && !e.camo) continue;
+        if (Math.hypot(o.x - t.x, o.y - t.y) > a.r + BT[o.type].r) continue;
+        hit(o, a.dmg, s2, null);
+        n2--;
+      }
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.35, max: 0.35, col: "#ff8a2a" });
+      return true;
+    }
+    if (a.kind === "chain") {
+      const s2 = srcOf(t, e, { dtype: "normal", burn: 0, knock: 0, slow: 0 });
+      const seen = /* @__PURE__ */ new Set([b.id]);
+      G.fx.push({ k: "bolt", x: t.x, y: t.y - 40, x2: b.x, y2: b.y, life: 0.2, max: 0.2 });
+      hit(b, a.dmg, s2, null);
+      let cur = b;
+      for (let i = 0; i < a.n; i++) {
+        const nb = nearestBloon(cur.x, cur.y, 130, seen, e.camo);
+        if (!nb) break;
+        seen.add(nb.id);
+        G.fx.push({ k: "bolt", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.2, max: 0.2 });
+        hit(nb, a.dmg, s2, null);
+        cur = nb;
+      }
+      sfx.zap();
+      return true;
+    }
+    if (a.kind === "vine") {
+      let v = null;
+      for (const o of G.bloons) if (!o.dead && !BT[o.type].moab && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 20 && (!v || BT[o.type].tier > BT[v.type].tier)) v = o;
+      if (!v) return false;
+      G.fx.push({ k: "vine", x: v.x, y: v.y, life: 0.5, max: 0.5 });
+      G.fields.push({ fk: "briar", x: v.x, y: v.y, r: 20, dmg: 1, life: a.briar, max: a.briar, tick: 0, tickRate: 0.15, pierce: a.bp, src: srcOf(t, e, { dtype: "normal", burn: 0, knock: 0 }) });
+      hit(v, 9999, srcOf(t, e, { dtype: "normal" }), null, true);
+      G.vines = (G.vines || 0) + 1;
+      return true;
+    }
+    if (a.kind === "field") {
+      G.fields.push({ fk: a.fk, x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, pierce: a.pierce, src: srcOf(t, e, { dtype: a.dtype, burn: 0, splash: 0 }) });
+      return true;
+    }
+    if (a.kind === "sticky") {
+      let m = null;
+      for (const o of G.bloons) if (!o.dead && BT[o.type].moab && !o.sticky && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 60 && (!m || o.hp > m.hp)) m = o;
+      if (!m) return false;
+      m.sticky = { t: a.fuse, dmg: a.dmg, src: srcOf(t, e, { dtype: "normal" }) };
+      return true;
+    }
+    if (a.kind === "firewall") {
+      G.fields.push({ x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, tick: 0, src: srcOf(t, e, { dtype: "normal", burn: 0 }) });
+      return true;
+    }
+    const s = srcOf(t, e, a);
+    const n = a.count || 1;
+    const ang = Math.atan2(b.y - t.y, b.x - t.x);
+    for (let i = 0; i < n; i++) spawnProj(s, t.x, t.y - 14, ang + (n > 1 ? (i - (n - 1) / 2) * (a.spread || 10) * Math.PI / 180 : 0), b);
+    return true;
+  }
+  function useAbility(t, a) {
+    if (!t || (t.acd[a.id] || 0) > 0 || G.over) {
+      sfx.deny();
+      return false;
+    }
+    t.acd[a.id] = a.cd * (G.M.overclock ? 0.85 : 1);
+    if (a.dur) t.aact[a.id] = a.dur;
+    const src = srcOf(t, t.eff, { dtype: "normal", moab: 0, cer: 0 });
+    if (a.type === "rain") {
+      const list = G.bloons.filter((b) => !b.dead).sort(() => Math.random() - 0.5).slice(0, a.n);
+      for (const b of list) {
+        G.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
+        hit(b, a.dmg, src, null);
+      }
+    } else if (a.type === "strike") {
+      const m = strongest();
+      if (m) {
+        G.fx.push({ k: "boom", x: m.x, y: m.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
+        hit(m, a.dmg, src, null, true);
+      }
+    } else if (a.type === "moabAll") {
+      for (const b of G.bloons.slice()) if (BT[b.type].moab && !b.dead) {
+        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 50, life: 0.5, max: 0.5 });
+        hit(b, a.dmg, src, null, true);
+      }
+    } else if (a.type === "freezeAll") {
+      for (const b of G.bloons.slice()) {
+        if (BT[b.type].moab) {
+          b.slowT = a.dur;
+          b.slowM = 0.5;
+        } else {
+          b.frozen = a.dur;
+        }
+        hit(b, a.dmg, src, null);
+      }
+      G.fx.push({ k: "flash", col: "rgba(190,240,255,.55)", life: 0.6, max: 0.6 });
+      sfx.freeze();
+    } else if (a.type === "mireAll") {
+      mireAll(t, a);
+    } else if (a.type === "carpet") {
+      for (let i = 0; i < a.n; i++) {
+        const p = G.map.built[i % G.map.built.length];
+        const q = posAt(p, Math.random() * p.length);
+        G.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + Math.random() * 0.4, max: 0.9, col: "#ffb02e" });
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, a.dmg, src, null, true);
+      }
+      G.shake = 12;
+      G.carpets = (G.carpets || 0) + 1;
+      sfx.boom();
+    } else if (a.type === "orbital") {
+      for (const b of G.bloons.slice()) if (!b.dead && BT[b.type].moab) {
+        G.fx.push({ k: "bolt", x: b.x, y: -20, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
+        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 80, life: 0.6, max: 0.6, col: "#7df1ff" });
+        hit(b, a.dmg, src, null, true);
+      }
+      if (!G.chimps) {
+        const a2 = Math.random() * 6.283;
+        G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(a2) * 60)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(a2) * 40)), val: a.crate, age: 0, auto: false, magnet: true, t, crate: true });
+      }
+      G.fx.push({ k: "flash", col: "rgba(125,241,255,.35)", life: 0.5, max: 0.5 });
+      G.orbitals = (G.orbitals || 0) + 1;
+    } else if (a.type === "overclock") {
+      const c = G.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => q.spent - p.spent)[0];
+      if (c) {
+        c.overclock = G.time + a.dur;
+        burst2(c, "#7df1ff", "Overclock");
+        G.overclocks = (G.overclocks || 0) + 1;
+      }
+    } else if (a.type === "siphon") {
+      G.siphon = G.time + a.dur;
+      G.fx.push({ k: "flash", col: "rgba(255,220,90,.3)", life: 0.5, max: 0.5 });
+      G.fx.push({ k: "banner", txt: "Siphon Surge: double pop cash", life: 1.6, max: 1.6 });
+    } else if (a.type === "bounty") {
+      if (!G.chimps) {
+        earn(a.amt);
+        G.lives += a.lives;
+      }
+      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.amt + "  +" + a.lives + " lives", col: "#9dff6a", life: 1.4, max: 1.4 });
+      sfx.cash();
+    } else if (a.type === "meteor") {
+      const m = strongest();
+      if (m) {
+        G.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r, life: 0.8, max: 0.8, col: "#ff7a2a" });
+        G.fx.push({ k: "flash", col: "rgba(255,140,40,.45)", life: 0.6, max: 0.6 });
+        G.shake = 14;
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, a.dmg, src, null, true);
+      }
+    } else if (a.type === "cash") {
+      if (G.chimps) return true;
+      earn(a.amt);
+      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: "+$" + a.amt, col: "#ffe066", life: 1.4, max: 1.4 });
+      sfx.cash();
+    } else if (a.type === "smite") {
+      for (const b of G.bloons.slice()) {
+        if (b.dead) continue;
+        G.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
+        hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
+      }
+      G.fx.push({ k: "flash", col: "rgba(255,240,180,.5)", life: 0.5, max: 0.5 });
+    } else if (a.type === "stunAll") {
+      for (const b of G.bloons) {
+        if (BT[b.type].bad) continue;
+        if (BT[b.type].moab) {
+          b.slowT = a.dur;
+          b.slowM = 0.5;
+        } else b.stun = Math.max(b.stun, a.dur);
+      }
+      G.fx.push({ k: "flash", col: "rgba(120,220,120,.4)", life: 0.5, max: 0.5 });
+    } else if (a.type === "sabotage") {
+      G.sabotage = a.dur;
+      G.sabMult = a.mult;
+      G.sabWeaken = a.weaken || 1;
+      G.fx.push({ k: "flash", col: "rgba(60,20,90,.45)", life: 0.6, max: 0.6 });
+    } else if (a.type === "transform") {
+      const near2 = G.towers.filter((o) => o !== t && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y)).slice(0, a.n).concat([t]);
+      for (const o of near2) {
+        o.transform = { until: G.time + a.dur, mult: a.mult, dmg: a.dmg };
+        burst2(o, "#9dff6a");
+      }
+    } else if (a.type === "spikeStorm") {
+      spikeStorm(t, a.n);
+    } else if (a.type === "annihilate") {
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#c58cff" });
+      G.fx.push({ k: "flash", col: "rgba(120,60,200,.35)", life: 0.5, max: 0.5 });
+      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
+    } else if (a.type === "gz") {
+      G.fx.push({ k: "flash", col: a.stun ? "rgba(255,250,230,.85)" : "rgba(255,240,200,.7)", life: 0.9, max: 0.9 });
+      for (let i = 0; i < 4; i++) G.fx.push({ k: "ring", x: 640, y: 360, r: 20 + i * 40, R: 700 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffffff", "#ffe27a", "#ff8a2a", "#ff3a3a"][i] });
+      G.fx.push({ k: "boom", x: 640, y: 360, r: 520, life: 0.9, max: 0.9 });
+      G.fx.push({ k: "banner", txt: a.name, life: 1.6, max: 1.6 });
+      G.shake = a.stun ? 26 : 18;
+      for (const b of G.bloons.slice()) if (!b.dead) hit(b, a.dmg, src, null, true);
+      if (a.stun) {
+        for (const b of G.bloons) if (!b.dead && BT[b.type].moab && b.type !== "boss") {
+          b.stun = Math.max(b.stun, a.stun);
+          G.tsarStunned = (G.tsarStunned || 0) + 1;
+        }
+      }
+      G.groundZeros = (G.groundZeros || 0) + 1;
+      sfx.boom();
+    } else if (a.type === "finalstrike") {
+      const m = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0] || strongest();
+      if (m) {
+        const fx0 = m.x, fy0 = m.y;
+        G.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.7, max: 0.7 });
+        G.fx.push({ k: "boom", x: fx0, y: fy0, r: 220, life: 1, max: 1, col: "#c6ff6a" });
+        G.fx.push({ k: "flash", col: "rgba(200,255,120,.5)", life: 0.8, max: 0.8 });
+        G.shake = 22;
+        hit(m, a.dmg, src, null, true);
+        G.fields.push({ fk: "fallout", x: fx0, y: fy0, r: a.r, dmg: a.fdmg, life: a.fall, max: a.fall, tick: 0, tickRate: 0.25, src: Object.assign({}, src, { dtype: "normal", moab: 0, proj: null }) });
+        G.finalStrikes = (G.finalStrikes || 0) + 1;
+        G.fx.push({ k: "banner", txt: "Final Strike", life: 1.6, max: 1.6 });
+        sfx.boom();
+      }
+    } else if (a.type === "leap") {
+      const m = strongest();
+      if (m) {
+        G.fx.push({ k: "dash", x: t.x, y: t.y - 30, x2: m.x, y2: m.y, life: 0.45, max: 0.45 });
+        G.fx.push({ k: "ring", x: m.x, y: m.y, r: 10, R: a.r + 30, life: 0.5, max: 0.5, col: "#ffd0ff" });
+        const mx = m.x, my = m.y;
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - mx, b.y - my) < a.r + BT[b.type].r * 0.5) hit(b, a.dmg, src, null, true);
+        G.fields.push({ fk: "blades", x: mx, y: my, r: 70, dmg: a.sdmg, life: a.storm, max: a.storm, tick: 0, tickRate: 0.1, src: Object.assign({}, src, { dtype: "normal", proj: null }) });
+        G.leaps = (G.leaps || 0) + 1;
+        G.shake = 8;
+        sfx.ability();
+      }
+    } else if (a.type === "charge") {
+      G.dashes = G.map.built.map((p, i) => ({ path: i, d: 0, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }), hit: /* @__PURE__ */ new Set() }));
+      G.charges = (G.charges || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Sword Charge", life: 1.6, max: 1.6 });
+      sfx.ability();
+    } else if (a.type === "bombrun") {
+      let k = 0;
+      for (const p of G.map.built) for (let d = 20; d < p.length; d += 46) {
+        const q = posAt(p, d);
+        if (k++ % 2 === 0) G.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + d / p.length * 0.6, max: 1.1 });
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
+      }
+      G.shake = 18;
+      G.bombRuns = (G.bombRuns || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Carpet Bombing Run", life: 1.6, max: 1.6 });
+      sfx.boom();
+    } else if (a.type === "rstorm") {
+      const base = t.gang ?? -Math.PI / 2, s = srcOf(t, t.eff, { proj: "missile", dmg: a.dmg, splash: 40, pierce: 15, speed: 700, life: 1.4, dtype: "normal", seek: false, knock: 0, moab: 4 });
+      for (let i = 0; i < a.n; i++) spawnProj(s, t.x, t.y - 22, base + (Math.random() - 0.5) * 0.9, null);
+      G.rstorms = (G.rstorms || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Rocket Storm", life: 1.4, max: 1.4 });
+      sfx.boom();
+    } else if (a.type === "oblit") {
+      (G.sweeps || (G.sweeps = [])).push({ t, ang: t.gang ?? 0, left: a.dur, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }) });
+      G.oblits = (G.oblits || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Obliteration Beam", life: 1.6, max: 1.6 });
+      G.fx.push({ k: "flash", col: "rgba(255,80,90,.35)", life: 0.6, max: 0.6 });
+      G.shake = 14;
+      sfx.ability();
+    } else if (a.type === "eoc") {
+      const pool = G.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm");
+      const c = pool.sort((p, q) => q.spent - p.spent || Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y))[0];
+      if (c) {
+        c.overclock = G.time + a.dur;
+        c.ocMul = a.mult;
+        if (a.ultra) {
+          c.ubStacks = Math.min(10, (c.ubStacks || 0) + 1);
+          G.ultraMax = Math.max(G.ultraMax || 0, c.ubStacks);
+        }
+        G.dirty = true;
+        burst2(c, "#ffd23a", a.ultra ? "Ultraboost " + c.ubStacks : "Overclock");
+        G.eocs = (G.eocs || 0) + 1;
+        G.lastOc = c;
+      }
+    } else if (a.type === "megaod") {
+      t.megaOd = G.time + a.dur;
+      for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20 + i * 20, R: a.r + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#ffd23a", "#7df1ff", "#ffffff"][i] });
+      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
+      G.megaOds = (G.megaOds || 0) + 1;
+      G.shake = 14;
+      G.fx.push({ k: "banner", txt: "Mega-Sentry Overdrive", life: 1.6, max: 1.6 });
+      sfx.ability();
+    } else if (a.type === "chinook") supplyDrop(t, a);
+    else if (a.type === "airsup") airSup(t, a);
+    else if (a.type === "colossal") {
+      hook(t, 1, () => true, 1);
+    } else if (a.type === "transmute") {
+      let n = 0;
+      for (const b of G.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad) {
+        G.fx.push({ k: "bolt", x: t.x, y: t.y - 30, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
+        G.fx.push({ k: "ring", x: b.x, y: b.y, r: 10, R: 70, life: 0.5, max: 0.5, col: "#ffd23a" });
+        b.type = "red";
+        b.hp = b.maxhp = 1;
+        b.fort = false;
+        b.regrow = false;
+        b.sticky = null;
+        n++;
+      }
+      G.transmuted = (G.transmuted || 0) + n;
+      G.fx.push({ k: "flash", col: "rgba(255,220,80,.45)", life: 0.7, max: 0.7 });
+      G.fx.push({ k: "banner", txt: "Transmute Beam", life: 1.6, max: 1.6 });
+      sfx.ability();
+    } else if (a.type === "overdrive") {
+      G.overdrive = G.time + a.dur;
+      G.dirty = true;
+      G.fx.push({ k: "flash", col: "rgba(255,240,170,.5)", life: 0.7, max: 0.7 });
+      G.fx.push({ k: "banner", txt: "Beacon Overdrive", life: 1.6, max: 1.6 });
+    } else if (a.type === "bailout") {
+      if (!G.chimps) {
+        earn(a.cash);
+        G.lives += a.lives;
+      }
+      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.cash + "  +" + a.lives + " lives", col: "#ffe066", life: 1.6, max: 1.6 });
+      G.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
+      sfx.cash();
+    } else if (a.type === "nuke") {
+      const m = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0];
+      if (m) {
+        G.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.6, max: 0.6 });
+        G.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r + 40, life: 0.8, max: 0.8, col: "#fff0a0" });
+        G.fx.push({ k: "flash", col: "rgba(255,250,220,.6)", life: 0.7, max: 0.7 });
+        G.shake = 16;
+        G.nukes = (G.nukes || 0) + 1;
+        hit(m, a.dmg, src, null, true);
+        for (const b of G.bloons.slice()) if (!b.dead && b !== m && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, 500, src, null, true);
+        sfx.boom();
+      }
+    } else if (a.type === "naval") {
+      for (const o of G.towers) if (Math.hypot(o.x - t.x, o.y - t.y) <= a.r) {
+        o.naval = { until: G.time + a.dur, w: !!o.def.waterOnly };
+        G.fx.push({ k: "ring", x: o.x, y: o.y, r: 8, R: 40, life: 0.5, max: 0.5, col: o.def.waterOnly ? "#7df1ff" : "#ffd23a" });
+      }
+      G.navalUses = (G.navalUses || 0) + 1;
+      G.dirty = true;
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#7df1ff" });
+    } else if (a.type === "megamine") {
+      const m = strongest();
+      if (m) {
+        const p = G.map.built[m.path];
+        const q = posAt(p, Math.min(p.length - 10, m.d + 50));
+        G.fields.push({ fk: "pile", mega: true, x: q[0], y: q[1], r: 30, dmg: 1, life: 30, max: 30, tick: 0, tickRate: 0.05, pierce: 1, maxp: 1, longLife: true, mine: { dmg: a.dmg, r: a.r, stun: a.stun }, owner: t, tier: 5, src: srcOf(t, t.eff, { burn: 0, splash: 0, knock: 0 }) });
+        G.megaMines = (G.megaMines || 0) + 1;
+      }
+    } else if (a.type === "harpoon") {
+      const pool = G.bloons.filter((b) => !b.dead && BT[b.type].moab && !BT[b.type].bad && (a.big || b.type === "moab" || b.type === "bfb")).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, a.n);
+      for (const b of pool) {
+        const r0 = Math.round(rbe(b.type, b.fort)), v = Math.round(r0 * a.cash);
+        b.dead = true;
+        G.pops++;
+        t.pops += r0;
+        G.harpooned = (G.harpooned || 0) + 1;
+        if (!G.chimps) earn(v);
+        G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
+        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
+        G.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G.chimps ? "Takedown" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
+      }
+      G.shake = 8;
+      sfx.boom();
+    } else if (a.type === "iceAge") {
+      const s2 = Object.assign({}, src, { popFrozen: true, dtype: "normal" });
+      for (const b of G.bloons.slice()) {
+        if (b.dead) continue;
+        if (BT[b.type].bad) b.chill = G.time + a.dur;
+        else if (BT[b.type].moab) {
+          b.slowT = a.dur;
+          b.slowM = 0.35;
+        } else {
+          b.frozen = a.dur;
+          b.brittle = Math.max(b.brittle || 0, 6);
+        }
+        hit(b, a.dmg, s2, null);
+      }
+      G.iceAges = (G.iceAges || 0) + 1;
+      G.fx.push({ k: "flash", col: "rgba(170,235,255,.6)", life: 0.9, max: 0.9 });
+      G.fx.push({ k: "banner", txt: "Ice Age", life: 1.6, max: 1.6 });
+      sfx.freeze();
+    } else if (a.type === "cataclysm") {
+      mireAll(t, { len: a.len, bonus: a.bonus });
+      for (const b of G.bloons.slice()) {
+        if (b.dead || BT[b.type].bad) continue;
+        b.stun = Math.max(b.stun, a.dur);
+        hit(b, a.dmg, src, null);
+      }
+      G.cataclysms = (G.cataclysms || 0) + 1;
+      G.fx.push({ k: "flash", col: "rgba(120,220,60,.45)", life: 0.8, max: 0.8 });
+      G.fx.push({ k: "banner", txt: "Mire Cataclysm", life: 1.6, max: 1.6 });
+    } else if (a.type === "supernova") {
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: 1400, life: 0.9, max: 0.9, col: "#ffe9a8" });
+      G.fx.push({ k: "flash", col: "rgba(255,240,200,.75)", life: 1, max: 1 });
+      G.fx.push({ k: "banner", txt: "Supernova", life: 1.6, max: 1.6 });
+      G.shake = 22;
+      for (const b of G.bloons.slice()) if (!b.dead) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
+      G.supernovas = (G.supernovas || 0) + 1;
+      sfx.boom();
+    } else if (a.type === "darkshift") {
+      darkshift(t);
+    } else if (a.type === "phoenix") {
+      G.phoenixes.push({ t, life: a.dur, dmg: a.dmg, ang: 0, cd: 0, x: t.x, y: t.y });
+    }
+    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 120, life: 0.6, max: 0.6, col: "#ffffff" });
+    sfx.ability();
+    emit("ability", { t, a });
+    G.dirty = true;
+    return true;
+  }
+  function mireAll(t, a) {
+    for (const b of G.bloons) {
+      if (b.dead || BT[b.type].bad) continue;
+      b.slowT = Math.max(b.slowT, a.len);
+      b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.7 : 0.45);
+      b.mired = G.time + a.len;
+      b.miredAmt = a.bonus || 2;
+    }
+    G.fx.push({ k: "flash", col: "rgba(110,200,60,.28)", life: 0.5, max: 0.5 });
+    G.mires = (G.mires || 0) + 1;
+  }
+  function strongest() {
+    let m = null;
+    for (const b of G.bloons) if (!b.dead && (!m || BT[b.type].tier > BT[m.type].tier || BT[b.type].tier === BT[m.type].tier && b.d > m.d)) m = b;
+    return m;
+  }
+  function step(dt) {
+    if (!G || G.over || G.paused) return;
+    G.time += dt;
+    G.stepN++;
+    if (G.dirty || G.stepN % 6 === 0) {
+      computeEff();
+      G.dirty = false;
+    }
+    if (G.running) {
+      G.rtime += dt;
+      while (G.spawns.length && G.spawns[0].t <= G.rtime) {
+        const s = G.spawns.shift();
+        let ty = s.type;
+        if (G.siphon > G.time && !BT[ty].moab) {
+          const k = BT[ty].kids;
+          G.siphoned = (G.siphoned || 0) + 1;
+          if (!k.length) continue;
+          ty = k[0];
+        }
+        const nb = makeBloon(ty, s, s.path, 0);
+        G.bloons.push(nb);
+        onSpawn(nb);
+      }
+    }
+    const sc = speedScale(G.round);
+    for (const b of G.bloons) {
+      if (b.dead) continue;
+      if (b.frozen > 0) {
+        b.frozen -= dt;
+        if (b.frozen <= 0 && b.thawSlow) {
+          b.slowT = b.thawDur;
+          b.slowM = 1 - b.thawSlow;
+        }
+      }
+      if (b.stun > 0) b.stun -= dt;
+      if (b.slowT > 0) {
+        b.slowT -= dt;
+        if (b.slowT <= 0) b.slowM = 1;
+      }
+      let v = BT[b.type].speed * BASE_SPEED * sc * (BT[b.type].bad ? 1 : b.slowM * (G.sabotage > 0 ? G.sabMult : 1));
+      if (BT[b.type].bad && b.chill > G.time) v *= 0.85;
+      if (b.vortex) v *= 1.7;
+      if (b.wind > G.time) v *= 1.5;
+      if (G.timeStop > G.time) v *= 0.3;
+      if ((b.frozen > 0 || b.stun > 0) && !BT[b.type].bad) v = 0;
+      b.d += v * dt;
+      const path = G.map.built[b.path];
+      if (b.d >= path.length) {
+        b.dead = true;
+        b.leaked = true;
+        if (b.type === "boss") {
+          G.boss = null;
+          if (!G.sandbox) {
+            G.lives = 0;
+            G.over = true;
+            clearSave();
+            sfx.leak();
+            emit("lose", {});
+          }
+          continue;
+        }
+        const bh = G.towers.find((t) => t.base.blackHole);
+        if (bh && G.blackHoleCd <= 0) {
+          G.blackHoleCd = bh.base.blackHole;
+          G.swallowed = (G.swallowed || 0) + 1;
+          G.fx.push({ k: "hole", x: b.x, y: b.y, life: 1, max: 1 });
+          sfx.boom();
+          continue;
+        }
+        let l = Math.ceil(rbe(b.type, b.fort));
+        if (G.shield > 0) {
+          const a = Math.min(G.shield, l);
+          G.shield -= a;
+          l -= a;
+        }
+        G.lives -= l;
+        G.livesLost += l;
+        sfx.leak();
+        emit("leak", { l });
+        if (G.lives <= 0) {
+          G.lives = 0;
+          G.over = true;
+          clearSave();
+          emit("lose", {});
+        }
+        continue;
+      }
+      const p = posAt(path, b.d);
+      b.x = p[0];
+      b.y = p[1];
+      b.ang = p[2];
+      if (b.regrow && !BT[b.type].moab) {
+        b.rgT += dt;
+        if (b.rgT >= 3) {
+          b.rgT = 0;
+          const n = regrowNext(b.type, b.origin);
+          if (n) {
+            b.type = n;
+            if (BT[n].hp) {
+              b.hp = b.maxhp = b.fort ? BT[n].fhp : BT[n].hp;
+            }
+          }
+        }
+      }
+      if (b.burnT > 0) {
+        b.burnT -= dt;
+        b.burnAcc += b.burnDps * dt;
+        if (b.burnAcc >= 1) {
+          const d = Math.floor(b.burnAcc);
+          b.burnAcc -= d;
+          hit(b, d, Object.assign({}, b.burnSrc, { burn: 0, stun: 0, knock: 0, dtype: "normal" }), null, true);
+        }
+      }
+    }
+    buildGrid();
+    for (const f of G.fields) {
+      if (f.fk === "btrap") {
+        trapTick(f);
+        continue;
+      }
+      if (f.fk === "ctrap") {
+        for (const b of G.bloons) if (f.n > 0 && !b.dead && b.camo && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
+          b.camo = false;
+          f.n--;
+          G.decamoed = (G.decamoed || 0) + 1;
+          G.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: 30, life: 0.4, max: 0.4, col: "#7df1ff" });
+        }
+        if (f.n <= 0) f.life = 0;
+        continue;
+      }
+      f.life -= dt;
+      f.tick -= dt;
+      if (f.tick <= 0) {
+        f.tick = f.tickRate || 0.15;
+        for (const b of near(f.x, f.y, f.x, f.y, f.r)) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
+          hit(b, f.dmg, f.src, null);
+          if (f.pierce !== void 0 && --f.pierce <= 0) {
+            f.life = 0;
+            if (f.mine) mineBoom(f);
+            break;
+          }
+        }
+      }
+    }
+    G.fields = G.fields.filter((f) => f.life > 0);
+    if (G.dashes && G.dashes.length) {
+      for (const ds of G.dashes) {
+        const p = G.map.built[ds.path];
+        const d0 = ds.d;
+        ds.d += 1400 * dt;
+        const q = posAt(p, Math.min(ds.d, p.length - 1));
+        G.fx.push({ k: "dash", x: ds.px ?? q[0], y: ds.py ?? q[1], x2: q[0], y2: q[1], life: 0.6, max: 0.6 });
+        ds.px = q[0];
+        ds.py = q[1];
+        G.dashPos = q;
+        for (const b of G.bloons) if (!b.dead && !ds.hit.has(b.id) && b.path === ds.path && b.d >= d0 - 70 && b.d <= ds.d + 70) {
+          ds.hit.add(b.id);
+          hit(b, BT[b.type].moab ? ds.dmg : ds.all, ds.src, null, true);
+          G.chargeHits = (G.chargeHits || 0) + 1;
+        }
+      }
+      G.dashes = G.dashes.filter((ds) => ds.d < G.map.built[ds.path].length);
+    }
+    if (G.sweeps && G.sweeps.length) {
+      for (const sw of G.sweeps) {
+        const a0 = sw.ang;
+        sw.ang += 3.4 * dt;
+        sw.left -= dt;
+        const ox = sw.t.x, oy = sw.t.y - 22;
+        sw.t.beamVis = { x0: ox, y0: oy, x1: ox + Math.cos(sw.ang) * 1600, y1: oy + Math.sin(sw.ang) * 1600, w: 34, col: "#ff3a5a", until: G.time + 0.06 };
+        for (const b of G.bloons.slice()) {
+          if (b.dead) continue;
+          let d = Math.atan2(b.y - oy, b.x - ox) - a0;
+          d = (d % 6.2832 + 6.2832) % 6.2832;
+          if (d <= 3.4 * dt + 0.04) {
+            hit(b, BT[b.type].moab ? sw.dmg : sw.all, sw.src, null, true);
+            G.oblitHits = (G.oblitHits || 0) + 1;
+          }
+        }
+      }
+      G.sweeps = G.sweeps.filter((s) => s.left > 0);
+    }
+    for (const b of G.bloons) if (b.sticky && !b.dead) {
+      b.sticky.t -= dt;
+      if (b.sticky.t <= 0) {
+        const sk = b.sticky;
+        b.sticky = null;
+        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5 });
+        G.shake = 6;
+        hit(b, sk.dmg, sk.src, null, true);
+      }
+    }
+    const magAll = G.towers.some((t) => t.base.magnetAll);
+    for (const c of G.coins) {
+      c.age += dt;
+      if (magAll) c.auto = true;
+      const k = Math.min(1, c.age * 4);
+      c.x += (c.tx - c.x) * k * 0.2;
+      c.y += (c.ty - c.y) * k * 0.2;
+      const hv = G.hover && Math.hypot(G.hover[0] - c.x, G.hover[1] - c.y) < (c.magnet ? 90 : 34);
+      if (c.auto && c.age > 0.4 || hv || c.age > 8) {
+        c.done = true;
+        earn(c.val);
+        sfx.cash();
+        G.fx.push({ k: "coinfly", x: c.x, y: c.y, life: 0.5, max: 0.5 });
+        if (G.showNums) G.fx.push({ k: "text", x: c.x, y: c.y - 6, txt: "+$" + c.val, col: "#ffe066", life: 0.9, max: 0.9 });
+      }
+    }
+    G.coins = G.coins.filter((c) => !c.done);
+    if (G.blackHoleCd > 0) G.blackHoleCd -= dt;
+    if (G.timeStop > G.time && Math.floor(G.time * 2) !== Math.floor((G.time - dt) * 2)) sfx.tick();
+    if (G.sandbox) G.cash = Math.max(G.cash, 999999);
+    if (G.sbQueue.length) {
+      G.sbT = (G.sbT || 0) - dt;
+      while (G.sbQueue.length && G.sbT <= 0) {
+        const q = G.sbQueue.shift();
+        {
+          const nb = makeBloon(q.type, q, q.path, 0);
+          G.bloons.push(nb);
+          onSpawn(nb);
+        }
+        G.sbT = 0.12;
+      }
+    }
+    if (G.sabotage > 0) {
+      G.sabotage -= dt;
+      if (G.sabotage <= 0) {
+        G.sabMult = 1;
+        G.sabWeaken = 1;
+      }
+    }
+    if (G.marines && G.marines.length) marineStep(dt);
+    for (const t of G.towers) {
+      const e = t.eff;
+      if (!e) continue;
+      for (const id in t.acd) if (t.acd[id] > 0) t.acd[id] -= dt * (G.cdMul || 1) * (G.reactor && t.def.waterOnly ? 1.15 : 1);
+      for (const id in t.aact) if (t.aact[id] > 0) t.aact[id] -= dt;
+      t.anim = Math.max(0, t.anim - dt * 6);
+      if (t.stunT > G.time) {
+        t.stunned = true;
+        continue;
+      }
+      t.stunned = false;
+      if (e.kind === "ace") {
+        aceStep(t, e, dt);
+        continue;
+      }
+      if (e.kind === "gun") {
+        gunStep(t, e, dt);
+        continue;
+      }
+      if (e.kind === "heli") {
+        heliStep(t, e, dt);
+        continue;
+      }
+      if (e.sentry || e.megas) engExtras(t, e, dt);
+      if (e.kind === "support") continue;
+      if (e.kind === "spike") {
+        t.cd -= dt;
+        if (t.cd <= 0 && (G.running || G.bloons.length)) {
+          layPile(t, e);
+          t.cd = e.rate;
+        }
+        for (const a of e.alts || []) {
+          t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+          if (t.altT[a.id] <= 0 && G.running) {
+            spikeStorm(t, a.n);
+            t.altT[a.id] = a.every;
+          }
+        }
+        continue;
+      }
+      if (e.kind === "farm") {
+        if (G.running && !G.chimps) {
+          for (let i = t.coinQ.length - 1; i >= 0; i--) if (G.rtime >= t.coinQ[i]) {
+            t.coinQ.splice(i, 1);
+            t.anim = 1;
+            const a = Math.random() * 6.283, d = 30 + Math.random() * 40;
+            G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * d)), ty: Math.max(20, Math.min(H - 20, t.y + Math.sin(a) * d * 0.7)), val: Math.round(e.coinVal * (G.M.market ? 1.15 : 1)), age: 0, auto: !!e.autoCollect, magnet: !!e.magnet, t });
+          }
+        }
+        continue;
+      }
+      if (e.decamo) {
+        for (const b of G.bloons) if (b.camo && b.type !== "ddt" && Math.hypot(b.x - t.x, b.y - t.y) < e.range) b.camo = false;
+      }
+      if (e.auraSlow) {
+        for (const b of G.bloons) if (Math.hypot(b.x - t.x, b.y - t.y) < e.range) {
+          b.slowT = Math.max(b.slowT, 0.1);
+          b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.85 : e.auraSlow);
+        }
+      }
+      if (e.phx) {
+        const have = G.phoenixes.filter((p) => p.t === t && p.perm).length;
+        for (let i = have; i < e.phx; i++) G.phoenixes.push({ t, perm: true, gold: true, life: 1e9, dmg: e.phxDmg, ang: i * 3.14, cd: 0, x: t.x, y: t.y });
+      }
+      if (e.permPhoenix && !G.phoenixes.some((p) => p.t === t && p.perm)) G.phoenixes.push({ t, perm: true, life: 1e9, dmg: 4, ang: 3, cd: 0, x: t.x, y: t.y });
+      if (e.permSab) {
+        G.sabotage = Math.max(G.sabotage, 0.5);
+        G.sabMult = Math.min(G.sabMult, e.permSab);
+      }
+      if (e.wrath) {
+        const has = G.bloons.some((b) => Math.abs(b.x - t.x) < e.range && Math.abs(b.y - t.y) < e.range);
+        t.wrath = Math.max(0, Math.min(10, (t.wrath || 0) + (has ? dt * 1.5 : -dt * 4)));
+      }
+      if (e.orbit) {
+        t.orbT = (t.orbT || 0) - dt;
+        if (t.orbT <= 0) {
+          t.orbT = 0.1;
+          const o = e.orbit, s = srcOf(t, e, { knock: 0 });
+          for (let i = 0; i < o.n; i++) {
+            const a = G.time * 2.4 + i * 6.283 / o.n;
+            const ox = t.x + Math.cos(a) * o.r, oy = t.y - 10 + Math.sin(a) * o.r * 0.8;
+            for (const b of near(ox, oy, ox, oy, 40)) if (!b.dead && Math.hypot(b.x - ox, b.y - oy) < 16 + BT[b.type].r * 0.6) hit(b, o.dmg, s, null);
+          }
+        }
+      }
+      if (e.planes) {
+        const pl = e.planes;
+        t.plT = (t.plT || 0) - dt;
+        t.msT = (t.msT || 0) - dt;
+        if (t.plT <= 0) {
+          t.plT = pl.rate;
+          const s = srcOf(t, e, { proj: "bolt", dmg: pl.dmg, pierce: pl.pierce, speed: 900, life: 0.55, splash: 0, knock: 0, bounce: 0, seek: false, camo: true });
+          for (let i = 0; i < pl.n; i++) {
+            const q = planePos(t, i, pl.n);
+            const b = nearestBloon(q[0], q[1], 300, null, true);
+            if (b) {
+              spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]), b);
+              G.planeShots = (G.planeShots || 0) + 1;
+            }
+          }
+        }
+        if (pl.missile && t.msT <= 0) {
+          t.msT = pl.missile.every;
+          const s = srcOf(t, e, { proj: "bomb", dmg: pl.missile.dmg, pierce: 20, splash: 55, speed: 620, life: 1.4, moab: pl.missile.moab, seek: true, dtype: "normal", camo: true, knock: 0, bounce: 0 });
+          for (let i = 0; i < pl.n; i++) {
+            const q = planePos(t, i, pl.n);
+            const b = nearestBloon(q[0], q[1], 420, null, true);
+            if (b) {
+              spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]), b);
+              G.missiles = (G.missiles || 0) + 1;
+            }
+          }
+        }
+      }
+      if (e.frostAura) {
+        t.frT = (t.frT || 0) - dt;
+        if (t.frT <= 0) {
+          t.frT = 0.3;
+          for (const b of G.bloons) {
+            if (b.dead || Math.hypot(b.x - t.x, b.y - t.y) > e.range) continue;
+            if (BT[b.type].bad) {
+              b.chill = G.time + 0.4;
+              G.chilled = (G.chilled || 0) + 1;
+            } else if (BT[b.type].moab) {
+              b.slowT = Math.max(b.slowT, 0.4);
+              b.slowM = Math.min(b.slowM, 0.5);
+            } else {
+              b.frozen = Math.max(b.frozen, 0.5);
+              b.brittle = Math.max(b.brittle || 0, 4);
+            }
+          }
+        }
+      }
+      if (e.forest) {
+        t.forT = (t.forT || 0) - dt;
+        if (t.forT <= 0) {
+          t.forT = 0.5;
+          const s = srcOf(t, e, { dtype: "normal", knock: 0, burn: 0, slow: 0 });
+          for (const b of G.bloons.slice()) if (!b.dead && (!b.camo || e.camo)) hit(b, Math.hypot(b.x - t.x, b.y - t.y) < e.range ? e.forest.near : e.forest.dmg, s, null);
+        }
+      }
+      t.cd -= dt;
+      if (t.cd <= 0) {
+        let b = pickTarget(t, e);
+        if (!b && e.intel) b = intelTarget(t, e);
+        if (b) {
+          attack(t, e, b);
+          t.cd = e.rate;
+          if (e.dual) {
+            const m0 = t.mode;
+            t.mode = (m0 + 1) % 4;
+            const b2 = pickTarget(t, e);
+            t.mode = m0;
+            if (b2) {
+              const f = t.face, an = t.ang;
+              attack(t, e, b2);
+              t.face = f;
+              t.ang = an;
+            }
+          }
+        }
+      }
+      for (const a of e.alts || []) {
+        t.altT[a.id] = (t.altT[a.id] ?? (a.start ?? a.every)) - dt;
+        if (t.altT[a.id] <= 0) {
+          if (altAttack(t, e, a)) t.altT[a.id] = a.every;
+          else t.altT[a.id] = 0.1;
+        }
+      }
+    }
+    if (G.sentries && G.sentries.length) sentryStep(dt);
+    for (const ph of G.phoenixes) {
+      ph.life -= dt;
+      ph.ang += dt * 1.4;
+      ph.x = 640 + Math.cos(ph.ang) * 300;
+      ph.y = 360 + Math.sin(ph.ang) * 190;
+      ph.cd -= dt;
+      if (ph.cd <= 0) {
+        const b = nearestBloon(ph.x, ph.y, 2e3, null, true);
+        if (b) {
+          ph.cd = 0.18;
+          spawnProj({ tower: ph.t, dtype: "normal", dmg: ph.dmg, pierce: 8, splash: 30, speed: 700, life: 1.2, proj: "fireball", camo: true, moab: 2 }, ph.x, ph.y, Math.atan2(b.y - ph.y, b.x - ph.x), b);
+        }
+      }
+    }
+    G.phoenixes = G.phoenixes.filter((p) => p.life > 0);
+    if (Math.floor(G.time) !== Math.floor(G.time - dt)) sampleDps();
+    for (const p of G.projs) if (!p.dead) updateProj(p, dt);
+    G.projs = G.projs.filter((p) => !p.dead);
+    G.bloons = G.bloons.filter((b) => !b.dead);
+    for (const f of G.fx) f.life -= dt;
+    G.fx = G.fx.filter((f) => f.life > 0);
+    if (G.shake) G.shake = Math.max(0, G.shake - dt * 20);
+    if (G.running && !G.spawns.length && !G.bloons.length && !G.over) endRound();
+  }
+  var SAVE = (m, d) => "pf-save-" + m + "-" + d;
+  function saveGame() {
+    if (G && (G.daily || G.odyssey)) return;
+    if (G.sandbox || G.chimps) return;
+    try {
+      const data = {
+        v: 2,
+        mapIdx: G.mapIdx,
+        diff: G.diff,
+        heroId: G.heroId,
+        round: G.round,
+        cash: G.cash,
+        lives: G.lives,
+        pops: G.pops,
+        cashEarned: G.cashEarned,
+        freeplay: G.freeplay,
+        ts: Date.now(),
+        towers: G.towers.map((t) => ({ id: t.def.id, x: t.x, y: t.y, tiers: t.tiers, spent: t.spent, pops: t.pops, mode: t.mode, camoPri: t.camoPri, lvl: t.lvl, xp: t.xp, paragon: !!t.paragon, degree: t.degree || 0 }))
+      };
+      localStorage.setItem(SAVE(G.mapIdx, G.diff), JSON.stringify(data));
+    } catch (e) {
+    }
+  }
+  function clearSave() {
+    try {
+      localStorage.removeItem(SAVE(G.mapIdx, G.diff));
+    } catch (e) {
+    }
+  }
+  function readSave(m, d) {
+    try {
+      const s = localStorage.getItem(SAVE(m, d));
+      return s ? JSON.parse(s) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function loadGame(data) {
+    newGame(data.mapIdx, data.diff, data.heroId);
+    Object.assign(G, { round: data.round, cash: data.cash, lives: data.lives, pops: data.pops, cashEarned: data.cashEarned || 0, freeplay: !!data.freeplay, roundsCleared: data.round });
+    for (const s of data.towers) {
+      const def = defOf(s.id);
+      if (!def) continue;
+      const t = { id: uid++, def, x: s.x, y: s.y, tiers: s.tiers, spent: s.spent, pops: s.pops, cd: 0.2, altT: {}, mode: s.mode || 0, camoPri: !!s.camoPri, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: s.lvl || 1, xp: s.xp || 0, ang: 0, coinQ: [], paragon: !!s.paragon, degree: s.degree || 0 };
+      refresh(t);
+      G.towers.push(t);
+    }
+    return G;
+  }
+  function trackPts(t, range) {
+    if (t._tp && t._tpR === range && t._tpX === t.x && t._tpY === t.y) return t._tp;
+    const out = [];
+    G.map.built.forEach((p, pi) => {
+      for (let d = 0; d < p.length; d += 10) {
+        const q = posAt(p, d);
+        if (Math.hypot(q[0] - t.x, q[1] - t.y) <= range) out.push({ x: q[0], y: q[1], d, pi, prog: d / p.length });
+      }
+    });
+    t._tp = out;
+    t._tpR = range;
+    t._tpX = t.x;
+    t._tpY = t.y;
+    return out;
+  }
+  function makePile(t, e, x, y, pierce, life) {
+    G.fields.push({ fk: "pile", x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8, r: 15, dmg: e.dmg, life, max: life, tick: 0, tickRate: 0.06, pierce, maxp: pierce, longLife: !!e.longLife, mine: e.mine, owner: t, tier: Math.max(...t.tiers), src: srcOf(t, e, { burn: 0, splash: 0, knock: 0 }) });
+  }
+  function layPile(t, e) {
+    const pts = trackPts(t, e.range);
+    if (!pts.length) return;
+    let p;
+    const m = t.mode;
+    if (m === 1) {
+      p = pts.reduce((a, b) => Math.hypot(b.x - t.x, b.y - t.y) < Math.hypot(a.x - t.x, a.y - t.y) ? b : a);
+    } else if (m === 2) {
+      p = pts.reduce((a, b) => b.prog > a.prog ? b : a);
+    } else if (m === 3 || e.smart) {
+      let lead = null;
+      for (const b of G.bloons) if (!b.dead && (!lead || b.d / G.map.built[b.path].length > lead.d / G.map.built[lead.path].length)) lead = b;
+      const ahead = lead ? pts.filter((q) => q.pi === lead.path && q.d > lead.d) : [];
+      p = ahead.length ? ahead.reduce((a, b) => b.d < a.d ? b : a) : pts.reduce((a, b) => b.prog > a.prog ? b : a);
+    } else p = pts[Math.floor(Math.random() * pts.length)];
+    t.anim = 1;
+    t.face = p.x < t.x ? -1 : 1;
+    G.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: p.x, y2: p.y, life: 0.3, max: 0.3, col: "#c9ccd4" });
+    makePile(t, e, p.x, p.y, e.pierce, e.pileLife);
+    G.piles = (G.piles || 0) + 1;
+  }
+  function spikeStorm(t, n) {
+    const e = t.eff || t.base;
+    for (let i = 0; i < n; i++) {
+      const pi = i % G.map.built.length, p = G.map.built[pi];
+      const q = posAt(p, Math.random() * p.length);
+      makePile(t, e, q[0], q[1], Math.max(3, Math.round(e.pierce * 0.6)), 12);
+    }
+    G.fx.push({ k: "flash", col: "rgba(220,220,230,.35)", life: 0.4, max: 0.4 });
+  }
+  function mineBoom(f) {
+    const m = f.mine;
+    G.fx.push({ k: "boom", x: f.x, y: f.y, r: m.r, life: 0.45, max: 0.45, col: m.dmg > 50 ? "#9fe8ff" : null });
+    sfx.boom();
+    const s = Object.assign({}, f.src, { dtype: "normal", moabStun: m.stun || 0, stun: m.stun || 0 });
+    for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < m.r) hit(b, m.dmg, s, null);
+  }
+  function darkshift(t) {
+    let lead = null;
+    for (const b of G.bloons) if (!b.dead && (!lead || b.d / G.map.built[b.path].length > lead.d / G.map.built[lead.path].length)) lead = b;
+    if (!lead) return false;
+    const p = G.map.built[lead.path], tx = t.x, ty = t.y;
+    G.towers = G.towers.filter((o) => o !== t);
+    for (let k = 0; k < 200; k++) {
+      const q = posAt(p, Math.min(p.length - 20, lead.d + 60 + Math.random() * 120));
+      const a = Math.random() * 6.283, r = G.map.trackW / 2 + t.def.foot + 6 + Math.random() * 30;
+      const x = q[0] + Math.cos(a) * r, y = q[1] + Math.sin(a) * r;
+      if (canPlace(t.def, x, y)) {
+        G.fx.push({ k: "hole", x: tx, y: ty, life: 0.6, max: 0.6 });
+        t.x = x;
+        t.y = y;
+        G.fx.push({ k: "hole", x, y, life: 0.6, max: 0.6 });
+        G.shifts = (G.shifts || 0) + 1;
+        break;
+      }
+    }
+    G.towers.push(t);
+    G.dirty = true;
+    return true;
+  }
+  function sandboxSpawn(type, n, mods) {
+    for (let i = 0; i < n; i++) G.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, bossTier: mods.bossTier || 1, vortex: !!mods.vortex, phantom: !!mods.phantom, path: i % G.map.built.length });
+  }
+  function sandboxClear() {
+    G.bloons = [];
+    G.sbQueue = [];
+    G.spawns = [];
+  }
+  function sandboxResetCds() {
+    for (const t of G.towers) for (const id in t.acd) t.acd[id] = 0;
+  }
+  function sampleDps() {
+    if (!G) return;
+    for (const t of G.towers) {
+      (t.dh || (t.dh = [])).push(t.dmgDone || 0);
+      if (t.dh.length > 6) t.dh.shift();
+      t.dps = t.dh.length > 1 ? (t.dh[t.dh.length - 1] - t.dh[0]) / (t.dh.length - 1) : 0;
+    }
+  }
+  var BOSS_ROUNDS = [40, 60, 80, 100, 120];
+  var BOSS_HP = [2e4, 75e3, 3e5, 12e5, 4e6];
+  var ROMAN = ["I", "II", "III", "IV", "V"];
+  var SURGE = [[["ceramic", 14]], [["ceramic", 8], ["moab", 3]], [["moab", 5], ["bfb", 2]], [["bfb", 3], ["ddt", 3], ["zomg", 1]], [["zomg", 2], ["ddt", 5], ["bfb", 3]]];
+  function bossCheck(b) {
+    while (b.skulls < 3 && b.hp <= b.maxhp * (0.75 - 0.25 * b.skulls)) {
+      b.skulls++;
+      bossSurge(b);
+      if (b.vortex) shockwave(b);
+      if (b.phantom) rift(b);
+    }
+  }
+  function bossSurge(b) {
+    G.surges++;
+    sfx.horn();
+    G.shake = 16;
+    G.fx.push({ k: "flash", col: "rgba(255,60,60,.35)", life: 0.6, max: 0.6 });
+    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 30, R: 300 + i * 110, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#ff3a3a", "#ffd23a", "#ffffff"][i] });
+    G.fx.push({ k: "banner", txt: "Boss Surge " + b.skulls + " of 3", life: 1.8, max: 1.8 });
+    let n = 0;
+    for (const [ty, c] of SURGE[b.bossTier - 1]) for (let i = 0; i < c; i++) {
+      const nb = makeBloon(ty, { fort: b.bossTier >= 4 && BT[ty].moab }, b.path, Math.max(0, b.d - 40 - n * 16));
+      G.bloons.push(nb);
+      n++;
+    }
+    emit("bossSurge", { tier: b.bossTier, n: b.skulls });
+  }
+  function bossDown(b) {
+    const bounty = [5e3, 15e3, 4e4, 9e4, 2e5][b.bossTier - 1];
+    G.bossKills++;
+    G.boss = null;
+    if (b.vortex) G.killedVortex = true;
+    if (b.phantom) G.killedPhantom = true;
+    if (!G.chimps) earn(bounty);
+    G.fx.push({ k: "flash", col: "rgba(255,240,180,.7)", life: 0.9, max: 0.9 });
+    for (let i = 0; i < 4; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20, R: 200 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffd23a", "#ff7ad9", "#7df1ff", "#ffffff"][i] });
+    for (let i = 0; i < 40; i++) {
+      const a = i / 40 * 6.283;
+      G.fx.push({ k: "spark", x: b.x, y: b.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340 - 80, col: i % 2 ? "#ffd23a" : "#ff5a5a", life: 1, max: 1 });
+    }
+    G.fx.push({ k: "banner", txt: BN(b) + " Tier " + ROMAN[b.bossTier - 1] + " defeated  +$" + bounty, life: 3, max: 3 });
+    G.shake = 18;
+    sfx.horn();
+    emit("bossDown", { tier: b.bossTier, bounty });
+  }
+  function inObs(o, x, y, pad) {
+    if (o.c) return Math.hypot(x - o.c[0], y - o.c[1]) < o.c[2] + pad;
+    const [rx, ry, rw, rh] = o.r;
+    return x > rx - pad && x < rx + rw + pad && y > ry - pad && y < ry + rh + pad;
+  }
+  function planePos(t, i, n, ahead = 0) {
+    const a = (G.time + ahead) * 0.5 + i * 6.283 / n + t.id % 7;
+    return [640 + Math.cos(a) * (430 + i * 30), 360 + Math.sin(a) * (220 + i * 25)];
+  }
+  function onTrack(x, y) {
+    return G.map.built.some((p) => distToPath(p, x, y) < G.map.trackW / 2 + 4);
+  }
+  function usePower(kind, x, y) {
+    if (!G || G.chimps || G.over) return false;
+    if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
+    if (!G.sandbox && !(G.powers[kind] > 0)) return false;
+    if (kind === "boost") {
+      G.boostT = G.time + 10;
+      G.dirty = true;
+      G.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
+      G.fx.push({ k: "banner", txt: "Tower Boost", life: 1.4, max: 1.4 });
+      sfx.ability();
+    } else if (kind === "cash") {
+      G.coins.push({ x: 640, y: 80, tx: 640, ty: 320, val: 2e3, age: 0, auto: true, crate: true });
+      G.fx.push({ k: "banner", txt: "Cash Drop", life: 1.4, max: 1.4 });
+      sfx.cash();
+    } else if (kind === "time") {
+      G.timeStop = G.time + 8;
+      G.fx.push({ k: "flash", col: "rgba(110,180,255,.4)", life: 0.6, max: 0.6 });
+      G.fx.push({ k: "banner", txt: "Time Stop", life: 1.4, max: 1.4 });
+      sfx.freeze();
+    } else {
+      if (!onTrack(x, y)) return false;
+      if (kind === "spikes") G.fields.push({ fk: "pile", power: true, x, y, r: 18, dmg: 1, life: 1e9, max: 1e9, tick: 0, tickRate: 0.05, pierce: 25, maxp: 25, longLife: true, owner: null, tier: 3, src: { dtype: "normal", dmg: 1, pierce: 1, camo: true, moab: 0, cer: 0 } });
+      else if (kind === "trap") G.fields.push({ fk: "ctrap", x, y, r: 24, life: 1e9, max: 1e9, n: 100 });
+      else return false;
+      sfx.place();
+    }
+    if (!G.sandbox) G.powers[kind]--;
+    G.powersUsed = (G.powersUsed || 0) + 1;
+    return true;
+  }
+  function hook(t, n, allow, cash) {
+    const pool = G.bloons.filter((b) => !b.dead && b.type !== "boss" && BT[b.type].moab && allow(b)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, n);
+    for (const b of pool) {
+      const r0 = Math.round(rbe(b.type, b.fort)), v = Math.round(r0 * cash);
+      b.dead = true;
+      G.pops++;
+      t.pops += r0;
+      G.harpooned = (G.harpooned || 0) + 1;
+      if (b.type === "bad") G.badHooked = (G.badHooked || 0) + 1;
+      if (!G.chimps) earn(v);
+      G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
+      G.fx.push({ k: "boom", x: b.x, y: b.y, r: b.type === "bad" ? 120 : 70, life: 0.6, max: 0.6, col: "#ffd23a" });
+      G.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G.chimps ? "Hooked" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
+    }
+    if (pool.length) {
+      G.shake = 8;
+      sfx.boom();
+    }
+    return pool.length > 0;
+  }
+  function intelTarget(t, e) {
+    for (const o of G.towers) {
+      if (o === t || !o.eff || o.eff.kind === "support" || o.eff.kind === "farm" || o.eff.range > 1e3) continue;
+      const b = pickTarget(t, e, o.x, o.y, o.eff.range);
+      if (b) {
+        G.intelShots = (G.intelShots || 0) + 1;
+        return b;
+      }
+    }
+    return null;
+  }
+  function onSpawn(b) {
+    if (!BT[b.type].moab) return;
+    for (const t of G.towers) if (t.eff && t.eff.preempt) {
+      for (let i = 0; i < (t.eff.preBarrage || 1); i++) G.fx.push({ k: "bolt", x: t.x + (i - 1) * 14, y: t.y - 20, x2: b.x + (i - 1) * 10, y2: b.y, life: 0.4 + i * 0.1, max: 0.5 });
+      if (t.eff.preBarrage) G.barrages = (G.barrages || 0) + 1;
+      G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5, col: "#ff8a2a" });
+      G.preempts = (G.preempts || 0) + 1;
+      hit(b, t.eff.preempt, srcOf(t, t.eff, { dtype: "normal", knock: 0 }), null, true);
+    }
+  }
+  var BN = (b) => {
+    const k = b ? b.vortex ? "vortex" : b.phantom ? "phantom" : "dread" : G.bossKind;
+    return k === "vortex" ? "Vortex" : k === "phantom" ? "Phantom" : "Dreadblimp";
+  };
+  function acePos(t, ahead = 0) {
+    const e = t.eff || t.base, sp = (e.aceSpd || 1) * (e.doom ? 0.6 : 1), m = (t.mode || 0) % 3;
+    const cx = m === 2 ? t.chx ?? t.x : t.x, cy = m === 2 ? t.chy ?? t.y : t.y;
+    const a = (G.time + ahead) * 1.6 * sp + t.id % 5;
+    let x, y;
+    if (m === 1) {
+      const R2 = e.doom ? 300 : 210;
+      x = cx + Math.sin(a * 0.7) * R2;
+      y = cy - 10 + Math.sin(a * 1.4) * R2 * 0.45;
+    } else {
+      const R2 = m === 2 ? e.doom ? 120 : 85 : e.doom ? 230 : 150;
+      x = cx + Math.cos(a) * R2;
+      y = cy - 10 + Math.sin(a) * R2 * 0.62;
+    }
+    return [Math.max(16, Math.min(W - 16, x)), Math.max(16, Math.min(H - 16, y))];
+  }
+  function dropBomb(s, x, y) {
+    spawnProj(s, x, y, Math.PI / 2, null);
+    const p = G.projs[G.projs.length - 1];
+    p.fuse = true;
+  }
+  function aceStep(t, e, dt) {
+    if (t.chx === void 0) {
+      t.chx = t.x;
+      t.chy = t.y;
+    }
+    if ((t.mode || 0) % 3 === 2) {
+      let lead = null;
+      for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
+      const tx = lead ? lead.x : t.x, ty = lead ? lead.y : t.y, k = Math.min(1, dt * 2.2);
+      t.chx += (tx - t.chx) * k;
+      t.chy += (ty - t.chy) * k;
+    }
+    const q = acePos(t), q2 = acePos(t, 0.04);
+    t.ax = q[0];
+    t.ay = q[1];
+    t.aang = Math.atan2(q2[1] - q[1], q2[0] - q[0]);
+    t.cd -= dt;
+    if (t.cd <= 0) {
+      const b = nearestBloon(q[0], q[1], e.range, null, e.camo);
+      if (b) {
+        t.cd = e.rate;
+        t.shots++;
+        t.anim = 1;
+        t.face = b.x < t.x ? -1 : 1;
+        const s = srcOf(t, e);
+        if (e.ring) {
+          const off = G.time * 2;
+          for (let i = 0; i < e.ring; i++) spawnProj(s, q[0], q[1], off + i / e.ring * 6.283, null);
+          G.aceRings = (G.aceRings || 0) + 1;
+        } else {
+          const n = e.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
+          for (let i = 0; i < n; i++) spawnProj(s, q[0], q[1], ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread || 8) * Math.PI / 180 : 0), b);
+        }
+        G.aceShots = (G.aceShots || 0) + 1;
+      }
+    }
+    for (const a of e.alts || []) {
+      t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+      if (t.altT[a.id] <= 0) t.altT[a.id] = aceAlt(t, e, a, q) ? a.every : 0.1;
+    }
+  }
+  function aceAlt(t, e, a, q) {
+    if (!G.bloons.length) return false;
+    if (a.kind === "pine") {
+      if (!nearestBloon(q[0], q[1], 260, null, true)) return false;
+      dropBomb(srcOf(t, e, { proj: "bomb", dmg: a.dmg, splash: a.splash, pierce: a.pierce, speed: 40, life: 0.7, dtype: "normal", seek: false, ring: 0, knock: 0 }), q[0], q[1]);
+      G.pineapples = (G.pineapples || 0) + 1;
+      return true;
+    }
+    if (a.kind === "bombrun") {
+      if (!G.map.built.some((p) => distToPath(p, q[0], q[1]) < 70)) return false;
+      const s = srcOf(t, e, { proj: "bomb", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: 30, life: 0.45, dtype: "normal", seek: false, knock: 0 });
+      for (let i = 0; i < a.n; i++) dropBomb(s, q[0] + (i - (a.n - 1) / 2) * 22, q[1]);
+      G.bomberDrops = (G.bomberDrops || 0) + 1;
+      return true;
+    }
+    if (a.kind === "acemis") {
+      let pool = G.bloons.filter((b) => !b.dead && BT[b.type].moab && Math.hypot(b.x - q[0], b.y - q[1]) < 650).sort((p, r) => r.hp - p.hp);
+      if (!pool.length) {
+        const b = nearestBloon(q[0], q[1], e.range * 1.4, null, true);
+        if (!b) return false;
+        pool = [b];
+      }
+      const s = srcOf(t, e, { proj: "missile", dmg: a.dmg, moab: a.moab, pierce: 8, splash: 40, speed: 620, life: 1.6, seek: true, hom: 12, dtype: "normal", camo: true, knock: 0 });
+      for (let i = 0; i < a.n; i++) {
+        const b = pool[i % pool.length];
+        spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]) + (i - (a.n - 1) / 2) * 0.3, b);
+      }
+      G.aceMissiles = (G.aceMissiles || 0) + a.n;
+      return true;
+    }
+    if (a.kind === "aceshot") {
+      const b = nearestBloon(q[0], q[1], e.range * 1.2, null, e.camo);
+      if (!b) return false;
+      const s = srcOf(t, e, { proj: a.proj, dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: a.speed, life: a.life, seek: true, hom: e.hom || 14, dtype: "normal", knock: 0 });
+      const n = a.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
+      for (let i = 0; i < n; i++) spawnProj(s, q[0], q[1], ang + (i - (n - 1) / 2) * 0.22, b);
+      G.spectreBombs = (G.spectreBombs || 0) + n;
+      return true;
+    }
+    if (a.kind === "acering") {
+      if (!nearestBloon(q[0], q[1], e.range, null, true)) return false;
+      const s = srcOf(t, e, { dmg: a.dmg, pierce: a.pierce, seek: false });
+      for (let i = 0; i < a.n; i++) spawnProj(s, q[0], q[1], i / a.n * 6.283, null);
+      G.doomRings = (G.doomRings || 0) + 1;
+      return true;
+    }
+    return false;
+  }
+  function shockwave(b) {
+    const R2 = 330;
+    G.shockwaves = (G.shockwaves || 0) + 1;
+    G.shake = 18;
+    sfx.horn();
+    G.fx.push({ k: "flash", col: "rgba(110,220,255,.4)", life: 0.6, max: 0.6 });
+    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 25, R: R2 + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#7df1ff", "#e6f6ff", "#3aa0ff"][i] });
+    for (let i = 0; i < 10; i++) {
+      const an = i / 10 * 6.283;
+      G.fx.push({ k: "bolt", x: b.x, y: b.y, x2: b.x + Math.cos(an) * R2 * 0.9, y2: b.y + Math.sin(an) * R2 * 0.9, life: 0.4, max: 0.4 });
+    }
+    for (const t of G.towers) if (Math.hypot(t.x - b.x, t.y - b.y) < R2) {
+      t.stunT = G.time + 3.5;
+      G.towersShocked = (G.towersShocked || 0) + 1;
+    }
+    for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < 260) o.wind = G.time + 3;
+    G.fx.push({ k: "banner", txt: "Vortex Shockwave", life: 1.6, max: 1.6 });
+  }
+  function turn(cur, want, max) {
+    let d = want - cur;
+    while (d > Math.PI) d -= 6.2832;
+    while (d < -Math.PI) d += 6.2832;
+    return cur + Math.max(-max, Math.min(max, d));
+  }
+  function gunFallback(t, e) {
+    let best = null;
+    for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!best || BT[b.type].tier > BT[best.type].tier || BT[b.type].tier === BT[best.type].tier && progress(b) > progress(best))) best = b;
+    return best;
+  }
+  function gunAim(t, e) {
+    const m = (t.mode || 0) % 3;
+    if (m === 1 && t.lockX !== void 0) return [t.lockX, t.lockY];
+    if (m === 0 && G.hover && G.time - (G.hoverT ?? -99) < 3) return G.hover;
+    const b = gunFallback(t, e);
+    return b ? [b.x, b.y] : null;
+  }
+  function gunTargets(t, e, n) {
+    return G.bloons.filter((b) => !b.dead && (!b.camo || e.camo)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || progress(q) - progress(p)).slice(0, n);
+  }
+  function fireGun(t, e, ang, b) {
+    const s = srcOf(t, e), n = e.count || 1, mx = t.x + Math.cos(ang) * 26, my = t.y - 22 + Math.sin(ang) * 26;
+    for (let i = 0; i < n; i++) spawnProj(s, mx, my, ang + (Math.random() - 0.5) * 2 * (e.spread || 0) * Math.PI / 180, b);
+    G.gunShots = (G.gunShots || 0) + n;
+  }
+  function beamHit(t, e, ang, len) {
+    const bm = e.beam, ox = t.x + Math.cos(ang) * 24, oy = t.y - 22 + Math.sin(ang) * 24, cx = Math.cos(ang), cy = Math.sin(ang);
+    let n = bm.pierce;
+    const s = srcOf(t, e, { proj: bm.proj, dtype: "normal", knock: 0 });
+    for (const b of G.bloons.slice()) {
+      if (n <= 0) break;
+      if (b.dead || b.camo && !e.camo) continue;
+      const dx = b.x - ox, dy = b.y - oy, al = dx * cx + dy * cy;
+      if (al < 0 || al > len) continue;
+      if (Math.abs(dx * cy - dy * cx) > bm.w + BT[b.type].r * 0.6) continue;
+      hit(b, bm.dmg, s, null);
+      n--;
+      G.beamHits = (G.beamHits || 0) + 1;
+    }
+    t.beamVis = { x0: ox, y0: oy, x1: ox + cx * len, y1: oy + cy * len, w: bm.w, col: bm.col, until: G.time + 0.08 };
+  }
+  function gunStep(t, e, dt) {
+    const my = t.y - 22, m = (t.mode || 0) % 3, auto = m === 2 && e.autoAim;
+    if (t.lockX === void 0) {
+      const p = G.map.built[0];
+      const q = posAt(p, p.length * 0.45);
+      t.lockX = q[0];
+      t.lockY = q[1];
+    }
+    let aim = null, tg = null;
+    if (auto) {
+      tg = gunTargets(t, e, e.barrels || 1);
+      if (tg.length) aim = [tg[0].x, tg[0].y];
+    } else aim = gunAim(t, e);
+    t.aimPt = aim;
+    if (aim) {
+      const want = Math.atan2(aim[1] - my, aim[0] - t.x);
+      t.gang = turn(t.gang ?? want, want, (e.swivel || 4) * dt);
+    }
+    if (e.beam && aim && G.bloons.length) {
+      t.bT = (t.bT || 0) - dt;
+      if (t.bT <= 0) {
+        t.bT = 0.05;
+        const len = e.beam.len === "aim" ? Math.max(60, Math.hypot(aim[0] - t.x, aim[1] - my)) : e.beam.len;
+        beamHit(t, e, t.gang, len);
+      }
+    }
+    t.cd -= dt;
+    if (t.cd <= 0 && aim && G.bloons.length) {
+      const n = e.barrels || 1;
+      if (auto && tg.length) {
+        t.cd = e.rate;
+        t.bang = [];
+        for (let i = 0; i < n; i++) {
+          const b = tg[i % tg.length], a = Math.atan2(b.y - my, b.x - t.x);
+          t.bang[i] = a;
+          fireGun(t, e, a, b);
+        }
+        G.autoAimShots = (G.autoAimShots || 0) + n;
+        t.anim = 1;
+      } else if (!e.beamOnly || n > 1) {
+        t.cd = e.rate;
+        t.bang = null;
+        for (let i = 0; i < (e.beamOnly ? 0 : n); i++) fireGun(t, e, t.gang + (i - (n - 1) / 2) * 0.07);
+        t.anim = 1;
+      }
+    }
+    for (const a of e.alts || []) {
+      t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+      if (t.altT[a.id] <= 0) {
+        if (aim && G.bloons.length) {
+          t.altT[a.id] = a.every;
+          const mad = a.kind === "mad";
+          const s = srcOf(t, e, { proj: "missile", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: mad ? 520 : 700, life: 2, dtype: "normal", seek: mad, hom: mad ? 6 : 0, size: mad ? 2.2 : 1, knock: 0, camo: true });
+          const c = a.count || 1;
+          let target = null;
+          if (mad) {
+            target = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => q.hp - p.hp)[0] || null;
+            G.madRockets = (G.madRockets || 0) + 1;
+          } else G.hydraRockets = (G.hydraRockets || 0) + c;
+          for (let i = 0; i < c; i++) spawnProj(s, t.x, my, (target ? Math.atan2(target.y - my, target.x - t.x) : t.gang) + (i - (c - 1) / 2) * 0.12, target);
+        } else t.altT[a.id] = 0.1;
+      }
+    }
+  }
+  function rift(b) {
+    const p = G.map.built[b.path], x0 = b.x, y0 = b.y;
+    b.d = Math.min(p.length * 0.97, b.d + p.length * 0.07);
+    const q = posAt(p, b.d);
+    b.x = q[0];
+    b.y = q[1];
+    b.ang = q[2];
+    G.rifts = (G.rifts || 0) + 1;
+    G.shake = 12;
+    sfx.horn();
+    for (const [x, y] of [[x0, y0], [b.x, b.y]]) {
+      for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x, y, r: 10 + i * 18, R: 150 + i * 50, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#c58cff", "#5a2a8a", "#ffffff"][i] });
+      G.fx.push({ k: "portal", x, y, life: 1.4, max: 1.4 });
+    }
+    let n = 0;
+    for (const t of G.towers) if (Math.hypot(t.x - x0, t.y - y0) < 300 || Math.hypot(t.x - b.x, t.y - b.y) < 300) {
+      t.jamT = G.time + 4;
+      n++;
+    }
+    G.jammed = (G.jammed || 0) + n;
+    G.dirty = true;
+    G.fx.push({ k: "banner", txt: "Shadow Rift", life: 1.6, max: 1.6 });
+  }
+  function deltaOf(t, p) {
+    const inf = upgradeInfo(t, p);
+    if (!inf || !inf.u) return null;
+    const s0 = baseStats(t), s1 = baseStats(t);
+    inf.u[4](s1);
+    const out = [];
+    const d = (k, lab) => {
+      const v = Math.round(((s1[k] || 0) - (s0[k] || 0)) * 10) / 10;
+      if (v) out.push((v > 0 ? "+" : "") + v + " " + lab);
+    };
+    d("dmg", "Dmg");
+    d("pierce", "Pierce");
+    d("range", "Range");
+    d("moab", "MOAB");
+    d("count", "Shots");
+    if (s1.rate && s0.rate && s1.rate < s0.rate - 1e-6) out.push("+" + Math.round((s0.rate / s1.rate - 1) * 100) + "% Speed");
+    if (s1.camo && !s0.camo) out.push("Camo");
+    if ((s1.dtype === "normal" || s1.lead) && !(s0.dtype === "normal" || s0.lead)) out.push("Lead");
+    if ((s1.abil || s1.abils && s1.abils.length) && JSON.stringify(s1.abil || null) !== JSON.stringify(s0.abil || null)) out.push("Ability");
+    if ((s1.alts || []).length > (s0.alts || []).length) out.push("New attack");
+    if ((s1.spread || 0) < (s0.spread || 0)) out.push("Accuracy");
+    if ((s1.knock || 0) > (s0.knock || 0)) out.push("Knockback");
+    if ((s1.barrels || 1) > (s0.barrels || 1)) out.push("+" + (s1.barrels - (s0.barrels || 1)) + " Barrels");
+    if (s1.beam && !s0.beam) out.push("Beam");
+    if (s1.shock && !s0.shock) out.push("Shock");
+    if ((s1.swivel || 0) > (s0.swivel || 0)) out.push("Faster swivel");
+    const er = t.eff ? t.eff.range : s0.range, nr = s1.range > s0.range && s0.range < 1e3 ? er * s1.range / s0.range : 0;
+    return { list: out.length ? out : ["Special"], range: nr ? Math.round(nr) : 0 };
+  }
+  var SENTRY = {
+    basic: { rate: 0.5, dmg: 1, pierce: 2, proj: "jav", dtype: "sharp", col: "#c9ccd4" },
+    crush: { rate: 0.6, dmg: 3, pierce: 3, proj: "bullet", dtype: "normal", moab: 3, col: "#b98a5a" },
+    boom: { rate: 0.9, dmg: 2, pierce: 12, proj: "bomb", dtype: "normal", splash: 40, col: "#ff8a2a" },
+    cold: { rate: 0.7, dmg: 1, pierce: 6, proj: "ice", dtype: "normal", slow: 0.5, slowDur: 1.5, col: "#9fefff" },
+    energy: { rate: 0.4, dmg: 2, pierce: 8, proj: "laser", dtype: "energy", col: "#ff4d6d" },
+    plasma: { rate: 0.15, dmg: 4, pierce: 5, proj: "plasma", dtype: "normal", boom: { r: 90, dmg: 30 }, col: "#7df1ff" },
+    mlaser: { rate: 0.05, dmg: 20, pierce: 6, proj: "laser", dtype: "normal", mega: 1, col: "#ff4d6d" },
+    mplasma: { rate: 0.25, dmg: 60, pierce: 40, proj: "bomb", dtype: "normal", splash: 70, moab: 100, mega: 1, col: "#7df1ff" },
+    mfrost: { rate: 0.3, dmg: 30, pierce: 30, proj: "ice", dtype: "normal", slow: 0.6, slowDur: 2, moab: 40, mega: 1, col: "#cff3ff" }
+  };
+  function spawnSentry(t, e, kind, life, i) {
+    const d = SENTRY[kind], mega = !!d.mega, k = t.paragon ? 1 + (t.degree || 1) / 100 : 1;
+    const a = mega ? i * 2.094 - 1.57 : Math.random() * 6.283, r = mega ? 62 : 38 + Math.random() * 34;
+    const x = Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * r)), y = Math.max(30, Math.min(H - 20, t.y + Math.sin(a) * r * 0.75));
+    const fast = e.sentry && e.sentry.fast || 1;
+    G.sentries.push({ t, kind, x, y, life, max: life, cd: 0.3, rate: d.rate * fast, range: mega ? 320 : 170, mega, col: d.col, boom: d.boom, ang: 0, src: { dtype: d.dtype, dmg: Math.round(d.dmg * k), pierce: d.pierce, proj: d.proj, speed: 720, life: 0.6, splash: d.splash || 0, moab: Math.round((d.moab || 0) * k), slow: d.slow || 0, slowDur: d.slowDur || 0, camo: true, knock: 0 } });
+    G.sentriesBuilt = (G.sentriesBuilt || 0) + 1;
+    if (mega) G.megaBuilt = (G.megaBuilt || 0) + 1;
+  }
+  function engExtras(t, e, dt) {
+    if (!G.sentries) G.sentries = [];
+    if (e.sentry) {
+      t.senT = (t.senT ?? 1) - dt;
+      if (t.senT <= 0 && (G.running || G.bloons.length)) {
+        t.senT = e.sentry.every;
+        const mine = G.sentries.filter((s) => s.t === t && !s.mega && s.life > 0);
+        if (mine.length >= e.sentry.max) mine[0].life = 1e-3;
+        const ks = e.sentry.kinds;
+        spawnSentry(t, e, ks[Math.floor(Math.random() * ks.length)], e.sentry.life);
+      }
+    }
+    if (e.megas && !G.sentries.some((s) => s.t === t && s.mega)) ["mlaser", "mplasma", "mfrost"].forEach((k, i) => spawnSentry(t, e, k, 1e9, i));
+  }
+  function sentryStep(dt) {
+    for (const s of G.sentries) {
+      const od = s.mega && s.t.megaOd > G.time ? 3 : 1;
+      s.life -= dt;
+      s.cd -= dt * od;
+      if (s.cd <= 0 && s.life > 0) {
+        const b = nearestBloon(s.x, s.y, s.range, null, true);
+        if (b) {
+          s.cd = s.rate;
+          s.ang = Math.atan2(b.y - (s.y - 10), b.x - s.x);
+          spawnProj(Object.assign({ tower: s.t }, s.src), s.x, s.y - 10, s.ang, b);
+          G.sentryShots = (G.sentryShots || 0) + 1;
+        }
+      }
+      if (s.life <= 0 && s.boom && !s.boomed) {
+        s.boomed = true;
+        G.fx.push({ k: "boom", x: s.x, y: s.y, r: s.boom.r, life: 0.5, max: 0.5, col: "#7df1ff" });
+        const src = { tower: s.t, dtype: "normal", knock: 0 };
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - s.x, b.y - s.y) < s.boom.r) hit(b, s.boom.dmg, src, null, true);
+        G.sentryBooms = (G.sentryBooms || 0) + 1;
+        sfx.boom();
+      }
+    }
+    G.sentries = G.sentries.filter((s) => s.life > 0 && G.towers.includes(s.t));
+  }
+  function trapTick(f) {
+    if (!G.towers.includes(f.owner)) {
+      f.life = 0;
+      return;
+    }
+    let full = false;
+    for (const b of G.bloons) {
+      if (b.dead || b.type === "boss" || BT[b.type].bad || Math.hypot(b.x - f.x, b.y - f.y) > f.r + BT[b.type].r * 0.5) continue;
+      if (BT[b.type].moab && !f.big) continue;
+      const v = Math.ceil(rbe(b.type, b.fort));
+      if (f.fill + v > f.cap) {
+        if (f.fill > 0) full = true;
+        continue;
+      }
+      b.dead = true;
+      f.fill += v;
+      G.pops += v;
+      f.owner.pops += v;
+      G.trapSwallowed = (G.trapSwallowed || 0) + 1;
+      if (BT[b.type].moab) G.trapBlimps = (G.trapBlimps || 0) + 1;
+      G.fx.push({ k: "ring", x: f.x, y: f.y, r: 4, R: f.r + 10, life: 0.3, max: 0.3, col: "#ffd23a" });
+    }
+    if (full || f.fill >= f.cap * 0.98) {
+      const v = Math.round(f.fill * f.cash);
+      if (!G.chimps) earn(v);
+      G.trapCash = (G.trapCash || 0) + (G.chimps ? 0 : v);
+      G.trapsFull = (G.trapsFull || 0) + 1;
+      f.life = 0;
+      G.fx.push({ k: "boom", x: f.x, y: f.y, r: f.r + 30, life: 0.5, max: 0.5, col: "#ffd23a" });
+      G.fx.push({ k: "text", x: f.x, y: f.y - 30, txt: G.chimps ? "Trap full" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
+      sfx.cash();
+    }
+  }
+  function heliTarget(t, e) {
+    const m = (t.mode || 0) % 3;
+    if (m === 2 && t.lockX !== void 0) return [t.lockX, t.lockY];
+    if (m === 1 && G.hover && G.time - (G.hoverT ?? -99) < 3) return G.hover;
+    let lead = null;
+    for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
+    if (lead) {
+      const p = G.map.built[lead.path];
+      const q = posAt(p, Math.max(0, lead.d - (e.track ? 15 : 55)));
+      return [q[0], q[1] - 8];
+    }
+    return [t.x, t.y - 40];
+  }
+  function miniPos(t, i, n) {
+    const a = G.time * 2.2 + i / n * 6.283;
+    return [t.hx + Math.cos(a) * 62, t.hy + Math.sin(a) * 38];
+  }
+  function heliStep(t, e, dt) {
+    if (t.hx === void 0) {
+      t.hx = t.x;
+      t.hy = t.y - 30;
+      t.hang = -1.57;
+    }
+    if (t.lockX === void 0) {
+      const p = G.map.built[0];
+      const q = posAt(p, p.length * 0.45);
+      t.lockX = q[0];
+      t.lockY = q[1];
+    }
+    const tg = heliTarget(t, e), dx = tg[0] - t.hx, dy = tg[1] - t.hy, dist = Math.hypot(dx, dy), sp = (e.hspd || 240) * (G.airSup > G.time ? 1.4 : 1);
+    if (dist > 4) {
+      const k = Math.min(dist, sp * dt);
+      t.hx += dx / dist * k;
+      t.hy += dy / dist * k;
+      t.flown = (t.flown || 0) + k;
+      t.hang = turn(t.hang ?? 0, Math.atan2(dy, dx), 6 * dt);
+    }
+    t.hx = Math.max(16, Math.min(W - 16, t.hx));
+    t.hy = Math.max(16, Math.min(H - 16, t.hy));
+    t.cd -= dt;
+    if (t.cd <= 0) {
+      const b = nearestBloon(t.hx, t.hy, e.range, null, e.camo);
+      if (b) {
+        t.cd = e.rate;
+        t.shots++;
+        t.anim = 1;
+        const s = srcOf(t, e), n = e.count || 1, ang = Math.atan2(b.y - t.hy, b.x - t.hx);
+        for (let i = 0; i < n; i++) spawnProj(s, t.hx, t.hy, ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread || 8) * Math.PI / 180 : 0), b);
+        G.heliShots = (G.heliShots || 0) + n;
+      }
+    }
+    if (e.rotor) {
+      t.rotT = (t.rotT || 0) - dt;
+      if (t.rotT <= 0) {
+        t.rotT = e.rotor.every;
+        const s = srcOf(t, e, { dtype: "normal", knock: 0, moab: 0 });
+        for (const b of G.bloons.slice()) if (!b.dead && (!b.camo || e.camo) && Math.hypot(b.x - t.hx, b.y - t.hy) < e.rotor.r + BT[b.type].r * 0.5) {
+          const wl = b.type === "lead";
+          hit(b, e.rotor.dmg, s, null);
+          G.rotorHits = (G.rotorHits || 0) + 1;
+          if (wl) G.rotorLead = (G.rotorLead || 0) + 1;
+        }
+      }
+    }
+    if (e.downdraft) {
+      t.ddT = (t.ddT || 0) - dt;
+      if (t.ddT <= 0) {
+        t.ddT = e.downdraft.every;
+        let n = 0;
+        for (const b of G.bloons) if (!b.dead && !BT[b.type].moab && (!b.camo || e.camo) && Math.hypot(b.x - t.hx, b.y - t.hy) < e.downdraft.r) {
+          b.d = Math.max(0, b.d - e.downdraft.push);
+          n++;
+        }
+        if (n) {
+          G.downdrafts = (G.downdrafts || 0) + n;
+          G.fx.push({ k: "ring", x: t.hx, y: t.hy, r: 10, R: e.downdraft.r, life: 0.4, max: 0.4, col: "#dff6ff" });
+        }
+      }
+    }
+    if (e.shove) {
+      for (const b of G.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad && Math.hypot(b.x - t.hx, b.y - t.hy) < e.shove.r) {
+        const f = b.type === "zomg" ? 0.5 : b.type === "bfb" ? 0.75 : 1;
+        b.d = Math.max(0, b.d - e.shove.push * f * dt);
+        b.slowT = Math.max(b.slowT, 0.15);
+        b.slowM = Math.min(b.slowM, e.shove.slow);
+        G.shoveT = (G.shoveT || 0) + dt;
+      }
+    }
+    if (e.minis) {
+      if (e.minis.perm) t.miniUntil = 1e12;
+      else if (!(t.miniCd > G.time) && G.bloons.some((b) => !b.dead && progress(b) > 0.5)) {
+        t.miniUntil = G.time + e.minis.dur;
+        t.miniCd = G.time + e.minis.dur + e.minis.cd;
+        G.comancheCalls = (G.comancheCalls || 0) + 1;
+        G.fx.push({ k: "banner", txt: "Comanche Defense", life: 1.4, max: 1.4 });
+      }
+      if (t.miniUntil > G.time) {
+        t.minisOn = e.minis.n;
+        t.mcd = (t.mcd || 0) - dt;
+        if (t.mcd <= 0) {
+          t.mcd = e.minis.big ? 0.12 : 0.22;
+          const s = srcOf(t, e, { proj: e.minis.big ? "laser" : "jav", dmg: e.minis.big ? 30 : 2, pierce: e.minis.big ? 8 : 3, speed: 900, life: 0.5, seek: false, knock: 0, dtype: "normal", camo: true, splash: 0 });
+          for (let i = 0; i < e.minis.n; i++) {
+            const q = miniPos(t, i, e.minis.n), b = nearestBloon(q[0], q[1], 210, null, true);
+            if (b) {
+              spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]), b);
+              G.miniShots = (G.miniShots || 0) + 1;
+            }
+          }
+        }
+      } else t.minisOn = 0;
+    }
+    for (const a of e.alts || []) {
+      t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+      if (t.altT[a.id] > 0) continue;
+      const b = nearestBloon(t.hx, t.hy, e.range * (a.laser ? 1.4 : 1.2), null, e.camo);
+      if (!b) {
+        t.altT[a.id] = 0.1;
+        continue;
+      }
+      t.altT[a.id] = a.every;
+      let tg2 = b;
+      if (a.seek || a.laser) {
+        const m = G.bloons.filter((x) => !x.dead && BT[x.type].moab && (!x.camo || e.camo) && Math.hypot(x.x - t.hx, x.y - t.hy) < e.range * 1.6);
+        if (m.length) tg2 = m.sort((p, q) => q.hp - p.hp)[0];
+      }
+      const s = srcOf(t, e, { proj: a.proj, dmg: a.dmg, pierce: a.pierce, splash: a.splash || 0, moab: a.moab || 0, speed: a.speed, life: a.life, seek: !!a.seek, hom: a.seek ? 10 : 0, dtype: "normal", knock: 0, size: a.laser ? 1.6 : 1 });
+      const n = a.count || 1, ang = Math.atan2(tg2.y - t.hy, tg2.x - t.hx);
+      for (let i = 0; i < n; i++) spawnProj(s, t.hx, t.hy, ang + (i - (n - 1) / 2) * 0.12, tg2);
+      G.heliAlt = G.heliAlt || {};
+      G.heliAlt[a.id] = (G.heliAlt[a.id] || 0) + n;
+      if (a.laser) G.fx.push({ k: "bolt", x: t.hx, y: t.hy, x2: tg2.x, y2: tg2.y, life: 0.12, max: 0.12 });
+    }
+  }
+  function marineStep(dt) {
+    for (const m of G.marines) {
+      m.cd -= dt;
+      if (m.cd <= 0) {
+        let best = null;
+        for (const b of G.bloons) if (!b.dead && (!best || BT[b.type].tier > BT[best.type].tier || BT[b.type].tier === BT[best.type].tier && progress(b) > progress(best))) best = b;
+        if (best) {
+          m.cd = 0.09;
+          m.ang = Math.atan2(best.y - m.y, best.x - m.x);
+          spawnProj(m.src, m.x, m.y - 6, m.ang, best);
+          G.marineShots = (G.marineShots || 0) + 1;
+        }
+      }
+    }
+    G.marines = G.marines.filter((m) => m.until > G.time);
+  }
+  function supplyDrop(t, a) {
+    const x = t.hx ?? t.x, y = t.hy ?? t.y;
+    if (!G.chimps) {
+      earn(a.amt);
+      G.lives += a.lives;
+    }
+    G.supplyDrops = (G.supplyDrops || 0) + 1;
+    sfx.cash();
+    G.fx.push({ k: "crate", x, y: y + 12, life: 1.6, max: 1.6 });
+    G.fx.push({ k: "text", x, y: y - 34, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.amt + "  +" + a.lives + " lives", col: "#ffe066", life: 1.6, max: 1.6 });
+    if (a.marine) {
+      G.marines = G.marines || [];
+      G.marines.push({ x: Math.max(30, Math.min(W - 30, x + 30)), y: Math.max(40, Math.min(H - 30, y + 26)), until: G.time + a.marine, cd: 0.4, ang: 0, src: srcOf(t, t.eff, { proj: "bullet", dmg: 4, pierce: 3, speed: 1300, life: 1.2, seek: true, hom: 10, camo: true, dtype: "normal", moab: 4, knock: 0, splash: 0, count: 1 }) });
+      G.marinesDeployed = (G.marinesDeployed || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Marine Gunner deployed", life: 1.4, max: 1.4 });
+    }
+  }
+  function airSup(t, a) {
+    G.airSup = G.time + a.dur;
+    G.airSups = (G.airSups || 0) + 1;
+    G.dirty = true;
+    G.shake = 14;
+    sfx.boom();
+    G.fx.push({ k: "banner", txt: "Air Superiority", life: 1.8, max: 1.8 });
+    const s = srcOf(t, t.eff, { dtype: "normal", knock: 0 });
+    for (let i = 0; i < a.n; i++) {
+      const p = G.map.built[i % G.map.built.length], q = posAt(p, p.length * ((i + 0.5) / a.n));
+      G.fx.push({ k: "boom", x: q[0], y: q[1], r: 70, life: 0.6, max: 0.6, col: "#ffb02e" });
+      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < 75) {
+        hit(b, a.dmg, s, null);
+        G.orbitalHits = (G.orbitalHits || 0) + 1;
+      }
+    }
+  }
+
   // js/render.js
   var IMG = {};
   function loadImages(list) {
@@ -1202,6 +6287,7 @@
     g.restore();
   }
   function drawFx(g, f) {
+    if (f.k === "crate") return drawCrate(g, f);
     const k = f.life / f.max;
     if (f.k === "pop" && COS.neon) {
       const kk = f.life / f.max, rr = f.r * (2.2 - kk * 1.2);
@@ -3024,4784 +8110,331 @@
       g.restore();
     }
   }
-
-  // js/towers.js
-  var mul = (s, k, v) => {
-    s[k] *= v;
-  };
-  var TOWERS = [
-    {
-      id: "kaed",
-      fx: "glaive",
-      name: "Kaed",
-      role: "Javelineer",
-      cost: 200,
-      sprite: "kaed",
-      key: "1",
-      foot: 19,
-      desc: "Throws javelins. Cheap, quick, reliable.",
-      base: { kind: "proj", proj: "jav", range: 150, rate: 0.95, dmg: 1, pierce: 2, speed: 640, dtype: "sharp", life: 0.6 },
-      paths: [
-        [
-          ["Barbed Tips", 140, "thorn-pike", "+1 pierce.", (s) => {
-            s.pierce += 1;
-          }],
-          ["Serrated Heads", 170, "needle-swarm", "+2 pierce and +1 damage to Ceramics.", (s) => {
-            s.pierce += 2;
-            s.cer += 1;
-          }],
-          ["Ricochet Javelins", 330, "chain-spark", "Javelins bounce to 3 more balloons after a hit.", (s) => {
-            s.bounce += 3;
-            s.pierce += 2;
-          }],
-          ["Tempered Steel", 1900, "riven-anvil", "Pops Lead and every other type. +2 damage, +6 pierce.", (s) => {
-            s.dtype = "normal";
-            s.dmg += 2;
-            s.pierce += 6;
-            s.size = 1.4;
-          }],
-          ["Juggernaut Lance", 13e3, "spire-lance", "A giant rolling lance. +5 damage, 60 pierce, +10 vs Ceramic, +8 vs MOAB-class.", (s) => {
-            s.dmg += 5;
-            s.pierce += 52;
-            s.cer += 10;
-            s.moab += 8;
-            s.bounce += 6;
-            s.size = 2.2;
-            s.speed *= 0.8;
-            s.life = 1.4;
-          }]
-        ],
-        [
-          ["Quick Hands", 100, "swift-feet", "Throws 15% faster.", (s) => mul(s, "rate", 0.85)],
-          ["Very Quick Hands", 190, "rapid-fire", "Throws 20% faster again.", (s) => mul(s, "rate", 0.8)],
-          ["Triple Throw", 400, "armory-projectiles", "Throws 3 javelins in a spread.", (s) => {
-            s.count = 3;
-            s.spread = 18;
-          }],
-          ["Storm Captain", 7200, "tempest-diadem", "Throws 40% faster. Ability: Javelin Storm, 4x attack speed for 8s.", (s) => {
-            mul(s, "rate", 0.6);
-            s.abil = { id: "jstorm", name: "Javelin Storm", icon: "tempest-diadem", cd: 45, dur: 8, type: "rate", mult: 0.25 };
-          }],
-          ["Sky Legion", 36e3, "hundred-stars", "5 javelins per throw, +2 damage. Ability: Legion Barrage, 6x speed for 10s.", (s) => {
-            s.count = 5;
-            s.spread = 30;
-            s.dmg += 2;
-            s.dtype = s.dtype === "sharp" ? "sharp" : s.dtype;
-            s.abil = { id: "legion", name: "Legion Barrage", icon: "hundred-stars", cd: 50, dur: 10, type: "rate", mult: 1 / 6 };
-          }]
-        ],
-        [
-          ["Long Reach", 90, "plumb-line", "+35 range and faster javelins.", (s) => {
-            s.range += 35;
-            s.speed *= 1.25;
-          }],
-          ["Hawk Eye", 120, "bright-mind", "Detects Camo balloons. +25 range.", (s) => {
-            s.camo = true;
-            s.range += 25;
-          }],
-          ["Marked Shots", 550, "critical-ash", "Every 5th javelin crits for 15 damage.", (s) => {
-            s.critEvery = 5;
-            s.critDmg = 15;
-          }],
-          ["Siege Spear", 4e3, "cometfleet-harpoon", "+8 vs MOAB-class, +3 pierce, crits every 4th throw.", (s) => {
-            s.moab += 8;
-            s.pierce += 3;
-            s.critEvery = 4;
-            s.critDmg = 25;
-          }],
-          ["Dragonbane Spear", 2e4, "starfall", "Pops Lead. Crits for 60 every 3rd throw, +25 vs MOAB-class.", (s) => {
-            s.dtype = "normal";
-            s.critEvery = 3;
-            s.critDmg = 60;
-            s.moab += 25;
-            s.range += 30;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "kerrig",
-      fx: "flame",
-      name: "Kerrig",
-      role: "Bladedancer",
-      cost: 280,
-      sprite: "kerrig",
-      key: "2",
-      foot: 19,
-      desc: "Spins and flings 8 blades in every direction.",
-      base: { kind: "ring", proj: "blade", range: 100, rate: 1.2, dmg: 1, pierce: 1, speed: 420, count: 8, dtype: "sharp", life: 0.28 },
-      paths: [
-        [
-          ["Sharper Edges", 150, "greatsword-slash", "+1 pierce per blade.", (s) => {
-            s.pierce += 1;
-          }],
-          ["Ember Steel", 300, "ember-bolt", "Blades burn and pop Lead.", (s) => {
-            s.dtype = "normal";
-            s.burn += 1;
-            s.burnDur = 1.5;
-          }],
-          ["Blade Inferno", 600, "cinder-mantle", "Replaces blades with a ring of fire that hits everything in range.", (s) => {
-            s.kind = "nova";
-            s.fx = "fire";
-            s.dmg += 1;
-            s.pierce = 60;
-            s.rate *= 0.75;
-            s.range += 15;
-          }],
-          ["Crucible Dance", 3500, "molten-well", "+1 damage, stronger burn, +4 vs MOAB-class.", (s) => {
-            s.dmg += 1;
-            s.burn += 2;
-            s.moab += 4;
-            s.pierce += 40;
-          }],
-          ["Sunblade Maelstrom", 45e3, "sunforged-requiem", "Ring of fire nearly every tick. +3 damage, +10 vs MOAB-class.", (s) => {
-            s.dmg += 3;
-            s.rate = 0.12;
-            s.burn += 4;
-            s.moab += 10;
-            s.range += 30;
-          }]
-        ],
-        [
-          ["Faster Spin", 100, "swift-feet", "Attacks 25% faster.", (s) => mul(s, "rate", 0.75)],
-          ["Even Faster Spin", 225, "rapid-fire", "Attacks 25% faster again.", (s) => mul(s, "rate", 0.75)],
-          ["Blade Whirl", 500, "orbit-cinders", "Throws 16 blades.", (s) => {
-            s.count = 16;
-          }],
-          ["Tempest Dance", 3200, "tempest-diadem", "Ability: Blade Tempest, triple speed and +3 damage for 6s.", (s) => {
-            s.abil = { id: "btemp", name: "Blade Tempest", icon: "tempest-diadem", cd: 40, dur: 6, type: "rate", mult: 0.33, dmg: 3 };
-            mul(s, "rate", 0.85);
-          }],
-          ["Thousand Cuts", 32e3, "collapsing-firmament", "24 blades. Ability: Endless Storm, 5x speed and +5 damage for 10s.", (s) => {
-            s.count = 24;
-            s.abil = { id: "estorm", name: "Endless Storm", icon: "collapsing-firmament", cd: 45, dur: 10, type: "rate", mult: 0.2, dmg: 5 };
-          }]
-        ],
-        [
-          ["Long Arms", 100, "plumb-line", "+20 range.", (s) => {
-            s.range += 20;
-            s.life *= 1.2;
-          }],
-          ["Keen Senses", 300, "bright-mind", "Detects Camo. 12 blades.", (s) => {
-            s.camo = true;
-            s.count = Math.max(s.count, 12);
-          }],
-          ["Staggering Blows", 500, "heavy-hits", "+2 pierce, +2 vs Ceramic, knocks balloons back.", (s) => {
-            s.pierce += 2;
-            s.cer += 2;
-            s.knock += 6;
-          }],
-          ["Concussive Edges", 2800, "bellstroke", "Hits stun balloons for 0.5s. +2 damage.", (s) => {
-            s.stun = 0.5;
-            s.dmg += 2;
-          }],
-          ["Riptide Dervish", 16e3, "undertow-covenant", "20 blades, +8 vs MOAB-class, 1s stun, stuns MOABs briefly.", (s) => {
-            s.count = Math.max(s.count, 20);
-            s.moab += 8;
-            s.stun = 1;
-            s.moabStun = 0.3;
-            s.dmg += 1;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "nessa",
-      fx: "spark",
-      name: "Nessa",
-      role: "Ricochet Crossbow",
-      cost: 325,
-      sprite: "nessa",
-      key: "3",
-      foot: 19,
-      desc: "Bolts ricochet from balloon to balloon.",
-      base: { kind: "proj", proj: "bolt", range: 170, rate: 1.1, dmg: 1, pierce: 4, speed: 560, dtype: "sharp", bounce: 3, life: 1.2 },
-      paths: [
-        [
-          ["Split Bolts", 140, "needle-swarm", "+2 pierce, +1 bounce.", (s) => {
-            s.pierce += 2;
-            s.bounce += 1;
-          }],
-          ["Chain Bolts", 250, "chain-spark", "+3 pierce, +3 bounces.", (s) => {
-            s.pierce += 3;
-            s.bounce += 3;
-          }],
-          ["Gravebound Ricochet", 1500, "grave-sigil", "Bolts seek and ricochet up to 12 times. 18 pierce.", (s) => {
-            s.pierce = 18;
-            s.bounce = 12;
-            s.seek = true;
-            mul(s, "rate", 0.75);
-          }],
-          ["Arc Lightning", 3200, "litany-coil", "Bolts become lightning: pop Lead and Purple, +1 damage.", (s) => {
-            s.dtype = "normal";
-            s.dmg += 1;
-            s.proj = "arc";
-            s.pierce += 10;
-            s.bounce += 8;
-          }],
-          ["Endless Ricochet", 28e3, "endless-litany", "60 pierce, +3 damage, attacks twice as fast.", (s) => {
-            s.pierce = 60;
-            s.bounce = 50;
-            s.dmg += 3;
-            mul(s, "rate", 0.5);
-          }]
-        ],
-        [
-          ["Fast Draw", 200, "swift-feet", "Fires 20% faster.", (s) => mul(s, "rate", 0.8)],
-          ["Repeater", 280, "armory-projectiles", "Fires 2 bolts per shot.", (s) => {
-            s.count = 2;
-            s.spread = 10;
-          }],
-          ["Heavy Repeater", 1300, "rapid-fire", "+1 damage and 40% faster.", (s) => {
-            s.dmg += 1;
-            mul(s, "rate", 0.6);
-          }],
-          ["Iron Rain", 3e3, "starglass-rosary", "Ability: Bolt Rain, 20 damage to 60 balloons across the map.", (s) => {
-            s.abil = { id: "brain", name: "Bolt Rain", icon: "starglass-rosary", cd: 40, type: "rain", dmg: 20, n: 60 };
-          }],
-          ["Storm of Bolts", 24e3, "hundred-stars", "Fires 40% faster. Ability: Bolt Tempest, 80 damage to 120 balloons.", (s) => {
-            mul(s, "rate", 0.6);
-            s.count = 3;
-            s.abil = { id: "btempest", name: "Bolt Tempest", icon: "hundred-stars", cd: 40, type: "rain", dmg: 80, n: 120 };
-          }]
-        ],
-        [
-          ["Weighted Bolts", 100, "heavy-hits", "+2 damage to Ceramics. +20 range.", (s) => {
-            s.cer += 2;
-            s.range += 20;
-          }],
-          ["Concussive Shots", 300, "bellstroke", "Hits stun balloons for 0.3s. Detects Camo.", (s) => {
-            s.stun = 0.3;
-            s.camo = true;
-          }],
-          ["Kinetic Ram", 1600, "cathedral-breaker", "Knocks balloons back and +3 vs MOAB-class.", (s) => {
-            s.knock += 8;
-            s.moab += 3;
-          }],
-          ["MOAB Breaker", 3400, "faultline", "+10 vs MOAB-class and briefly stuns them.", (s) => {
-            s.moab += 10;
-            s.moabStun = 0.25;
-          }],
-          ["Titan Splitter", 2e4, "spire-lance", "+30 vs MOAB-class, +10 vs Ceramic, +3 damage.", (s) => {
-            s.moab += 30;
-            s.cer += 10;
-            s.dmg += 3;
-            s.moabKnock = 8;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "pell",
-      fx: "blast",
-      name: "Pell",
-      role: "Bombardier",
-      cost: 525,
-      sprite: "pell",
-      key: "4",
-      foot: 21,
-      desc: "Lobs explosive charges. Cannot pop Black or Zebra.",
-      base: { kind: "proj", proj: "bomb", range: 150, rate: 1.5, dmg: 1, pierce: 14, speed: 420, dtype: "blast", splash: 40, life: 1 },
-      paths: [
-        [
-          ["Bigger Bombs", 350, "brass-thunder", "Larger blast, +8 pierce.", (s) => {
-            s.splash += 12;
-            s.pierce += 8;
-          }],
-          ["Heavy Charges", 650, "heavy-hits", "+1 damage.", (s) => {
-            s.dmg += 1;
-          }],
-          ["Big Boomer", 1100, "last-wager", "+2 damage, huge blast, 40 pierce.", (s) => {
-            s.dmg += 2;
-            s.splash = 80;
-            s.pierce = 40;
-          }],
-          ["Shockwave Payload", 3800, "faultline", "Explosions stun balloons for 1s. +1 damage.", (s) => {
-            s.dmg += 1;
-            s.stun = 1;
-          }],
-          ["Groundbreaker", 5e4, "collapsing-firmament", "+5 damage, 130 blast radius, stuns MOAB-class.", (s) => {
-            s.dmg += 5;
-            s.splash = 130;
-            s.pierce = 100;
-            s.stun = 2;
-            s.moabStun = 0.5;
-          }]
-        ],
-        [
-          ["Faster Reload", 250, "swift-feet", "Attacks 25% faster.", (s) => mul(s, "rate", 0.75)],
-          ["Missile Launcher", 400, "cometfleet-harpoon", "Fast missiles, +30 range.", (s) => {
-            s.speed *= 2;
-            s.range += 30;
-            mul(s, "rate", 0.85);
-            s.proj = "missile";
-          }],
-          ["MOAB Mauler", 900, "cathedral-breaker", "+15 vs MOAB-class.", (s) => {
-            s.moab += 15;
-          }],
-          ["MOAB Assassin", 3e3, "spire-lance", "+15 vs MOAB-class. Ability: Payload Strike, 750 damage to the strongest MOAB-class.", (s) => {
-            s.moab += 15;
-            s.abil = { id: "payload", name: "Payload Strike", icon: "spire-lance", cd: 30, type: "strike", dmg: 750 };
-          }],
-          ["MOAB Eliminator", 25e3, "starfall", "+70 vs MOAB-class. Payload Strike deals 4500 every 10s.", (s) => {
-            s.moab += 70;
-            s.abil = { id: "payload2", name: "Eliminate", icon: "starfall", cd: 10, type: "strike", dmg: 4500 };
-          }]
-        ],
-        [
-          ["Extra Range", 200, "plumb-line", "+28 range.", (s) => {
-            s.range += 28;
-          }],
-          ["Frag Shrapnel", 300, "tide-shards", "Explosions throw 8 sharp fragments.", (s) => {
-            s.frag = 8;
-          }],
-          ["Cluster Charges", 800, "orbit-cinders", "Explosions drop 6 mini bombs.", (s) => {
-            s.cluster = 6;
-          }],
-          ["Recursive Cluster", 2800, "cinder-field", "More, stronger clusters. +1 damage.", (s) => {
-            s.cluster = 10;
-            s.dmg += 1;
-          }],
-          ["Firestorm Blitz", 35e3, "sunforged-requiem", "16 clusters, +3 damage, detects Camo, explosions burn.", (s) => {
-            s.cluster = 16;
-            s.dmg += 3;
-            s.camo = true;
-            s.burn += 3;
-            s.burnDur = 2;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "miren",
-      fx: "frost",
-      name: "Miren",
-      role: "Frostcaller",
-      cost: 500,
-      sprite: "miren",
-      key: "5",
-      foot: 19,
-      desc: "Freezes nearby balloons solid. White and Zebra are immune.",
-      base: { kind: "nova", fx: "frost", range: 90, rate: 2.4, dmg: 1, pierce: 40, dtype: "cold", freeze: 1.5 },
-      paths: [
-        [
-          ["Permafrost", 100, "tide-shards", "Thawed balloons stay 50% slowed.", (s) => {
-            s.slow = 0.5;
-            s.slowDur = 2;
-          }],
-          ["Cold Snap", 350, "clarion-gaze", "Freezes and pops Lead, White and Zebra.", (s) => {
-            s.dtype = "coldplus";
-            s.freezeLead = true;
-          }],
-          ["Ice Shards", 1500, "needle-swarm", "Frozen balloons shatter into 3 shards when popped. Shards cut through ice.", (s) => {
-            s.shards = 3;
-          }],
-          ["Embrittlement", 2200, "hundred-stars", "Frozen balloons take +1 damage from everything. Slows MOABs.", (s) => {
-            s.brittle = 1;
-            s.moabSlow = 0.6;
-            s.camo = true;
-          }],
-          ["Super Brittle", 28e3, "starglass-rosary", "Frozen balloons take +5 damage. +3 damage.", (s) => {
-            s.brittle = 5;
-            s.dmg += 3;
-          }]
-        ],
-        [
-          ["Enhanced Freeze", 225, "swift-feet", "Attacks faster, freezes longer.", (s) => {
-            mul(s, "rate", 0.75);
-            s.freeze += 0.5;
-          }],
-          ["Deep Freeze", 350, "ember-aegis", "+1 damage.", (s) => {
-            s.dmg += 1;
-          }],
-          ["Arctic Wind", 2900, "myrrh-veil", "Aura slows every balloon in range by 60%. +25 range.", (s) => {
-            s.auraSlow = 0.4;
-            s.range += 25;
-          }],
-          ["Snowstorm", 3e3, "tempest-diadem", "Ability: Snowstorm, freezes every balloon on screen for 4s.", (s) => {
-            s.abil = { id: "snow", name: "Snowstorm", icon: "tempest-diadem", cd: 30, type: "freezeAll", dur: 4, dmg: 1 };
-          }],
-          ["Absolute Zero", 26e3, "collapsing-firmament", "Ability freezes everything for 10s and slows MOABs.", (s) => {
-            s.abil = { id: "azero", name: "Absolute Zero", icon: "collapsing-firmament", cd: 20, type: "freezeAll", dur: 10, dmg: 3 };
-            mul(s, "rate", 0.6);
-          }]
-        ],
-        [
-          ["Larger Radius", 100, "plumb-line", "+20 range.", (s) => {
-            s.range += 20;
-          }],
-          ["Re-Freeze", 200, "bright-mind", "Detects Camo. Freezes longer.", (s) => {
-            s.camo = true;
-            s.freeze += 0.4;
-          }],
-          ["Cryo Lance", 2e3, "spire-lance", "Fires freezing bolts at long range.", (s) => {
-            s.kind = "proj";
-            s.proj = "ice";
-            s.range += 100;
-            s.splash = 34;
-            s.speed = 520;
-            s.pierce = 8;
-            s.rate = 0.9;
-            s.life = 1.2;
-          }],
-          ["Icicle Drill", 2e3, "thorn-pike", "+6 vs MOAB-class, slows MOABs.", (s) => {
-            s.moab += 6;
-            s.moabSlow = 0.6;
-            s.dmg += 1;
-          }],
-          ["Icicle Spire", 3e4, "tempest-diadem", "+3 damage, +20 vs MOAB-class, huge pierce.", (s) => {
-            s.dmg += 3;
-            s.moab += 20;
-            s.pierce += 30;
-            s.splash += 20;
-            mul(s, "rate", 0.5);
-          }]
-        ]
-      ]
-    },
-    {
-      id: "ismer",
-      fx: "flame",
-      name: "Ismer",
-      role: "Pyromancer",
-      cost: 400,
-      sprite: "ismer",
-      key: "6",
-      foot: 19,
-      desc: "Casts magic orbs. Cannot pop Purple.",
-      base: { kind: "proj", proj: "orb", range: 175, rate: 1.1, dmg: 1, pierce: 3, speed: 450, dtype: "magic", life: 1 },
-      paths: [
-        [
-          ["Guided Orbs", 150, "clarion-gaze", "Orbs seek their target.", (s) => {
-            s.seek = true;
-          }],
-          ["Arcane Blast", 600, "ember-bolt", "+1 damage, faster orbs.", (s) => {
-            s.dmg += 1;
-            s.speed *= 1.3;
-          }],
-          ["Arcane Mastery", 1300, "bright-mind", "+1 damage, +4 pierce, much faster, +30 range.", (s) => {
-            s.dmg += 1;
-            s.pierce += 4;
-            mul(s, "rate", 0.55);
-            s.range += 30;
-          }],
-          ["Arcane Spike", 9e3, "spire-lance", "+2 damage, +10 vs MOAB-class.", (s) => {
-            s.dmg += 2;
-            s.moab += 10;
-          }],
-          ["Archmage Sovereign", 32e3, "open-eye-sermon", "Three orbs per cast, +4 damage, detects Camo.", (s) => {
-            s.dmg += 4;
-            s.pierce += 10;
-            s.count = 3;
-            s.spread = 14;
-            s.camo = true;
-          }]
-        ],
-        [
-          ["Fireball", 300, "cinder-mantle", "Adds a fireball that explodes every 2.2s.", (s) => {
-            s.alts.push({ id: "fireball", every: 2.2, kind: "proj", proj: "fireball", dmg: 1, pierce: 12, splash: 32, dtype: "normal", speed: 420, life: 1.2, burn: 1, burnDur: 1.5 });
-          }],
-          ["Wall of Embers", 800, "cinder-field", "Drops a wall of fire on the track every 5.5s.", (s) => {
-            s.alts.push({ id: "firewall", every: 5.5, kind: "firewall", dmg: 1, dur: 4.5, r: 34 });
-          }],
-          ["Dragon's Breath", 3e3, "molten-well", "Adds a constant flamethrower.", (s) => {
-            s.alts.push({ id: "flame", every: 0.1, kind: "proj", proj: "flame", dmg: 1, pierce: 4, dtype: "normal", speed: 520, life: 0.3, burn: 1, burnDur: 1 });
-          }],
-          ["Phoenix Rising", 4200, "second-wind", "Ability: Phoenix, a fire bird that blasts balloons for 20s.", (s) => {
-            s.abil = { id: "phoenix", name: "Phoenix", icon: "second-wind", cd: 60, dur: 20, type: "phoenix", dmg: 3 };
-          }],
-          ["Eternal Phoenix", 54e3, "sunforged-requiem", "A permanent phoenix. Ability summons a second, stronger one.", (s) => {
-            s.permPhoenix = true;
-            s.abil = { id: "phoenix2", name: "Lord Phoenix", icon: "sunforged-requiem", cd: 60, dur: 20, type: "phoenix", dmg: 12 };
-          }]
-        ],
-        [
-          ["Sight Rune", 300, "open-eye-sermon", "Detects Camo.", (s) => {
-            s.camo = true;
-          }],
-          ["Ember Brands", 400, "ember-pull", "Orbs burn balloons.", (s) => {
-            s.burn += 1;
-            s.burnDur = 3;
-          }],
-          ["Shimmer", 2e3, "myrrh-veil", "Removes Camo from balloons in range.", (s) => {
-            s.decamo = true;
-          }],
-          ["Necrotic Spirits", 2500, "grave-sigil", "Adds two seeking spirits with 20 pierce.", (s) => {
-            s.alts.push({ id: "spirit", every: 1.6, kind: "proj", proj: "spirit", count: 2, spread: 40, dmg: 1, pierce: 20, dtype: "normal", speed: 260, life: 3, seek: true });
-          }],
-          ["Lich Ascendant", 24e3, "waxen-vow", "Hits strip Regrow, Camo and Fortified. +20 vs MOAB-class.", (s) => {
-            s.strip = true;
-            s.moab += 20;
-            s.dmg += 2;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "ondra",
-      fx: "spark",
-      name: "Ondra",
-      role: "Longshot",
-      cost: 350,
-      sprite: "ondra",
-      key: "7",
-      foot: 19,
-      desc: "Hits anything she can see, anywhere on the map.",
-      base: { kind: "hitscan", range: 2e3, rate: 1.6, dmg: 2, pierce: 1, dtype: "sharp" },
-      paths: [
-        [
-          ["Full Metal Rounds", 350, "riven-anvil", "Pops Lead. 4 damage.", (s) => {
-            s.dtype = "normal";
-            s.dmg = 4;
-          }],
-          ["Large Calibre", 1300, "brass-thunder", "7 damage.", (s) => {
-            s.dmg = 7;
-          }],
-          ["Deadly Precision", 2500, "critical-ash", "20 damage, +15 vs Ceramic.", (s) => {
-            s.dmg = 20;
-            s.cer += 15;
-          }],
-          ["Maim Rounds", 5e3, "faultline", "30 damage. Stuns MOAB-class for 1.5s.", (s) => {
-            s.dmg = 30;
-            s.moabStun = 1.5;
-            s.stun = 1.5;
-          }],
-          ["Cripple Shot", 27e3, "cathedral-breaker", "60 damage. Hit balloons take +5 damage from all sources.", (s) => {
-            s.dmg = 60;
-            s.cripple = 5;
-            s.moabStun = 3;
-          }]
-        ],
-        [
-          ["Night Vision", 300, "bright-mind", "Detects Camo.", (s) => {
-            s.camo = true;
-          }],
-          ["Shrapnel Shot", 450, "tide-shards", "Hits spray 5 sharp fragments.", (s) => {
-            s.frag = 5;
-          }],
-          ["Bouncing Bullet", 3200, "chain-spark", "Bullets bounce to 3 more balloons. +1 damage.", (s) => {
-            s.bounce = 3;
-            s.dmg += 1;
-          }],
-          ["Supply Ops", 7500, "chest", "Bounces 5 times. Ability: Airdrop Cache, gain $1200.", (s) => {
-            s.bounce = 5;
-            s.abil = { id: "cache", name: "Airdrop Cache", icon: "chest", cd: 60, type: "cash", amt: 1200 };
-          }],
-          ["Elite Ops", 14e3, "lucky-star", "Fires twice as fast. Ability: Covert Strike, 500 to every MOAB-class.", (s) => {
-            mul(s, "rate", 0.5);
-            s.abil = { id: "covert", name: "Covert Strike", icon: "lucky-star", cd: 45, type: "moabAll", dmg: 500 };
-          }]
-        ],
-        [
-          ["Fast Firing", 400, "swift-feet", "Fires 30% faster.", (s) => mul(s, "rate", 0.7)],
-          ["Even Faster Firing", 400, "rapid-fire", "Fires 30% faster again.", (s) => mul(s, "rate", 0.7)],
-          ["Semi-Automatic", 3500, "armory-attack-speed", "Fires 3x faster.", (s) => mul(s, "rate", 0.33)],
-          ["Full Auto", 4750, "needle-swarm", "Fires 2x faster, +1 damage.", (s) => {
-            mul(s, "rate", 0.5);
-            s.dmg += 1;
-          }],
-          ["Elite Defender", 13e3, "last-vow", "Fires faster still, and doubles speed when balloons reach the last stretch.", (s) => {
-            mul(s, "rate", 0.6);
-            s.eliteDef = true;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "wenna",
-      fx: "rune",
-      name: "Wenna",
-      role: "Lanternkeeper",
-      cost: 1e3,
-      sprite: "wenna",
-      key: "8",
-      foot: 26,
-      desc: "Support. Towers in her light get +15% range.",
-      base: { kind: "support", range: 140, support: { range: 1.15 } },
-      paths: [
-        [
-          ["Brighter Lantern", 400, "votive-charge", "+25 light radius.", (s) => {
-            s.range += 25;
-          }],
-          ["Steady Drums", 1500, "bellstroke", "Towers in light attack 15% faster.", (s) => {
-            s.support.rate = 0.85;
-          }],
-          ["Drillmaster", 2500, "armory-experience", "Towers in light get +1 pierce.", (s) => {
-            s.support.pierce = 1;
-          }],
-          ["Lantern Dawn", 6e3, "last-vow", "Towers in light get +1 damage.", (s) => {
-            s.support.dmg = 1;
-          }],
-          ["Sunbearer", 25e3, "sunforged-requiem", "Towers in light get +2 damage and pop every balloon type.", (s) => {
-            s.support.dmg = 2;
-            s.support.allTypes = true;
-          }]
-        ],
-        [
-          ["Watchtower Lens", 1800, "open-eye-sermon", "Towers in light detect Camo.", (s) => {
-            s.support.camo = true;
-          }],
-          ["Kindling", 3500, "ember-pull", "Towers in light pop Lead.", (s) => {
-            s.support.lead = true;
-          }],
-          ["Hall of Wardens", 5e3, "sunken-nave", "Upgrades for towers in light cost 15% less.", (s) => {
-            s.support.discount = 0.15;
-          }],
-          ["Call to Arms", 2e4, "vesper-peal", "Ability: Call to Arms, towers in light attack 2x faster for 12s.", (s) => {
-            s.abil = { id: "cta", name: "Call to Arms", icon: "vesper-peal", cd: 45, dur: 12, type: "auraRate", mult: 0.5 };
-          }],
-          ["Homeland Vigil", 4e4, "banked-caldera", "Ability: every tower on the map attacks 2x faster for 20s.", (s) => {
-            s.abil = { id: "vigil", name: "Homeland Vigil", icon: "banked-caldera", cd: 60, dur: 20, type: "globalRate", mult: 0.5 };
-          }]
-        ],
-        [
-          ["Guild Discount", 500, "armory-gold", "Towers bought in light cost 10% less.", (s) => {
-            s.support.buyDiscount = 0.1;
-          }],
-          ["Trade Charter", 500, "armory-rerolls", "Upgrades in light cost 5% less.", (s) => {
-            s.support.discount = Math.max(s.support.discount || 0, 0.05);
-          }],
-          ["Lantern Town", 1e4, "armory-field-coins", "Pops by towers in light give 50% more cash.", (s) => {
-            s.support.popCash = 0.5;
-          }],
-          ["Market City", 15e3, "armory-pickup", "Earn $1500 at the end of each round.", (s) => {
-            s.income = 1500;
-          }],
-          ["Golden Exchange", 3e4, "lucky-star", "Earn $4000 each round.", (s) => {
-            s.income = 4e3;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "twen",
-      fx: "coin",
-      name: "Twen",
-      role: "Coinsmith",
-      cost: 1250,
-      sprite: "twen",
-      key: "9",
-      foot: 22,
-      desc: "Forges coins every round. 4 coins worth $20 each.",
-      base: { kind: "farm", range: 60, coins: 4, coinVal: 20 },
-      paths: [
-        [
-          ["Bigger Purse", 500, "armory-field-coins", "+2 coins per round.", (s) => {
-            s.coins += 2;
-          }],
-          ["Busy Forge", 600, "hearth-nail", "+3 coins per round.", (s) => {
-            s.coins += 3;
-          }],
-          ["Coin Mint", 3e3, "riven-anvil", "Forges ingots worth $70 instead.", (s) => {
-            s.coinVal = 70;
-            s.coins = Math.max(4, s.coins - 3);
-          }],
-          ["Royal Mint", 19e3, "banked-caldera", "Ingots worth $300.", (s) => {
-            s.coinVal = 300;
-          }],
-          ["Treasury of Ages", 1e5, "lucky-star", "Ingots worth $1200.", (s) => {
-            s.coinVal = 1200;
-          }]
-        ],
-        [
-          ["Long-Life Coins", 300, "armory-field-magnet", "Coins worth +$5 and are pulled to you.", (s) => {
-            s.coinVal += 5;
-            s.magnet = true;
-          }],
-          ["Valuable Coins", 800, "armory-gold", "Coins worth 25% more.", (s) => {
-            s.coinVal = Math.round(s.coinVal * 1.25);
-          }],
-          ["Ledger Hall", 3650, "chest", "+$200 at the end of each round.", (s) => {
-            s.bonus = (s.bonus || 0) + 200;
-          }],
-          ["Grand Exchange", 7200, "armory-pickup", "Ability: Collect Taxes, gain $2000.", (s) => {
-            s.abil = { id: "tax", name: "Collect Taxes", icon: "armory-pickup", cd: 60, type: "cash", amt: 2e3 };
-          }],
-          ["Gilded Monopoly", 6e4, "starglass-rosary", "+$400 per round. Ability: Monopoly, gain $5000.", (s) => {
-            s.bonus = (s.bonus || 0) + 400;
-            s.abil = { id: "mono", name: "Monopoly", icon: "starglass-rosary", cd: 60, type: "cash", amt: 5e3 };
-          }]
-        ],
-        [
-          ["Market Cart", 250, "armory-pickup", "+$40 each round. Coins collect themselves.", (s) => {
-            s.bonus = (s.bonus || 0) + 40;
-            s.autoCollect = true;
-          }],
-          ["Wholesale", 400, "armory-rerolls", "Coins worth 20% more.", (s) => {
-            s.coinVal = Math.round(s.coinVal * 1.2);
-          }],
-          ["Trade Caravan", 2700, "armory-move-speed", "+$300 at the end of each round.", (s) => {
-            s.bonus = (s.bonus || 0) + 300;
-          }],
-          ["Caravan Network", 15e3, "armory-field-turret", "+$800 at the end of each round.", (s) => {
-            s.bonus = (s.bonus || 0) + 800;
-          }],
-          ["Wealth of Nations", 25e3, "hundred-stars", "+$2000 at the end of each round.", (s) => {
-            s.bonus = (s.bonus || 0) + 2e3;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "taren",
-      name: "Taren",
-      role: "Brewmaster",
-      cost: 550,
-      sprite: "taren",
-      key: "z",
-      foot: 19,
-      fx: "brew",
-      desc: "Throws acid potions that pop Lead and burn away layers. Brews power up nearby towers.",
-      base: { kind: "proj", proj: "potion", range: 150, rate: 1.6, dmg: 1, pierce: 8, speed: 420, dtype: "normal", splash: 24, burn: 1, burnDur: 2, burnCol: "acid", life: 1 },
-      paths: [
-        [
-          ["Larger Potions", 250, "molten-well", "Bigger splash, +4 pierce.", (s) => {
-            s.splash += 8;
-            s.pierce += 4;
-          }],
-          ["Acid Dip", 350, "ember-pull", "Brews a nearby tower every 4s: it pops Lead and deals +1 to MOAB-class for 10s.", (s) => {
-            s.alts.push({ id: "brew", every: 4, kind: "brew", dur: 10, lead: true, moab: 1, dmg: 0, pierce: 0, rate: 1, range: 1 });
-          }],
-          ["Berserker Brew", 1250, "second-wind", "Brews now also give +1 damage, +2 pierce, +10% range and 15% faster attacks for 12s.", (s) => {
-            const b = s.alts.find((a) => a.id === "brew");
-            Object.assign(b, { every: 3, dur: 12, dmg: 1, pierce: 2, range: 1.1, rate: 0.85 });
-          }],
-          ["Stronger Stimulant", 3e3, "vital-spark", "Brews give +2 damage, +4 pierce and 25% faster attacks. Brews every 2s.", (s) => {
-            const b = s.alts.find((a) => a.id === "brew");
-            Object.assign(b, { every: 2, dur: 15, dmg: 2, pierce: 4, rate: 0.75, range: 1.15 });
-          }],
-          ["Permanent Brew", 6e4, "starglass-rosary", "Brews never wear off. +3 damage, +6 pierce, +1 vs MOAB-class.", (s) => {
-            const b = s.alts.find((a) => a.id === "brew");
-            Object.assign(b, { every: 1, dur: 1e9, dmg: 3, pierce: 6, rate: 0.7, range: 1.2, moab: 2 });
-          }]
-        ],
-        [
-          ["Stronger Acid", 250, "cinder-field", "Acid burns twice as hard and lasts longer.", (s) => {
-            s.burn += 1;
-            s.burnDur = 3;
-          }],
-          ["Perishing Potions", 400, "heavy-hits", "+5 vs MOAB-class, +3 vs Ceramic.", (s) => {
-            s.moab += 5;
-            s.cer += 3;
-          }],
-          ["Unstable Concoction", 3e3, "last-wager", "Hit MOAB-class carry a concoction. When they pop, it explodes for 60 damage.", (s) => {
-            s.unstable = 60;
-          }],
-          ["Transforming Tonic", 4500, "myrrh-veil", "Ability: Tonic, Taren becomes a monster for 20s: 8x speed, +4 damage.", (s) => {
-            s.abil = { id: "tonic", name: "Transforming Tonic", icon: "myrrh-veil", cd: 60, dur: 20, type: "rate", mult: 0.125, dmg: 4 };
-          }],
-          ["Total Transformation", 45e3, "collapsing-firmament", "Ability: Taren and the 4 closest towers transform for 20s: 6x speed, +6 damage.", (s) => {
-            s.unstable = 120;
-            s.abil = { id: "ttrans", name: "Total Transformation", icon: "collapsing-firmament", cd: 50, dur: 20, type: "transform", n: 4, mult: 1 / 6, dmg: 6 };
-          }]
-        ],
-        [
-          ["Faster Throwing", 300, "swift-feet", "Throws 20% faster.", (s) => mul(s, "rate", 0.8)],
-          ["Acid Pool", 400, "tide-shards", "Drops a pool of acid on the track every 3s.", (s) => {
-            s.alts.push({ id: "pool", every: 3, kind: "field", fk: "acid", dmg: 1, dur: 6, r: 26, pierce: 14, dtype: "normal" });
-          }],
-          ["Lead to Gold", 1e3, "armory-gold", "Lead balloons popped by Taren pay $50.", (s) => {
-            s.leadGold = 50;
-            s.camo = true;
-          }],
-          ["Rubber to Gold", 3e3, "armory-field-coins", "Hit balloons turn golden: every layer popped pays +$1 more.", (s) => {
-            s.gold = true;
-          }],
-          ["Bloon Master Alchemist", 6e4, "unending-vigil", "Shrinks any non-MOAB balloon it hits down to a Red. +2 damage.", (s) => {
-            s.shrink = true;
-            s.dmg += 2;
-            mul(s, "rate", 0.6);
-          }]
-        ]
-      ]
-    },
-    {
-      id: "syla",
-      name: "Syla",
-      role: "Shadowblade",
-      cost: 400,
-      sprite: "syla",
-      key: "x",
-      foot: 18,
-      fx: "shadow",
-      desc: "Fast shuriken thrower. Sees Camo from the start.",
-      base: { kind: "proj", proj: "shuriken", range: 165, rate: 0.7, dmg: 1, pierce: 2, speed: 720, dtype: "sharp", camo: true, life: 0.7 },
-      paths: [
-        [
-          ["Ninja Discipline", 300, "swift-feet", "Attacks 20% faster, +15 range.", (s) => {
-            mul(s, "rate", 0.8);
-            s.range += 15;
-          }],
-          ["Sharp Shurikens", 350, "thorn-pike", "+2 pierce.", (s) => {
-            s.pierce += 2;
-          }],
-          ["Double Shot", 850, "armory-projectiles", "Throws 2 shurikens.", (s) => {
-            s.count = 2;
-            s.spread = 12;
-          }],
-          ["Bloonjitsu", 2800, "needle-swarm", "Throws 5 shurikens.", (s) => {
-            s.count = 5;
-            s.spread = 20;
-          }],
-          ["Grandmaster", 35e3, "hundred-stars", "8 shurikens, 2x speed, +2 damage. Shurikens cut through ice.", (s) => {
-            s.count = 8;
-            s.spread = 30;
-            mul(s, "rate", 0.5);
-            s.dmg += 2;
-            s.popFrozen = true;
-          }]
-        ],
-        [
-          ["Distraction", 250, "ember-pull", "Hits push balloons back.", (s) => {
-            s.knock += 7;
-          }],
-          ["Counter-Espionage", 350, "open-eye-sermon", "Hits strip Camo from balloons.", (s) => {
-            s.decamoHit = true;
-          }],
-          ["Shinobi Tactics", 900, "grave-sigil", "Every Shadowblade in range attacks 10% faster (stacks up to 20).", (s) => {
-            s.shinobi = true;
-          }],
-          ["Bloon Sabotage", 5e3, "undertow-covenant", "Ability: Sabotage, every balloon moves at half speed for 15s.", (s) => {
-            s.abil = { id: "sabo", name: "Sabotage", icon: "undertow-covenant", cd: 60, dur: 15, type: "sabotage", mult: 0.5 };
-          }],
-          ["Grand Saboteur", 22e3, "waxen-vow", "Sabotage lasts 30s, and MOAB-class arriving during it have 40% less health.", (s) => {
-            s.abil = { id: "gsabo", name: "Grand Sabotage", icon: "waxen-vow", cd: 60, dur: 30, type: "sabotage", mult: 0.5, weaken: 0.6 };
-          }]
-        ],
-        [
-          ["Seeking Shuriken", 250, "clarion-gaze", "Shurikens seek balloons.", (s) => {
-            s.seek = true;
-          }],
-          ["Caltrops", 450, "iron-bark", "Scatters caltrops on the track every 4.4s.", (s) => {
-            s.alts.push({ id: "caltrops", every: 4.4, kind: "field", fk: "spikes", dmg: 1, dur: 10, r: 16, pierce: 6, dtype: "sharp" });
-          }],
-          ["Flash Bomb", 2750, "lucky-star", "Throws a flash bomb every 4s that stuns balloons for 1s.", (s) => {
-            s.alts.push({ id: "flash", every: 4, kind: "proj", proj: "flash", dmg: 1, pierce: 50, splash: 55, dtype: "blast", stun: 1, speed: 500, life: 1 });
-          }],
-          ["Sticky Bomb", 5e3, "cinder-mantle", "Every 6s sticks a bomb to the strongest MOAB-class. It blows for 500.", (s) => {
-            s.alts.push({ id: "sticky", every: 6, kind: "sticky", dmg: 500, fuse: 3 });
-          }],
-          ["Master Bomber", 4e4, "starfall", "Sticky bombs every 3s for 1000. Bigger flash bombs.", (s) => {
-            s.alts = s.alts.map((a) => a.id === "sticky" ? Object.assign({}, a, { every: 3, dmg: 1e3 }) : a.id === "flash" ? Object.assign({}, a, { every: 2.5, splash: 80, dmg: 3 }) : a);
-          }]
-        ]
-      ]
-    },
-    {
-      id: "joryn",
-      name: "Joryn",
-      role: "Trapmaker",
-      cost: 1e3,
-      sprite: "joryn",
-      key: "c",
-      foot: 20,
-      fx: "glaive",
-      modes: ["Normal", "Close", "Far", "Smart"],
-      desc: "Lays piles of spikes right on the track. Piles clear at the end of each round.",
-      base: { kind: "spike", range: 120, rate: 1.75, dmg: 1, pierce: 5, dtype: "sharp", pileLife: 25 },
-      paths: [
-        [
-          ["Bigger Stacks", 600, "iron-bark", "+5 spikes per pile.", (s) => {
-            s.pierce += 5;
-          }],
-          ["White Hot Spikes", 600, "molten-well", "Spikes pop Lead and Frozen balloons.", (s) => {
-            s.dtype = "normal";
-            s.popFrozen = true;
-          }],
-          ["Spiked Balls", 2300, "heavy-hits", "+1 damage, +3 vs Ceramic.", (s) => {
-            s.dmg += 1;
-            s.cer += 3;
-          }],
-          ["Spiked Mines", 9e3, "last-wager", "When a pile runs out it explodes for 10 damage.", (s) => {
-            s.mine = { dmg: 10, r: 60 };
-          }],
-          ["Super Mines", 12e4, "collapsing-firmament", "Piles become plasma mines that blast for 200 and stun MOAB-class.", (s) => {
-            s.mine = { dmg: 200, r: 120, stun: 1 };
-            s.dmg += 2;
-            s.rate *= 1.6;
-          }]
-        ],
-        [
-          ["Faster Production", 800, "swift-feet", "Makes piles 20% faster.", (s) => {
-            s.rate *= 0.8;
-          }],
-          ["Even Faster Production", 1100, "rapid-fire", "Makes piles 25% faster.", (s) => {
-            s.rate *= 0.75;
-          }],
-          ["MOAB SHREDR", 4e3, "thorn-pike", "+8 vs MOAB-class.", (s) => {
-            s.moab += 8;
-          }],
-          ["Spike Storm", 5500, "uncounted-needles", "Ability: Spike Storm, carpets the whole track in 120 piles.", (s) => {
-            s.abil = { id: "sstorm", name: "Spike Storm", icon: "uncounted-needles", cd: 60, type: "spikeStorm", n: 120 };
-          }],
-          ["Carpet of Spikes", 4e4, "cinder-field", "Drops a 30-pile Spike Storm every 15s. Ability drops 300 piles.", (s) => {
-            s.alts.push({ id: "carpet", every: 15, kind: "storm", n: 30 });
-            s.abil = { id: "carpet", name: "Carpet of Spikes", icon: "cinder-field", cd: 40, type: "spikeStorm", n: 300 };
-          }]
-        ],
-        [
-          ["Long Reach", 150, "plumb-line", "+40 range. Pick Normal, Close, Far or Smart placement with targeting.", (s) => {
-            s.range += 40;
-          }],
-          ["Smart Spikes", 400, "bright-mind", "+2 spikes per pile, piles land ahead of the leading balloon.", (s) => {
-            s.pierce += 2;
-            s.smart = true;
-          }],
-          ["Long Life Spikes", 1400, "second-wind", "Piles last twice as long and stay through the end of the round.", (s) => {
-            s.pileLife *= 2;
-            s.longLife = true;
-          }],
-          ["Deadly Spikes", 3500, "critical-ash", "+2 damage, +5 vs Ceramic.", (s) => {
-            s.dmg += 2;
-            s.cer += 5;
-          }],
-          ["Perma-Spike", 3e4, "unending-vigil", "Huge 40-spike piles that persist across rounds.", (s) => {
-            s.pierce += 30;
-            s.pileLife = 1e9;
-            s.longLife = true;
-            s.perma = true;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "adeyo",
-      name: "Adeyo",
-      role: "Void Sovereign",
-      cost: 2500,
-      sprite: "adeyo",
-      key: "v",
-      foot: 22,
-      fx: "shadow",
-      desc: "Endgame powerhouse. A torrent of void darts, many per second.",
-      base: { kind: "proj", proj: "vdart", range: 200, rate: 0.06, dmg: 1, pierce: 1, speed: 950, dtype: "sharp", life: 0.45 },
-      paths: [
-        [
-          ["Laser Blasts", 2500, "chain-spark", "Energy lasers: +1 pierce and cut through ice.", (s) => {
-            s.proj = "laser";
-            s.dtype = "magic";
-            s.popFrozen = true;
-            s.pierce += 1;
-          }],
-          ["Plasma Blasts", 5e3, "litany-coil", "Plasma: +1 damage, +2 pierce, 2x speed.", (s) => {
-            s.proj = "plasma";
-            s.dmg += 1;
-            s.pierce += 2;
-            s.rate *= 0.5;
-          }],
-          ["Sun Avatar", 2e4, "sunforged-requiem", "Three sun beams per shot: +2 damage, 8 pierce, pops every type.", (s) => {
-            s.proj = "sunbeam";
-            s.count = 3;
-            s.spread = 12;
-            s.dmg += 2;
-            s.pierce = 8;
-            s.dtype = "normal";
-          }],
-          ["Sun Temple", 1e5, "sunken-nave", "5 beams, +5 damage, 20 pierce. Towers in range get +1 damage and +10% range.", (s) => {
-            s.count = 5;
-            s.spread = 20;
-            s.dmg += 5;
-            s.pierce = 20;
-            s.support = { dmg: 1, range: 1.1 };
-          }],
-          ["True Sovereign", 5e5, "lucky-star", "7 golden beams, +10 damage, +15 vs MOAB-class. Every tower on the map gets +2 damage.", (s) => {
-            s.count = 7;
-            s.spread = 28;
-            s.dmg += 10;
-            s.moab += 15;
-            s.support = { dmg: 2, range: 1.15, global: true };
-            s.size = 1.4;
-          }]
-        ],
-        [
-          ["Super Range", 1e3, "plumb-line", "+50 range, faster darts.", (s) => {
-            s.range += 50;
-            s.speed *= 1.2;
-            s.life *= 1.3;
-          }],
-          ["Epic Range", 1400, "clarion-gaze", "+60 range, +1 pierce.", (s) => {
-            s.range += 60;
-            s.pierce += 1;
-            s.life *= 1.3;
-          }],
-          ["Robo-Dualist", 8e3, "armory-field-turret", "Fires two independent streams. Every 15th shot crits for 10.", (s) => {
-            s.dual = true;
-            s.critEvery = 15;
-            s.critDmg = 10;
-          }],
-          ["Tech Annihilator", 12e3, "cathedral-breaker", "Ability: Annihilate, 2000 damage to every balloon near Adeyo.", (s) => {
-            s.abil = { id: "annih", name: "Annihilate", icon: "cathedral-breaker", cd: 45, type: "annihilate", dmg: 2e3, r: 260 };
-          }],
-          ["Anti-Bloon Sovereign", 7e4, "unending-vigil", "+4 damage. Annihilate deals 8000 every 30s.", (s) => {
-            s.dmg += 4;
-            s.abil = { id: "annih2", name: "Anti-Bloon", icon: "unending-vigil", cd: 30, type: "annihilate", dmg: 8e3, r: 320 };
-          }]
-        ],
-        [
-          ["Knockback", 3e3, "heavy-hits", "Darts push balloons back and slow MOAB-class.", (s) => {
-            s.knock += 6;
-            s.moabSlow = 0.8;
-          }],
-          ["Ultravision", 1200, "open-eye-sermon", "Detects Camo. +30 range.", (s) => {
-            s.camo = true;
-            s.range += 30;
-          }],
-          ["Dark Knight", 5500, "grave-sigil", "Pops Purple, +3 vs MOAB-class. Ability: Darkshift, teleports to the front of the wave.", (s) => {
-            s.dtype = "normal";
-            s.moab += 3;
-            s.abil = { id: "dshift", name: "Darkshift", icon: "grave-sigil", cd: 20, type: "darkshift" };
-          }],
-          ["Dark Champion", 6e4, "sunken-nave", "+2 damage, +6 vs MOAB-class. Darkshift every 8s.", (s) => {
-            s.dmg += 2;
-            s.moab += 6;
-            s.abil = { id: "dshift2", name: "Dark Champion", icon: "sunken-nave", cd: 8, type: "darkshift" };
-          }],
-          ["Legend of the Night", 24e4, "collapsing-firmament", "A black hole swallows any balloon about to leak (30s recharge). +3 damage.", (s) => {
-            s.dmg += 3;
-            s.blackHole = 30;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "vessa",
-      fx: "brew",
-      name: "Vessa",
-      role: "Mirebinder",
-      cost: 275,
-      sprite: "vessa",
-      key: "b",
-      foot: 18,
-      desc: "Flings sticky mire that slows balloons. Later paths melt crowds and pin blimps in place.",
-      base: { kind: "proj", proj: "glob", range: 160, rate: 1, dmg: 0, pierce: 1, speed: 520, dtype: "normal", slow: 0.5, slowDur: 6, glue: true, life: 0.8, hitCol: "#9be05a" },
-      paths: [
-        [
-          ["Soaking Mire", 200, "myrrh-veil", "Mire soaks through every layer, so popped children stay slowed.", (s) => {
-            s.soak = true;
-          }],
-          ["Corrosive Mire", 300, "cinder-field", "Mire eats through balloons, popping 1 layer every second.", (s) => {
-            s.burn = 1;
-            s.burnDur = 6;
-            s.burnCol = "acid";
-          }],
-          ["Dissolver", 2500, "molten-well", "Pops 3 layers per second and strips Regrow.", (s) => {
-            s.burn = 3;
-            s.stripRegrow = true;
-          }],
-          ["Liquefier", 5e3, "banked-caldera", "Pops 7 layers per second and attacks faster.", (s) => {
-            s.burn = 7;
-            s.rate *= 0.75;
-          }],
-          ["Bloon Solver", 22e3, "collapsing-firmament", "Pops 18 layers per second, melts Ceramics and leaves acid puddles on pops.", (s) => {
-            s.burn = 18;
-            s.cer += 8;
-            s.moab += 4;
-            s.popPuddle = 0.25;
-            s.rate *= 0.6;
-            s.pierce += 2;
-          }]
-        ],
-        [
-          ["Bigger Globs", 100, "heavy-hits", "Globs hit 2 balloons.", (s) => {
-            s.pierce += 1;
-          }],
-          ["Mire Splatter", 970, "tide-shards", "Globs splatter, slowing 6 balloons in an area.", (s) => {
-            s.splash = 30;
-            s.pierce = 6;
-          }],
-          ["Mire Hose", 1950, "rapid-fire", "Shoots mire 2.5x as fast.", (s) => {
-            s.rate *= 0.4;
-          }],
-          ["Mire Strike", 3200, "ash-thurible", "Ability: Mire Strike coats every balloon on screen. Mired balloons take +2 damage from every hit.", (s) => {
-            s.abil = { id: "mstrike", name: "Mire Strike", icon: "ash-thurible", cd: 30, type: "mireAll", dur: 0, len: 10, bonus: 2 };
-          }],
-          ["Mire Storm", 15e3, "uncounted-coals", "Coats the whole screen every 3s. Mired balloons turn brittle and take +3 damage. Ability lasts longer.", (s) => {
-            s.alts.push({ id: "mstormA", every: 3, kind: "mireAll", len: 4, bonus: 3 });
-            s.abil = { id: "mstorm", name: "Mire Storm", icon: "uncounted-coals", cd: 20, type: "mireAll", dur: 0, len: 14, bonus: 3 };
-          }]
-        ],
-        [
-          ["Stickier Mire", 120, "iron-bark", "Slow lasts almost twice as long.", (s) => {
-            s.slowDur = 11;
-          }],
-          ["Stronger Slow", 400, "undertow-covenant", "Slows balloons by 65%.", (s) => {
-            s.slow = 0.65;
-          }],
-          ["MOAB Mire", 3400, "cometfleet-harpoon", "Mire slows MOAB, BFB, ZOMG and DDT blimps to 55% speed.", (s) => {
-            s.moabSlow = 0.55;
-            s.pierce += 1;
-          }],
-          ["Relentless Mire", 3e3, "faultline", "Each pop of a mired balloon stuns nearby balloons for a moment.", (s) => {
-            s.popStun = 0.5;
-            s.range += 15;
-          }],
-          ["Super Mire", 28e3, "waxen-vow", "Mire pins MOAB-class blimps in place for 1.6s, and they crawl at 30% speed after.", (s) => {
-            s.moabSlow = 0.3;
-            s.moabPin = 1.6;
-            s.rate *= 0.8;
-            s.camo = true;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "orlan",
-      fx: "spark",
-      name: "Orlan",
-      role: "Stormcaller",
-      cost: 425,
-      sprite: "orlan",
-      key: "n",
-      foot: 19,
-      desc: "Hurls a spread of 5 thorns. Commands lightning, tornadoes, living brambles and wrath.",
-      base: { kind: "proj", proj: "thorn", range: 160, rate: 1.1, dmg: 1, pierce: 1, speed: 620, count: 5, spread: 12, dtype: "sharp", life: 0.42 },
-      paths: [
-        [
-          ["Hard Thorns", 250, "thorn-pike", "Thorns pop Lead and Frozen balloons. +1 pierce.", (s) => {
-            s.dtype = "normal";
-            s.popFrozen = true;
-            s.pierce += 1;
-          }],
-          ["Heart of Thunder", 1e3, "chain-spark", "Calls chain lightning that arcs through 7 balloons.", (s) => {
-            s.alts.push({ id: "thunder", every: 2.2, kind: "chain", dmg: 1, n: 7 });
-          }],
-          ["Druid of the Storm", 1650, "tempest-diadem", "Summons tornadoes that blow balloons back along the track.", (s) => {
-            s.alts.push({ id: "tornado", every: 2.6, proj: "tornado", dmg: 0, pierce: 30, speed: 260, knock: 70, life: 1.6, size: 1.2, dtype: "normal" });
-          }],
-          ["Ball Lightning", 4500, "vital-spark", "Hurls freezing ball lightning that seeks and shocks balloons.", (s) => {
-            s.alts.push({ id: "ball", every: 3.2, proj: "orb", dmg: 2, pierce: 40, speed: 240, life: 3, seek: true, freeze: 0.6, dtype: "normal", camo: true });
-            s.alts.find((a) => a.id === "thunder").dmg = 3;
-          }],
-          ["Superstorm", 6e4, "collapsing-firmament", "Giant tornadoes blow back MOABs and DDTs and shred everything inside.", (s) => {
-            const t = s.alts.find((a) => a.id === "tornado");
-            Object.assign(t, { every: 1.4, dmg: 10, pierce: 120, knock: 150, moabKnock: 90, size: 2.6, life: 2.2, moab: 30 });
-            s.alts.find((a) => a.id === "thunder").n = 14;
-            s.dmg += 3;
-          }]
-        ],
-        [
-          ["Thorn Swarm", 250, "needle-swarm", "Throws 8 thorns per attack.", (s) => {
-            s.count = 8;
-            s.spread = 10;
-          }],
-          ["Heart of Oak", 350, "hearth-nail", "Thorns strip Regrow from balloons.", (s) => {
-            s.stripRegrow = true;
-          }],
-          ["Druid of the Jungle", 950, "litany-coil", "Vines grab and instantly destroy the strongest non-blimp balloon, leaving briars behind.", (s) => {
-            s.alts.push({ id: "vine", every: 1.6, kind: "vine", briar: 6, bp: 12 });
-          }],
-          ["Jungle's Bounty", 5e3, "field-medkit", "Ability: Jungle's Bounty grants $350 and 10 lives.", (s) => {
-            s.abil = { id: "bounty", name: "Jungle's Bounty", icon: "field-medkit", cd: 45, type: "bounty", amt: 350, lives: 10 };
-            const v = s.alts.find((a) => a.id === "vine");
-            v.every = 1.1;
-          }],
-          ["Spirit of the Forest", 35e3, "endless-litany", "Covers the entire track in permanent bramble vines that damage every balloon, strongest near Orlan.", (s) => {
-            s.forest = { dmg: 2, near: 12 };
-            s.alts.find((a) => a.id === "vine").every = 0.6;
-          }]
-        ],
-        [
-          ["Druidic Reach", 100, "plumb-line", "+30 range and +1 pierce.", (s) => {
-            s.range += 30;
-            s.pierce += 1;
-          }],
-          ["Heart of Vengeance", 300, "ember-pull", "Attacks faster for every life you have lost, up to double speed.", (s) => {
-            s.vengeance = true;
-          }],
-          ["Druid of Wrath", 600, "brass-thunder", "Attack speed builds up while balloons stay in range, up to 2x.", (s) => {
-            s.wrath = true;
-            s.camo = true;
-          }],
-          ["Poplust", 2500, "votive-charge", "Each Poplust Stormcaller nearby (up to 5) boosts speed and pierce of all of them.", (s) => {
-            s.poplust = true;
-            s.dmg += 1;
-          }],
-          ["Avatar of Wrath", 45e3, "open-eye-sermon", "Massive damage that scales with the total balloon strength on screen.", (s) => {
-            s.avatar = true;
-            s.dmg += 4;
-            s.moab += 6;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "halven",
-      fx: "spark",
-      name: "Halven",
-      role: "Corsair",
-      cost: 500,
-      sprite: "halven",
-      key: "m",
-      foot: 22,
-      waterOnly: true,
-      desc: "Water only. A corsair ship that fires bolts from both sides. Place it in ponds and canals.",
-      base: { kind: "proj", proj: "bolt", range: 170, rate: 1, dmg: 1, pierce: 4, speed: 700, count: 2, spread: 8, dtype: "sharp", life: 0.5 },
-      paths: [
-        [
-          ["Faster Shooting", 350, "rapid-fire", "Shoots 25% faster.", (s) => mul(s, "rate", 0.75)],
-          ["Double Shot", 550, "armory-projectiles", "Fires 4 bolts per volley.", (s) => {
-            s.count = 4;
-            s.spread = 12;
-          }],
-          ["Destroyer", 2950, "brass-thunder", "Ultra-fast volleys: shoots 5x faster.", (s) => mul(s, "rate", 0.2)],
-          ["Sky Carrier", 7200, "cometfleet-harpoon", "Launches 3 mini-planes that circle the whole map and fire bolts at anything they see.", (s) => {
-            s.planes = { n: 3, rate: 0.35, dmg: 2, pierce: 3 };
-            s.range += 20;
-          }],
-          ["Carrier Flagship", 25e3, "hundred-stars", "3 upgraded aces that also fire seeking missiles. Nearby water towers attack 20% faster.", (s) => {
-            s.planes = { n: 3, rate: 0.12, dmg: 5, pierce: 6, missile: { every: 1.2, dmg: 12, moab: 20 } };
-            s.support = { rate: 0.8, water: true };
-            s.dmg += 1;
-          }]
-        ],
-        [
-          ["Grape Shot", 500, "tide-shards", "Adds a burst of 5 grapes.", (s) => {
-            s.alts.push({ id: "grape", every: 1, proj: "bolt", count: 5, spread: 14, dmg: 1, pierce: 1, speed: 620, life: 0.45, dtype: "sharp" });
-          }],
-          ["Hot Shot", 500, "molten-well", "Burning grapes pop Lead and Frozen balloons.", (s) => {
-            const g = s.alts.find((a) => a.id === "grape");
-            Object.assign(g, { dtype: "normal", popFrozen: true, burn: 1, burnDur: 3, proj: "fireball" });
-          }],
-          ["Cannon Ship", 1200, "heavy-hits", "Adds heavy explosive cannonballs.", (s) => {
-            s.alts.push({ id: "cannon", every: 1.6, proj: "bomb", dmg: 3, pierce: 25, splash: 45, speed: 560, life: 0.8, dtype: "normal", moab: 4 });
-          }],
-          ["MOAB Takedown", 6500, "moab-takedown", "Ability: MOAB Takedown harpoons the strongest MOAB or BFB and reels it in for an instant kill and bonus cash.", (s) => {
-            s.abil = { id: "takedown", name: "MOAB Takedown", icon: "moab-takedown", cd: 30, type: "harpoon", n: 1, cash: 1 };
-            s.moab += 3;
-          }],
-          ["Pirate Lord", 26e3, "pirate-lord", "Ability: grabs up to 3 blimps at once, ZOMGs and DDTs included, for double cash.", (s) => {
-            s.abil = { id: "pirate", name: "Pirate Lord", icon: "pirate-lord", cd: 30, type: "harpoon", n: 3, big: true, cash: 2 };
-            s.moab += 8;
-            s.dmg += 1;
-          }]
-        ],
-        [
-          ["Long Range", 180, "plumb-line", "+60 range.", (s) => {
-            s.range += 60;
-            s.speed *= 1.2;
-          }],
-          ["Crow's Nest", 400, "bright-mind", "Detects Camo balloons.", (s) => {
-            s.camo = true;
-            s.range += 15;
-          }],
-          ["Merchant Vessel", 2300, "chest", "Earns $250 at the end of each round.", (s) => {
-            s.bonus = 250;
-            s.merchant = true;
-          }],
-          ["Favored Trades", 5500, "armory-gold", "Earns $550 per round. Towers nearby sell for 10% more.", (s) => {
-            s.bonus = 550;
-            s.favored = true;
-          }],
-          ["Trade Empire", 23e3, "starglass-rosary", "Earns $1,000 per round. Every other Merchant Corsair earns 25% more and gets +1 damage and pierce.", (s) => {
-            s.bonus = 1e3;
-            s.tradeEmpire = true;
-            s.dmg += 1;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "depth",
-      fx: "spark",
-      name: "Depthcaller",
-      role: "Submarine",
-      cost: 325,
-      sprite: "orrin",
-      key: "l",
-      foot: 20,
-      waterOnly: true,
-      desc: "Water only. A submarine that fires homing darts. Can strike anywhere other towers can see.",
-      base: { kind: "proj", proj: "bolt", range: 150, rate: 0.75, dmg: 1, pierce: 2, speed: 700, seek: true, dtype: "sharp", life: 0.7 },
-      paths: [
-        [
-          ["Longer Range", 130, "plumb-line", "+40 range.", (s) => {
-            s.range += 40;
-          }],
-          ["Advanced Intel", 500, "clarion-gaze", "Can shoot any balloon inside another tower's range anywhere on the map.", (s) => {
-            s.intel = true;
-            s.life = 2.6;
-            s.speed = 820;
-          }],
-          ["Submerge and Support", 700, "undertow-covenant", "Submerges and strips Camo from balloons in range.", (s) => {
-            s.decamo = true;
-            s.camo = true;
-          }],
-          ["Bloontonium Reactor", 2500, "vital-spark", "A damaging water-ring pulse. Water tower abilities recharge 15% faster.", (s) => {
-            s.reactor = true;
-            s.alts.push({ id: "reactor", every: 0.5, kind: "nova", r: 120, dmg: 2, pierce: 60 });
-          }],
-          ["Energizer", 22e3, "votive-charge", "Every ability on the map recharges 20% faster and heroes gain 50% more XP.", (s) => {
-            s.energizer = true;
-            s.alts.find((a) => a.id === "reactor").dmg = 6;
-            s.dmg += 1;
-          }]
-        ],
-        [
-          ["Barbed Darts", 300, "thorn-pike", "+2 pierce.", (s) => {
-            s.pierce += 2;
-          }],
-          ["Heat-tipped Darts", 400, "molten-well", "Pops Lead and Frozen balloons. +1 damage.", (s) => {
-            s.dtype = "normal";
-            s.popFrozen = true;
-            s.dmg += 1;
-          }],
-          ["Ballistic Missile", 1300, "cometfleet-harpoon", "Adds global-range homing explosive missiles.", (s) => {
-            s.alts.push({ id: "bmis", every: 1.5, kind: "gmissile", proj: "bomb", dmg: 4, pierce: 20, splash: 45, speed: 600, life: 3.5, seek: true, dtype: "normal", moab: 6, camo: true });
-          }],
-          ["First Strike Capability", 13e3, "first-strike", "Ability: First Strike launches a 10,000 damage nuclear missile at the strongest blimp or Boss.", (s) => {
-            s.abil = { id: "fstrike", name: "First Strike", icon: "first-strike", cd: 45, type: "nuke", dmg: 1e4, r: 120 };
-            s.alts.find((a) => a.id === "bmis").dmg = 10;
-          }],
-          ["Pre-Emptive Strike", 32e3, "brass-thunder", "Fires a 750 damage missile at every MOAB-class blimp the instant it spawns.", (s) => {
-            s.preempt = 750;
-          }]
-        ],
-        [
-          ["Twin Guns", 450, "armory-projectiles", "Fires 2 darts.", (s) => {
-            s.count = 2;
-            s.spread = 8;
-          }],
-          ["Airburst Darts", 1e3, "tide-shards", "Darts burst into 3 on impact.", (s) => {
-            s.frag = 3;
-          }],
-          ["Triple Guns", 1100, "rapid-fire", "Fires 3 darts, 20% faster.", (s) => {
-            s.count = 3;
-            s.spread = 10;
-            mul(s, "rate", 0.8);
-          }],
-          ["Armor Piercing Darts", 3e3, "spire-lance", "+1 damage, +8 vs MOAB-class.", (s) => {
-            s.dmg += 1;
-            s.moab += 8;
-          }],
-          ["Sub Commander", 25e3, "unending-vigil", "Doubles damage and adds +4 pierce for every Depthcaller nearby, itself included.", (s) => {
-            s.subCmd = true;
-            s.dmg += 2;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "sky",
-      fx: "spark",
-      name: "Skywing",
-      role: "Aircraft",
-      cost: 800,
-      sprite: "rhedan",
-      key: "k",
-      foot: 20,
-      pad: true,
-      modes: ["Circle", "Figure-8", "Wing-Chase"],
-      desc: "Launches an aircraft from its airfield that flies over the map firing darts. Pick a flight path in the inspector: Circle, Figure-8 or Wing-Chase.",
-      base: { kind: "ace", proj: "jav", range: 170, rate: 0.55, dmg: 1, pierce: 5, speed: 720, dtype: "sharp", life: 0.5, count: 1, ring: 0 },
-      paths: [
-        [
-          ["Rapid Fire", 650, "rapid-fire", "Shoots 30% faster.", (s) => {
-            s.rate *= 0.7;
-          }],
-          ["Lots More Darts", 650, "armory-projectiles", "Fires a radial ring of 12 darts.", (s) => {
-            s.ring = 12;
-          }],
-          ["Fighter Plane", 4200, "cometfleet-harpoon", "Adds seeking anti-MOAB missiles.", (s) => {
-            s.alts.push({ id: "fmis", kind: "acemis", every: 1, n: 2, dmg: 18, moab: 20 });
-          }],
-          ["Operation: Dart Storm", 18e3, "needle-swarm", "A 16-dart radial volley, twice as often.", (s) => {
-            s.ring = 16;
-            s.rate *= 0.5;
-            s.dtype = "normal";
-          }],
-          ["Sky Shredder", 3e4, "starfall", "A rapid 32-dart storm and heavy anti-MOAB missiles.", (s) => {
-            s.ring = 32;
-            s.rate *= 0.6;
-            s.dmg += 2;
-            const m = s.alts.find((a) => a.id === "fmis");
-            Object.assign(m, { every: 0.5, n: 4, dmg: 60, moab: 60 });
-          }]
-        ],
-        [
-          ["Exploding Pineapple", 200, "molten-well", "Drops an exploding pineapple every 2 seconds.", (s) => {
-            s.alts.push({ id: "pine", kind: "pine", every: 2, dmg: 3, splash: 60, pierce: 30 });
-          }],
-          ["Spy Plane", 350, "clarion-gaze", "Detects Camo balloons.", (s) => {
-            s.camo = true;
-          }],
-          ["Bomber Ace", 1100, "heavy-hits", "Drops bomb salvos whenever it flies over the track.", (s) => {
-            s.alts.push({ id: "bomber", kind: "bombrun", every: 1.1, n: 3, dmg: 4, splash: 55, pierce: 30, moab: 4 });
-          }],
-          ["Ground Zero", 14e3, "ground-zero", "Ability: Ground Zero drops a 1,200 damage bomb on the whole screen.", (s) => {
-            s.abil = { id: "gz", name: "Ground Zero", icon: "ground-zero", cd: 60, type: "gz", dmg: 1200 };
-            s.alts.find((a) => a.id === "bomber").dmg = 10;
-          }],
-          ["Tsar Bomba", 35e3, "tsar-bomba", "Ability: Tsar Bomba deals 4,000 damage to the whole screen and stuns surviving blimps for 8 seconds.", (s) => {
-            s.abil = { id: "tsar", name: "Tsar Bomba", icon: "tsar-bomba", cd: 60, type: "gz", dmg: 4e3, stun: 8 };
-            s.alts.find((a) => a.id === "bomber").dmg = 30;
-          }]
-        ],
-        [
-          ["Sharper Darts", 450, "thorn-pike", "+3 pierce.", (s) => {
-            s.pierce += 3;
-          }],
-          ["Centered Path", 300, "plumb-line", "Flies 25% faster with +20 range.", (s) => {
-            s.aceSpd = 1.25;
-            s.range += 20;
-          }],
-          ["Neva-Miss Targeting", 2200, "clarion-gaze", "Darts strongly home in on balloons and never miss.", (s) => {
-            s.seek = true;
-            s.hom = 22;
-            s.range += 40;
-            s.life = 0.9;
-          }],
-          ["Spectre", 24e3, "brass-thunder", "Rapid alternating homing darts and explosive bombs.", (s) => {
-            s.rate *= 0.35;
-            s.count = 2;
-            s.spread = 8;
-            s.dtype = "normal";
-            s.dmg += 1;
-            s.alts.push({ id: "spbomb", kind: "aceshot", every: 0.25, proj: "bomb", dmg: 4, splash: 45, pierce: 20, moab: 4, count: 1, speed: 600, life: 0.9 });
-          }],
-          ["Flying Fortress", 9e4, "unending-vigil", "Triple streams of homing darts and triple streams of bombs.", (s) => {
-            s.count = 3;
-            s.spread = 12;
-            s.dmg += 3;
-            s.rate *= 0.8;
-            s.moab += 4;
-            Object.assign(s.alts.find((a) => a.id === "spbomb"), { count: 3, dmg: 10, every: 0.2 });
-          }]
-        ]
-      ]
-    },
-    {
-      id: "iron",
-      fx: "spark",
-      name: "Ironclad",
-      role: "Gun Turret",
-      cost: 850,
-      sprite: "drosk",
-      key: "j",
-      foot: 20,
-      gun: true,
-      modes: ["Follow Cursor", "Lock Target", "Auto-Target"],
-      desc: "A heavy rotating gun turret with unlimited range. Aims at your pointer, at a locked point, or (with B.A.D.S.) auto-aims. Tab switches aiming mode.",
-      base: { kind: "gun", proj: "jav", range: 2e3, rate: 0.2, dmg: 1, pierce: 1, speed: 950, dtype: "sharp", life: 0.9, count: 1, spread: 10, swivel: 4, barrels: 1 },
-      paths: [
-        [
-          ["Focused Firing", 300, "plumb-line", "Much tighter spread.", (s) => {
-            s.spread = 3;
-          }],
-          ["Laser Shock", 900, "chain-spark", "Balloons hit take +1 damage from follow-up hits for 1 second.", (s) => {
-            s.shock = 1;
-          }],
-          ["Laser Cannon", 3e3, "orbital-lance", "Fires piercing violet energy bolts.", (s) => {
-            s.proj = "laser";
-            s.dtype = "energy";
-            s.pierce += 3;
-            s.dmg += 1;
-            s.speed = 1200;
-          }],
-          ["Plasma Accelerator", 12e3, "votive-charge", "A continuous plasma beam to the aim point that deals rapid damage.", (s) => {
-            s.beam = { dmg: 3, w: 12, len: "aim", col: "#c58cff", proj: "plasma", pierce: 40 };
-            s.beamOnly = true;
-          }],
-          ["Ray of Doom", 58e3, "sunforged-requiem", "A colossal crimson laser across the whole screen that vaporizes every balloon on the line.", (s) => {
-            s.beam = { dmg: 12, w: 24, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 };
-            s.beamOnly = true;
-            s.moab += 6;
-          }]
-        ],
-        [
-          ["Faster Barrel Spin", 900, "rapid-fire", "Fires 25% faster.", (s) => {
-            s.rate *= 0.75;
-          }],
-          ["Powerful Darts", 1100, "thorn-pike", "+2 pierce and faster darts.", (s) => {
-            s.pierce += 2;
-            s.speed *= 1.3;
-          }],
-          ["Hydra Rocket Pods", 3200, "cometfleet-harpoon", "Adds explosive rockets that pop Lead.", (s) => {
-            s.alts.push({ id: "hydra", kind: "rocket", every: 0.7, count: 2, dmg: 2, splash: 40, pierce: 15, moab: 2 });
-          }],
-          ["Rocket Storm", 7500, "dread-barrage", "Ability: Rocket Storm sprays a cone of 44 explosive rockets.", (s) => {
-            s.abil = { id: "rstorm", name: "Rocket Storm", icon: "rocket-storm", cd: 30, type: "rstorm", n: 44, dmg: 6 };
-            s.alts.find((a) => a.id === "hydra").count = 3;
-          }],
-          ["M.A.D.", 45e3, "moab-takedown", "MOAB Assured Destroyer: huge anti-blimp mega-rockets.", (s) => {
-            s.alts.push({ id: "mad", kind: "mad", every: 1.2, dmg: 20, moab: 600, splash: 70, pierce: 30 });
-            s.abil.n = 60;
-          }]
-        ],
-        [
-          ["Faster Swivel", 300, "plumb-line", "Turns twice as fast.", (s) => {
-            s.swivel = 9;
-          }],
-          ["Buckshot", 1200, "tide-shards", "Fires a 6-pellet shotgun blast that knocks balloons back.", (s) => {
-            s.count = 6;
-            s.spread = 22;
-            s.dmg += 1;
-            s.knock = 8;
-            s.rate *= 1.2;
-          }],
-          ["Rapid Shot", 2200, "armory-projectiles", "Fires 30% faster and pops Lead.", (s) => {
-            s.rate *= 0.7;
-            s.dtype = "normal";
-          }],
-          ["Bloon Area Denial System", 21e3, "unending-vigil", "B.A.D.S.: 4 barrels and the Auto-Target aiming mode.", (s) => {
-            s.barrels = 4;
-            s.autoAim = true;
-            s.camo = true;
-            s.swivel = 14;
-          }],
-          ["Bloon Exclusion Zone", 52e3, "brass-thunder", "B.E.Z.: 6 barrels of relentless auto-aiming, knockback hail.", (s) => {
-            s.barrels = 6;
-            s.knock = 14;
-            s.dmg += 2;
-            s.rate *= 0.6;
-            s.moab += 4;
-          }]
-        ]
-      ]
-    },
-    {
-      id: "forge",
-      fx: "spark",
-      name: "Forgehand",
-      role: "Engineer",
-      cost: 400,
-      sprite: "tovik",
-      key: "h",
-      foot: 20,
-      desc: "Fires nails and builds gadgets: sentry turrets, cleansing foam, tower overclocks and bloon traps.",
-      base: { kind: "proj", proj: "jav", range: 150, rate: 0.7, dmg: 1, pierce: 3, speed: 700, dtype: "sharp", life: 0.5 },
-      paths: [
-        [
-          ["Sentry Gun", 500, "armory-projectiles", "Builds small sentry turrets nearby that shoot balloons.", (s) => {
-            s.sentry = { every: 7, life: 20, kinds: ["basic"], max: 3 };
-          }],
-          ["Faster Engineering", 400, "rapid-fire", "Builds sentries much more often.", (s) => {
-            s.sentry.every = 4.5;
-          }],
-          ["Sprockets", 600, "overclock-core", "Forgehand and his sentries attack faster.", (s) => {
-            s.rate *= 0.8;
-            s.sentry.fast = 0.65;
-          }],
-          ["Sentry Expert", 2500, "riven-anvil", "Builds Elemental Sentries: Crushing, Boom, Cold and Energy.", (s) => {
-            s.sentry.kinds = ["crush", "boom", "cold", "energy"];
-            s.sentry.max = 4;
-          }],
-          ["Sentry Champion", 3e4, "votive-charge", "Rapid Plasma Sentries that explode for heavy damage when they expire.", (s) => {
-            Object.assign(s.sentry, { kinds: ["plasma"], every: 1.5, life: 10, max: 6 });
-          }]
-        ],
-        [
-          ["Larger Service Area", 250, "plumb-line", "+40 range.", (s) => {
-            s.range += 40;
-          }],
-          ["Deconstruction", 350, "heavy-hits", "+2 damage to MOAB-class and +1 to Ceramics and Fortified.", (s) => {
-            s.moab += 2;
-            s.cer += 1;
-          }],
-          ["Cleansing Foam", 800, "tide-shards", "Sprays foam onto the track that strips Camo and Regrow and pops Lead.", (s) => {
-            s.alts.push({ id: "foam", kind: "foam", every: 2.2, dmg: 1, r: 34, dur: 6 });
-          }],
-          ["Overclock", 13e3, "overclock-core", "Ability: Overclock makes the strongest friendly tower attack 66% faster for 30 seconds.", (s) => {
-            s.abil = { id: "eoc", name: "Overclock", icon: "overclock-core", cd: 45, type: "eoc", dur: 30, mult: 1.66 };
-          }],
-          ["Ultraboost", 6e4, "ultraboost", "Each Overclock also gives a permanent +4% attack speed stack, up to 10.", (s) => {
-            Object.assign(s.abil, { name: "Ultraboost", icon: "ultraboost", ultra: true, cd: 35 });
-          }]
-        ],
-        [
-          ["Oversize Nails", 450, "thorn-pike", "+1 damage and +5 pierce.", (s) => {
-            s.dmg += 1;
-            s.pierce += 5;
-          }],
-          ["Pin", 300, "iron-bark", "Nails briefly pin regular balloons in place.", (s) => {
-            s.stun = 0.5;
-          }],
-          ["Double Gun", 1e3, "rapid-fire", "Fires 2 nails, 20% faster.", (s) => {
-            s.count = 2;
-            s.spread = 8;
-            s.rate *= 0.8;
-          }],
-          ["Bloon Trap", 3200, "chest", "Drops a trap on the track that swallows up to 500 RBE of balloons, then bursts into cash.", (s) => {
-            s.alts.push({ id: "trap", kind: "btrap", every: 3, cap: 500, cash: 1, big: false });
-          }],
-          ["XXXL Trap", 48e3, "xxxl-trap", "A colossal trap that swallows MOABs, BFBs, ZOMGs and DDTs whole for big cash.", (s) => {
-            Object.assign(s.alts.find((a) => a.id === "trap"), { cap: 12e3, cash: 1.5, big: true, every: 2 });
-          }]
-        ]
-      ]
+  function drawHelipad(g, t, tm) {
+    g.save();
+    g.translate(t.x, t.y + 8);
+    g.fillStyle = "rgba(0,0,0,.3)";
+    g.beginPath();
+    g.ellipse(2, 4, 42, 17, 0, 0, 7);
+    g.fill();
+    g.fillStyle = "#3a3f48";
+    g.strokeStyle = "#ffd23a";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(0, 0, 40, 16, 0, 0, 7);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = "#f2f2e6";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(-30, -2);
+    g.lineTo(-22, -2);
+    g.moveTo(-26, -7);
+    g.lineTo(-26, 3);
+    g.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.785, on = Math.floor(tm * 4 + i) % 8 === 0;
+      g.fillStyle = on ? "#7dff8a" : "#2a6a3a";
+      g.beginPath();
+      g.arc(Math.cos(a) * 34, Math.sin(a) * 13, 1.8, 0, 7);
+      g.fill();
     }
-  ];
-  var HEROES = [
-    {
-      id: "corvin",
-      name: "Corvin",
-      role: "Gunslinger Hero",
-      cost: 600,
-      sprite: "corvin",
-      key: "0",
-      foot: 20,
-      hero: true,
-      fx: "spark",
-      desc: "Quick-draw pistols that pop every type. Abilities: Quickdraw (Lv 3), Dead-Eye Volley (Lv 10).",
-      base: { kind: "proj", proj: "bullet", range: 170, rate: 0.6, dmg: 1, pierce: 2, speed: 900, dtype: "normal", life: 0.4 },
-      perks: ["Twin pistols", "Attacks 10% faster", "Ability: Quickdraw", "+1 pierce", "Detects Camo", "+1 damage", "+20 range", "Fires 2 bullets", "+3 vs MOAB-class", "Ability: Dead-Eye Volley", "Attacks 15% faster", "+2 pierce", "+1 damage", "+5 vs MOAB-class", "Attacks 15% faster", "Fires 3 bullets", "+2 damage", "+10 vs MOAB-class", "Attacks 20% faster", "Dead-Eye deals 6000, +3 damage"],
-      lv(s, lvl) {
-        if (lvl >= 2) s.rate *= 0.9;
-        if (lvl >= 4) s.pierce += 1;
-        if (lvl >= 5) s.camo = true;
-        if (lvl >= 6) s.dmg += 1;
-        if (lvl >= 7) s.range += 20;
-        if (lvl >= 8) {
-          s.count = 2;
-          s.spread = 8;
-        }
-        if (lvl >= 9) s.moab += 3;
-        if (lvl >= 11) s.rate *= 0.85;
-        if (lvl >= 12) s.pierce += 2;
-        if (lvl >= 13) s.dmg += 1;
-        if (lvl >= 14) s.moab += 5;
-        if (lvl >= 15) s.rate *= 0.85;
-        if (lvl >= 16) s.count = 3;
-        if (lvl >= 17) s.dmg += 2;
-        if (lvl >= 18) s.moab += 10;
-        if (lvl >= 19) s.rate *= 0.8;
-        if (lvl >= 20) {
-          s.dmg += 3;
-          s.pierce += 4;
-        }
-        s.abils = [];
-        if (lvl >= 3) s.abils.push({ id: "quick", name: "Quickdraw", icon: "brass-thunder", cd: 50, dur: 8, type: "rate", mult: 0.33 });
-        if (lvl >= 10) s.abils.push({ id: "deadeye", name: "Dead-Eye Volley", icon: "critical-ash", cd: 60, type: "strike", dmg: lvl >= 20 ? 6e3 : 2e3 });
-      }
-    },
-    {
-      id: "aurel",
-      name: "Aurel",
-      role: "Paladin Hero",
-      cost: 750,
-      sprite: "aurel",
-      key: "0",
-      foot: 21,
-      hero: true,
-      fx: "rune",
-      desc: "Sweeping blade strikes around him. Abilities: Rally Banner (Lv 3), Judgement (Lv 10).",
-      base: { kind: "nova", fx: "slash", range: 75, rate: 0.9, dmg: 1, pierce: 6, dtype: "normal" },
-      perks: ["Sweeping strikes", "+2 pierce", "Ability: Rally Banner", "Attacks 15% faster", "+1 damage", "Detects Camo", "+15 range", "+4 vs MOAB-class", "+4 pierce", "Ability: Judgement", "+1 damage", "Attacks 15% faster", "Strikes stun for 0.4s", "+8 vs MOAB-class", "+20 range", "+2 damage", "Rally Banner lasts 15s", "+15 vs MOAB-class", "Attacks 25% faster", "Judgement deals 5000, +3 damage"],
-      lv(s, lvl) {
-        if (lvl >= 2) s.pierce += 2;
-        if (lvl >= 4) s.rate *= 0.85;
-        if (lvl >= 5) s.dmg += 1;
-        if (lvl >= 6) s.camo = true;
-        if (lvl >= 7) s.range += 15;
-        if (lvl >= 8) s.moab += 4;
-        if (lvl >= 9) s.pierce += 4;
-        if (lvl >= 11) s.dmg += 1;
-        if (lvl >= 12) s.rate *= 0.85;
-        if (lvl >= 13) s.stun = 0.4;
-        if (lvl >= 14) s.moab += 8;
-        if (lvl >= 15) s.range += 20;
-        if (lvl >= 16) s.dmg += 2;
-        if (lvl >= 18) s.moab += 15;
-        if (lvl >= 19) s.rate *= 0.75;
-        if (lvl >= 20) s.dmg += 3;
-        s.abils = [];
-        if (lvl >= 3) s.abils.push({ id: "rally", name: "Rally Banner", icon: "vesper-peal", cd: 45, dur: lvl >= 17 ? 15 : 10, type: "zoneRate", r: 220, mult: 0.5 });
-        if (lvl >= 10) s.abils.push({ id: "judge", name: "Judgement", icon: "sunforged-requiem", cd: 60, type: "smite", dmg: lvl >= 20 ? 5e3 : 1500, all: 20 });
-      }
-    },
-    {
-      id: "ilsabet",
-      name: "Ilsabet",
-      role: "Verdant Witch Hero",
-      cost: 700,
-      sprite: "ilsabet",
-      key: "0",
-      foot: 19,
-      hero: true,
-      fx: "frost",
-      desc: "Chain lightning that arcs between balloons. Abilities: Briar Snare (Lv 3), Verdant Storm (Lv 10).",
-      base: { kind: "proj", proj: "arc", range: 180, rate: 1, dmg: 1, pierce: 4, speed: 650, dtype: "normal", bounce: 3, life: 0.8 },
-      perks: ["Chain lightning", "+1 bounce", "Ability: Briar Snare", "Attacks 15% faster", "Detects Camo", "+1 damage", "+2 bounces", "+20 range", "+3 pierce", "Ability: Verdant Storm", "+1 damage", "Attacks 15% faster", "+5 vs MOAB-class", "+3 bounces", "+2 damage", "Fires 2 bolts", "Briar Snare lasts 4s", "+10 vs MOAB-class", "Attacks 25% faster", "Verdant Storm hits 300 balloons for 120"],
-      lv(s, lvl) {
-        if (lvl >= 2) s.bounce += 1;
-        if (lvl >= 4) s.rate *= 0.85;
-        if (lvl >= 5) s.camo = true;
-        if (lvl >= 6) s.dmg += 1;
-        if (lvl >= 7) s.bounce += 2;
-        if (lvl >= 8) s.range += 20;
-        if (lvl >= 9) s.pierce += 3;
-        if (lvl >= 11) s.dmg += 1;
-        if (lvl >= 12) s.rate *= 0.85;
-        if (lvl >= 13) s.moab += 5;
-        if (lvl >= 14) s.bounce += 3;
-        if (lvl >= 15) s.dmg += 2;
-        if (lvl >= 16) {
-          s.count = 2;
-          s.spread = 14;
-        }
-        if (lvl >= 18) s.moab += 10;
-        if (lvl >= 19) s.rate *= 0.75;
-        s.abils = [];
-        if (lvl >= 3) s.abils.push({ id: "snare", name: "Briar Snare", icon: "iron-bark", cd: 40, type: "stunAll", dur: lvl >= 17 ? 4 : 2 });
-        if (lvl >= 10) s.abils.push({ id: "vstorm", name: "Verdant Storm", icon: "tempest-diadem", cd: 60, type: "rain", dmg: lvl >= 20 ? 120 : 40, n: lvl >= 20 ? 300 : 150 });
-      }
-    },
-    {
-      id: "edran",
-      name: "Edran",
-      role: "Tactician Hero",
-      cost: 750,
-      sprite: "edran",
-      key: "0",
-      foot: 19,
-      hero: true,
-      fx: "coin",
-      desc: "Orbiting arcane drones and bonus cash every round. Lv 8 gives every tower Camo detection. Abilities: Overclock (Lv 3), Siphon Surge (Lv 10).",
-      base: { kind: "proj", proj: "laser", range: 180, rate: 0.7, dmg: 1, pierce: 2, speed: 900, dtype: "normal", life: 0.4, drones: 1, income: 30 },
-      perks: ["Arcane drone, +$30 each round", "Attacks 10% faster", "Ability: Overclock", "+1 pierce, +$15 income per level", "Second drone", "+1 damage", "+25 range", "Global Camo detection for every tower", "+3 vs MOAB-class", "Ability: Siphon Surge", "Attacks 15% faster", "Third drone", "+1 damage", "+2 pierce", "Attacks 15% faster", "+6 vs MOAB-class", "+2 damage", "Attacks 15% faster", "+30 range", "+$200 bonus income each round"],
-      lv(s, lvl) {
-        s.income = 15 + lvl * 15 + (lvl >= 20 ? 200 : 0);
-        if (lvl >= 2) s.rate *= 0.9;
-        if (lvl >= 4) s.pierce += 1;
-        if (lvl >= 5) s.drones = 2;
-        if (lvl >= 6) s.dmg += 1;
-        if (lvl >= 7) s.range += 25;
-        if (lvl >= 8) {
-          s.camo = true;
-          s.support = { camo: true, global: true };
-        }
-        if (lvl >= 9) s.moab += 3;
-        if (lvl >= 11) s.rate *= 0.85;
-        if (lvl >= 12) s.drones = 3;
-        if (lvl >= 13) s.dmg += 1;
-        if (lvl >= 14) s.pierce += 2;
-        if (lvl >= 15) s.rate *= 0.85;
-        if (lvl >= 16) s.moab += 6;
-        if (lvl >= 17) s.dmg += 2;
-        if (lvl >= 18) s.rate *= 0.85;
-        if (lvl >= 19) s.range += 30;
-        s.abils = [];
-        if (lvl >= 3) s.abils.push({ id: "overclk", name: "Overclock", icon: "overclock-core", cd: 45, type: "overclock", dur: 10 });
-        if (lvl >= 10) s.abils.push({ id: "siphon", name: "Siphon Surge", icon: "siphon-surge", cd: 60, type: "siphon", dur: 12 });
-      }
-    },
-    {
-      id: "selka",
-      name: "Selka",
-      role: "Water Admiral Hero",
-      cost: 800,
-      sprite: "selka",
-      key: "0",
-      foot: 19,
-      hero: true,
-      fx: "spark",
-      amphibious: true,
-      desc: "Amphibious: place her on land or water. Revolver shots and floating naval mines, and she speeds up water towers. Abilities: Naval Tactics (Lv 3), Mega Mine (Lv 10).",
-      base: { kind: "proj", proj: "bullet", range: 175, rate: 0.55, dmg: 1, pierce: 2, speed: 950, dtype: "normal", life: 0.4 },
-      perks: ["Revolver and naval mines", "Attacks 10% faster", "Ability: Naval Tactics", "Water towers attack 10% faster", "+1 pierce", "Detects Camo", "Up to 8 mines", "+1 damage", "Mines deal 20", "Ability: Mega Mine", "Attacks 15% faster", "+3 vs MOAB-class", "Bigger mine blasts that stun", "+2 pierce", "Mines every 1.8s", "+2 damage", "Mines deal 60", "+8 vs MOAB-class", "Attacks 20% faster", "Mega Mine deals 30,000"],
-      lv(s, lvl) {
-        s.alts = [{ id: "nmine", every: lvl >= 15 ? 1.8 : 3, kind: "nmine", max: lvl >= 7 ? 8 : 5, mine: { dmg: lvl >= 17 ? 60 : lvl >= 9 ? 20 : 6, r: lvl >= 13 ? 80 : 55, stun: lvl >= 13 ? 0.4 : 0 } }];
-        if (lvl >= 2) s.rate *= 0.9;
-        if (lvl >= 4) s.support = { rate: 0.9, water: true, global: true };
-        if (lvl >= 5) s.pierce += 1;
-        if (lvl >= 6) s.camo = true;
-        if (lvl >= 8) s.dmg += 1;
-        if (lvl >= 11) s.rate *= 0.85;
-        if (lvl >= 12) s.moab += 3;
-        if (lvl >= 14) s.pierce += 2;
-        if (lvl >= 16) s.dmg += 2;
-        if (lvl >= 18) s.moab += 8;
-        if (lvl >= 19) s.rate *= 0.8;
-        s.abils = [];
-        if (lvl >= 3) s.abils.push({ id: "naval", name: "Naval Tactics", icon: "naval-tactics", cd: 40, type: "naval", dur: 10, r: 260 });
-        if (lvl >= 10) s.abils.push({ id: "mmine", name: "Mega Mine", icon: "mega-mine", cd: 50, type: "megamine", dmg: lvl >= 20 ? 3e4 : 8e3, r: 220, stun: 2.5 });
-      }
-    },
-    {
-      id: "vyrra",
-      name: "Vyrra",
-      role: "Twin-Blade Hero",
-      cost: 650,
-      sprite: "maera",
-      key: "0",
-      foot: 19,
-      hero: true,
-      fx: "glaive",
-      desc: "Short range, blistering twin-blade slashes and built-in Camo sight. Deals extra damage to stunned, slowed and MOAB-class balloons as she levels. Abilities: Leaping Sword (Lv 3), Sword Charge (Lv 10).",
-      base: { kind: "nova", fx: "slash", range: 62, rate: 0.2, dmg: 1, pierce: 4, dtype: "normal", camo: true },
-      perks: ["Twin blades and Camo sight", "Attacks 10% faster", "Ability: Leaping Sword", "+1 damage to stunned, slowed or frozen", "+2 pierce", "+2 vs MOAB-class", "+10 range", "+1 damage", "+3 damage to stunned, slowed or frozen", "Ability: Sword Charge", "Attacks 15% faster", "+6 vs MOAB-class", "+3 pierce", "+1 damage", "Attacks 15% faster", "+6 damage to stunned, slowed or frozen", "Blade storm lasts 6s", "+15 vs MOAB-class", "Attacks 20% faster", "Sword Charge deals 6000, +3 damage"],
-      lv(s, lvl) {
-        if (lvl >= 2) s.rate *= 0.9;
-        if (lvl >= 4) s.vsStun = 1;
-        if (lvl >= 5) s.pierce += 2;
-        if (lvl >= 6) s.moab += 2;
-        if (lvl >= 7) s.range += 10;
-        if (lvl >= 8) s.dmg += 1;
-        if (lvl >= 9) s.vsStun = 3;
-        if (lvl >= 11) s.rate *= 0.85;
-        if (lvl >= 12) s.moab += 6;
-        if (lvl >= 13) s.pierce += 3;
-        if (lvl >= 14) s.dmg += 1;
-        if (lvl >= 15) s.rate *= 0.85;
-        if (lvl >= 16) s.vsStun = 6;
-        if (lvl >= 18) s.moab += 15;
-        if (lvl >= 19) s.rate *= 0.8;
-        if (lvl >= 20) s.dmg += 3;
-        s.abils = [];
-        if (lvl >= 3) s.abils.push({ id: "leap", name: "Leaping Sword", icon: "leaping-sword", cd: 35, type: "leap", dmg: lvl >= 20 ? 1500 : 400, r: 90, storm: lvl >= 17 ? 6 : 4, sdmg: lvl >= 20 ? 40 : 10 });
-        if (lvl >= 10) s.abils.push({ id: "charge", name: "Sword Charge", icon: "sword-charge", cd: 55, type: "charge", dmg: lvl >= 20 ? 6e3 : 1500, all: lvl >= 20 ? 60 : 20 });
-      }
+    g.restore();
+  }
+  function heliBody(g, x, y, ang, sc, body, tm) {
+    g.save();
+    g.translate(x + 8 * sc, y + 26 * sc);
+    g.globalAlpha = 0.22;
+    g.fillStyle = "#000";
+    g.beginPath();
+    g.ellipse(0, 0, 26 * sc, 9 * sc, 0, 0, 7);
+    g.fill();
+    g.restore();
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    g.scale(sc, sc);
+    g.fillStyle = shade(body, -0.25);
+    g.strokeStyle = "#14161c";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(-8, -3);
+    g.lineTo(-38, -2);
+    g.lineTo(-38, 2);
+    g.lineTo(-8, 4);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = body;
+    g.beginPath();
+    g.roundRect(-42, -9, 8, 18, 2);
+    g.fill();
+    g.stroke();
+    const tr = tm * 40;
+    g.strokeStyle = "rgba(230,240,255,.85)";
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(-38 + Math.cos(tr) * 7, Math.sin(tr) * 7);
+    g.lineTo(-38 - Math.cos(tr) * 7, -Math.sin(tr) * 7);
+    g.stroke();
+    g.strokeStyle = "#22252c";
+    g.lineWidth = 2.2;
+    g.beginPath();
+    g.moveTo(-10, 13);
+    g.lineTo(16, 13);
+    g.moveTo(-10, -13);
+    g.lineTo(16, -13);
+    g.stroke();
+    const grd = g.createLinearGradient(0, -12, 0, 12);
+    grd.addColorStop(0, shade(body, 0.35));
+    grd.addColorStop(1, shade(body, -0.35));
+    g.fillStyle = grd;
+    g.strokeStyle = "#14161c";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(2, 0, 21, 11.5, 0, 0, 7);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "rgba(140,220,255,.92)";
+    g.beginPath();
+    g.ellipse(13, 0, 8, 6.5, 0, 0, 7);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,.65)";
+    g.beginPath();
+    g.ellipse(15, -2.5, 3, 2, 0, 0, 7);
+    g.fill();
+    g.restore();
+    g.save();
+    g.translate(x, y);
+    g.scale(sc, sc);
+    g.fillStyle = "rgba(220,235,255,.13)";
+    g.beginPath();
+    g.arc(0, 0, 31, 0, 7);
+    g.fill();
+    const ra = tm * 26;
+    g.strokeStyle = "rgba(28,32,40,.88)";
+    g.lineWidth = 3.6;
+    g.lineCap = "round";
+    for (let i = 0; i < 4; i++) {
+      const a = ra + i * 1.5708;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(Math.cos(a) * 31, Math.sin(a) * 31);
+      g.stroke();
     }
-  ];
-  var HERO = HEROES[0];
-  var HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
-  var heroLevelCost = (t) => Math.max(50, Math.round((HERO_XP(t.lvl) - t.xp) * 0.9 / 5) * 5);
-  var ALL = TOWERS.concat(HEROES);
-  var PARAGONS = {
-    kaed: { name: "Apex Javelineer", cost: 18e4, icon: "starfall", desc: "Triple plasma-bolt volleys that bounce off the map edges and shred blimps. Ability: Apex Volley.", stats: (s) => Object.assign(s, { kind: "proj", proj: "plasma", range: 320, rate: 0.14, dmg: 14, pierce: 45, speed: 1150, count: 3, spread: 10, dtype: "normal", camo: true, life: 1.6, edgeBounce: 3, bounce: 2, moab: 30, cer: 14, size: 1.6, abil: { id: "apex", name: "Apex Volley", icon: "armory-banish", cd: 30, dur: 8, type: "rate", mult: 0.3 } }) },
-    nessa: { name: "Glaive Dominus", cost: 24e4, icon: "chain-spark", desc: "A permanent storm of orbiting glaives, rapid ricochet bolts, and a heavy glaive that knocks blimps back.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 270, rate: 0.07, dmg: 10, pierce: 30, speed: 900, dtype: "normal", camo: true, bounce: 10, life: 1.3, cer: 10, moab: 12, size: 1.4, orbit: { n: 6, r: 80, dmg: 25 }, alts: [{ id: "mglaive", every: 1.2, proj: "blade", dmg: 120, pierce: 30, speed: 700, moabKnock: 10, knock: 14, life: 1, size: 3, moab: 300 }] }) },
-    syla: { name: "Ascended Shadow", cost: 28e4, icon: "grave-sigil", desc: "Permanent global Sabotage, a seeking shuriken storm, sticky blimp bombs, and Camo sight for every tower.", stats: (s) => Object.assign(s, { kind: "proj", proj: "shuriken", range: 250, rate: 0.05, dmg: 9, pierce: 10, speed: 900, count: 4, spread: 14, seek: true, camo: true, dtype: "normal", life: 1, moab: 10, permSab: 0.65, support: { camo: true, global: true }, alts: [{ id: "psticky", every: 0.7, kind: "sticky", fuse: 1, dmg: 3e3 }] }) },
-    kerrig: { name: "Crucible of Blades", cost: 3e5, icon: "sunforged-requiem", desc: "A blazing 360-degree inferno ring and a maelstrom of blades. Ability: Mega Meteor.", stats: (s) => Object.assign(s, { kind: "ring", proj: "blade", range: 200, rate: 0.09, dmg: 10, pierce: 18, speed: 620, count: 32, dtype: "normal", camo: true, life: 0.45, burn: 20, burnDur: 3, moab: 15, cer: 8, size: 1.3, alts: [{ id: "inferno", every: 0.3, kind: "nova", r: 170, dmg: 30, pierce: 200 }], abil: { id: "meteor", name: "Mega Meteor", icon: "prayer-knot", cd: 25, type: "meteor", dmg: 25e3, r: 180 } }) },
-    pell: { name: "Dreadnought Artillery", cost: 22e4, icon: "dread-barrage", desc: "Massive triple cluster shells that stun and shred blimps. Ability: Carpet Barrage rains explosions across the whole track.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bomb", range: 300, rate: 0.22, dmg: 30, pierce: 60, speed: 720, count: 3, spread: 14, dtype: "normal", camo: true, splash: 70, cluster: 8, life: 1.2, size: 2, moab: 40, stun: 0.3, moabStun: 0.4, abil: { id: "carpetB", name: "Carpet Barrage", icon: "dread-barrage", cd: 30, type: "carpet", n: 40, dmg: 900, r: 60 } }) },
-    ondra: { name: "Orbital Marksman", cost: 26e4, icon: "orbital-lance", desc: "A global hyper-speed railgun that melts blimps and throws bouncing shrapnel. Ability: Orbital Strike blasts every blimp and drops a supply crate.", stats: (s) => Object.assign(s, { kind: "hitscan", range: 2e3, rate: 0.05, dmg: 60, pierce: 1, dtype: "normal", camo: true, moab: 200, frag: 6, bounce: 4, rail: true, abil: { id: "orbital", name: "Orbital Strike", icon: "orbital-lance", cd: 35, type: "orbital", dmg: 3e4, crate: 2500 } }) },
-    ismer: { name: "Magus Eternal", cost: 28e4, icon: "solar-cataclysm", desc: "Two permanent golden phoenixes, relentless meteor salvos and fire walls on the track. Ability: Solar Cataclysm.", stats: (s) => Object.assign(s, { kind: "proj", proj: "fireball", range: 300, rate: 0.08, dmg: 25, pierce: 20, speed: 800, dtype: "normal", camo: true, splash: 30, burn: 30, burnDur: 3, life: 1, moab: 20, phx: 2, phxDmg: 60, alts: [{ id: "meteors", every: 1.2, kind: "meteor", n: 5, dmg: 400, r: 60 }, { id: "pwall", every: 2, kind: "firewall", r: 42, dmg: 30, dur: 4 }], abil: { id: "solar", name: "Solar Cataclysm", icon: "solar-cataclysm", cd: 40, type: "smite", dmg: 4e4, all: 9999 } }) },
-    joryn: { name: "Iron Bastion", cost: 24e4, icon: "bastion-storm", desc: "Blankets nearby track in explosive Super-Mines and fires an automatic Bastion Storm every 12 seconds. Ability: Bastion Barrage.", stats: (s) => Object.assign(s, { kind: "spike", range: 200, rate: 0.08, dmg: 8, pierce: 40, dtype: "normal", camo: true, popFrozen: true, moab: 20, cer: 10, pileLife: 30, longLife: true, mine: { dmg: 2e3, r: 90, stun: 0.6 }, alts: [{ id: "bstorm", every: 12, kind: "storm", n: 60 }], abil: { id: "bastion", name: "Bastion Barrage", icon: "bastion-storm", cd: 40, type: "spikeStorm", n: 400 } }) },
-    miren: { name: "Absolute Frostweaver", cost: 2e5, icon: "absolute-frostweaver", desc: "A permanent sub-zero aura that freezes everything nearby and even chills BADs. Frozen balloons shatter for triple damage. Ability: Ice Age.", stats: (s) => Object.assign(s, { kind: "nova", fx: "frost", range: 240, rate: 0.3, dmg: 12, pierce: 500, dtype: "normal", freeze: 1.4, freezeLead: true, popFrozen: true, camo: true, moab: 40, cer: 20, shatter: 3, frostAura: true, moabSlow: 0.5, alts: [], abil: { id: "iceage", name: "Ice Age", icon: "ice-age", cd: 40, type: "iceAge", dur: 10, dmg: 500 } }) },
-    vessa: { name: "Primordial Mire", cost: 21e4, icon: "primordial-mire", desc: "A global corrosive mire that melts Ceramics and blimps and leaves every balloon brittle for +4 damage. Ability: Mire Cataclysm locks the whole track down.", stats: (s) => Object.assign(s, { kind: "proj", proj: "glob", range: 2e3, rate: 0.1, dmg: 6, pierce: 20, speed: 900, life: 2, dtype: "normal", camo: true, splash: 45, slow: 0.6, slowDur: 4, moabSlow: 0.5, burn: 60, burnDur: 5, burnCol: "acid", cer: 30, moab: 40, soak: true, stripRegrow: true, seek: true, alts: [{ id: "pmire", every: 2, kind: "mireAll", len: 4, bonus: 4 }], abil: { id: "mcata", name: "Mire Cataclysm", icon: "mire-cataclysm", cd: 45, type: "cataclysm", dur: 6, len: 15, bonus: 8, dmg: 800 } }) },
-    orlan: { name: "Tempest Sovereign", cost: 23e4, icon: "tempest-sovereign", desc: "Permanent map-wide bramble vines, chained superstorms that hurl blimps back, and Avatar of Wrath damage that grows with the threat. Ability: Sovereign Tempest.", stats: (s) => Object.assign(s, { kind: "proj", proj: "thorn", range: 300, rate: 0.1, dmg: 14, pierce: 10, speed: 800, count: 12, spread: 10, life: 0.6, dtype: "normal", camo: true, popFrozen: true, moab: 25, cer: 12, stripRegrow: true, wrath: true, avatar: true, forest: { dmg: 20, near: 80 }, alts: [{ id: "sthunder", every: 0.7, kind: "chain", dmg: 60, n: 30 }, { id: "sstorm", every: 1, proj: "tornado", dmg: 40, pierce: 300, speed: 280, knock: 160, moabKnock: 60, life: 2.4, size: 3, dtype: "normal", moab: 80, camo: true }], abil: { id: "stemp", name: "Sovereign Tempest", icon: "sovereign-tempest", cd: 40, type: "rain", dmg: 5e3, n: 500 } }) },
-    adeyo: { name: "True Astral Sovereign", cost: 4e5, icon: "astral-sovereign", desc: "The ultimate Paragon. Triple golden-void sunbeams, a global Darkshift to the front of every wave, a black hole that swallows leaks, and +3 damage for every tower. Ability: Supernova.", stats: (s) => Object.assign(s, { kind: "proj", proj: "sunbeam", range: 460, rate: 0.035, dmg: 40, pierce: 45, speed: 1300, count: 3, spread: 9, life: 0.8, dtype: "normal", camo: true, popFrozen: true, moab: 120, cer: 30, size: 1.8, blackHole: 4, support: { dmg: 3, range: 1.15, global: true }, alts: [{ id: "gshift", every: 6, kind: "gshift" }], abil: { id: "snova", name: "Supernova", icon: "supernova", cd: 50, type: "supernova", dmg: 2e5, all: 99999 } }) },
-    taren: { name: "Grand Alchemist", cost: 22e4, icon: "grand-alchemist", desc: "A permanent map-wide God-Brew: every tower gets +3 damage, +4 pierce, 25% faster attacks and pops Lead and Frozen. Rapid acid-gold flasks. Ability: Transmute Beam shrinks every non-Boss blimp to a Red.", stats: (s) => Object.assign(s, { kind: "proj", proj: "potion", range: 280, rate: 0.08, dmg: 20, pierce: 30, speed: 700, count: 3, spread: 14, dtype: "normal", camo: true, splash: 50, burn: 40, burnDur: 3, burnCol: "acid", life: 1, moab: 30, cer: 20, support: { global: true, dmg: 3, pierce: 4, rate: 0.8, lead: true, popFrozen: true }, alts: [], abil: { id: "tbeam", name: "Transmute Beam", icon: "transmute-beam", cd: 50, type: "transmute" } }) },
-    wenna: { name: "Citadel Beacon", cost: 25e4, icon: "citadel-beacon", desc: "A global beacon: every tower attacks 30% faster with 25% more range and Camo sight, and every ability recharges 20% faster. Fires radiant pulse waves. Ability: Beacon Overdrive.", stats: (s) => Object.assign(s, { kind: "nova", fx: "rune", range: 260, rate: 0.6, dmg: 25, pierce: 300, dtype: "normal", camo: true, moab: 40, cer: 20, support: { global: true, rate: 0.77, range: 1.25, camo: true }, alts: [], abil: { id: "bover", name: "Beacon Overdrive", icon: "beacon-overdrive", cd: 45, type: "overdrive", dur: 10 } }) },
-    twen: { name: "Gilded Sovereign", cost: 23e4, icon: "gilded-sovereign", desc: "Collects every coin on screen, drops golden cash crates all round, pays $5,000 at the end of each round and fires golden coin volleys. Ability: Golden Bailout.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bullet", range: 260, rate: 0.07, dmg: 15, pierce: 6, speed: 900, count: 5, spread: 24, life: 0.6, dtype: "normal", camo: true, moab: 30, magnetAll: true, bonus: 5e3, alts: [{ id: "gcrate", every: 3.5, kind: "gcrate", val: 1500 }], abil: { id: "bail", name: "Golden Bailout", icon: "golden-bailout", cd: 60, type: "bailout", cash: 15e3, lives: 50 } }) },
-    halven: { name: "Navarch of the Seas", cost: 26e4, icon: "navarch", desc: "6 flagship jets with darts and missiles, automatic grappling hooks that reel in MOABs, BFBs and ZOMGs, and a buff for every water tower. Ability: Colossal Hook can even reel in a BAD.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 300, rate: 0.05, dmg: 12, pierce: 10, speed: 900, count: 4, spread: 12, life: 0.6, dtype: "normal", camo: true, moab: 40, planes: { n: 6, rate: 0.06, dmg: 20, pierce: 8, missile: { every: 0.6, dmg: 150, moab: 300 } }, support: { rate: 0.7, water: true, global: true, dmg: 2 }, alts: [{ id: "ahook", every: 3, start: 0.6, kind: "autohook", n: 1 }], abil: { id: "chook", name: "Colossal Hook", icon: "colossal-hook", cd: 45, type: "colossal" } }) },
-    depth: { name: "Abyssal Leviathan", cost: 27e4, icon: "abyssal-leviathan", desc: "Every ability on the map recharges 30% faster and heroes gain 75% more XP. Rapid armor-piercing homing torpedoes and a Pre-Emptive barrage on every MOAB-class blimp that spawns. Ability: Final Strike.", stats: (s) => Object.assign(s, { kind: "proj", proj: "missile", range: 320, rate: 0.06, dmg: 18, pierce: 6, speed: 760, count: 3, spread: 12, seek: true, hom: 14, splash: 30, dtype: "normal", camo: true, life: 1.6, moab: 40, intel: true, preempt: 4e3, preBarrage: 3, leviathan: true, alts: [{ id: "torp", every: 0.8, kind: "gmissile", proj: "missile", dmg: 60, pierce: 30, splash: 60, speed: 640, life: 3.5, seek: true, dtype: "normal", moab: 200, camo: true }], abil: { id: "final", name: "Final Strike", icon: "final-strike", cd: 50, type: "finalstrike", dmg: 18e3, r: 160, fall: 8, fdmg: 120 } }) },
-    sky: { name: "Goliath Doomship", cost: 3e5, icon: "goliath-doomship", desc: "A massive winged dreadnought that sweeps the map with triple homing dart streams, radial volleys, bombs and anti-MOAB missiles. Ability: Carpet Bombing Run lays a line of super-bombs down the whole track.", stats: (s) => Object.assign(s, { kind: "ace", doom: true, proj: "bolt", range: 260, rate: 0.05, dmg: 16, pierce: 12, speed: 900, count: 3, spread: 14, seek: true, hom: 22, dtype: "normal", camo: true, life: 0.9, moab: 30, aceSpd: 0.8, ring: 0, alts: [{ id: "dring", kind: "acering", every: 0.6, n: 24, dmg: 10, pierce: 6 }, { id: "dmis", kind: "acemis", every: 0.4, n: 4, dmg: 250, moab: 400 }, { id: "dbomb", kind: "aceshot", every: 0.2, proj: "bomb", dmg: 30, splash: 60, pierce: 40, moab: 30, count: 3, speed: 650, life: 0.9 }], abil: { id: "crun", name: "Carpet Bombing Run", icon: "carpet-bombing", cd: 45, type: "bombrun", dmg: 5e3, all: 300, r: 60 } }) },
-    iron: { name: "Omni-Obliterator", cost: 32e4, icon: "omni-obliterator", desc: "A permanent crimson Ray of Doom, M.A.D. mega-rockets and a 6-barrel auto-aiming hailstorm. Ability: Obliteration Beam sweeps a 360-degree plasma beam across the whole map.", stats: (s) => Object.assign(s, { kind: "gun", proj: "bolt", range: 2e3, rate: 0.05, dmg: 14, pierce: 8, speed: 1200, dtype: "normal", camo: true, life: 1, count: 2, spread: 6, swivel: 18, barrels: 6, autoAim: true, knock: 10, moab: 30, beam: { dmg: 40, w: 30, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 }, alts: [{ id: "mad", kind: "mad", every: 0.6, dmg: 80, moab: 2500, splash: 90, pierce: 60 }], abil: { id: "oblit", name: "Obliteration Beam", icon: "obliteration-beam", cd: 45, type: "oblit", dmg: 3e3, all: 200, dur: 2 } }) },
-    forge: { name: "Master Builder", cost: 28e4, icon: "master-builder", desc: "Three colossal Mega-Sentries (Laser, Plasma-Bomb, Frost-Cannon), endless Plasma Sentries, XXXL traps and a +10% attack speed self-overclock every round, up to 10 stacks. Ability: Mega-Sentry Overdrive.", stats: (s) => Object.assign(s, { kind: "proj", proj: "jav", range: 260, rate: 0.06, dmg: 12, pierce: 20, speed: 900, count: 3, spread: 10, dtype: "normal", camo: true, life: 0.7, moab: 20, megas: true, selfOc: true, sentry: { every: 1.2, life: 8, kinds: ["plasma"], max: 8 }, alts: [{ id: "foam", kind: "foam", every: 1.5, dmg: 6, r: 44, dur: 6 }, { id: "trap", kind: "btrap", every: 1.5, cap: 4e4, cash: 1.5, big: true }], abil: { id: "megaod", name: "Mega-Sentry Overdrive", icon: "mega-overdrive", cd: 45, type: "megaod", dur: 8, dmg: 3e3, r: 340 } }) }
-  };
-  for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
-
-  // js/rounds.js
-  var T = { r: "red", b: "blue", g: "green", y: "yellow", p: "pink", k: "black", w: "white", u: "purple", l: "lead", z: "zebra", n: "rainbow", c: "ceramic", M: "moab", B: "bfb", Z: "zomg", D: "ddt", X: "bad" };
-  var R = [
-    "20 r .9 0",
-    "35 r .6 0",
-    "25 r .6 0|5 b .8 6",
-    "35 r .5 0|18 b .6 4",
-    "5 r .8 0|27 b .5 2",
-    "15 r .5 0|15 b .5 3|4 g .9 8",
-    "20 r .4 0|25 b .4 3|5 g .8 10",
-    "10 r .4 0|20 b .4 2|14 g .5 7",
-    "30 g .4 0",
-    "102 b .18 0",
-    "10 r .5 0|20 b .4 1|12 g .5 4|3 y 1 9",
-    "15 b .4 0|10 g .5 3|5 y .8 6",
-    "50 b .3 0|23 g .35 5",
-    "49 r .25 0|15 b .3 4|10 g .4 7|9 y .5 10",
-    "20 r .3 0|15 g .4 3|12 y .45 7|5 p .6 11",
-    "20 g .3 0|8 y .4 5",
-    "12 y+ .5 0",
-    "80 g .22 0",
-    "10 g .4 0|4 y .5 4|5 y+ .6 7|7 p .5 10",
-    "6 k .7 0",
-    "14 y .4 0|8 p .4 4",
-    "16 w .6 0",
-    "7 k .6 0|7 w .6 4",
-    "1 g~ 1 0|20 b .4 1",
-    "10 u .6 0|31 y+ .3 3",
-    "23 p .35 0|4 z 1 6",
-    "100 r .1 0|60 b .12 3|45 g .15 6|45 y .15 9",
-    "6 l 1.2 0",
-    "25 y+ .3 0|12 p .4 5",
-    "9 l .9 0",
-    "8 z .8 0|4 k+ .6 4|4 w+ .6 6",
-    "25 k .4 0|20 w .4 3|5 u .6 7",
-    "20 y~ .35 0|13 r~ .3 4",
-    "160 y .1 0|6 z .9 8",
-    "35 p .3 0|30 k .3 4|25 w .3 7|5 n 1.2 11",
-    "140 p .12 0|10 g~ .4 6",
-    "25 k .3 0|20 w .3 3|7 l+ .8 6|15 z~ .5 9",
-    "42 p .2 0|17 w .4 3|11 l .7 6|10 z .6 9|2 c 1.5 12",
-    "10 k .4 0|10 w .4 2|20 z .4 5|18 n .5 9",
-    "1 M 1 0",
-    "60 k .2 0|60 z .2 4",
-    "6 n+ .8 0|6 c 1 4",
-    "10 n .5 0|7 c .9 3",
-    "50 z .2 0",
-    "200 p .06 0|8 c 1 6|14 u .3 3",
-    "2 M 1.6 0|20 n~ .3 4",
-    "70 p~ .15 0|12 c+ .7 6|20 u .25 2",
-    "120 p .08 0|50 c .35 4",
-    "343 g .03 0|20 z .3 6|20 n .3 9|10 c+ 1 12",
-    "20 l .5 0|8 c# .9 4|2 M 2 9",
-    "10 n .5 0|28 c .5 3",
-    "25 n+ .3 0|10 c 1 3|2 M 2 8",
-    "80 p~ .1 0|3 M 2 5",
-    "35 c .3 0|2 M 2 6",
-    "45 c .25 0",
-    "40 n+ .3 0|1 B 1 6",
-    "40 n .2 0|10 c+ .5 3|1 B 1 8",
-    "20 n .3 0|5 M .8 4|29 c .3 6",
-    "50 l# .25 0|35 c .3 5",
-    "28 n~+ .2 0|8 M .7 4",
-    "20 c+ .3 0|5 M .6 4",
-    "3 B 1.6 0|30 c .2 3|30 u .15 1",
-    "76 l .12 0|25 c# .3 6",
-    "9 M .5 0",
-    "3 B 1 0|60 c .15 3",
-    "1 Z 1 0",
-    "15 c# .3 0|8 M .6 3",
-    "29 n~ .2 0|4 B 1 4",
-    "60 c .1 0|20 c~ .3 4",
-    "200 n .05 0|4 M .8 6",
-    "10 M# .5 0",
-    "7 B .8 0",
-    "1 Z 1 0|8 D .6 4",
-    "10 M .5 0|4 B .8 3|2 Z 2 6",
-    "5 D .6 0|30 c# .2 3|3 B 1 6",
-    "50 c~+ .1 0|8 B .6 4|40 u .1 2",
-    "3 Z 1.5 0|8 D .5 4",
-    "6 B# .6 0|1 Z 1 4|12 D .4 6",
-    "2 Z# 2 0|6 D .4 4|10 B .5 6",
-    "6 Z 1.2 0|14 D .3 4|20 c# .2 8",
-    "12 M# .4 0|6 B .7 3",
-    "40 c#+ .1 0|4 Z 1.2 3",
-    "8 B# .5 0|10 D .3 4",
-    "20 M# .25 0|3 Z# 1.5 4",
-    "60 c~#+ .08 0|10 B .4 3",
-    "5 Z .9 0|12 M# .3 4",
-    "18 D .25 0|6 B# .5 4",
-    "30 M# .2 0|5 Z# 1 3",
-    "10 B# .3 0|4 Z# 1 3|30 c# .1 6",
-    "30 D .15 0|4 Z 1 4",
-    "12 Z .6 0",
-    "20 B# .3 0|8 Z# .8 4",
-    "45 D .1 0|6 Z# .8 4",
-    "50 M# .1 0|10 Z .5 4",
-    "60 D .08 0|4 B# .5 4",
-    "14 Z# .5 0|20 B# .2 4",
-    "25 Z .35 0|40 D .1 6",
-    "40 B# .15 0|16 Z# .4 4|60 u .08 2",
-    "80 D .06 0|10 Z# .5 4",
-    "1 X 1 0|20 D .3 8|6 Z# 1 12"
-  ];
-  function parse(src) {
-    return src.split("|").map((g) => {
-      const [n, code, sp, st] = g.trim().split(/\s+/);
-      return { n: +n, type: T[code[0]], camo: code.includes("~"), regrow: code.includes("+"), fort: code.includes("#"), spacing: +sp, start: +st };
-    });
+    g.strokeStyle = "rgba(255,255,255,.18)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(0, 0, 29, ra, ra + 1.2);
+    g.stroke();
+    g.fillStyle = "#ffd23a";
+    g.beginPath();
+    g.arc(0, 0, 3.8, 0, 7);
+    g.fill();
+    g.restore();
   }
-  var ROUNDS = R.map(parse);
-  function roundSpec(r) {
-    if (r <= ROUNDS.length) return ROUNDS[r - 1];
-    const k = r - 80, out = [];
-    if (r % 20 === 0) out.push({ n: Math.floor(r / 100) + 1, type: "bad", fort: r > 120, spacing: 3, start: 6 });
-    out.push({ n: 10 + k, type: "ceramic", fort: true, regrow: true, camo: k % 2 === 0, spacing: 0.2, start: 0 });
-    out.push({ n: 2 + Math.floor(k / 2), type: "bfb", fort: k > 4, spacing: 0.6, start: 3 });
-    out.push({ n: 1 + Math.floor(k / 3), type: "zomg", fort: k > 6, spacing: 1.2, start: 6 });
-    out.push({ n: 4 + k, type: "ddt", spacing: 0.4, start: 8 });
-    return out;
-  }
-  function hpScale(r) {
-    return r <= 80 ? 1 : r <= 100 ? 1 + (r - 80) * 0.02 : 1.4 + (r - 100) * 0.05;
-  }
-  function speedScale(r) {
-    return r <= 80 ? 1 : 1 + Math.min(0.6, (r - 80) * 0.02);
-  }
-
-  // js/audio.js
-  var ctx = null;
-  var master = null;
-  var muted = false;
-  var last = {};
-  function initAudio() {
-    if (ctx) {
-      if (ctx.state === "suspended") ctx.resume();
-      return;
+  function drawHeli(g, t, tm, sel) {
+    if (t.hx === void 0) return;
+    const e = t.eff || t.base, mt = Math.max(...t.tiers), mp = t.tiers.indexOf(mt);
+    const body = t.paragon ? "#3a2a6a" : mt >= 4 && mp === 0 ? "#4a5a2a" : mt >= 4 && mp === 1 ? "#7a6a3a" : mt >= 4 && mp === 2 ? "#2a4a72" : "#c0392b";
+    const sc = t.paragon ? 1.9 : mt >= 5 ? 1.45 : mt >= 4 ? 1.25 : mt >= 3 ? 1.1 : 1;
+    if (sel && (t.mode || 0) % 3 === 2 && t.lockX !== void 0) {
+      g.save();
+      g.strokeStyle = "#ffd23a";
+      g.lineWidth = 2;
+      g.setLineDash([5, 4]);
+      g.beginPath();
+      g.arc(t.lockX, t.lockY, 16, 0, 7);
+      g.stroke();
+      g.setLineDash([]);
+      g.beginPath();
+      g.moveTo(t.lockX - 22, t.lockY);
+      g.lineTo(t.lockX + 22, t.lockY);
+      g.moveTo(t.lockX, t.lockY - 22);
+      g.lineTo(t.lockX, t.lockY + 22);
+      g.stroke();
+      g.restore();
     }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    ctx = new AC();
-    master = ctx.createGain();
-    master.gain.value = muted ? 0 : vol;
-    const comp = ctx.createDynamicsCompressor();
-    master.connect(comp);
-    comp.connect(ctx.destination);
-  }
-  function setMuted(m) {
-    muted = m;
-    if (master) master.gain.value = m ? 0 : vol;
-    try {
-      localStorage.setItem("pf-muted", m ? "1" : "0");
-    } catch (e) {
+    if (e.rotor) {
+      g.save();
+      g.strokeStyle = "rgba(255,110,70,.5)";
+      g.lineWidth = 2;
+      g.setLineDash([6, 5]);
+      g.lineDashOffset = -tm * 60;
+      g.beginPath();
+      g.arc(t.hx, t.hy, e.rotor.r, 0, 7);
+      g.stroke();
+      g.restore();
     }
-  }
-  function isMuted() {
-    return muted;
-  }
-  var vol = 0.5;
-  try {
-    vol = +(localStorage.getItem("pf-vol") || 0.5);
-  } catch (e) {
-  }
-  function getVolume() {
-    return vol;
-  }
-  function setVolume(v) {
-    vol = v;
-    if (master && !muted) master.gain.value = v;
-    try {
-      localStorage.setItem("pf-vol", String(v));
-    } catch (e) {
+    if (e.shove) {
+      g.save();
+      g.fillStyle = "rgba(120,200,255,.08)";
+      g.beginPath();
+      g.arc(t.hx, t.hy, e.shove.r, 0, 7);
+      g.fill();
+      g.restore();
     }
-  }
-  try {
-    muted = localStorage.getItem("pf-muted") === "1";
-  } catch (e) {
-  }
-  function gate(name, ms) {
-    const t = performance.now();
-    if (last[name] && t - last[name] < ms) return false;
-    last[name] = t;
-    return true;
-  }
-  var noiseBuf = null;
-  function noise() {
-    if (!noiseBuf) {
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
-      const d = noiseBuf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    if (t.minisOn) for (let i = 0; i < t.minisOn; i++) {
+      const q = miniPos(t, i, t.minisOn);
+      heliBody(g, q[0], q[1], t.hang || 0, t.paragon ? 0.95 : 0.55, t.paragon ? "#5a3a9a" : "#2a4a72", tm + i * 0.3);
     }
-    const s = ctx.createBufferSource();
-    s.buffer = noiseBuf;
-    return s;
-  }
-  function env(g, t, a, peak, dec) {
-    g.gain.setValueAtTime(1e-4, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + a);
-    g.gain.exponentialRampToValueAtTime(1e-4, t + a + dec);
-  }
-  function tone(type, f0, f1, dur, vol2, when = 0) {
-    const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f0, t);
-    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    env(g, t, 4e-3, vol2, dur);
-    o.connect(g);
-    g.connect(master);
-    o.start(t);
-    o.stop(t + dur + 0.05);
-  }
-  function burst(dur, vol2, type, freq, q = 1, when = 0) {
-    const t = ctx.currentTime + when, n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    f.type = type;
-    f.frequency.value = freq;
-    f.Q.value = q;
-    env(g, t, 3e-3, vol2, dur);
-    n.connect(f);
-    f.connect(g);
-    g.connect(master);
-    n.start(t);
-    n.stop(t + dur + 0.05);
-  }
-  var sfx = {
-    tick() {
-      if (!ctx || muted) return;
-      tone("square", 1900, 1900, 0.03, 0.07);
-      tone("square", 1300, 1300, 0.03, 0.05, 0.05);
-    },
-    pop() {
-      if (!ctx || muted || !gate("pop", 28)) return;
-      const p = 500 + Math.random() * 700;
-      tone("sine", p * 2, p * 0.6, 0.06, 0.22);
-      burst(0.04, 0.18, "highpass", 2500);
-    },
-    crack() {
-      if (!ctx || muted || !gate("crack", 70)) return;
-      burst(0.09, 0.3, "bandpass", 900, 3);
-      tone("square", 180, 90, 0.06, 0.08);
-    },
-    clang() {
-      if (!ctx || muted || !gate("clang", 90)) return;
-      [1, 2.76, 5.4].forEach((m, i) => tone("triangle", 420 * m, 420 * m * 0.98, 0.25 - i * 0.05, 0.08));
-    },
-    freeze() {
-      if (!ctx || muted || !gate("freeze", 150)) return;
-      burst(0.3, 0.16, "highpass", 6e3);
-      for (let i = 0; i < 4; i++) tone("sine", 2400 + i * 500, 3200 + i * 300, 0.06, 0.04, i * 0.03);
-    },
-    boom() {
-      if (!ctx || muted || !gate("boom", 60)) return;
-      burst(0.35, 0.45, "lowpass", 700);
-      tone("sine", 140, 40, 0.3, 0.35);
-    },
-    throw() {
-      if (!ctx || muted || !gate("throw", 45)) return;
-      burst(0.05, 0.07, "bandpass", 1800, 2);
-    },
-    shot() {
-      if (!ctx || muted || !gate("shot", 60)) return;
-      burst(0.08, 0.25, "bandpass", 1400, 1);
-      tone("square", 300, 80, 0.05, 0.08);
-    },
-    zap() {
-      if (!ctx || muted || !gate("zap", 60)) return;
-      tone("sawtooth", 900, 1600, 0.08, 0.06);
-    },
-    place() {
-      if (!ctx || muted) return;
-      tone("sine", 220, 120, 0.12, 0.35);
-      burst(0.06, 0.2, "lowpass", 600);
-    },
-    upgrade() {
-      if (!ctx || muted) return;
-      [523, 659, 784, 1047].forEach((f, i) => tone("triangle", f, f, 0.18, 0.18, i * 0.06));
-    },
-    cash() {
-      if (!ctx || muted || !gate("cash", 80)) return;
-      tone("sine", 1320, 1320, 0.07, 0.15);
-      tone("sine", 1760, 1760, 0.12, 0.15, 0.06);
-    },
-    sell() {
-      if (!ctx || muted) return;
-      tone("sine", 1500, 600, 0.2, 0.18);
-    },
-    ability() {
-      if (!ctx || muted) return;
-      tone("sawtooth", 200, 1200, 0.4, 0.14);
-      burst(0.4, 0.15, "bandpass", 2e3, 0.7);
-    },
-    roundClear() {
-      if (!ctx || muted) return;
-      [392, 494, 587, 784].forEach((f, i) => tone("triangle", f, f, 0.5, 0.12, i * 0.02));
-    },
-    start() {
-      if (!ctx || muted) return;
-      tone("square", 330, 660, 0.15, 0.1);
-    },
-    leak() {
-      if (!ctx || muted || !gate("leak", 200)) return;
-      tone("sawtooth", 140, 70, 0.3, 0.2);
-    },
-    deny() {
-      if (!ctx || muted) return;
-      tone("square", 160, 120, 0.12, 0.12);
-    },
-    clink() {
-      if (!ctx || muted || !gate("clink", 70)) return;
-      tone("triangle", 2600, 2400, 0.08, 0.1);
-      tone("sine", 3900, 3700, 0.06, 0.06);
-    },
-    horn() {
-      if (!ctx || muted) return;
-      [98, 147, 196].forEach((f, i) => {
-        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
-        o.type = "sawtooth";
-        o.frequency.setValueAtTime(f * 0.94, t);
-        o.frequency.linearRampToValueAtTime(f, t + 0.25);
-        fl.type = "lowpass";
-        fl.frequency.setValueAtTime(300, t);
-        fl.frequency.linearRampToValueAtTime(1600, t + 0.6);
-        g.gain.setValueAtTime(1e-4, t);
-        g.gain.linearRampToValueAtTime(0.16, t + 0.25);
-        g.gain.setValueAtTime(0.16, t + 1.2);
-        g.gain.exponentialRampToValueAtTime(1e-4, t + 2);
-        o.connect(fl);
-        fl.connect(g);
-        g.connect(master);
-        o.start(t);
-        o.stop(t + 2.1);
-      });
-    },
-    click() {
-      if (!ctx || muted) return;
-      tone("sine", 900, 700, 0.04, 0.12);
-    }
-  };
-  var musicOn = true;
-  var mGain = null;
-  var mTimer = null;
-  var nextT = 0;
-  var stepI = 0;
-  try {
-    musicOn = localStorage.getItem("pf-music") !== "0";
-  } catch (e) {
-  }
-  var BPM = 128;
-  var SPB = 60 / BPM / 2;
-  var LEAD = [76, 0, 79, 81, 79, 0, 76, 74, 72, 0, 74, 76, 74, 72, 69, 0, 76, 0, 79, 81, 84, 0, 83, 81, 79, 0, 76, 74, 76, 0, 0, 0];
-  var CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
-  var mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  function note(type, f, t, dur, vol2) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type;
-    o.frequency.value = f;
-    g.gain.setValueAtTime(1e-4, t);
-    g.gain.exponentialRampToValueAtTime(vol2, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(1e-4, t + dur);
-    o.connect(g);
-    g.connect(mGain);
-    o.start(t);
-    o.stop(t + dur + 0.02);
-  }
-  function schedule() {
-    if (!ctx || !mGain) return;
-    while (nextT < ctx.currentTime + 0.3) {
-      const i = stepI % 32, bar = Math.floor(stepI / 8) % 4, ch = CHORDS[bar];
-      if (LEAD[i]) note("square", mtof(LEAD[i]), nextT, SPB * 0.9, 0.05);
-      if (i % 2 === 0) note("triangle", mtof(ch[0] - 12), nextT, SPB * 1.8, 0.12);
-      if (i % 4 === 2) ch.forEach((m) => note("sine", mtof(m), nextT, SPB * 1.5, 0.025));
-      if (i % 2 === 1) {
-        const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-        f.type = "highpass";
-        f.frequency.value = 7e3;
-        g.gain.setValueAtTime(0.03, nextT);
-        g.gain.exponentialRampToValueAtTime(1e-4, nextT + 0.05);
-        n.connect(f);
-        f.connect(g);
-        g.connect(mGain);
-        n.start(nextT);
-        n.stop(nextT + 0.06);
-      }
-      nextT += SPB;
-      stepI++;
-    }
-  }
-  function startMusic() {
-    if (!ctx || mTimer) return;
-    mGain = ctx.createGain();
-    mGain.gain.value = musicOn ? 0.5 : 0;
-    mGain.connect(master);
-    nextT = ctx.currentTime + 0.1;
-    mTimer = setInterval(schedule, 120);
-  }
-  function setMusic(on) {
-    musicOn = on;
-    if (mGain) mGain.gain.value = on ? 0.5 : 0;
-    try {
-      localStorage.setItem("pf-music", on ? "1" : "0");
-    } catch (e) {
-    }
-  }
-  function isMusicOn() {
-    return musicOn;
-  }
-
-  // js/mastery.js
-  var CAT = { kaed: "primary", kerrig: "primary", nessa: "primary", pell: "primary", miren: "primary", ondra: "military", syla: "military", joryn: "military", vessa: "primary", orlan: "magic", ismer: "magic", taren: "magic", adeyo: "magic", wenna: "support", twen: "support" };
-  var COLS = [["primary", "Primary"], ["military", "Military"], ["magic", "Magic"], ["support", "Support"]];
-  var PERKS = [
-    { id: "cash", col: "primary", name: "Bonus Starting Cash", desc: "+$200 starting cash.", cost: 1 },
-    { id: "freekaed", col: "primary", name: "Free First Javelineer", desc: "Your first Kaed each game costs $0.", cost: 1 },
-    { id: "edges", col: "primary", name: "Sharper Edges", desc: "+1 pierce for Primary towers.", cost: 2 },
-    { id: "hands", col: "primary", name: "Drilled Hands", desc: "Primary towers attack 5% faster.", cost: 2, req: "edges" },
-    { id: "ordnance", col: "military", name: "Heavy Ordnance", desc: "+10% damage to MOAB-class for Military towers.", cost: 1 },
-    { id: "overclock", col: "military", name: "Overclocked Abilities", desc: "All ability cooldowns 15% shorter.", cost: 2 },
-    { id: "eagle", col: "military", name: "Eagle Eye", desc: "+10% range for Military towers.", cost: 1 },
-    { id: "supply", col: "military", name: "Supply Line", desc: "+$50 at the end of every round.", cost: 2, req: "eagle" },
-    { id: "resonance", col: "magic", name: "Arcane Resonance", desc: "+10% range for Magic towers.", cost: 1 },
-    { id: "shield", col: "magic", name: "Mana Shield", desc: "25 shield lives absorb leaks first and regrow 5 each round.", cost: 2 },
-    { id: "deepmana", col: "magic", name: "Deep Mana", desc: "Mana Shield holds 50 and regrows 10 each round.", cost: 2, req: "shield" },
-    { id: "focus", col: "magic", name: "Spell Focus", desc: "Magic towers attack 7% faster.", cost: 1 },
-    { id: "heroic", col: "support", name: "Heroic Training", desc: "Heroes start at Level 3 and gain 15% more XP.", cost: 2 },
-    { id: "discount", col: "support", name: "Mastery Discounts", desc: "Towers cost 5% less. Selling refunds 75%.", cost: 1 },
-    { id: "market", col: "support", name: "Market Boom", desc: "+15% cash from Twen.", cost: 1 },
-    { id: "spikes", col: "support", name: "Spike Masters", desc: "Spike piles get +3 pierce and last 50% longer.", cost: 1 }
-  ];
-  var KEY = "pf-mastery";
-  var MKEY = "pf-medals";
-  function loadM() {
-    try {
-      const d = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (d) return d;
-    } catch (e) {
-    }
-    return { points: 0, owned: {} };
-  }
-  function saveM(d) {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(d));
-    } catch (e) {
-    }
-  }
-  function grant(n) {
-    const d = loadM();
-    d.points += n;
-    saveM(d);
-    return d;
-  }
-  function buyPerk(id) {
-    const d = loadM(), p = PERKS.find((x) => x.id === id);
-    if (!p || d.owned[id] || d.points < p.cost || p.req && !d.owned[p.req]) return false;
-    d.points -= p.cost;
-    d.owned[id] = true;
-    saveM(d);
-    return true;
-  }
-  function resetM() {
-    const d = loadM();
-    for (const id in d.owned) {
-      const p = PERKS.find((x) => x.id === id);
-      if (p) d.points += p.cost;
-    }
-    d.owned = {};
-    saveM(d);
-    return d;
-  }
-  function loadMedals() {
-    try {
-      return JSON.parse(localStorage.getItem(MKEY) || "{}");
-    } catch (e) {
-      return {};
-    }
-  }
-  function awardMedal(map, diff) {
-    const m = loadMedals();
-    m[map] = m[map] || {};
-    m[map][diff] = true;
-    try {
-      localStorage.setItem(MKEY, JSON.stringify(m));
-    } catch (e) {
-    }
-  }
-  var ABIL_ICON = { jstorm: "tempest-diadem", legion: "hundred-stars", btemp: "greatsword-slash", estorm: "orbit-cinders", brain: "starglass-rosary", btempest: "needle-swarm", payload: "spire-lance", payload2: "starfall", snow: "tide-shards", azero: "clarion-gaze", phoenix: "second-wind", phoenix2: "sunforged-requiem", cache: "chest", covert: "lucky-star", cta: "vesper-peal", vigil: "banked-caldera", tax: "armory-pickup", mono: "armory-gold", tonic: "myrrh-veil", ttrans: "collapsing-firmament", sabo: "undertow-covenant", gsabo: "waxen-vow", quick: "brass-thunder", deadeye: "critical-ash", rally: "bellstroke", judge: "last-vow", snare: "iron-bark", vstorm: "litany-coil", sstorm: "uncounted-needles", carpet: "cinder-field", annih: "cathedral-breaker", annih2: "unending-vigil", dshift: "grave-sigil", dshift2: "sunken-nave", mstrike: "ash-thurible", mstorm: "uncounted-coals", bounty: "field-medkit", apex: "armory-banish", meteor: "prayer-knot", carpetB: "dread-barrage", orbital: "orbital-lance", solar: "solar-cataclysm", bastion: "bastion-storm", overclk: "overclock-core", siphon: "siphon-surge" };
-
-  // js/engine.js
-  var STEP = 1 / 60;
-  var BASE_SPEED = 72;
-  var MODES = ["First", "Last", "Close", "Strong"];
-  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 }, chimps: { name: "CHIMPS", rounds: 100, lives: 1, cost: 1.08, chimps: true }, boss: { name: "Boss", rounds: 120, lives: 150, cost: 1, boss: true, cash: 850 }, sandbox: { name: "Sandbox", rounds: 1e9, lives: 99999, cost: 1, sandbox: true } };
-  var G = null;
-  var uid = 1;
-  var DEF = { range: 150, rate: 1, dmg: 1, pierce: 1, speed: 500, count: 1, spread: 0, dtype: "sharp", camo: false, seek: false, bounce: 0, splash: 0, moab: 0, cer: 0, slow: 0, slowDur: 0, burn: 0, burnDur: 0, stun: 0, moabStun: 0, knock: 0, moabKnock: 0, life: 1, size: 1, freeze: 0, frag: 0, cluster: 0, shards: 0, brittle: 0, critEvery: 0, critDmg: 0, cripple: 0 };
-  var price = (c) => Math.max(5, Math.round(c * DIFFS[G.diff].cost / 5) * 5);
-  function newGame(mapIdx, diff, heroId) {
-    const map = MAPS[mapIdx], d = DIFFS[diff];
-    const M = d.chimps ? {} : loadM().owned;
-    G = { M, powers: { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 }, timeStop: 0, bossMode: !!d.boss, boss: null, bossKills: 0, surges: 0, chimps: !!d.chimps, livesLost: 0, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: d.cash || 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
-    if (M.cash) G.cash += 200;
-    if (d.sandbox) G.cash = 999999;
-    return G;
-  }
-  function emit(type, data) {
-    G.events.push({ type, ...data });
-  }
-  function defOf(id) {
-    return HEROES.find((h) => h.id === id) || TOWERS.find((t) => t.id === id);
-  }
-  function earn(n) {
-    G.cash += n;
-    G.cashEarned += n;
-  }
-  function baseStats(t) {
-    const s = Object.assign({}, DEF, JSON.parse(JSON.stringify(t.def.base)), { alts: [] });
-    if (t.def.hero) {
-      t.def.lv(s, t.lvl);
-      return s;
-    }
+    heliBody(g, t.hx, t.hy, t.hang || 0, sc, body, tm);
     if (t.paragon) {
-      t.def.paragon.stats(s);
-      paragonScale(s, t.degree || 1);
-      return s;
-    }
-    for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (t.tiers[p] >= tier) t.def.paths[p][tier - 1][4](s);
-    return s;
-  }
-  function abilitiesOf(t) {
-    const b = t.base;
-    return b.abils ? b.abils : b.abil ? [b.abil] : [];
-  }
-  function refresh(t) {
-    t.base = baseStats(t);
-    for (const a of abilitiesOf(t)) if (!(a.id in t.acd)) t.acd[a.id] = a.cd * 0.35;
-    G.dirty = true;
-  }
-  function canPlace(def, x, y) {
-    const f = def.foot;
-    if (x < f || y < f || x > W - f || y > H - f) return false;
-    const tw = G.map.trackW / 2 + f * 0.55;
-    for (const p of G.map.built) if (distToPath(p, x, y) < tw) return false;
-    const wet = (o) => o.k === "water" || o.k === "canal";
-    if (G.map.sea) {
-      const onIsl = G.map.obstacles.some((o) => o.k === "island" && inObs(o, x, y, def.waterOnly ? f * 0.3 : -f * 0.35));
-      if (def.waterOnly ? onIsl : !def.amphibious && !onIsl) return false;
-    } else if (def.waterOnly && !G.map.obstacles.some((o) => wet(o) && inObs(o, x, y, -f * 0.35))) return false;
-    for (const o of G.map.obstacles) {
-      if (o.k === "island") continue;
-      if ((def.waterOnly || def.amphibious) && wet(o)) continue;
-      if (o.c) {
-        if (Math.hypot(x - o.c[0], y - o.c[1]) < o.c[2] + f * 0.45) return false;
-      } else {
-        const [rx, ry, rw, rh] = o.r;
-        const cx = Math.max(rx, Math.min(x, rx + rw)), cy = Math.max(ry, Math.min(y, ry + rh));
-        if (Math.hypot(x - cx, y - cy) < f * 0.6) return false;
-      }
-    }
-    for (const t of G.towers) if (Math.hypot(t.x - x, t.y - y) < (f + t.def.foot) * 0.92) return false;
-    return true;
-  }
-  function buyCost(def, x, y) {
-    let disc = 0;
-    for (const w of G.towers) if (w.base.support && w.base.support.buyDiscount && Math.hypot(w.x - x, w.y - y) <= w.base.range) disc = Math.max(disc, w.base.support.buyDiscount);
-    if (def.id === "kaed" && G.freeKaed) return 0;
-    return price(def.cost * (1 - disc) * (G.M.discount ? 0.95 : 1));
-  }
-  function place(def, x, y) {
-    if (def.hero && G.towers.some((t2) => t2.def.hero)) return null;
-    const cost = buyCost(def, x, y);
-    if (!canPlace(def, x, y) || G.cash < cost) return null;
-    G.cash -= cost;
-    const t = { id: uid++, def, x, y, tiers: [0, 0, 0], spent: cost, pops: 0, cd: 0.2, altT: {}, mode: 0, camoPri: false, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
-    if (def.id === "kaed" && G.freeKaed) G.freeKaed = false;
-    if (def.hero && G.M.heroic) t.lvl = 3;
-    refresh(t);
-    G.towers.push(t);
-    sfx.place();
-    emit("place", { t });
-    return t;
-  }
-  function upgradeInfo(t, p) {
-    if (t.def.hero) return { state: "none" };
-    const cur = t.tiers[p];
-    if (cur >= 5) return { state: "max" };
-    const others = [0, 1, 2].filter((i) => i !== p);
-    const lockedOther = cur === 0 && others.every((i) => t.tiers[i] > 0);
-    const capped = cur + 1 > 2 && others.some((i) => t.tiers[i] > 2);
-    const u = t.def.paths[p][cur];
-    const cost = price(u[1] * (1 - (t.eff ? t.eff.discount || 0 : 0)));
-    if (lockedOther || capped) return { state: "locked", u, cost, tier: cur + 1 };
-    return { state: G.cash >= cost ? "ok" : "poor", u, cost, tier: cur + 1 };
-  }
-  function upgrade(t, p) {
-    const inf = upgradeInfo(t, p);
-    if (inf.state !== "ok") {
-      sfx.deny();
-      return false;
-    }
-    G.cash -= inf.cost;
-    t.spent += inf.cost;
-    t.tiers[p]++;
-    refresh(t);
-    sfx.upgrade();
-    emit("upgrade", { t, p });
-    burst2(t, ["#ffd23a", "#4fd1ff", "#ff6b9a"][p], inf.u[0]);
-    return true;
-  }
-  function burst2(t, col, txt) {
-    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 70, life: 0.5, max: 0.5, col });
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * 6.283;
-      G.fx.push({ k: "spark", x: t.x, y: t.y - 20, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 60, col, life: 0.6, max: 0.6 });
-    }
-    if (txt) G.fx.push({ k: "callout", x: t.x, y: t.y - 70, txt, col, life: 1.4, max: 1.4 });
-  }
-  function heroLevelUp(t) {
-    if (!t.def.hero || t.lvl >= 20) return false;
-    const c = heroLevelCost(t);
-    if (G.cash < c) {
-      sfx.deny();
-      return false;
-    }
-    G.cash -= c;
-    t.spent += c;
-    t.xp = HERO_XP(t.lvl);
-    t.lvl++;
-    refresh(t);
-    sfx.upgrade();
-    burst2(t, "#c58cff", "Level " + t.lvl);
-    return true;
-  }
-  function paragonScale(s, deg) {
-    const k = 1 + deg / 100;
-    s.dmg = Math.round(s.dmg * k + Math.floor(deg / 10));
-    s.pierce = Math.round(s.pierce * (1 + deg / 50));
-    s.rate /= 1 + deg * 6e-3;
-    s.moab = Math.round((s.moab || 0) * k);
-    s.boss = 1 + deg * 0.02;
-    if (s.orbit) s.orbit.dmg = Math.round(s.orbit.dmg * k);
-    for (const a of s.alts || []) if (a.dmg) a.dmg = Math.round(a.dmg * k);
-  }
-  function paragonInfo(t) {
-    const P = t.def.paragon;
-    if (!P || t.paragon || t.def.hero || !G) return null;
-    if (!t.tiers.some((x) => x >= 5)) return null;
-    if (G.towers.some((o) => o.paragon && o.def.id === t.def.id)) return null;
-    const same = G.towers.filter((o) => o.def.id === t.def.id && !o.paragon);
-    const has = [0, 1, 2].map((p) => same.some((o) => o.tiers[p] >= 5));
-    const cost = G.sandbox ? 0 : price(P.cost);
-    const ready = has.every(Boolean);
-    return { ready, has, cost, ok: ready && G.cash >= cost, P, same, degree: paragonDegree(same) };
-  }
-  function paragonDegree(list) {
-    let pops = 0, spent = 0, tiers = 0;
-    for (const o of list) {
-      pops += o.pops;
-      spent += o.spent;
-      tiers += o.tiers[0] + o.tiers[1] + o.tiers[2];
-    }
-    const power = Math.min(9e4, pops) + spent * 0.15 + Math.max(0, tiers - 21) * 1500;
-    return Math.max(1, Math.min(100, 1 + Math.floor(99 * Math.pow(Math.min(1, power / 2e5), 0.55))));
-  }
-  function makeParagon(t) {
-    const inf = paragonInfo(t);
-    if (!inf || !inf.ok) {
-      sfx.deny();
-      return null;
-    }
-    G.cash -= inf.cost;
-    let pops = 0, spent = inf.cost;
-    for (const o of inf.same) {
-      pops += o.pops;
-      spent += o.spent;
-    }
-    G.towers = G.towers.filter((o) => !inf.same.includes(o));
-    G.phoenixes = G.phoenixes.filter((p2) => !inf.same.includes(p2.t));
-    const p = { id: uid++, def: t.def, x: t.x, y: t.y, tiers: [5, 5, 5], paragon: true, degree: inf.degree, spent, pops, dmgDone: 0, cd: 0.4, altT: {}, mode: t.mode, camoPri: false, face: t.face, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
-    refresh(p);
-    G.towers.push(p);
-    G.paragons = (G.paragons || 0) + 1;
-    G.fx.push({ k: "flash", col: "rgba(255,240,255,.75)", life: 0.8, max: 0.8 });
-    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: p.x, y: p.y, r: 10 + i * 20, R: 260 + i * 120, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, col: ["#ffd23a", "#c58cff", "#7df1ff"][i] });
-    for (let i = 0; i < 36; i++) {
-      const a = i / 36 * 6.283;
-      G.fx.push({ k: "spark", x: p.x, y: p.y - 20, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320 - 60, col: i % 2 ? "#ffd23a" : "#c58cff", life: 0.9, max: 0.9 });
-    }
-    G.fx.push({ k: "callout", x: p.x, y: p.y - 90, txt: inf.P.name + "  Degree " + inf.degree, col: "#ffd23a", life: 2.4, max: 2.4 });
-    G.shake = 14;
-    sfx.horn();
-    sfx.ability();
-    emit("paragon", { t: p });
-    return p;
-  }
-  var sellValue = (t) => Math.floor(t.spent * ((G.M.discount ? 0.75 : 0.7) + (G.towers.some((w) => w !== t && w.base && w.base.favored && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) ? 0.1 : 0)));
-  function sell(t) {
-    if (G.chimps) {
-      sfx.deny();
-      return false;
-    }
-    G.cash += sellValue(t);
-    G.towers = G.towers.filter((x) => x !== t);
-    G.phoenixes = G.phoenixes.filter((p) => p.t !== t);
-    G.dirty = true;
-    sfx.sell();
-    G.fx.push({ k: "text", x: t.x, y: t.y - 30, txt: "+$" + sellValue(t), col: "#ffe066", life: 1, max: 1 });
-  }
-  function computeEff() {
-    G.cdMul = 1 + (G.towers.some((w) => w.paragon && w.def.id === "wenna") ? 0.25 : 0) + (G.towers.some((w) => w.base.energizer) ? 0.25 : 0) + (G.towers.some((w) => w.base.leviathan) ? 0.43 : 0);
-    G.reactor = G.towers.some((w) => w.base.reactor);
-    const globalRate = G.towers.some((w) => abilitiesOf(w).some((a) => a.type === "globalRate" && w.aact[a.id] > 0));
-    for (const t of G.towers) {
-      const e = Object.assign({}, t.base);
-      let rMul = 1, rate = 1, pierce = 0, dmg = 0, disc = 0, pc = 0;
-      if (t.base.kind !== "support") for (const w of G.towers) {
-        const sp = w.base.support;
-        if (!sp || w === t) continue;
-        if (sp.water && !t.def.waterOnly) continue;
-        if (!sp.global && Math.hypot(w.x - t.x, w.y - t.y) > w.base.range) continue;
-        rMul = Math.max(rMul, sp.range || 1);
-        rate = Math.min(rate, sp.rate || 1);
-        pierce = Math.max(pierce, sp.pierce || 0);
-        dmg = Math.max(dmg, sp.dmg || 0);
-        if (sp.camo && !(t.jamT > G.time)) e.camo = true;
-        if (sp.lead) e.lead = true;
-        if (sp.popFrozen) e.popFrozen = true;
-        if (sp.allTypes) {
-          e.dtype = "normal";
-          e.allTypes = true;
-        }
-        disc = Math.max(disc, sp.discount || 0);
-        pc = Math.max(pc, sp.popCash || 0);
-        for (const a of abilitiesOf(w)) if (a.type === "auraRate" && w.aact[a.id] > 0) rate *= a.mult;
-      }
-      for (const a of abilitiesOf(t)) if (a.type === "rate" && t.aact[a.id] > 0) {
-        rate *= a.mult;
-        dmg += a.dmg || 0;
-      }
-      if (t.brew && t.brew.until > G.time) {
-        const b = t.brew;
-        dmg += b.dmg;
-        pierce += b.pierce;
-        rMul *= b.range;
-        rate *= b.rate;
-        if (b.lead) e.lead = true;
-        e.moab = (e.moab || 0) + (b.moab || 0);
-      }
-      if (t.overclock > G.time) rate /= t.ocMul || 1.8;
-      if (t.ubStacks) rate /= 1 + 0.04 * t.ubStacks;
-      if (t.selfStacks) rate /= 1 + 0.1 * t.selfStacks;
-      if (t.transform && t.transform.until > G.time) {
-        rate *= t.transform.mult;
-        dmg += t.transform.dmg;
-      }
-      if (t.def.id === "syla") {
-        let n = 0;
-        for (const w of G.towers) if (w.base.shinobi && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) n++;
-        rate *= Math.pow(0.9, Math.min(20, n));
-      }
-      for (const w of G.towers) for (const a of abilitiesOf(w)) if (a.type === "zoneRate" && w.aact[a.id] > 0 && Math.hypot(w.x - t.x, w.y - t.y) <= a.r) rate *= a.mult;
-      if (globalRate) rate *= 0.5;
-      if (G.overdrive > G.time) rate /= 1.6;
-      if (G.boostT > G.time) rate *= 0.5;
-      if (t.naval && t.naval.until > G.time) {
-        rate *= t.naval.w ? 0.45 : 0.667;
-        pierce += t.naval.w ? 4 : 2;
-        e.camo = true;
-        e.lead = true;
-      }
-      if (e.eliteDef && G.bloons.some((b) => b.d / G.map.built[b.path].length > 0.75)) rate *= 0.5;
-      e.range = t.base.kind === "hitscan" || t.base.kind === "support" || t.base.kind === "farm" ? t.base.range : t.base.range * rMul;
-      e.rate = t.base.rate * rate;
-      e.pierce = t.base.pierce + pierce;
-      e.dmg = (t.base.dmg || 0) + dmg;
-      e.discount = disc;
-      e.popBonus = pc;
-      if (t.base.wrath) e.rate /= 1 + 0.1 * (t.wrath || 0);
-      if (t.base.vengeance) e.rate /= 1 + Math.min(1, G.livesLost * 0.02);
-      if (t.base.poplust) {
-        let n = 1;
-        for (const w of G.towers) if (w !== t && w.base.poplust && Math.hypot(w.x - t.x, w.y - t.y) <= 220) n++;
-        n = Math.min(5, n);
-        e.rate *= Math.pow(0.88, n);
-        e.pierce = Math.round(e.pierce * (1 + 0.15 * n));
-        e.poplustN = n;
-      }
-      if (t.base.avatar) {
-        if (G._rbeStep !== G.stepN) {
-          G._rbeStep = G.stepN;
-          G._rbe = 0;
-          for (const b of G.bloons) if (!b.dead) G._rbe += rbe(b.type, b.fort);
-        }
-        e.dmg += Math.min(40, Math.floor(G._rbe / 250));
-      }
-      if (t.def.id === "depth" && G.towers.some((w) => w.base.subCmd && (w === t || Math.hypot(w.x - t.x, w.y - t.y) <= 320))) {
-        e.dmg *= 2;
-        e.pierce += 4;
-      }
-      if (t.base.merchant && !t.base.tradeEmpire && G.towers.some((w) => w.base.tradeEmpire)) {
-        e.dmg += 1;
-        e.pierce += 1;
-      }
-      const cat = CAT[t.def.id], M = G.M;
-      if (cat === "primary") {
-        if (M.edges) e.pierce += 1;
-        if (M.hands) e.rate *= 0.95;
-      }
-      if (cat === "military") {
-        if (M.ordnance) e.moabMul = 1.1;
-        if (M.eagle && e.range < 1e3) e.range *= 1.1;
-      }
-      if (cat === "magic") {
-        if (M.resonance && e.range < 1e3) e.range *= 1.1;
-        if (M.focus) e.rate *= 0.93;
-      }
-      if (e.kind === "spike" && M.spikes) {
-        e.pierce += 3;
-        e.pileLife *= 1.5;
-      }
-      t.eff = e;
+      g.save();
+      g.strokeStyle = "rgba(197,140,255,.6)";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(t.hx, t.hy, 66 + Math.sin(tm * 4) * 4, 0, 7);
+      g.stroke();
+      g.restore();
     }
   }
-  function makeBloon(type, o, path, d) {
-    const def = BT[type], fort = !!o.fort && !!def.hp;
-    const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G.round) * (G.sabotage > 0 ? G.sabWeaken : 1) : 1)) : 0;
-    const b = { id: uid++, type, hp, maxhp: hp, camo: !!o.camo || type === "ddt", regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
-    if (type === "boss") {
-      b.bossTier = o.bossTier || 1;
-      b.hp = b.maxhp = BOSS_HP[b.bossTier - 1];
-      b.skulls = 0;
-      b.vortex = !!o.vortex;
-      b.phantom = !!o.phantom;
-      if (b.phantom) b.camo = true;
-      G.boss = b;
-    }
-    const p = posAt(G.map.built[path], d);
-    b.x = p[0];
-    b.y = p[1];
-    b.ang = p[2];
-    return b;
-  }
-  var popCash = () => G.round <= 50 ? 1 : G.round <= 60 ? 0.5 : G.round <= 85 ? 0.2 : G.round <= 100 ? 0.1 : 0.05;
-  var ENERGY = ["fireball", "plasma", "laser", "arc", "sunbeam", "flame", "orb"];
-  function immune(b, src) {
-    if (b.type === "purple") {
-      if (src.boss || src.allTypes) return false;
-      if (["magic", "energy", "fire", "plasma"].includes(src.dtype) || ENERGY.includes(src.proj)) {
-        G.purpleBlocks = (G.purpleBlocks || 0) + 1;
-        if (G.fx.length < 400) G.fx.push({ k: "spark", x: b.x, y: b.y - 6, vx: (Math.random() - 0.5) * 80, vy: -90, col: "#ff5ce1", life: 0.3, max: 0.3 });
-        return true;
-      }
-      return false;
-    }
-    const dt = src.dtype;
-    if (dt === "normal") return false;
-    const imm = BT[b.type].imm;
-    if (!imm) return false;
-    if (dt === "coldplus") return false;
-    if (dt === "sharp" && src.lead && imm.includes("sharp") && b.type === "lead") return false;
-    return imm.includes(dt);
-  }
-  function hit(b, dmg, src, proj, raw) {
-    if (b.dead) return;
-    if (immune(b, src)) {
-      if (b.type === "lead" || b.type === "ddt") sfx.clang();
-      return;
-    }
-    if (b.frozen > 0 && src.dtype === "sharp" && !src.popFrozen) {
-      sfx.clink();
-      G.fx.push({ k: "spark", x: b.x, y: b.y, vx: 0, vy: -60, col: "#dff8ff", life: 0.25, max: 0.25 });
-      G.frozenBounces = (G.frozenBounces || 0) + 1;
-      return "frozen";
-    }
-    if (src.decamoHit && b.type !== "ddt") b.camo = false;
-    if (src.stripRegrow) b.regrow = false;
-    if (src.gold) b.gold = true;
-    if (src.unstable && BT[b.type].moab) b.unstable = Math.max(b.unstable || 0, src.unstable);
-    if (src.shrink && !BT[b.type].moab && b.type !== "red") {
-      b.type = "red";
-      b.hp = b.maxhp = 0;
-      b.fort = false;
-      b.regrow = false;
-      G.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 26, life: 0.3, max: 0.3, col: "#ffd23a" });
-    }
-    const def = BT[b.type];
-    let total = dmg;
-    if (!raw) {
-      if (def.moab) total += src.moab || 0;
-      if (b.type === "ceramic") total += src.cer || 0;
-      if (b.frozen > 0) total += b.brittle;
-      total += b.cripple;
-      if (def.moab && src.moabMul) total *= src.moabMul;
-      if (dmg > 0 && b.mired > G.time) total += b.miredAmt || 2;
-      if (src.vsStun && (b.stun > 0 || b.slowT > 0 || b.frozen > 0)) total += src.vsStun;
-      if (b.shockT > G.time) total += 1;
-      if (src.shock) b.shockT = G.time + 1;
-    }
-    if (def.bad && src.boss) total *= src.boss;
-    if (b.frozen > 0 && src.shatter) {
-      total *= src.shatter;
-      G.shatters = (G.shatters || 0) + 1;
-    }
-    if (total <= 0) {
-      status(b, src);
-      return;
-    }
-    if (src.tower) src.tower.dmgDone = (src.tower.dmgDone || 0) + total;
-    if (b.hp > 0) {
-      b.hp -= total;
-      if (b.type === "boss" && b.hp > 0) bossCheck(b);
-      if (b.hp > 0) {
-        if (b.type === "ceramic") sfx.crack();
-        status(b, src);
-        return;
-      }
-      popInto(b, Math.max(0, -b.hp), src, proj);
-    } else popInto(b, total - 1, src, proj);
-  }
-  function status(b, src) {
-    const moab = BT[b.type].moab;
-    if (BT[b.type].bad) {
-      if (src.burn) {
-        b.burnDps = Math.max(b.burnDps, src.burn);
-        b.burnT = Math.max(b.burnT, src.burnDur || 1.5);
-        b.burnSrc = src;
-      }
-      if (src.cripple) b.cripple = Math.max(b.cripple, src.cripple);
-      return;
-    }
-    if (src.stun && !moab) b.stun = Math.max(b.stun, src.stun);
-    if (src.moabStun && moab) b.stun = Math.max(b.stun, src.moabStun);
-    if (src.knock && !moab) b.d = Math.max(0, b.d - src.knock);
-    if (src.moabKnock && moab) b.d = Math.max(0, b.d - src.moabKnock);
-    if (src.slow) {
-      b.slowT = Math.max(b.slowT, src.slowDur || 1);
-      b.slowM = Math.min(b.slowM, 1 - src.slow);
-    }
-    if (src.moabSlow && moab) {
-      b.slowT = Math.max(b.slowT, 1);
-      b.slowM = Math.min(b.slowM, src.moabSlow);
-    }
-    if (src.burn) {
-      b.burnDps = Math.max(b.burnDps, src.burn);
-      b.burnT = Math.max(b.burnT, src.burnDur || 1.5);
-      b.burnSrc = src;
-    }
-    if (src.cripple) b.cripple = Math.max(b.cripple, src.cripple);
-    if (src.soak) b.soak = true;
-    if (src.moabPin && moab && !(b.pinCd > G.time)) {
-      b.stun = Math.max(b.stun, src.moabPin);
-      b.pinCd = G.time + 5;
-    }
-    if (src.strip) {
-      b.regrow = false;
-      b.camo = b.type === "ddt";
-      if (b.fort) {
-        b.fort = false;
-        b.hp = Math.ceil(b.hp / 2);
-        b.maxhp = Math.ceil(b.maxhp / 2);
-      }
+  function drawMarines(g, G2, tm) {
+    for (const m of G2.marines || []) {
+      g.save();
+      g.translate(m.x, m.y);
+      g.fillStyle = "rgba(0,0,0,.3)";
+      g.beginPath();
+      g.ellipse(0, 12, 14, 5, 0, 0, 7);
+      g.fill();
+      g.fillStyle = "#3d5a2a";
+      g.strokeStyle = "#14161c";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.roundRect(-7, -6, 14, 17, 4);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#e0b48a";
+      g.beginPath();
+      g.arc(0, -11, 6, 0, 7);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#2a3a1e";
+      g.beginPath();
+      g.arc(0, -12.5, 6.8, 3.14, 0);
+      g.fill();
+      g.rotate(m.ang || 0);
+      g.fillStyle = "#1d1f24";
+      g.fillRect(2, -2, 22, 4);
+      g.restore();
+      const f = Math.max(0, (m.until - G2.time) / 30);
+      g.strokeStyle = "#ffd23a";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(m.x, m.y, 20, -1.57, -1.57 + 6.283 * f);
+      g.stroke();
     }
   }
-  function popInto(b, left, src, proj) {
-    b.dead = true;
-    G.pops++;
-    if (b.type === "boss") bossDown(b);
-    if (src.popStun && b.slowT > 0) {
-      for (const o of G.bloons) if (!o.dead && o !== b && !BT[o.type].moab && Math.abs(o.x - b.x) < 40 && Math.abs(o.y - b.y) < 40) o.stun = Math.max(o.stun, src.popStun);
+  function drawCrate(g, f) {
+    const p = 1 - f.life / f.max, y = f.y - 60 * (1 - Math.min(1, p * 1.6));
+    g.save();
+    g.globalAlpha = Math.min(1, f.life * 2);
+    g.translate(f.x, y);
+    if (p < 0.62) {
+      g.fillStyle = "#e8e2d0";
+      g.strokeStyle = "#5a5040";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(0, -26, 18, 3.14, 0);
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.moveTo(-18, -26);
+      g.lineTo(-7, -6);
+      g.moveTo(18, -26);
+      g.lineTo(7, -6);
+      g.stroke();
     }
-    if (src.popPuddle && Math.random() < src.popPuddle && G.fields.length < 150) G.fields.push({ fk: "acid", x: b.x, y: b.y, r: 22, dmg: 2, life: 3, max: 3, tick: 0, tickRate: 0.3, pierce: 12, src: Object.assign({}, src, { popPuddle: 0, popStun: 0, dtype: "normal", burn: 0 }) });
-    const tw = src.tower;
-    if (tw) tw.pops++;
-    earn((G.siphon > G.time ? 2 : 1) * popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
-    if (b.unstable) {
-      const R2 = 90;
-      G.fx.push({ k: "boom", x: b.x, y: b.y, r: R2, life: 0.5, max: 0.5, col: "#9dff6a" });
-      const us = Object.assign({}, src, { unstable: 0, dtype: "normal" });
-      for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < R2) hit(o, b.unstable, us, null, true);
-    }
-    const def = BT[b.type];
-    if (def.moab) {
-      sfx.boom();
-      G.fx.push({ k: "boom", x: b.x, y: b.y, r: def.r * 1.6, life: 0.5, max: 0.5 });
-      G.shake = Math.max(G.shake || 0, def.r / 6);
-    } else if (b.type === "lead") sfx.clang();
-    else sfx.pop();
-    G.fx.push({ k: "pop", x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r });
-    if (b.frozen > 0 && b.shards) for (let i = 0; i < b.shards; i++) {
-      const a = Math.random() * 6.28;
-      spawnProj({ tower: b.shardT, dtype: "sharp", popFrozen: true, dmg: 1, pierce: 1, speed: 420, life: 0.4, proj: "shard" }, b.x, b.y, a);
-    }
-    const kids = def.kids;
-    for (let i = 0; i < kids.length; i++) {
-      const k = kids[i];
-      const c = makeBloon(k, { camo: b.camo && b.type !== "ddt" || b.type === "ddt", regrow: b.regrow || b.type === "ddt", origin: b.type === "ddt" ? "ceramic" : BT[b.origin] && !BT[b.origin].moab ? b.origin : k, fort: b.fort && BT[k].moab }, b.path, Math.max(0, b.d - i * 7));
-      if (b.type === "ddt") c.regrow = true;
-      if (b.gold) c.gold = true;
-      c.stun = b.stun * 0.5;
-      c.burnT = 0;
-      if (b.soak) {
-        c.soak = true;
-        c.slowT = b.slowT;
-        c.slowM = b.slowM;
-        c.burnT = b.burnT;
-        c.burnDps = b.burnDps;
-        c.burnSrc = b.burnSrc;
-        c.mired = b.mired;
-        c.miredAmt = b.miredAmt;
-      }
-      G.bloons.push(c);
-      if (proj) proj.hitSet.add(c.id);
-      if (left > 0) hit(c, left, src, proj, true);
-    }
+    g.fillStyle = "#a8763a";
+    g.strokeStyle = "#4a2e10";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.rect(-11, -8, 22, 17);
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.moveTo(-11, -8);
+    g.lineTo(11, 9);
+    g.moveTo(11, -8);
+    g.lineTo(-11, 9);
+    g.stroke();
+    g.restore();
   }
-  function startRound() {
-    if (G.running || G.over) return false;
-    G.round++;
-    G.running = true;
-    G.rtime = 0;
-    if ([40, 60, 80, 100, 120].includes(G.round)) sfx.horn();
-    const spec = roundSpec(G.round), npaths = G.map.built.length;
-    let k = 0;
-    G.spawns = [];
-    for (const g of spec) for (let i = 0; i < g.n; i++) G.spawns.push({ t: g.start + i * g.spacing, type: g.type, camo: g.camo, regrow: g.regrow, fort: g.fort, path: npaths > 1 ? k++ % npaths : 0 });
-    G.spawns.sort((a, b) => a.t - b.t);
-    if (G.bossMode && BOSS_ROUNDS.includes(G.round)) {
-      const tier = BOSS_ROUNDS.indexOf(G.round) + 1;
-      G.spawns.unshift({ t: 2.5, type: "boss", path: 0, bossTier: tier, vortex: G.bossKind === "vortex", phantom: G.bossKind === "phantom" });
-      G.spawns.sort((a, b) => a.t - b.t);
-      G.fx.push({ k: "banner", txt: BN() + " Tier " + ROMAN[tier - 1] + " approaches", life: 2.6, max: 2.6 });
-    }
-    for (const t of G.towers) if (t.base.kind === "farm") {
-      t.coinQ = [];
-      for (let i = 0; i < t.base.coins; i++) t.coinQ.push(1 + i * (9 / t.base.coins));
-    }
-    sfx.start();
-    emit("roundStart", {});
-    return true;
-  }
-  function endRound() {
-    for (const t of G.towers) if (t.base && t.base.selfOc) {
-      t.selfStacks = Math.min(10, (t.selfStacks || 0) + 1);
-      G.dirty = true;
-    }
-    G.running = false;
-    let bonus = 100 + G.round;
-    const te = G.towers.some((t) => t.base.tradeEmpire);
-    for (const t of G.towers) {
-      bonus += Math.round((t.base.bonus || 0) * (te && t.base.merchant && !t.base.tradeEmpire ? 1.25 : 1));
-      bonus += t.base.income || 0;
-      if (t.base.kind === "farm") for (const _ of t.coinQ) bonus += t.base.coinVal;
-      t.coinQ = [];
-    }
-    if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
-    if (G.M.supply) bonus += 50;
-    if (G.chimps) bonus = 0;
-    earn(bonus);
-    G.roundsCleared = G.round;
-    G.fields = G.fields.filter((f) => f.fk !== "pile" || f.longLife);
-    if (G.shieldMax) G.shield = Math.min(G.shieldMax, G.shield + (G.M.deepmana ? 10 : 5));
-    if (!G.sandbox && G.round % 10 === 0) {
-      grant(1);
-      G.pointsEarned = (G.pointsEarned || 0) + 1;
-    }
-    for (const c of G.coins) earn(c.val);
-    G.coins = [];
-    for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
-      t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1) * (G.towers.some((w) => w.base.leviathan) ? 1.75 : G.towers.some((w) => w.base.energizer) ? 1.5 : 1);
-      while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
-        t.lvl++;
-        refresh(t);
-        emit("heroLevel", { t });
-      }
-    }
-    G.fx.push({ k: "banner", txt: "Round " + G.round + " clear  +$" + bonus, life: 1.6, max: 1.6 });
-    sfx.roundClear();
-    emit("roundEnd", { bonus });
-    if (!G.freeplay && G.round >= G.maxRound) {
-      G.won = true;
-      G.over = true;
-      if (G.odyssey && G.odyssey.stage === 2) {
-        G.odysseyDone = true;
-        try {
-          localStorage.setItem("pf-odyssey", "1");
-        } catch (e) {
-        }
-      }
-      if (G.daily) {
-        G.dailyCleared = true;
-        try {
-          localStorage.setItem("pf-daily-" + G.daily.date, "1");
-        } catch (e) {
-        }
-      }
-      clearSave();
-      if (!G.sandbox) {
-        awardMedal(G.mapIdx, G.diff);
-        const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5, boss: 6 }[G.diff] || 0;
-        grant(pts);
-        G.pointsEarned = (G.pointsEarned || 0) + pts;
-      }
-      emit("win", {});
-      return;
-    }
-    saveGame();
-    if (G.auto) setTimeout(() => G && !G.over && startRound(), 400);
-  }
-  function progress(b) {
-    return b.d / G.map.built[b.path].length;
-  }
-  function pickTarget(t, e, x = t.x, y = t.y, range = e.range) {
-    let best = null, bs = -1e18;
-    const camoOnly = e.camo && t.camoPri && G.bloons.some((b) => b.camo && Math.hypot(b.x - x, b.y - y) <= range + BT[b.type].r);
-    for (const b of G.bloons) {
-      if (b.dead || b.camo && !e.camo) continue;
-      if (camoOnly && !b.camo) continue;
-      const dd = Math.hypot(b.x - x, b.y - y);
-      if (dd > range + BT[b.type].r) continue;
-      let sc;
-      const m = t.mode;
-      if (m === 0) sc = progress(b);
-      else if (m === 1) sc = -progress(b);
-      else if (m === 2) sc = -dd;
-      else sc = BT[b.type].tier * 10 + progress(b);
-      if (e.glue && b.slowT > 0.6 && (!e.moabSlow || !BT[b.type].moab || b.slowM <= e.moabSlow)) sc -= 1e3;
-      if (sc > bs) {
-        bs = sc;
-        best = b;
-      }
-    }
-    return best;
-  }
-  function spawnProj(s, x, y, ang, target) {
-    const sp = s.speed || 500;
-    G.projs.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, sp, ang, life: s.life || 1, pierce: s.pierce || 1, dmg: s.dmg, src: s, hitSet: /* @__PURE__ */ new Set(), bounce: s.bounce || 0, seek: s.seek, target, kind: s.proj || "jav", size: s.size || 1, splash: s.splash || 0, crit: 0, tier: s.tower && s.tower.tiers ? Math.max(...s.tower.tiers) : 0, trail: [] });
-  }
-  function srcOf(t, e, extra) {
-    return Object.assign({ tower: t }, e, extra || {});
-  }
-  function explode(p, x, y) {
-    const s = p.src, R2 = p.splash;
-    let n = s.pierce || 10;
-    sfx.boom();
-    G.fx.push({ k: "boom", x, y, r: R2, life: 0.32, max: 0.32, col: s.proj === "ice" ? "#bfefff" : null });
-    for (const b of G.bloons) {
-      if (n <= 0) break;
-      if (b.dead) continue;
-      if (Math.hypot(b.x - x, b.y - y) <= R2 + BT[b.type].r * 0.6) {
-        applyFreeze(b, s);
-        hit(b, p.dmg, s, null);
-        n--;
-      }
-    }
-    if (s.frag) for (let i = 0; i < s.frag; i++) spawnProj({ tower: s.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.35, proj: "shard", lead: s.lead }, x, y, i / s.frag * 6.283);
-    if (s.cluster) for (let i = 0; i < s.cluster; i++) {
-      const a = i / s.cluster * 6.283;
-      G.projs.push({ x: x + Math.cos(a) * 4, y: y + Math.sin(a) * 4, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, life: 0.3, pierce: 8, dmg: s.dmg, src: Object.assign({}, s, { cluster: 0, frag: 0, splash: 26, pierce: 8 }), hitSet: /* @__PURE__ */ new Set(), bounce: 0, kind: "mini", size: 0.6, splash: 26, fuse: true });
-    }
-  }
-  function applyFreeze(b, s) {
-    if (!s.freeze || b.dead) return;
-    if (BT[b.type].moab) {
-      if (s.moabSlow) {
-        b.slowT = 1.5;
-        b.slowM = Math.min(b.slowM, s.moabSlow);
-      }
-      return;
-    }
-    if ((b.type === "white" || b.type === "zebra" || b.type === "lead") && !s.freezeLead) return;
-    b.frozen = Math.max(b.frozen, s.freeze);
-    b.brittle = s.brittle || 0;
-    b.shards = s.shards || 0;
-    b.shardT = s.tower;
-    if (s.slow) {
-      b.thawSlow = s.slow;
-      b.thawDur = s.slowDur;
-    }
-  }
-  var grid = /* @__PURE__ */ new Map();
-  var CELL = 64;
-  function buildGrid() {
-    grid = /* @__PURE__ */ new Map();
-    for (const b of G.bloons) {
-      if (b.dead) continue;
-      const k = (b.x / CELL | 0) + "," + (b.y / CELL | 0);
-      let a = grid.get(k);
-      if (!a) grid.set(k, a = []);
-      a.push(b);
-    }
-  }
-  function near(x0, y0, x1, y1, pad) {
-    const out = [];
-    const ax = Math.floor((Math.min(x0, x1) - pad) / CELL), bx = Math.floor((Math.max(x0, x1) + pad) / CELL), ay = Math.floor((Math.min(y0, y1) - pad) / CELL), by = Math.floor((Math.max(y0, y1) + pad) / CELL);
-    for (let i = ax; i <= bx; i++) for (let j = ay; j <= by; j++) {
-      const a = grid.get(i + "," + j);
-      if (a) for (const b of a) out.push(b);
-    }
-    return out;
-  }
-  function updateProj(p, dt) {
-    if (p.seek) {
-      if (!p.target || p.target.dead) p.target = nearestBloon(p.x, p.y, p.src.hom ? 520 : 260, p.hitSet, p.src.camo);
-      if (p.target) {
-        const want = Math.atan2(p.target.y - p.y, p.target.x - p.x), cur = Math.atan2(p.vy, p.vx);
-        let d = want - cur;
-        while (d > Math.PI) d -= 6.283;
-        while (d < -Math.PI) d += 6.283;
-        const a = cur + Math.max(-(p.src.hom || 8) * dt, Math.min((p.src.hom || 8) * dt, d));
-        p.vx = Math.cos(a) * p.sp;
-        p.vy = Math.sin(a) * p.sp;
-      }
-    }
-    const x0 = p.x, y0 = p.y;
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.ang = Math.atan2(p.vy, p.vx);
-    p.life -= dt;
-    if (p.fuse && p.life <= 0) {
-      explode(p, p.x, p.y);
-      p.dead = true;
-      return;
-    }
-    const pr = 5 * p.size;
-    for (const b of near(x0, y0, p.x, p.y, 60)) {
-      if (b.dead || p.hitSet.has(b.id)) continue;
-      if (distToSeg(b.x, b.y, x0, y0, p.x, p.y) > BT[b.type].r * 0.9 + pr) continue;
-      if (p.splash > 0) {
-        explode(p, b.x, b.y);
-        p.dead = true;
-        return;
-      }
-      p.hitSet.add(b.id);
-      const dmg = p.crit ? p.crit : p.dmg;
-      const hr = hit(b, dmg, p.src, p);
-      applyFreeze(b, p.src);
-      if (hr !== "frozen" && G.fx.length < 400) G.fx.push({ k: "hit", x: b.x, y: b.y, col: p.src.hitCol || "#fff", life: 0.16, max: 0.16 });
-      if (p.src.frag && p.kind !== "shard") for (let i = 0; i < p.src.frag; i++) spawnProj({ tower: p.src.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
-      p.pierce--;
-      if (p.pierce <= 0) {
-        p.dead = true;
-        return;
-      }
-      if (p.bounce > 0) {
-        const nb = nearestBloon(b.x, b.y, 150, p.hitSet, true);
-        if (nb) {
-          p.bounce--;
-          const a = Math.atan2(nb.y - p.y, nb.x - p.x);
-          p.vx = Math.cos(a) * p.sp;
-          p.vy = Math.sin(a) * p.sp;
-          p.life = Math.max(p.life, 0.5);
-          p.target = nb;
-          break;
-        }
-      }
-    }
-    if (p.src.edgeBounce) {
-      if (p.eb === void 0) p.eb = p.src.edgeBounce;
-      if (p.eb > 0 && (p.x < 0 || p.x > W)) {
-        p.vx = -p.vx;
-        p.x = Math.max(0, Math.min(W, p.x));
-        p.eb--;
-        p.hitSet.clear();
-        p.life = Math.max(p.life, 0.8);
-        G.edgeBounces = (G.edgeBounces || 0) + 1;
-      }
-      if (p.eb > 0 && (p.y < 0 || p.y > H)) {
-        p.vy = -p.vy;
-        p.y = Math.max(0, Math.min(H, p.y));
-        p.eb--;
-        p.hitSet.clear();
-        p.life = Math.max(p.life, 0.8);
-        G.edgeBounces = (G.edgeBounces || 0) + 1;
-      }
-    }
-    if (p.life <= 0 || p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) p.dead = true;
-  }
-  function nearestBloon(x, y, r, skip, camo) {
-    let best = null, bd = r;
-    for (const b of G.bloons) {
-      if (b.dead || skip && skip.has(b.id) || b.camo && !camo) continue;
-      const d = Math.hypot(b.x - x, b.y - y);
-      if (d < bd) {
-        bd = d;
-        best = b;
-      }
-    }
-    return best;
-  }
-  function attack(t, e, b) {
-    const ang = Math.atan2(b.y - t.y, b.x - t.x);
-    t.ang = ang;
-    t.face = b.x < t.x ? -1 : 1;
-    t.anim = 1;
-    const src = srcOf(t, e);
-    t.shots++;
-    if (e.drones) {
-      for (let i = 0; i < e.drones; i++) {
-        const da = G.time * 2 + i * 6.283 / e.drones;
-        const dx = t.x + Math.cos(da) * 34, dy = t.y - 40 + Math.sin(da) * 12;
-        spawnProj(src, dx, dy, Math.atan2(b.y - dy, b.x - dx), b);
-      }
-      sfx.zap();
-      return;
-    }
-    if (e.kind === "proj") {
-      const n = e.count || 1;
-      for (let i = 0; i < n; i++) {
-        const a = ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread * Math.PI / 180) : 0);
-        spawnProj(src, t.x + Math.cos(a) * 14, t.y - 14 + Math.sin(a) * 14, a, b);
-        if (e.critEvery && t.shots % e.critEvery === 0) G.projs[G.projs.length - 1].crit = e.critDmg + e.dmg;
-      }
-      if (e.proj === "bomb" || e.proj === "missile") sfx.throw();
-      else if (e.proj === "bullet") sfx.shot();
-      else if (e.proj === "arc") sfx.zap();
-      else sfx.throw();
-    } else if (e.kind === "ring") {
-      const n = e.count;
-      for (let i = 0; i < n; i++) spawnProj(src, t.x, t.y - 10, i / n * 6.283 + t.shots % 2 * (3.1416 / n), null);
-      sfx.throw();
-    } else if (e.kind === "nova") {
-      let n = e.pierce;
-      for (const o of G.bloons) {
-        if (n <= 0) break;
-        if (o.dead || o.camo && !e.camo) continue;
-        if (Math.hypot(o.x - t.x, o.y - t.y) > e.range + BT[o.type].r) continue;
-        applyFreeze(o, src);
-        hit(o, e.dmg, src, null);
-        n--;
-      }
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: e.range, life: 0.35, max: 0.35, col: e.fx === "fire" ? "#ff8a2a" : "#9fe8ff" });
-      if (e.fx === "frost") sfx.freeze();
-      else sfx.boom();
-    } else if (e.kind === "hitscan") {
-      sfx.shot();
-      G.fx.push({ k: "tracer", x: t.x, y: t.y - 16, x2: b.x, y2: b.y, life: 0.12, max: 0.12 });
-      const seen = /* @__PURE__ */ new Set([b.id]);
-      hit(b, e.dmg, src, null);
-      if (e.frag) for (let i = 0; i < e.frag; i++) spawnProj({ tower: t, dtype: "sharp", dmg: 1, pierce: 2, speed: 400, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
-      let cur = b;
-      for (let i = 0; i < (e.bounce || 0); i++) {
-        const nb = nearestBloon(cur.x, cur.y, 170, seen, e.camo);
-        if (!nb) break;
-        seen.add(nb.id);
-        G.fx.push({ k: "tracer", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.1, max: 0.1 });
-        hit(nb, e.dmg, src, null);
-        cur = nb;
-      }
-    }
-  }
-  function altAttack(t, e, a) {
-    if (a.kind === "foam") {
-      const pts = trackPts(t, e.range);
-      if (!pts.length || !G.bloons.length) return false;
-      const p = pts[Math.floor(Math.random() * pts.length)];
-      G.fields.push({ fk: "foam", x: p.x, y: p.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, tickRate: 0.25, src: srcOf(t, e, { dtype: "normal", decamoHit: true, stripRegrow: true, burn: 0, splash: 0, knock: 0, stun: 0, slow: 0 }) });
-      G.foams = (G.foams || 0) + 1;
-      return true;
-    }
-    if (a.kind === "btrap") {
-      if (G.fields.some((f) => f.fk === "btrap" && f.owner === t)) return false;
-      const pts = trackPts(t, e.range);
-      if (!pts.length) return false;
-      const p = pts[Math.floor(Math.random() * pts.length)];
-      G.fields.push({ fk: "btrap", owner: t, x: p.x, y: p.y, r: a.big ? 40 : 28, fill: 0, cap: a.cap, cash: a.cash, big: a.big, life: 1e9, max: 1e9, tick: 0 });
-      G.trapsLaid = (G.trapsLaid || 0) + 1;
-      return true;
-    }
-    if (a.kind === "autohook") {
-      const ok = hook(t, a.n, (b2) => b2.type === "moab" || b2.type === "bfb" || b2.type === "zomg", 1);
-      if (ok) G.autoHooks = (G.autoHooks || 0) + 1;
-      return ok;
-    }
-    if (a.kind === "gmissile") {
-      const b2 = pickTarget(t, e, t.x, t.y, 2e3);
-      if (!b2) return false;
-      spawnProj(srcOf(t, e, a), t.x, t.y - 14, Math.atan2(b2.y - t.y, b2.x - t.x), b2);
-      G.gmissiles = (G.gmissiles || 0) + 1;
-      return true;
-    }
-    if (a.kind === "nmine") {
-      if (!G.running && !G.bloons.length) return false;
-      if (G.fields.filter((f) => f.owner === t).length >= a.max) return false;
-      const pts = trackPts(t, e.range);
-      if (!pts.length) return false;
-      const p = pts[Math.floor(Math.random() * pts.length)];
-      makePile(t, Object.assign({}, e, { mine: a.mine, dmg: 1, longLife: false }), p.x, p.y, 1, 20);
-      G.navalMines = (G.navalMines || 0) + 1;
-      return true;
-    }
-    if (a.kind === "gcrate") {
-      if (!G.running || G.chimps) return false;
-      const an = Math.random() * 6.283, d = 40 + Math.random() * 60;
-      G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(an) * d)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(an) * d * 0.7)), val: a.val, age: 0, auto: true, crate: true, t });
-      G.crates = (G.crates || 0) + 1;
-      return true;
-    }
-    if (a.kind === "gshift") {
-      if (!G.bloons.length) return false;
-      darkshift(t);
-      G.gshifts = (G.gshifts || 0) + 1;
-      return true;
-    }
-    if (a.kind === "meteor") {
-      const pool = G.bloons.filter((o) => !o.dead && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) < e.range * 1.5);
-      if (!pool.length) return false;
-      const s2 = srcOf(t, e, { dtype: "normal", knock: 0 });
-      for (let i = 0; i < a.n; i++) {
-        const m = pool[Math.floor(Math.random() * pool.length)];
-        G.fx.push({ k: "meteor", x: m.x, y: m.y, r: a.r, life: 0.5, max: 0.5 });
-        for (const o of G.bloons.slice()) if (!o.dead && Math.abs(o.x - m.x) < a.r && Math.hypot(o.x - m.x, o.y - m.y) < a.r) hit(o, a.dmg, s2, null);
-      }
-      G.meteors = (G.meteors || 0) + 1;
-      sfx.boom();
-      return true;
-    }
-    if (a.kind === "mireAll") {
-      if (!G.bloons.length) return false;
-      mireAll(t, a);
-      return true;
-    }
-    if (a.kind === "brew") {
-      const cand = G.towers.filter((o2) => o2 !== t && o2.base.kind !== "support" && o2.base.kind !== "farm" && Math.hypot(o2.x - t.x, o2.y - t.y) <= e.range && !(o2.brew && o2.brew.until > G.time + 1));
-      if (!cand.length) return false;
-      const o = cand[0];
-      o.brew = { until: G.time + a.dur, dmg: a.dmg, pierce: a.pierce, range: a.range, rate: a.rate, lead: a.lead, moab: a.moab };
-      G.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: o.x, y2: o.y - 30, life: 0.45, max: 0.45 });
-      G.dirty = true;
-      return true;
-    }
-    const b = pickTarget(t, Object.assign({}, e, { range: e.range }));
-    if (!b) return false;
-    if (a.kind === "nova") {
-      let n2 = a.pierce || 999;
-      const s2 = srcOf(t, e, { knock: 0 });
-      for (const o of G.bloons.slice()) {
-        if (n2 <= 0) break;
-        if (o.dead || o.camo && !e.camo) continue;
-        if (Math.hypot(o.x - t.x, o.y - t.y) > a.r + BT[o.type].r) continue;
-        hit(o, a.dmg, s2, null);
-        n2--;
-      }
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.35, max: 0.35, col: "#ff8a2a" });
-      return true;
-    }
-    if (a.kind === "chain") {
-      const s2 = srcOf(t, e, { dtype: "normal", burn: 0, knock: 0, slow: 0 });
-      const seen = /* @__PURE__ */ new Set([b.id]);
-      G.fx.push({ k: "bolt", x: t.x, y: t.y - 40, x2: b.x, y2: b.y, life: 0.2, max: 0.2 });
-      hit(b, a.dmg, s2, null);
-      let cur = b;
-      for (let i = 0; i < a.n; i++) {
-        const nb = nearestBloon(cur.x, cur.y, 130, seen, e.camo);
-        if (!nb) break;
-        seen.add(nb.id);
-        G.fx.push({ k: "bolt", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.2, max: 0.2 });
-        hit(nb, a.dmg, s2, null);
-        cur = nb;
-      }
-      sfx.zap();
-      return true;
-    }
-    if (a.kind === "vine") {
-      let v = null;
-      for (const o of G.bloons) if (!o.dead && !BT[o.type].moab && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 20 && (!v || BT[o.type].tier > BT[v.type].tier)) v = o;
-      if (!v) return false;
-      G.fx.push({ k: "vine", x: v.x, y: v.y, life: 0.5, max: 0.5 });
-      G.fields.push({ fk: "briar", x: v.x, y: v.y, r: 20, dmg: 1, life: a.briar, max: a.briar, tick: 0, tickRate: 0.15, pierce: a.bp, src: srcOf(t, e, { dtype: "normal", burn: 0, knock: 0 }) });
-      hit(v, 9999, srcOf(t, e, { dtype: "normal" }), null, true);
-      G.vines = (G.vines || 0) + 1;
-      return true;
-    }
-    if (a.kind === "field") {
-      G.fields.push({ fk: a.fk, x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, pierce: a.pierce, src: srcOf(t, e, { dtype: a.dtype, burn: 0, splash: 0 }) });
-      return true;
-    }
-    if (a.kind === "sticky") {
-      let m = null;
-      for (const o of G.bloons) if (!o.dead && BT[o.type].moab && !o.sticky && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 60 && (!m || o.hp > m.hp)) m = o;
-      if (!m) return false;
-      m.sticky = { t: a.fuse, dmg: a.dmg, src: srcOf(t, e, { dtype: "normal" }) };
-      return true;
-    }
-    if (a.kind === "firewall") {
-      G.fields.push({ x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, tick: 0, src: srcOf(t, e, { dtype: "normal", burn: 0 }) });
-      return true;
-    }
-    const s = srcOf(t, e, a);
-    const n = a.count || 1;
-    const ang = Math.atan2(b.y - t.y, b.x - t.x);
-    for (let i = 0; i < n; i++) spawnProj(s, t.x, t.y - 14, ang + (n > 1 ? (i - (n - 1) / 2) * (a.spread || 10) * Math.PI / 180 : 0), b);
-    return true;
-  }
-  function useAbility(t, a) {
-    if (!t || (t.acd[a.id] || 0) > 0 || G.over) {
-      sfx.deny();
-      return false;
-    }
-    t.acd[a.id] = a.cd * (G.M.overclock ? 0.85 : 1);
-    if (a.dur) t.aact[a.id] = a.dur;
-    const src = srcOf(t, t.eff, { dtype: "normal", moab: 0, cer: 0 });
-    if (a.type === "rain") {
-      const list = G.bloons.filter((b) => !b.dead).sort(() => Math.random() - 0.5).slice(0, a.n);
-      for (const b of list) {
-        G.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
-        hit(b, a.dmg, src, null);
-      }
-    } else if (a.type === "strike") {
-      const m = strongest();
-      if (m) {
-        G.fx.push({ k: "boom", x: m.x, y: m.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
-        hit(m, a.dmg, src, null, true);
-      }
-    } else if (a.type === "moabAll") {
-      for (const b of G.bloons.slice()) if (BT[b.type].moab && !b.dead) {
-        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 50, life: 0.5, max: 0.5 });
-        hit(b, a.dmg, src, null, true);
-      }
-    } else if (a.type === "freezeAll") {
-      for (const b of G.bloons.slice()) {
-        if (BT[b.type].moab) {
-          b.slowT = a.dur;
-          b.slowM = 0.5;
-        } else {
-          b.frozen = a.dur;
-        }
-        hit(b, a.dmg, src, null);
-      }
-      G.fx.push({ k: "flash", col: "rgba(190,240,255,.55)", life: 0.6, max: 0.6 });
-      sfx.freeze();
-    } else if (a.type === "mireAll") {
-      mireAll(t, a);
-    } else if (a.type === "carpet") {
-      for (let i = 0; i < a.n; i++) {
-        const p = G.map.built[i % G.map.built.length];
-        const q = posAt(p, Math.random() * p.length);
-        G.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + Math.random() * 0.4, max: 0.9, col: "#ffb02e" });
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, a.dmg, src, null, true);
-      }
-      G.shake = 12;
-      G.carpets = (G.carpets || 0) + 1;
-      sfx.boom();
-    } else if (a.type === "orbital") {
-      for (const b of G.bloons.slice()) if (!b.dead && BT[b.type].moab) {
-        G.fx.push({ k: "bolt", x: b.x, y: -20, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
-        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 80, life: 0.6, max: 0.6, col: "#7df1ff" });
-        hit(b, a.dmg, src, null, true);
-      }
-      if (!G.chimps) {
-        const a2 = Math.random() * 6.283;
-        G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(a2) * 60)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(a2) * 40)), val: a.crate, age: 0, auto: false, magnet: true, t, crate: true });
-      }
-      G.fx.push({ k: "flash", col: "rgba(125,241,255,.35)", life: 0.5, max: 0.5 });
-      G.orbitals = (G.orbitals || 0) + 1;
-    } else if (a.type === "overclock") {
-      const c = G.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => q.spent - p.spent)[0];
-      if (c) {
-        c.overclock = G.time + a.dur;
-        burst2(c, "#7df1ff", "Overclock");
-        G.overclocks = (G.overclocks || 0) + 1;
-      }
-    } else if (a.type === "siphon") {
-      G.siphon = G.time + a.dur;
-      G.fx.push({ k: "flash", col: "rgba(255,220,90,.3)", life: 0.5, max: 0.5 });
-      G.fx.push({ k: "banner", txt: "Siphon Surge: double pop cash", life: 1.6, max: 1.6 });
-    } else if (a.type === "bounty") {
-      if (!G.chimps) {
-        earn(a.amt);
-        G.lives += a.lives;
-      }
-      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.amt + "  +" + a.lives + " lives", col: "#9dff6a", life: 1.4, max: 1.4 });
-      sfx.cash();
-    } else if (a.type === "meteor") {
-      const m = strongest();
-      if (m) {
-        G.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r, life: 0.8, max: 0.8, col: "#ff7a2a" });
-        G.fx.push({ k: "flash", col: "rgba(255,140,40,.45)", life: 0.6, max: 0.6 });
-        G.shake = 14;
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, a.dmg, src, null, true);
-      }
-    } else if (a.type === "cash") {
-      if (G.chimps) return true;
-      earn(a.amt);
-      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: "+$" + a.amt, col: "#ffe066", life: 1.4, max: 1.4 });
-      sfx.cash();
-    } else if (a.type === "smite") {
-      for (const b of G.bloons.slice()) {
-        if (b.dead) continue;
-        G.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
-        hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
-      }
-      G.fx.push({ k: "flash", col: "rgba(255,240,180,.5)", life: 0.5, max: 0.5 });
-    } else if (a.type === "stunAll") {
-      for (const b of G.bloons) {
-        if (BT[b.type].bad) continue;
-        if (BT[b.type].moab) {
-          b.slowT = a.dur;
-          b.slowM = 0.5;
-        } else b.stun = Math.max(b.stun, a.dur);
-      }
-      G.fx.push({ k: "flash", col: "rgba(120,220,120,.4)", life: 0.5, max: 0.5 });
-    } else if (a.type === "sabotage") {
-      G.sabotage = a.dur;
-      G.sabMult = a.mult;
-      G.sabWeaken = a.weaken || 1;
-      G.fx.push({ k: "flash", col: "rgba(60,20,90,.45)", life: 0.6, max: 0.6 });
-    } else if (a.type === "transform") {
-      const near2 = G.towers.filter((o) => o !== t && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y)).slice(0, a.n).concat([t]);
-      for (const o of near2) {
-        o.transform = { until: G.time + a.dur, mult: a.mult, dmg: a.dmg };
-        burst2(o, "#9dff6a");
-      }
-    } else if (a.type === "spikeStorm") {
-      spikeStorm(t, a.n);
-    } else if (a.type === "annihilate") {
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#c58cff" });
-      G.fx.push({ k: "flash", col: "rgba(120,60,200,.35)", life: 0.5, max: 0.5 });
-      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
-    } else if (a.type === "gz") {
-      G.fx.push({ k: "flash", col: a.stun ? "rgba(255,250,230,.85)" : "rgba(255,240,200,.7)", life: 0.9, max: 0.9 });
-      for (let i = 0; i < 4; i++) G.fx.push({ k: "ring", x: 640, y: 360, r: 20 + i * 40, R: 700 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffffff", "#ffe27a", "#ff8a2a", "#ff3a3a"][i] });
-      G.fx.push({ k: "boom", x: 640, y: 360, r: 520, life: 0.9, max: 0.9 });
-      G.fx.push({ k: "banner", txt: a.name, life: 1.6, max: 1.6 });
-      G.shake = a.stun ? 26 : 18;
-      for (const b of G.bloons.slice()) if (!b.dead) hit(b, a.dmg, src, null, true);
-      if (a.stun) {
-        for (const b of G.bloons) if (!b.dead && BT[b.type].moab && b.type !== "boss") {
-          b.stun = Math.max(b.stun, a.stun);
-          G.tsarStunned = (G.tsarStunned || 0) + 1;
-        }
-      }
-      G.groundZeros = (G.groundZeros || 0) + 1;
-      sfx.boom();
-    } else if (a.type === "finalstrike") {
-      const m = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0] || strongest();
-      if (m) {
-        const fx0 = m.x, fy0 = m.y;
-        G.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.7, max: 0.7 });
-        G.fx.push({ k: "boom", x: fx0, y: fy0, r: 220, life: 1, max: 1, col: "#c6ff6a" });
-        G.fx.push({ k: "flash", col: "rgba(200,255,120,.5)", life: 0.8, max: 0.8 });
-        G.shake = 22;
-        hit(m, a.dmg, src, null, true);
-        G.fields.push({ fk: "fallout", x: fx0, y: fy0, r: a.r, dmg: a.fdmg, life: a.fall, max: a.fall, tick: 0, tickRate: 0.25, src: Object.assign({}, src, { dtype: "normal", moab: 0, proj: null }) });
-        G.finalStrikes = (G.finalStrikes || 0) + 1;
-        G.fx.push({ k: "banner", txt: "Final Strike", life: 1.6, max: 1.6 });
-        sfx.boom();
-      }
-    } else if (a.type === "leap") {
-      const m = strongest();
-      if (m) {
-        G.fx.push({ k: "dash", x: t.x, y: t.y - 30, x2: m.x, y2: m.y, life: 0.45, max: 0.45 });
-        G.fx.push({ k: "ring", x: m.x, y: m.y, r: 10, R: a.r + 30, life: 0.5, max: 0.5, col: "#ffd0ff" });
-        const mx = m.x, my = m.y;
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - mx, b.y - my) < a.r + BT[b.type].r * 0.5) hit(b, a.dmg, src, null, true);
-        G.fields.push({ fk: "blades", x: mx, y: my, r: 70, dmg: a.sdmg, life: a.storm, max: a.storm, tick: 0, tickRate: 0.1, src: Object.assign({}, src, { dtype: "normal", proj: null }) });
-        G.leaps = (G.leaps || 0) + 1;
-        G.shake = 8;
-        sfx.ability();
-      }
-    } else if (a.type === "charge") {
-      G.dashes = G.map.built.map((p, i) => ({ path: i, d: 0, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }), hit: /* @__PURE__ */ new Set() }));
-      G.charges = (G.charges || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Sword Charge", life: 1.6, max: 1.6 });
-      sfx.ability();
-    } else if (a.type === "bombrun") {
-      let k = 0;
-      for (const p of G.map.built) for (let d = 20; d < p.length; d += 46) {
-        const q = posAt(p, d);
-        if (k++ % 2 === 0) G.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + d / p.length * 0.6, max: 1.1 });
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
-      }
-      G.shake = 18;
-      G.bombRuns = (G.bombRuns || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Carpet Bombing Run", life: 1.6, max: 1.6 });
-      sfx.boom();
-    } else if (a.type === "rstorm") {
-      const base = t.gang ?? -Math.PI / 2, s = srcOf(t, t.eff, { proj: "missile", dmg: a.dmg, splash: 40, pierce: 15, speed: 700, life: 1.4, dtype: "normal", seek: false, knock: 0, moab: 4 });
-      for (let i = 0; i < a.n; i++) spawnProj(s, t.x, t.y - 22, base + (Math.random() - 0.5) * 0.9, null);
-      G.rstorms = (G.rstorms || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Rocket Storm", life: 1.4, max: 1.4 });
-      sfx.boom();
-    } else if (a.type === "oblit") {
-      (G.sweeps || (G.sweeps = [])).push({ t, ang: t.gang ?? 0, left: a.dur, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }) });
-      G.oblits = (G.oblits || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Obliteration Beam", life: 1.6, max: 1.6 });
-      G.fx.push({ k: "flash", col: "rgba(255,80,90,.35)", life: 0.6, max: 0.6 });
-      G.shake = 14;
-      sfx.ability();
-    } else if (a.type === "eoc") {
-      const pool = G.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm");
-      const c = pool.sort((p, q) => q.spent - p.spent || Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y))[0];
-      if (c) {
-        c.overclock = G.time + a.dur;
-        c.ocMul = a.mult;
-        if (a.ultra) {
-          c.ubStacks = Math.min(10, (c.ubStacks || 0) + 1);
-          G.ultraMax = Math.max(G.ultraMax || 0, c.ubStacks);
-        }
-        G.dirty = true;
-        burst2(c, "#ffd23a", a.ultra ? "Ultraboost " + c.ubStacks : "Overclock");
-        G.eocs = (G.eocs || 0) + 1;
-        G.lastOc = c;
-      }
-    } else if (a.type === "megaod") {
-      t.megaOd = G.time + a.dur;
-      for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20 + i * 20, R: a.r + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#ffd23a", "#7df1ff", "#ffffff"][i] });
-      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
-      G.megaOds = (G.megaOds || 0) + 1;
-      G.shake = 14;
-      G.fx.push({ k: "banner", txt: "Mega-Sentry Overdrive", life: 1.6, max: 1.6 });
-      sfx.ability();
-    } else if (a.type === "colossal") {
-      hook(t, 1, () => true, 1);
-    } else if (a.type === "transmute") {
-      let n = 0;
-      for (const b of G.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad) {
-        G.fx.push({ k: "bolt", x: t.x, y: t.y - 30, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
-        G.fx.push({ k: "ring", x: b.x, y: b.y, r: 10, R: 70, life: 0.5, max: 0.5, col: "#ffd23a" });
-        b.type = "red";
-        b.hp = b.maxhp = 1;
-        b.fort = false;
-        b.regrow = false;
-        b.sticky = null;
-        n++;
-      }
-      G.transmuted = (G.transmuted || 0) + n;
-      G.fx.push({ k: "flash", col: "rgba(255,220,80,.45)", life: 0.7, max: 0.7 });
-      G.fx.push({ k: "banner", txt: "Transmute Beam", life: 1.6, max: 1.6 });
-      sfx.ability();
-    } else if (a.type === "overdrive") {
-      G.overdrive = G.time + a.dur;
-      G.dirty = true;
-      G.fx.push({ k: "flash", col: "rgba(255,240,170,.5)", life: 0.7, max: 0.7 });
-      G.fx.push({ k: "banner", txt: "Beacon Overdrive", life: 1.6, max: 1.6 });
-    } else if (a.type === "bailout") {
-      if (!G.chimps) {
-        earn(a.cash);
-        G.lives += a.lives;
-      }
-      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.cash + "  +" + a.lives + " lives", col: "#ffe066", life: 1.6, max: 1.6 });
-      G.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
-      sfx.cash();
-    } else if (a.type === "nuke") {
-      const m = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0];
-      if (m) {
-        G.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.6, max: 0.6 });
-        G.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r + 40, life: 0.8, max: 0.8, col: "#fff0a0" });
-        G.fx.push({ k: "flash", col: "rgba(255,250,220,.6)", life: 0.7, max: 0.7 });
-        G.shake = 16;
-        G.nukes = (G.nukes || 0) + 1;
-        hit(m, a.dmg, src, null, true);
-        for (const b of G.bloons.slice()) if (!b.dead && b !== m && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, 500, src, null, true);
-        sfx.boom();
-      }
-    } else if (a.type === "naval") {
-      for (const o of G.towers) if (Math.hypot(o.x - t.x, o.y - t.y) <= a.r) {
-        o.naval = { until: G.time + a.dur, w: !!o.def.waterOnly };
-        G.fx.push({ k: "ring", x: o.x, y: o.y, r: 8, R: 40, life: 0.5, max: 0.5, col: o.def.waterOnly ? "#7df1ff" : "#ffd23a" });
-      }
-      G.navalUses = (G.navalUses || 0) + 1;
-      G.dirty = true;
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#7df1ff" });
-    } else if (a.type === "megamine") {
-      const m = strongest();
-      if (m) {
-        const p = G.map.built[m.path];
-        const q = posAt(p, Math.min(p.length - 10, m.d + 50));
-        G.fields.push({ fk: "pile", mega: true, x: q[0], y: q[1], r: 30, dmg: 1, life: 30, max: 30, tick: 0, tickRate: 0.05, pierce: 1, maxp: 1, longLife: true, mine: { dmg: a.dmg, r: a.r, stun: a.stun }, owner: t, tier: 5, src: srcOf(t, t.eff, { burn: 0, splash: 0, knock: 0 }) });
-        G.megaMines = (G.megaMines || 0) + 1;
-      }
-    } else if (a.type === "harpoon") {
-      const pool = G.bloons.filter((b) => !b.dead && BT[b.type].moab && !BT[b.type].bad && (a.big || b.type === "moab" || b.type === "bfb")).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, a.n);
-      for (const b of pool) {
-        const r0 = Math.round(rbe(b.type, b.fort)), v = Math.round(r0 * a.cash);
-        b.dead = true;
-        G.pops++;
-        t.pops += r0;
-        G.harpooned = (G.harpooned || 0) + 1;
-        if (!G.chimps) earn(v);
-        G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
-        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
-        G.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G.chimps ? "Takedown" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
-      }
-      G.shake = 8;
-      sfx.boom();
-    } else if (a.type === "iceAge") {
-      const s2 = Object.assign({}, src, { popFrozen: true, dtype: "normal" });
-      for (const b of G.bloons.slice()) {
-        if (b.dead) continue;
-        if (BT[b.type].bad) b.chill = G.time + a.dur;
-        else if (BT[b.type].moab) {
-          b.slowT = a.dur;
-          b.slowM = 0.35;
-        } else {
-          b.frozen = a.dur;
-          b.brittle = Math.max(b.brittle || 0, 6);
-        }
-        hit(b, a.dmg, s2, null);
-      }
-      G.iceAges = (G.iceAges || 0) + 1;
-      G.fx.push({ k: "flash", col: "rgba(170,235,255,.6)", life: 0.9, max: 0.9 });
-      G.fx.push({ k: "banner", txt: "Ice Age", life: 1.6, max: 1.6 });
-      sfx.freeze();
-    } else if (a.type === "cataclysm") {
-      mireAll(t, { len: a.len, bonus: a.bonus });
-      for (const b of G.bloons.slice()) {
-        if (b.dead || BT[b.type].bad) continue;
-        b.stun = Math.max(b.stun, a.dur);
-        hit(b, a.dmg, src, null);
-      }
-      G.cataclysms = (G.cataclysms || 0) + 1;
-      G.fx.push({ k: "flash", col: "rgba(120,220,60,.45)", life: 0.8, max: 0.8 });
-      G.fx.push({ k: "banner", txt: "Mire Cataclysm", life: 1.6, max: 1.6 });
-    } else if (a.type === "supernova") {
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: 1400, life: 0.9, max: 0.9, col: "#ffe9a8" });
-      G.fx.push({ k: "flash", col: "rgba(255,240,200,.75)", life: 1, max: 1 });
-      G.fx.push({ k: "banner", txt: "Supernova", life: 1.6, max: 1.6 });
-      G.shake = 22;
-      for (const b of G.bloons.slice()) if (!b.dead) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
-      G.supernovas = (G.supernovas || 0) + 1;
-      sfx.boom();
-    } else if (a.type === "darkshift") {
-      darkshift(t);
-    } else if (a.type === "phoenix") {
-      G.phoenixes.push({ t, life: a.dur, dmg: a.dmg, ang: 0, cd: 0, x: t.x, y: t.y });
-    }
-    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 120, life: 0.6, max: 0.6, col: "#ffffff" });
-    sfx.ability();
-    emit("ability", { t, a });
-    G.dirty = true;
-    return true;
-  }
-  function mireAll(t, a) {
-    for (const b of G.bloons) {
-      if (b.dead || BT[b.type].bad) continue;
-      b.slowT = Math.max(b.slowT, a.len);
-      b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.7 : 0.45);
-      b.mired = G.time + a.len;
-      b.miredAmt = a.bonus || 2;
-    }
-    G.fx.push({ k: "flash", col: "rgba(110,200,60,.28)", life: 0.5, max: 0.5 });
-    G.mires = (G.mires || 0) + 1;
-  }
-  function strongest() {
-    let m = null;
-    for (const b of G.bloons) if (!b.dead && (!m || BT[b.type].tier > BT[m.type].tier || BT[b.type].tier === BT[m.type].tier && b.d > m.d)) m = b;
-    return m;
-  }
-  function step(dt) {
-    if (!G || G.over || G.paused) return;
-    G.time += dt;
-    G.stepN++;
-    if (G.dirty || G.stepN % 6 === 0) {
-      computeEff();
-      G.dirty = false;
-    }
-    if (G.running) {
-      G.rtime += dt;
-      while (G.spawns.length && G.spawns[0].t <= G.rtime) {
-        const s = G.spawns.shift();
-        let ty = s.type;
-        if (G.siphon > G.time && !BT[ty].moab) {
-          const k = BT[ty].kids;
-          G.siphoned = (G.siphoned || 0) + 1;
-          if (!k.length) continue;
-          ty = k[0];
-        }
-        const nb = makeBloon(ty, s, s.path, 0);
-        G.bloons.push(nb);
-        onSpawn(nb);
-      }
-    }
-    const sc = speedScale(G.round);
-    for (const b of G.bloons) {
-      if (b.dead) continue;
-      if (b.frozen > 0) {
-        b.frozen -= dt;
-        if (b.frozen <= 0 && b.thawSlow) {
-          b.slowT = b.thawDur;
-          b.slowM = 1 - b.thawSlow;
-        }
-      }
-      if (b.stun > 0) b.stun -= dt;
-      if (b.slowT > 0) {
-        b.slowT -= dt;
-        if (b.slowT <= 0) b.slowM = 1;
-      }
-      let v = BT[b.type].speed * BASE_SPEED * sc * (BT[b.type].bad ? 1 : b.slowM * (G.sabotage > 0 ? G.sabMult : 1));
-      if (BT[b.type].bad && b.chill > G.time) v *= 0.85;
-      if (b.vortex) v *= 1.7;
-      if (b.wind > G.time) v *= 1.5;
-      if (G.timeStop > G.time) v *= 0.3;
-      if ((b.frozen > 0 || b.stun > 0) && !BT[b.type].bad) v = 0;
-      b.d += v * dt;
-      const path = G.map.built[b.path];
-      if (b.d >= path.length) {
-        b.dead = true;
-        b.leaked = true;
-        if (b.type === "boss") {
-          G.boss = null;
-          if (!G.sandbox) {
-            G.lives = 0;
-            G.over = true;
-            clearSave();
-            sfx.leak();
-            emit("lose", {});
-          }
-          continue;
-        }
-        const bh = G.towers.find((t) => t.base.blackHole);
-        if (bh && G.blackHoleCd <= 0) {
-          G.blackHoleCd = bh.base.blackHole;
-          G.swallowed = (G.swallowed || 0) + 1;
-          G.fx.push({ k: "hole", x: b.x, y: b.y, life: 1, max: 1 });
-          sfx.boom();
-          continue;
-        }
-        let l = Math.ceil(rbe(b.type, b.fort));
-        if (G.shield > 0) {
-          const a = Math.min(G.shield, l);
-          G.shield -= a;
-          l -= a;
-        }
-        G.lives -= l;
-        G.livesLost += l;
-        sfx.leak();
-        emit("leak", { l });
-        if (G.lives <= 0) {
-          G.lives = 0;
-          G.over = true;
-          clearSave();
-          emit("lose", {});
-        }
-        continue;
-      }
-      const p = posAt(path, b.d);
-      b.x = p[0];
-      b.y = p[1];
-      b.ang = p[2];
-      if (b.regrow && !BT[b.type].moab) {
-        b.rgT += dt;
-        if (b.rgT >= 3) {
-          b.rgT = 0;
-          const n = regrowNext(b.type, b.origin);
-          if (n) {
-            b.type = n;
-            if (BT[n].hp) {
-              b.hp = b.maxhp = b.fort ? BT[n].fhp : BT[n].hp;
-            }
-          }
-        }
-      }
-      if (b.burnT > 0) {
-        b.burnT -= dt;
-        b.burnAcc += b.burnDps * dt;
-        if (b.burnAcc >= 1) {
-          const d = Math.floor(b.burnAcc);
-          b.burnAcc -= d;
-          hit(b, d, Object.assign({}, b.burnSrc, { burn: 0, stun: 0, knock: 0, dtype: "normal" }), null, true);
-        }
-      }
-    }
-    buildGrid();
-    for (const f of G.fields) {
-      if (f.fk === "btrap") {
-        trapTick(f);
-        continue;
-      }
-      if (f.fk === "ctrap") {
-        for (const b of G.bloons) if (f.n > 0 && !b.dead && b.camo && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
-          b.camo = false;
-          f.n--;
-          G.decamoed = (G.decamoed || 0) + 1;
-          G.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: 30, life: 0.4, max: 0.4, col: "#7df1ff" });
-        }
-        if (f.n <= 0) f.life = 0;
-        continue;
-      }
-      f.life -= dt;
-      f.tick -= dt;
-      if (f.tick <= 0) {
-        f.tick = f.tickRate || 0.15;
-        for (const b of near(f.x, f.y, f.x, f.y, f.r)) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
-          hit(b, f.dmg, f.src, null);
-          if (f.pierce !== void 0 && --f.pierce <= 0) {
-            f.life = 0;
-            if (f.mine) mineBoom(f);
-            break;
-          }
-        }
-      }
-    }
-    G.fields = G.fields.filter((f) => f.life > 0);
-    if (G.dashes && G.dashes.length) {
-      for (const ds of G.dashes) {
-        const p = G.map.built[ds.path];
-        const d0 = ds.d;
-        ds.d += 1400 * dt;
-        const q = posAt(p, Math.min(ds.d, p.length - 1));
-        G.fx.push({ k: "dash", x: ds.px ?? q[0], y: ds.py ?? q[1], x2: q[0], y2: q[1], life: 0.6, max: 0.6 });
-        ds.px = q[0];
-        ds.py = q[1];
-        G.dashPos = q;
-        for (const b of G.bloons) if (!b.dead && !ds.hit.has(b.id) && b.path === ds.path && b.d >= d0 - 70 && b.d <= ds.d + 70) {
-          ds.hit.add(b.id);
-          hit(b, BT[b.type].moab ? ds.dmg : ds.all, ds.src, null, true);
-          G.chargeHits = (G.chargeHits || 0) + 1;
-        }
-      }
-      G.dashes = G.dashes.filter((ds) => ds.d < G.map.built[ds.path].length);
-    }
-    if (G.sweeps && G.sweeps.length) {
-      for (const sw of G.sweeps) {
-        const a0 = sw.ang;
-        sw.ang += 3.4 * dt;
-        sw.left -= dt;
-        const ox = sw.t.x, oy = sw.t.y - 22;
-        sw.t.beamVis = { x0: ox, y0: oy, x1: ox + Math.cos(sw.ang) * 1600, y1: oy + Math.sin(sw.ang) * 1600, w: 34, col: "#ff3a5a", until: G.time + 0.06 };
-        for (const b of G.bloons.slice()) {
-          if (b.dead) continue;
-          let d = Math.atan2(b.y - oy, b.x - ox) - a0;
-          d = (d % 6.2832 + 6.2832) % 6.2832;
-          if (d <= 3.4 * dt + 0.04) {
-            hit(b, BT[b.type].moab ? sw.dmg : sw.all, sw.src, null, true);
-            G.oblitHits = (G.oblitHits || 0) + 1;
-          }
-        }
-      }
-      G.sweeps = G.sweeps.filter((s) => s.left > 0);
-    }
-    for (const b of G.bloons) if (b.sticky && !b.dead) {
-      b.sticky.t -= dt;
-      if (b.sticky.t <= 0) {
-        const sk = b.sticky;
-        b.sticky = null;
-        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5 });
-        G.shake = 6;
-        hit(b, sk.dmg, sk.src, null, true);
-      }
-    }
-    const magAll = G.towers.some((t) => t.base.magnetAll);
-    for (const c of G.coins) {
-      c.age += dt;
-      if (magAll) c.auto = true;
-      const k = Math.min(1, c.age * 4);
-      c.x += (c.tx - c.x) * k * 0.2;
-      c.y += (c.ty - c.y) * k * 0.2;
-      const hv = G.hover && Math.hypot(G.hover[0] - c.x, G.hover[1] - c.y) < (c.magnet ? 90 : 34);
-      if (c.auto && c.age > 0.4 || hv || c.age > 8) {
-        c.done = true;
-        earn(c.val);
-        sfx.cash();
-        G.fx.push({ k: "coinfly", x: c.x, y: c.y, life: 0.5, max: 0.5 });
-        if (G.showNums) G.fx.push({ k: "text", x: c.x, y: c.y - 6, txt: "+$" + c.val, col: "#ffe066", life: 0.9, max: 0.9 });
-      }
-    }
-    G.coins = G.coins.filter((c) => !c.done);
-    if (G.blackHoleCd > 0) G.blackHoleCd -= dt;
-    if (G.timeStop > G.time && Math.floor(G.time * 2) !== Math.floor((G.time - dt) * 2)) sfx.tick();
-    if (G.sandbox) G.cash = Math.max(G.cash, 999999);
-    if (G.sbQueue.length) {
-      G.sbT = (G.sbT || 0) - dt;
-      while (G.sbQueue.length && G.sbT <= 0) {
-        const q = G.sbQueue.shift();
-        {
-          const nb = makeBloon(q.type, q, q.path, 0);
-          G.bloons.push(nb);
-          onSpawn(nb);
-        }
-        G.sbT = 0.12;
-      }
-    }
-    if (G.sabotage > 0) {
-      G.sabotage -= dt;
-      if (G.sabotage <= 0) {
-        G.sabMult = 1;
-        G.sabWeaken = 1;
-      }
-    }
-    for (const t of G.towers) {
-      const e = t.eff;
-      if (!e) continue;
-      for (const id in t.acd) if (t.acd[id] > 0) t.acd[id] -= dt * (G.cdMul || 1) * (G.reactor && t.def.waterOnly ? 1.15 : 1);
-      for (const id in t.aact) if (t.aact[id] > 0) t.aact[id] -= dt;
-      t.anim = Math.max(0, t.anim - dt * 6);
-      if (t.stunT > G.time) {
-        t.stunned = true;
-        continue;
-      }
-      t.stunned = false;
-      if (e.kind === "ace") {
-        aceStep(t, e, dt);
-        continue;
-      }
-      if (e.kind === "gun") {
-        gunStep(t, e, dt);
-        continue;
-      }
-      if (e.sentry || e.megas) engExtras(t, e, dt);
-      if (e.kind === "support") continue;
-      if (e.kind === "spike") {
-        t.cd -= dt;
-        if (t.cd <= 0 && (G.running || G.bloons.length)) {
-          layPile(t, e);
-          t.cd = e.rate;
-        }
-        for (const a of e.alts || []) {
-          t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
-          if (t.altT[a.id] <= 0 && G.running) {
-            spikeStorm(t, a.n);
-            t.altT[a.id] = a.every;
-          }
-        }
-        continue;
-      }
-      if (e.kind === "farm") {
-        if (G.running && !G.chimps) {
-          for (let i = t.coinQ.length - 1; i >= 0; i--) if (G.rtime >= t.coinQ[i]) {
-            t.coinQ.splice(i, 1);
-            t.anim = 1;
-            const a = Math.random() * 6.283, d = 30 + Math.random() * 40;
-            G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * d)), ty: Math.max(20, Math.min(H - 20, t.y + Math.sin(a) * d * 0.7)), val: Math.round(e.coinVal * (G.M.market ? 1.15 : 1)), age: 0, auto: !!e.autoCollect, magnet: !!e.magnet, t });
-          }
-        }
-        continue;
-      }
-      if (e.decamo) {
-        for (const b of G.bloons) if (b.camo && b.type !== "ddt" && Math.hypot(b.x - t.x, b.y - t.y) < e.range) b.camo = false;
-      }
-      if (e.auraSlow) {
-        for (const b of G.bloons) if (Math.hypot(b.x - t.x, b.y - t.y) < e.range) {
-          b.slowT = Math.max(b.slowT, 0.1);
-          b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.85 : e.auraSlow);
-        }
-      }
-      if (e.phx) {
-        const have = G.phoenixes.filter((p) => p.t === t && p.perm).length;
-        for (let i = have; i < e.phx; i++) G.phoenixes.push({ t, perm: true, gold: true, life: 1e9, dmg: e.phxDmg, ang: i * 3.14, cd: 0, x: t.x, y: t.y });
-      }
-      if (e.permPhoenix && !G.phoenixes.some((p) => p.t === t && p.perm)) G.phoenixes.push({ t, perm: true, life: 1e9, dmg: 4, ang: 3, cd: 0, x: t.x, y: t.y });
-      if (e.permSab) {
-        G.sabotage = Math.max(G.sabotage, 0.5);
-        G.sabMult = Math.min(G.sabMult, e.permSab);
-      }
-      if (e.wrath) {
-        const has = G.bloons.some((b) => Math.abs(b.x - t.x) < e.range && Math.abs(b.y - t.y) < e.range);
-        t.wrath = Math.max(0, Math.min(10, (t.wrath || 0) + (has ? dt * 1.5 : -dt * 4)));
-      }
-      if (e.orbit) {
-        t.orbT = (t.orbT || 0) - dt;
-        if (t.orbT <= 0) {
-          t.orbT = 0.1;
-          const o = e.orbit, s = srcOf(t, e, { knock: 0 });
-          for (let i = 0; i < o.n; i++) {
-            const a = G.time * 2.4 + i * 6.283 / o.n;
-            const ox = t.x + Math.cos(a) * o.r, oy = t.y - 10 + Math.sin(a) * o.r * 0.8;
-            for (const b of near(ox, oy, ox, oy, 40)) if (!b.dead && Math.hypot(b.x - ox, b.y - oy) < 16 + BT[b.type].r * 0.6) hit(b, o.dmg, s, null);
-          }
-        }
-      }
-      if (e.planes) {
-        const pl = e.planes;
-        t.plT = (t.plT || 0) - dt;
-        t.msT = (t.msT || 0) - dt;
-        if (t.plT <= 0) {
-          t.plT = pl.rate;
-          const s = srcOf(t, e, { proj: "bolt", dmg: pl.dmg, pierce: pl.pierce, speed: 900, life: 0.55, splash: 0, knock: 0, bounce: 0, seek: false, camo: true });
-          for (let i = 0; i < pl.n; i++) {
-            const q = planePos(t, i, pl.n);
-            const b = nearestBloon(q[0], q[1], 300, null, true);
-            if (b) {
-              spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]), b);
-              G.planeShots = (G.planeShots || 0) + 1;
-            }
-          }
-        }
-        if (pl.missile && t.msT <= 0) {
-          t.msT = pl.missile.every;
-          const s = srcOf(t, e, { proj: "bomb", dmg: pl.missile.dmg, pierce: 20, splash: 55, speed: 620, life: 1.4, moab: pl.missile.moab, seek: true, dtype: "normal", camo: true, knock: 0, bounce: 0 });
-          for (let i = 0; i < pl.n; i++) {
-            const q = planePos(t, i, pl.n);
-            const b = nearestBloon(q[0], q[1], 420, null, true);
-            if (b) {
-              spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]), b);
-              G.missiles = (G.missiles || 0) + 1;
-            }
-          }
-        }
-      }
-      if (e.frostAura) {
-        t.frT = (t.frT || 0) - dt;
-        if (t.frT <= 0) {
-          t.frT = 0.3;
-          for (const b of G.bloons) {
-            if (b.dead || Math.hypot(b.x - t.x, b.y - t.y) > e.range) continue;
-            if (BT[b.type].bad) {
-              b.chill = G.time + 0.4;
-              G.chilled = (G.chilled || 0) + 1;
-            } else if (BT[b.type].moab) {
-              b.slowT = Math.max(b.slowT, 0.4);
-              b.slowM = Math.min(b.slowM, 0.5);
-            } else {
-              b.frozen = Math.max(b.frozen, 0.5);
-              b.brittle = Math.max(b.brittle || 0, 4);
-            }
-          }
-        }
-      }
-      if (e.forest) {
-        t.forT = (t.forT || 0) - dt;
-        if (t.forT <= 0) {
-          t.forT = 0.5;
-          const s = srcOf(t, e, { dtype: "normal", knock: 0, burn: 0, slow: 0 });
-          for (const b of G.bloons.slice()) if (!b.dead && (!b.camo || e.camo)) hit(b, Math.hypot(b.x - t.x, b.y - t.y) < e.range ? e.forest.near : e.forest.dmg, s, null);
-        }
-      }
-      t.cd -= dt;
-      if (t.cd <= 0) {
-        let b = pickTarget(t, e);
-        if (!b && e.intel) b = intelTarget(t, e);
-        if (b) {
-          attack(t, e, b);
-          t.cd = e.rate;
-          if (e.dual) {
-            const m0 = t.mode;
-            t.mode = (m0 + 1) % 4;
-            const b2 = pickTarget(t, e);
-            t.mode = m0;
-            if (b2) {
-              const f = t.face, an = t.ang;
-              attack(t, e, b2);
-              t.face = f;
-              t.ang = an;
-            }
-          }
-        }
-      }
-      for (const a of e.alts || []) {
-        t.altT[a.id] = (t.altT[a.id] ?? (a.start ?? a.every)) - dt;
-        if (t.altT[a.id] <= 0) {
-          if (altAttack(t, e, a)) t.altT[a.id] = a.every;
-          else t.altT[a.id] = 0.1;
-        }
-      }
-    }
-    if (G.sentries && G.sentries.length) sentryStep(dt);
-    for (const ph of G.phoenixes) {
-      ph.life -= dt;
-      ph.ang += dt * 1.4;
-      ph.x = 640 + Math.cos(ph.ang) * 300;
-      ph.y = 360 + Math.sin(ph.ang) * 190;
-      ph.cd -= dt;
-      if (ph.cd <= 0) {
-        const b = nearestBloon(ph.x, ph.y, 2e3, null, true);
-        if (b) {
-          ph.cd = 0.18;
-          spawnProj({ tower: ph.t, dtype: "normal", dmg: ph.dmg, pierce: 8, splash: 30, speed: 700, life: 1.2, proj: "fireball", camo: true, moab: 2 }, ph.x, ph.y, Math.atan2(b.y - ph.y, b.x - ph.x), b);
-        }
-      }
-    }
-    G.phoenixes = G.phoenixes.filter((p) => p.life > 0);
-    if (Math.floor(G.time) !== Math.floor(G.time - dt)) sampleDps();
-    for (const p of G.projs) if (!p.dead) updateProj(p, dt);
-    G.projs = G.projs.filter((p) => !p.dead);
-    G.bloons = G.bloons.filter((b) => !b.dead);
-    for (const f of G.fx) f.life -= dt;
-    G.fx = G.fx.filter((f) => f.life > 0);
-    if (G.shake) G.shake = Math.max(0, G.shake - dt * 20);
-    if (G.running && !G.spawns.length && !G.bloons.length && !G.over) endRound();
-  }
-  var SAVE = (m, d) => "pf-save-" + m + "-" + d;
-  function saveGame() {
-    if (G && (G.daily || G.odyssey)) return;
-    if (G.sandbox || G.chimps) return;
-    try {
-      const data = {
-        v: 2,
-        mapIdx: G.mapIdx,
-        diff: G.diff,
-        heroId: G.heroId,
-        round: G.round,
-        cash: G.cash,
-        lives: G.lives,
-        pops: G.pops,
-        cashEarned: G.cashEarned,
-        freeplay: G.freeplay,
-        ts: Date.now(),
-        towers: G.towers.map((t) => ({ id: t.def.id, x: t.x, y: t.y, tiers: t.tiers, spent: t.spent, pops: t.pops, mode: t.mode, camoPri: t.camoPri, lvl: t.lvl, xp: t.xp, paragon: !!t.paragon, degree: t.degree || 0 }))
+  var SYM = { on: false, drawn: 0 };
+  var SYMS = { red: "circle", blue: "tri", green: "square", yellow: "diamond", pink: "star", black: "hex", white: "cross", purple: "plus", lead: "bar", zebra: "stripes", rainbow: "ring", ceramic: "oct" };
+  function drawSym(g, b) {
+    if (b.dead || b.type === "boss") return;
+    const d = BT[b.type];
+    g.save();
+    g.translate(b.x, b.y);
+    g.lineWidth = 2.2;
+    g.strokeStyle = "#000";
+    g.fillStyle = "#fff";
+    g.lineJoin = "round";
+    if (d.moab) {
+      const r = 13;
+      g.beginPath();
+      g.arc(0, 0, r, 0, 7);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#000";
+      g.font = "900 15px system-ui,sans-serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText({ moab: "M", bfb: "B", zomg: "Z", ddt: "D", bad: "X" }[b.type] || "?", 0, 1);
+    } else {
+      const r = Math.max(5.5, d.r * 0.5), s = SYMS[b.type];
+      g.beginPath();
+      const poly = (pts) => {
+        pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+        g.closePath();
       };
-      localStorage.setItem(SAVE(G.mapIdx, G.diff), JSON.stringify(data));
-    } catch (e) {
-    }
-  }
-  function clearSave() {
-    try {
-      localStorage.removeItem(SAVE(G.mapIdx, G.diff));
-    } catch (e) {
-    }
-  }
-  function readSave(m, d) {
-    try {
-      const s = localStorage.getItem(SAVE(m, d));
-      return s ? JSON.parse(s) : null;
-    } catch (e) {
-      return null;
-    }
-  }
-  function loadGame(data) {
-    newGame(data.mapIdx, data.diff, data.heroId);
-    Object.assign(G, { round: data.round, cash: data.cash, lives: data.lives, pops: data.pops, cashEarned: data.cashEarned || 0, freeplay: !!data.freeplay, roundsCleared: data.round });
-    for (const s of data.towers) {
-      const def = defOf(s.id);
-      if (!def) continue;
-      const t = { id: uid++, def, x: s.x, y: s.y, tiers: s.tiers, spent: s.spent, pops: s.pops, cd: 0.2, altT: {}, mode: s.mode || 0, camoPri: !!s.camoPri, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: s.lvl || 1, xp: s.xp || 0, ang: 0, coinQ: [], paragon: !!s.paragon, degree: s.degree || 0 };
-      refresh(t);
-      G.towers.push(t);
-    }
-    return G;
-  }
-  function trackPts(t, range) {
-    if (t._tp && t._tpR === range && t._tpX === t.x && t._tpY === t.y) return t._tp;
-    const out = [];
-    G.map.built.forEach((p, pi) => {
-      for (let d = 0; d < p.length; d += 10) {
-        const q = posAt(p, d);
-        if (Math.hypot(q[0] - t.x, q[1] - t.y) <= range) out.push({ x: q[0], y: q[1], d, pi, prog: d / p.length });
-      }
-    });
-    t._tp = out;
-    t._tpR = range;
-    t._tpX = t.x;
-    t._tpY = t.y;
-    return out;
-  }
-  function makePile(t, e, x, y, pierce, life) {
-    G.fields.push({ fk: "pile", x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8, r: 15, dmg: e.dmg, life, max: life, tick: 0, tickRate: 0.06, pierce, maxp: pierce, longLife: !!e.longLife, mine: e.mine, owner: t, tier: Math.max(...t.tiers), src: srcOf(t, e, { burn: 0, splash: 0, knock: 0 }) });
-  }
-  function layPile(t, e) {
-    const pts = trackPts(t, e.range);
-    if (!pts.length) return;
-    let p;
-    const m = t.mode;
-    if (m === 1) {
-      p = pts.reduce((a, b) => Math.hypot(b.x - t.x, b.y - t.y) < Math.hypot(a.x - t.x, a.y - t.y) ? b : a);
-    } else if (m === 2) {
-      p = pts.reduce((a, b) => b.prog > a.prog ? b : a);
-    } else if (m === 3 || e.smart) {
-      let lead = null;
-      for (const b of G.bloons) if (!b.dead && (!lead || b.d / G.map.built[b.path].length > lead.d / G.map.built[lead.path].length)) lead = b;
-      const ahead = lead ? pts.filter((q) => q.pi === lead.path && q.d > lead.d) : [];
-      p = ahead.length ? ahead.reduce((a, b) => b.d < a.d ? b : a) : pts.reduce((a, b) => b.prog > a.prog ? b : a);
-    } else p = pts[Math.floor(Math.random() * pts.length)];
-    t.anim = 1;
-    t.face = p.x < t.x ? -1 : 1;
-    G.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: p.x, y2: p.y, life: 0.3, max: 0.3, col: "#c9ccd4" });
-    makePile(t, e, p.x, p.y, e.pierce, e.pileLife);
-    G.piles = (G.piles || 0) + 1;
-  }
-  function spikeStorm(t, n) {
-    const e = t.eff || t.base;
-    for (let i = 0; i < n; i++) {
-      const pi = i % G.map.built.length, p = G.map.built[pi];
-      const q = posAt(p, Math.random() * p.length);
-      makePile(t, e, q[0], q[1], Math.max(3, Math.round(e.pierce * 0.6)), 12);
-    }
-    G.fx.push({ k: "flash", col: "rgba(220,220,230,.35)", life: 0.4, max: 0.4 });
-  }
-  function mineBoom(f) {
-    const m = f.mine;
-    G.fx.push({ k: "boom", x: f.x, y: f.y, r: m.r, life: 0.45, max: 0.45, col: m.dmg > 50 ? "#9fe8ff" : null });
-    sfx.boom();
-    const s = Object.assign({}, f.src, { dtype: "normal", moabStun: m.stun || 0, stun: m.stun || 0 });
-    for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < m.r) hit(b, m.dmg, s, null);
-  }
-  function darkshift(t) {
-    let lead = null;
-    for (const b of G.bloons) if (!b.dead && (!lead || b.d / G.map.built[b.path].length > lead.d / G.map.built[lead.path].length)) lead = b;
-    if (!lead) return false;
-    const p = G.map.built[lead.path], tx = t.x, ty = t.y;
-    G.towers = G.towers.filter((o) => o !== t);
-    for (let k = 0; k < 200; k++) {
-      const q = posAt(p, Math.min(p.length - 20, lead.d + 60 + Math.random() * 120));
-      const a = Math.random() * 6.283, r = G.map.trackW / 2 + t.def.foot + 6 + Math.random() * 30;
-      const x = q[0] + Math.cos(a) * r, y = q[1] + Math.sin(a) * r;
-      if (canPlace(t.def, x, y)) {
-        G.fx.push({ k: "hole", x: tx, y: ty, life: 0.6, max: 0.6 });
-        t.x = x;
-        t.y = y;
-        G.fx.push({ k: "hole", x, y, life: 0.6, max: 0.6 });
-        G.shifts = (G.shifts || 0) + 1;
-        break;
-      }
-    }
-    G.towers.push(t);
-    G.dirty = true;
-    return true;
-  }
-  function sandboxSpawn(type, n, mods) {
-    for (let i = 0; i < n; i++) G.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, bossTier: mods.bossTier || 1, vortex: !!mods.vortex, phantom: !!mods.phantom, path: i % G.map.built.length });
-  }
-  function sandboxClear() {
-    G.bloons = [];
-    G.sbQueue = [];
-    G.spawns = [];
-  }
-  function sandboxResetCds() {
-    for (const t of G.towers) for (const id in t.acd) t.acd[id] = 0;
-  }
-  function sampleDps() {
-    if (!G) return;
-    for (const t of G.towers) {
-      (t.dh || (t.dh = [])).push(t.dmgDone || 0);
-      if (t.dh.length > 6) t.dh.shift();
-      t.dps = t.dh.length > 1 ? (t.dh[t.dh.length - 1] - t.dh[0]) / (t.dh.length - 1) : 0;
-    }
-  }
-  var BOSS_ROUNDS = [40, 60, 80, 100, 120];
-  var BOSS_HP = [2e4, 75e3, 3e5, 12e5, 4e6];
-  var ROMAN = ["I", "II", "III", "IV", "V"];
-  var SURGE = [[["ceramic", 14]], [["ceramic", 8], ["moab", 3]], [["moab", 5], ["bfb", 2]], [["bfb", 3], ["ddt", 3], ["zomg", 1]], [["zomg", 2], ["ddt", 5], ["bfb", 3]]];
-  function bossCheck(b) {
-    while (b.skulls < 3 && b.hp <= b.maxhp * (0.75 - 0.25 * b.skulls)) {
-      b.skulls++;
-      bossSurge(b);
-      if (b.vortex) shockwave(b);
-      if (b.phantom) rift(b);
-    }
-  }
-  function bossSurge(b) {
-    G.surges++;
-    sfx.horn();
-    G.shake = 16;
-    G.fx.push({ k: "flash", col: "rgba(255,60,60,.35)", life: 0.6, max: 0.6 });
-    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 30, R: 300 + i * 110, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#ff3a3a", "#ffd23a", "#ffffff"][i] });
-    G.fx.push({ k: "banner", txt: "Boss Surge " + b.skulls + " of 3", life: 1.8, max: 1.8 });
-    let n = 0;
-    for (const [ty, c] of SURGE[b.bossTier - 1]) for (let i = 0; i < c; i++) {
-      const nb = makeBloon(ty, { fort: b.bossTier >= 4 && BT[ty].moab }, b.path, Math.max(0, b.d - 40 - n * 16));
-      G.bloons.push(nb);
-      n++;
-    }
-    emit("bossSurge", { tier: b.bossTier, n: b.skulls });
-  }
-  function bossDown(b) {
-    const bounty = [5e3, 15e3, 4e4, 9e4, 2e5][b.bossTier - 1];
-    G.bossKills++;
-    G.boss = null;
-    if (b.vortex) G.killedVortex = true;
-    if (b.phantom) G.killedPhantom = true;
-    if (!G.chimps) earn(bounty);
-    G.fx.push({ k: "flash", col: "rgba(255,240,180,.7)", life: 0.9, max: 0.9 });
-    for (let i = 0; i < 4; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20, R: 200 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffd23a", "#ff7ad9", "#7df1ff", "#ffffff"][i] });
-    for (let i = 0; i < 40; i++) {
-      const a = i / 40 * 6.283;
-      G.fx.push({ k: "spark", x: b.x, y: b.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340 - 80, col: i % 2 ? "#ffd23a" : "#ff5a5a", life: 1, max: 1 });
-    }
-    G.fx.push({ k: "banner", txt: BN(b) + " Tier " + ROMAN[b.bossTier - 1] + " defeated  +$" + bounty, life: 3, max: 3 });
-    G.shake = 18;
-    sfx.horn();
-    emit("bossDown", { tier: b.bossTier, bounty });
-  }
-  function inObs(o, x, y, pad) {
-    if (o.c) return Math.hypot(x - o.c[0], y - o.c[1]) < o.c[2] + pad;
-    const [rx, ry, rw, rh] = o.r;
-    return x > rx - pad && x < rx + rw + pad && y > ry - pad && y < ry + rh + pad;
-  }
-  function planePos(t, i, n, ahead = 0) {
-    const a = (G.time + ahead) * 0.5 + i * 6.283 / n + t.id % 7;
-    return [640 + Math.cos(a) * (430 + i * 30), 360 + Math.sin(a) * (220 + i * 25)];
-  }
-  function onTrack(x, y) {
-    return G.map.built.some((p) => distToPath(p, x, y) < G.map.trackW / 2 + 4);
-  }
-  function usePower(kind, x, y) {
-    if (!G || G.chimps || G.over) return false;
-    if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
-    if (!G.sandbox && !(G.powers[kind] > 0)) return false;
-    if (kind === "boost") {
-      G.boostT = G.time + 10;
-      G.dirty = true;
-      G.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
-      G.fx.push({ k: "banner", txt: "Tower Boost", life: 1.4, max: 1.4 });
-      sfx.ability();
-    } else if (kind === "cash") {
-      G.coins.push({ x: 640, y: 80, tx: 640, ty: 320, val: 2e3, age: 0, auto: true, crate: true });
-      G.fx.push({ k: "banner", txt: "Cash Drop", life: 1.4, max: 1.4 });
-      sfx.cash();
-    } else if (kind === "time") {
-      G.timeStop = G.time + 8;
-      G.fx.push({ k: "flash", col: "rgba(110,180,255,.4)", life: 0.6, max: 0.6 });
-      G.fx.push({ k: "banner", txt: "Time Stop", life: 1.4, max: 1.4 });
-      sfx.freeze();
-    } else {
-      if (!onTrack(x, y)) return false;
-      if (kind === "spikes") G.fields.push({ fk: "pile", power: true, x, y, r: 18, dmg: 1, life: 1e9, max: 1e9, tick: 0, tickRate: 0.05, pierce: 25, maxp: 25, longLife: true, owner: null, tier: 3, src: { dtype: "normal", dmg: 1, pierce: 1, camo: true, moab: 0, cer: 0 } });
-      else if (kind === "trap") G.fields.push({ fk: "ctrap", x, y, r: 24, life: 1e9, max: 1e9, n: 100 });
-      else return false;
-      sfx.place();
-    }
-    if (!G.sandbox) G.powers[kind]--;
-    G.powersUsed = (G.powersUsed || 0) + 1;
-    return true;
-  }
-  function hook(t, n, allow, cash) {
-    const pool = G.bloons.filter((b) => !b.dead && b.type !== "boss" && BT[b.type].moab && allow(b)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, n);
-    for (const b of pool) {
-      const r0 = Math.round(rbe(b.type, b.fort)), v = Math.round(r0 * cash);
-      b.dead = true;
-      G.pops++;
-      t.pops += r0;
-      G.harpooned = (G.harpooned || 0) + 1;
-      if (b.type === "bad") G.badHooked = (G.badHooked || 0) + 1;
-      if (!G.chimps) earn(v);
-      G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
-      G.fx.push({ k: "boom", x: b.x, y: b.y, r: b.type === "bad" ? 120 : 70, life: 0.6, max: 0.6, col: "#ffd23a" });
-      G.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G.chimps ? "Hooked" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
-    }
-    if (pool.length) {
-      G.shake = 8;
-      sfx.boom();
-    }
-    return pool.length > 0;
-  }
-  function intelTarget(t, e) {
-    for (const o of G.towers) {
-      if (o === t || !o.eff || o.eff.kind === "support" || o.eff.kind === "farm" || o.eff.range > 1e3) continue;
-      const b = pickTarget(t, e, o.x, o.y, o.eff.range);
-      if (b) {
-        G.intelShots = (G.intelShots || 0) + 1;
-        return b;
-      }
-    }
-    return null;
-  }
-  function onSpawn(b) {
-    if (!BT[b.type].moab) return;
-    for (const t of G.towers) if (t.eff && t.eff.preempt) {
-      for (let i = 0; i < (t.eff.preBarrage || 1); i++) G.fx.push({ k: "bolt", x: t.x + (i - 1) * 14, y: t.y - 20, x2: b.x + (i - 1) * 10, y2: b.y, life: 0.4 + i * 0.1, max: 0.5 });
-      if (t.eff.preBarrage) G.barrages = (G.barrages || 0) + 1;
-      G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5, col: "#ff8a2a" });
-      G.preempts = (G.preempts || 0) + 1;
-      hit(b, t.eff.preempt, srcOf(t, t.eff, { dtype: "normal", knock: 0 }), null, true);
-    }
-  }
-  var BN = (b) => {
-    const k = b ? b.vortex ? "vortex" : b.phantom ? "phantom" : "dread" : G.bossKind;
-    return k === "vortex" ? "Vortex" : k === "phantom" ? "Phantom" : "Dreadblimp";
-  };
-  function acePos(t, ahead = 0) {
-    const e = t.eff || t.base, sp = (e.aceSpd || 1) * (e.doom ? 0.6 : 1), m = (t.mode || 0) % 3;
-    const cx = m === 2 ? t.chx ?? t.x : t.x, cy = m === 2 ? t.chy ?? t.y : t.y;
-    const a = (G.time + ahead) * 1.6 * sp + t.id % 5;
-    let x, y;
-    if (m === 1) {
-      const R2 = e.doom ? 300 : 210;
-      x = cx + Math.sin(a * 0.7) * R2;
-      y = cy - 10 + Math.sin(a * 1.4) * R2 * 0.45;
-    } else {
-      const R2 = m === 2 ? e.doom ? 120 : 85 : e.doom ? 230 : 150;
-      x = cx + Math.cos(a) * R2;
-      y = cy - 10 + Math.sin(a) * R2 * 0.62;
-    }
-    return [Math.max(16, Math.min(W - 16, x)), Math.max(16, Math.min(H - 16, y))];
-  }
-  function dropBomb(s, x, y) {
-    spawnProj(s, x, y, Math.PI / 2, null);
-    const p = G.projs[G.projs.length - 1];
-    p.fuse = true;
-  }
-  function aceStep(t, e, dt) {
-    if (t.chx === void 0) {
-      t.chx = t.x;
-      t.chy = t.y;
-    }
-    if ((t.mode || 0) % 3 === 2) {
-      let lead = null;
-      for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
-      const tx = lead ? lead.x : t.x, ty = lead ? lead.y : t.y, k = Math.min(1, dt * 2.2);
-      t.chx += (tx - t.chx) * k;
-      t.chy += (ty - t.chy) * k;
-    }
-    const q = acePos(t), q2 = acePos(t, 0.04);
-    t.ax = q[0];
-    t.ay = q[1];
-    t.aang = Math.atan2(q2[1] - q[1], q2[0] - q[0]);
-    t.cd -= dt;
-    if (t.cd <= 0) {
-      const b = nearestBloon(q[0], q[1], e.range, null, e.camo);
-      if (b) {
-        t.cd = e.rate;
-        t.shots++;
-        t.anim = 1;
-        t.face = b.x < t.x ? -1 : 1;
-        const s = srcOf(t, e);
-        if (e.ring) {
-          const off = G.time * 2;
-          for (let i = 0; i < e.ring; i++) spawnProj(s, q[0], q[1], off + i / e.ring * 6.283, null);
-          G.aceRings = (G.aceRings || 0) + 1;
-        } else {
-          const n = e.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
-          for (let i = 0; i < n; i++) spawnProj(s, q[0], q[1], ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread || 8) * Math.PI / 180 : 0), b);
+      const plus = (rot) => {
+        const w = r * 0.36, P = [[-w, -r], [w, -r], [w, -w], [r, -w], [r, w], [w, w], [w, r], [-w, r], [-w, w], [-r, w], [-r, -w], [-w, -w]];
+        poly(P.map(([x, y]) => [x * Math.cos(rot) - y * Math.sin(rot), x * Math.sin(rot) + y * Math.cos(rot)]));
+      };
+      if (s === "circle") g.arc(0, 0, r * 0.85, 0, 7);
+      else if (s === "tri") poly([[0, -r], [r * 0.95, r * 0.75], [-r * 0.95, r * 0.75]]);
+      else if (s === "square") g.rect(-r * 0.75, -r * 0.75, r * 1.5, r * 1.5);
+      else if (s === "diamond") poly([[0, -r], [r, 0], [0, r], [-r, 0]]);
+      else if (s === "star") {
+        const P = [];
+        for (let i = 0; i < 10; i++) {
+          const a = -1.5708 + i * 0.6283, q = i % 2 ? r * 0.45 : r;
+          P.push([Math.cos(a) * q, Math.sin(a) * q]);
         }
-        G.aceShots = (G.aceShots || 0) + 1;
-      }
-    }
-    for (const a of e.alts || []) {
-      t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
-      if (t.altT[a.id] <= 0) t.altT[a.id] = aceAlt(t, e, a, q) ? a.every : 0.1;
-    }
-  }
-  function aceAlt(t, e, a, q) {
-    if (!G.bloons.length) return false;
-    if (a.kind === "pine") {
-      if (!nearestBloon(q[0], q[1], 260, null, true)) return false;
-      dropBomb(srcOf(t, e, { proj: "bomb", dmg: a.dmg, splash: a.splash, pierce: a.pierce, speed: 40, life: 0.7, dtype: "normal", seek: false, ring: 0, knock: 0 }), q[0], q[1]);
-      G.pineapples = (G.pineapples || 0) + 1;
-      return true;
-    }
-    if (a.kind === "bombrun") {
-      if (!G.map.built.some((p) => distToPath(p, q[0], q[1]) < 70)) return false;
-      const s = srcOf(t, e, { proj: "bomb", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: 30, life: 0.45, dtype: "normal", seek: false, knock: 0 });
-      for (let i = 0; i < a.n; i++) dropBomb(s, q[0] + (i - (a.n - 1) / 2) * 22, q[1]);
-      G.bomberDrops = (G.bomberDrops || 0) + 1;
-      return true;
-    }
-    if (a.kind === "acemis") {
-      let pool = G.bloons.filter((b) => !b.dead && BT[b.type].moab && Math.hypot(b.x - q[0], b.y - q[1]) < 650).sort((p, r) => r.hp - p.hp);
-      if (!pool.length) {
-        const b = nearestBloon(q[0], q[1], e.range * 1.4, null, true);
-        if (!b) return false;
-        pool = [b];
-      }
-      const s = srcOf(t, e, { proj: "missile", dmg: a.dmg, moab: a.moab, pierce: 8, splash: 40, speed: 620, life: 1.6, seek: true, hom: 12, dtype: "normal", camo: true, knock: 0 });
-      for (let i = 0; i < a.n; i++) {
-        const b = pool[i % pool.length];
-        spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]) + (i - (a.n - 1) / 2) * 0.3, b);
-      }
-      G.aceMissiles = (G.aceMissiles || 0) + a.n;
-      return true;
-    }
-    if (a.kind === "aceshot") {
-      const b = nearestBloon(q[0], q[1], e.range * 1.2, null, e.camo);
-      if (!b) return false;
-      const s = srcOf(t, e, { proj: a.proj, dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: a.speed, life: a.life, seek: true, hom: e.hom || 14, dtype: "normal", knock: 0 });
-      const n = a.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
-      for (let i = 0; i < n; i++) spawnProj(s, q[0], q[1], ang + (i - (n - 1) / 2) * 0.22, b);
-      G.spectreBombs = (G.spectreBombs || 0) + n;
-      return true;
-    }
-    if (a.kind === "acering") {
-      if (!nearestBloon(q[0], q[1], e.range, null, true)) return false;
-      const s = srcOf(t, e, { dmg: a.dmg, pierce: a.pierce, seek: false });
-      for (let i = 0; i < a.n; i++) spawnProj(s, q[0], q[1], i / a.n * 6.283, null);
-      G.doomRings = (G.doomRings || 0) + 1;
-      return true;
-    }
-    return false;
-  }
-  function shockwave(b) {
-    const R2 = 330;
-    G.shockwaves = (G.shockwaves || 0) + 1;
-    G.shake = 18;
-    sfx.horn();
-    G.fx.push({ k: "flash", col: "rgba(110,220,255,.4)", life: 0.6, max: 0.6 });
-    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 25, R: R2 + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#7df1ff", "#e6f6ff", "#3aa0ff"][i] });
-    for (let i = 0; i < 10; i++) {
-      const an = i / 10 * 6.283;
-      G.fx.push({ k: "bolt", x: b.x, y: b.y, x2: b.x + Math.cos(an) * R2 * 0.9, y2: b.y + Math.sin(an) * R2 * 0.9, life: 0.4, max: 0.4 });
-    }
-    for (const t of G.towers) if (Math.hypot(t.x - b.x, t.y - b.y) < R2) {
-      t.stunT = G.time + 3.5;
-      G.towersShocked = (G.towersShocked || 0) + 1;
-    }
-    for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < 260) o.wind = G.time + 3;
-    G.fx.push({ k: "banner", txt: "Vortex Shockwave", life: 1.6, max: 1.6 });
-  }
-  function turn(cur, want, max) {
-    let d = want - cur;
-    while (d > Math.PI) d -= 6.2832;
-    while (d < -Math.PI) d += 6.2832;
-    return cur + Math.max(-max, Math.min(max, d));
-  }
-  function gunFallback(t, e) {
-    let best = null;
-    for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!best || BT[b.type].tier > BT[best.type].tier || BT[b.type].tier === BT[best.type].tier && progress(b) > progress(best))) best = b;
-    return best;
-  }
-  function gunAim(t, e) {
-    const m = (t.mode || 0) % 3;
-    if (m === 1 && t.lockX !== void 0) return [t.lockX, t.lockY];
-    if (m === 0 && G.hover && G.time - (G.hoverT ?? -99) < 3) return G.hover;
-    const b = gunFallback(t, e);
-    return b ? [b.x, b.y] : null;
-  }
-  function gunTargets(t, e, n) {
-    return G.bloons.filter((b) => !b.dead && (!b.camo || e.camo)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || progress(q) - progress(p)).slice(0, n);
-  }
-  function fireGun(t, e, ang, b) {
-    const s = srcOf(t, e), n = e.count || 1, mx = t.x + Math.cos(ang) * 26, my = t.y - 22 + Math.sin(ang) * 26;
-    for (let i = 0; i < n; i++) spawnProj(s, mx, my, ang + (Math.random() - 0.5) * 2 * (e.spread || 0) * Math.PI / 180, b);
-    G.gunShots = (G.gunShots || 0) + n;
-  }
-  function beamHit(t, e, ang, len) {
-    const bm = e.beam, ox = t.x + Math.cos(ang) * 24, oy = t.y - 22 + Math.sin(ang) * 24, cx = Math.cos(ang), cy = Math.sin(ang);
-    let n = bm.pierce;
-    const s = srcOf(t, e, { proj: bm.proj, dtype: "normal", knock: 0 });
-    for (const b of G.bloons.slice()) {
-      if (n <= 0) break;
-      if (b.dead || b.camo && !e.camo) continue;
-      const dx = b.x - ox, dy = b.y - oy, al = dx * cx + dy * cy;
-      if (al < 0 || al > len) continue;
-      if (Math.abs(dx * cy - dy * cx) > bm.w + BT[b.type].r * 0.6) continue;
-      hit(b, bm.dmg, s, null);
-      n--;
-      G.beamHits = (G.beamHits || 0) + 1;
-    }
-    t.beamVis = { x0: ox, y0: oy, x1: ox + cx * len, y1: oy + cy * len, w: bm.w, col: bm.col, until: G.time + 0.08 };
-  }
-  function gunStep(t, e, dt) {
-    const my = t.y - 22, m = (t.mode || 0) % 3, auto = m === 2 && e.autoAim;
-    if (t.lockX === void 0) {
-      const p = G.map.built[0];
-      const q = posAt(p, p.length * 0.45);
-      t.lockX = q[0];
-      t.lockY = q[1];
-    }
-    let aim = null, tg = null;
-    if (auto) {
-      tg = gunTargets(t, e, e.barrels || 1);
-      if (tg.length) aim = [tg[0].x, tg[0].y];
-    } else aim = gunAim(t, e);
-    t.aimPt = aim;
-    if (aim) {
-      const want = Math.atan2(aim[1] - my, aim[0] - t.x);
-      t.gang = turn(t.gang ?? want, want, (e.swivel || 4) * dt);
-    }
-    if (e.beam && aim && G.bloons.length) {
-      t.bT = (t.bT || 0) - dt;
-      if (t.bT <= 0) {
-        t.bT = 0.05;
-        const len = e.beam.len === "aim" ? Math.max(60, Math.hypot(aim[0] - t.x, aim[1] - my)) : e.beam.len;
-        beamHit(t, e, t.gang, len);
-      }
-    }
-    t.cd -= dt;
-    if (t.cd <= 0 && aim && G.bloons.length) {
-      const n = e.barrels || 1;
-      if (auto && tg.length) {
-        t.cd = e.rate;
-        t.bang = [];
+        poly(P);
+      } else if (s === "hex" || s === "oct") {
+        const n = s === "hex" ? 6 : 8, P = [];
         for (let i = 0; i < n; i++) {
-          const b = tg[i % tg.length], a = Math.atan2(b.y - my, b.x - t.x);
-          t.bang[i] = a;
-          fireGun(t, e, a, b);
+          const a = i / n * 6.283 + (n === 8 ? 0.39 : 0);
+          P.push([Math.cos(a) * r, Math.sin(a) * r]);
         }
-        G.autoAimShots = (G.autoAimShots || 0) + n;
-        t.anim = 1;
-      } else if (!e.beamOnly || n > 1) {
-        t.cd = e.rate;
-        t.bang = null;
-        for (let i = 0; i < (e.beamOnly ? 0 : n); i++) fireGun(t, e, t.gang + (i - (n - 1) / 2) * 0.07);
-        t.anim = 1;
+        poly(P);
+      } else if (s === "cross") plus(0.785);
+      else if (s === "plus") plus(0);
+      else if (s === "bar") g.rect(-r, -r * 0.32, r * 2, r * 0.64);
+      else if (s === "stripes") {
+        g.rect(-r, -r * 0.75, r * 2, r * 0.5);
+        g.rect(-r, r * 0.25, r * 2, r * 0.5);
+      } else if (s === "ring") {
+        g.arc(0, 0, r, 0, 7);
+        g.moveTo(r * 0.45, 0);
+        g.arc(0, 0, r * 0.45, 0, 7, true);
+      }
+      g.fill("evenodd");
+      g.stroke();
+      if (b.camo) {
+        g.setLineDash([3, 3]);
+        g.strokeStyle = "#fff";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(0, 0, r + 5, 0, 7);
+        g.stroke();
       }
     }
-    for (const a of e.alts || []) {
-      t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
-      if (t.altT[a.id] <= 0) {
-        if (aim && G.bloons.length) {
-          t.altT[a.id] = a.every;
-          const mad = a.kind === "mad";
-          const s = srcOf(t, e, { proj: "missile", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: mad ? 520 : 700, life: 2, dtype: "normal", seek: mad, hom: mad ? 6 : 0, size: mad ? 2.2 : 1, knock: 0, camo: true });
-          const c = a.count || 1;
-          let target = null;
-          if (mad) {
-            target = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => q.hp - p.hp)[0] || null;
-            G.madRockets = (G.madRockets || 0) + 1;
-          } else G.hydraRockets = (G.hydraRockets || 0) + c;
-          for (let i = 0; i < c; i++) spawnProj(s, t.x, my, (target ? Math.atan2(target.y - my, target.x - t.x) : t.gang) + (i - (c - 1) / 2) * 0.12, target);
-        } else t.altT[a.id] = 0.1;
-      }
-    }
-  }
-  function rift(b) {
-    const p = G.map.built[b.path], x0 = b.x, y0 = b.y;
-    b.d = Math.min(p.length * 0.97, b.d + p.length * 0.07);
-    const q = posAt(p, b.d);
-    b.x = q[0];
-    b.y = q[1];
-    b.ang = q[2];
-    G.rifts = (G.rifts || 0) + 1;
-    G.shake = 12;
-    sfx.horn();
-    for (const [x, y] of [[x0, y0], [b.x, b.y]]) {
-      for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x, y, r: 10 + i * 18, R: 150 + i * 50, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#c58cff", "#5a2a8a", "#ffffff"][i] });
-      G.fx.push({ k: "portal", x, y, life: 1.4, max: 1.4 });
-    }
-    let n = 0;
-    for (const t of G.towers) if (Math.hypot(t.x - x0, t.y - y0) < 300 || Math.hypot(t.x - b.x, t.y - b.y) < 300) {
-      t.jamT = G.time + 4;
-      n++;
-    }
-    G.jammed = (G.jammed || 0) + n;
-    G.dirty = true;
-    G.fx.push({ k: "banner", txt: "Shadow Rift", life: 1.6, max: 1.6 });
-  }
-  function deltaOf(t, p) {
-    const inf = upgradeInfo(t, p);
-    if (!inf || !inf.u) return null;
-    const s0 = baseStats(t), s1 = baseStats(t);
-    inf.u[4](s1);
-    const out = [];
-    const d = (k, lab) => {
-      const v = Math.round(((s1[k] || 0) - (s0[k] || 0)) * 10) / 10;
-      if (v) out.push((v > 0 ? "+" : "") + v + " " + lab);
-    };
-    d("dmg", "Dmg");
-    d("pierce", "Pierce");
-    d("range", "Range");
-    d("moab", "MOAB");
-    d("count", "Shots");
-    if (s1.rate && s0.rate && s1.rate < s0.rate - 1e-6) out.push("+" + Math.round((s0.rate / s1.rate - 1) * 100) + "% Speed");
-    if (s1.camo && !s0.camo) out.push("Camo");
-    if ((s1.dtype === "normal" || s1.lead) && !(s0.dtype === "normal" || s0.lead)) out.push("Lead");
-    if ((s1.abil || s1.abils && s1.abils.length) && JSON.stringify(s1.abil || null) !== JSON.stringify(s0.abil || null)) out.push("Ability");
-    if ((s1.alts || []).length > (s0.alts || []).length) out.push("New attack");
-    if ((s1.spread || 0) < (s0.spread || 0)) out.push("Accuracy");
-    if ((s1.knock || 0) > (s0.knock || 0)) out.push("Knockback");
-    if ((s1.barrels || 1) > (s0.barrels || 1)) out.push("+" + (s1.barrels - (s0.barrels || 1)) + " Barrels");
-    if (s1.beam && !s0.beam) out.push("Beam");
-    if (s1.shock && !s0.shock) out.push("Shock");
-    if ((s1.swivel || 0) > (s0.swivel || 0)) out.push("Faster swivel");
-    const er = t.eff ? t.eff.range : s0.range, nr = s1.range > s0.range && s0.range < 1e3 ? er * s1.range / s0.range : 0;
-    return { list: out.length ? out : ["Special"], range: nr ? Math.round(nr) : 0 };
-  }
-  var SENTRY = {
-    basic: { rate: 0.5, dmg: 1, pierce: 2, proj: "jav", dtype: "sharp", col: "#c9ccd4" },
-    crush: { rate: 0.6, dmg: 3, pierce: 3, proj: "bullet", dtype: "normal", moab: 3, col: "#b98a5a" },
-    boom: { rate: 0.9, dmg: 2, pierce: 12, proj: "bomb", dtype: "normal", splash: 40, col: "#ff8a2a" },
-    cold: { rate: 0.7, dmg: 1, pierce: 6, proj: "ice", dtype: "normal", slow: 0.5, slowDur: 1.5, col: "#9fefff" },
-    energy: { rate: 0.4, dmg: 2, pierce: 8, proj: "laser", dtype: "energy", col: "#ff4d6d" },
-    plasma: { rate: 0.15, dmg: 4, pierce: 5, proj: "plasma", dtype: "normal", boom: { r: 90, dmg: 30 }, col: "#7df1ff" },
-    mlaser: { rate: 0.05, dmg: 20, pierce: 6, proj: "laser", dtype: "normal", mega: 1, col: "#ff4d6d" },
-    mplasma: { rate: 0.25, dmg: 60, pierce: 40, proj: "bomb", dtype: "normal", splash: 70, moab: 100, mega: 1, col: "#7df1ff" },
-    mfrost: { rate: 0.3, dmg: 30, pierce: 30, proj: "ice", dtype: "normal", slow: 0.6, slowDur: 2, moab: 40, mega: 1, col: "#cff3ff" }
-  };
-  function spawnSentry(t, e, kind, life, i) {
-    const d = SENTRY[kind], mega = !!d.mega, k = t.paragon ? 1 + (t.degree || 1) / 100 : 1;
-    const a = mega ? i * 2.094 - 1.57 : Math.random() * 6.283, r = mega ? 62 : 38 + Math.random() * 34;
-    const x = Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * r)), y = Math.max(30, Math.min(H - 20, t.y + Math.sin(a) * r * 0.75));
-    const fast = e.sentry && e.sentry.fast || 1;
-    G.sentries.push({ t, kind, x, y, life, max: life, cd: 0.3, rate: d.rate * fast, range: mega ? 320 : 170, mega, col: d.col, boom: d.boom, ang: 0, src: { dtype: d.dtype, dmg: Math.round(d.dmg * k), pierce: d.pierce, proj: d.proj, speed: 720, life: 0.6, splash: d.splash || 0, moab: Math.round((d.moab || 0) * k), slow: d.slow || 0, slowDur: d.slowDur || 0, camo: true, knock: 0 } });
-    G.sentriesBuilt = (G.sentriesBuilt || 0) + 1;
-    if (mega) G.megaBuilt = (G.megaBuilt || 0) + 1;
-  }
-  function engExtras(t, e, dt) {
-    if (!G.sentries) G.sentries = [];
-    if (e.sentry) {
-      t.senT = (t.senT ?? 1) - dt;
-      if (t.senT <= 0 && (G.running || G.bloons.length)) {
-        t.senT = e.sentry.every;
-        const mine = G.sentries.filter((s) => s.t === t && !s.mega && s.life > 0);
-        if (mine.length >= e.sentry.max) mine[0].life = 1e-3;
-        const ks = e.sentry.kinds;
-        spawnSentry(t, e, ks[Math.floor(Math.random() * ks.length)], e.sentry.life);
-      }
-    }
-    if (e.megas && !G.sentries.some((s) => s.t === t && s.mega)) ["mlaser", "mplasma", "mfrost"].forEach((k, i) => spawnSentry(t, e, k, 1e9, i));
-  }
-  function sentryStep(dt) {
-    for (const s of G.sentries) {
-      const od = s.mega && s.t.megaOd > G.time ? 3 : 1;
-      s.life -= dt;
-      s.cd -= dt * od;
-      if (s.cd <= 0 && s.life > 0) {
-        const b = nearestBloon(s.x, s.y, s.range, null, true);
-        if (b) {
-          s.cd = s.rate;
-          s.ang = Math.atan2(b.y - (s.y - 10), b.x - s.x);
-          spawnProj(Object.assign({ tower: s.t }, s.src), s.x, s.y - 10, s.ang, b);
-          G.sentryShots = (G.sentryShots || 0) + 1;
-        }
-      }
-      if (s.life <= 0 && s.boom && !s.boomed) {
-        s.boomed = true;
-        G.fx.push({ k: "boom", x: s.x, y: s.y, r: s.boom.r, life: 0.5, max: 0.5, col: "#7df1ff" });
-        const src = { tower: s.t, dtype: "normal", knock: 0 };
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - s.x, b.y - s.y) < s.boom.r) hit(b, s.boom.dmg, src, null, true);
-        G.sentryBooms = (G.sentryBooms || 0) + 1;
-        sfx.boom();
-      }
-    }
-    G.sentries = G.sentries.filter((s) => s.life > 0 && G.towers.includes(s.t));
-  }
-  function trapTick(f) {
-    if (!G.towers.includes(f.owner)) {
-      f.life = 0;
-      return;
-    }
-    let full = false;
-    for (const b of G.bloons) {
-      if (b.dead || b.type === "boss" || BT[b.type].bad || Math.hypot(b.x - f.x, b.y - f.y) > f.r + BT[b.type].r * 0.5) continue;
-      if (BT[b.type].moab && !f.big) continue;
-      const v = Math.ceil(rbe(b.type, b.fort));
-      if (f.fill + v > f.cap) {
-        if (f.fill > 0) full = true;
-        continue;
-      }
-      b.dead = true;
-      f.fill += v;
-      G.pops += v;
-      f.owner.pops += v;
-      G.trapSwallowed = (G.trapSwallowed || 0) + 1;
-      if (BT[b.type].moab) G.trapBlimps = (G.trapBlimps || 0) + 1;
-      G.fx.push({ k: "ring", x: f.x, y: f.y, r: 4, R: f.r + 10, life: 0.3, max: 0.3, col: "#ffd23a" });
-    }
-    if (full || f.fill >= f.cap * 0.98) {
-      const v = Math.round(f.fill * f.cash);
-      if (!G.chimps) earn(v);
-      G.trapCash = (G.trapCash || 0) + (G.chimps ? 0 : v);
-      G.trapsFull = (G.trapsFull || 0) + 1;
-      f.life = 0;
-      G.fx.push({ k: "boom", x: f.x, y: f.y, r: f.r + 30, life: 0.5, max: 0.5, col: "#ffd23a" });
-      G.fx.push({ k: "text", x: f.x, y: f.y - 30, txt: G.chimps ? "Trap full" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
-      sfx.cash();
-    }
+    g.restore();
+    SYM.drawn++;
   }
 
   // js/ui.js
@@ -7886,6 +8519,10 @@
     musicIcon();
     $("#menuBtn").innerHTML = ICON.menu;
     $("#menuBtn").onclick = () => openMenu();
+    if ($("#setBtn")) {
+      $("#setBtn").innerHTML = GEAR;
+      $("#setBtn").onclick = () => openSettings();
+    }
     requestAnimationFrame(loop);
   }
   function musicIcon() {
@@ -7974,7 +8611,7 @@
     if (lockPick && G.towers.includes(lockPick)) {
       lockPick.lockX = x;
       lockPick.lockY = y;
-      lockPick.mode = 1;
+      lockPick.mode = lockPick.def.heli ? 2 : 1;
       lockPick = null;
       sfx.click();
       renderInspector();
@@ -8119,8 +8756,8 @@
     const t = selected, d = t.def;
     el.className = "insp show " + (t.x > W / 2 ? "left" : "right");
     let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="itree" title="Upgrade tree">Tree</button><button class="iclose" aria-label="Close">' + ICON.close + "</button></div>";
-    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad ? "Flight: " : "") + (d.modes || MODES)[t.mode % (d.modes || MODES).length] + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
-    if (d.gun) h += '<div class="glock"><button class="setlock' + (lockPick === t ? " on" : "") + '">' + (lockPick === t ? "Click the map to lock" : "Set Lock") + "</button></div>";
+    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad || d.heli ? "Flight: " : "") + (d.modes || MODES)[t.mode % (d.modes || MODES).length] + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
+    if (d.gun || d.heli) h += '<div class="glock"><button class="setlock' + (lockPick === t ? " on" : "") + '">' + (lockPick === t ? "Click the map to lock" : "Set Lock") + "</button></div>";
     if (d.hero) {
       const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
       let lv = "";
@@ -8242,7 +8879,7 @@
   }
   function buildTitle() {
     const el = $("#title");
-    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button><button class="mastbtn guidebtn" id="guideBtn">Field Guide</button><button class="mastbtn setbtn" id="setTBtn">Settings</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
     const mbox = el.querySelector(".maps");
     MAPS.forEach((m, i) => {
       const b = document.createElement("button");
@@ -8265,7 +8902,7 @@
     for (const k of Object.keys(DIFFS)) {
       const b = document.createElement("button");
       b.className = "dbtn " + k + (k === diffPick ? " on" : "");
-      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + (DIFFS[k].sandbox ? "Free build" : DIFFS[k].chimps ? "1 life, no selling" : DIFFS[k].boss ? "120 rounds, 5 bosses" : DIFFS[k].rounds + " rounds") + "</small>";
+      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + (DIFFS[k].half ? "Half pop and round cash" : DIFFS[k].dbl ? "2x blimp HP" : DIFFS[k].sandbox ? "Free build" : DIFFS[k].chimps ? "1 life, no selling" : DIFFS[k].boss ? "120 rounds, 5 bosses" : DIFFS[k].rounds + " rounds") + "</small>";
       b.onclick = () => {
         diffPick = k;
         sfx.click();
@@ -8312,6 +8949,8 @@
     };
     el.querySelector("#mastBtn").onclick = () => openMastery();
     el.querySelector("#achBtn").onclick = () => openAch();
+    el.querySelector("#guideBtn").onclick = () => openGuide();
+    el.querySelector("#setTBtn").onclick = () => openSettings();
     renderOdy();
     el.querySelector("#treeBtn").onclick = () => openTree(TOWERS[0].id);
     refreshTitle();
@@ -8329,7 +8968,7 @@
     const md = loadMedals();
     document.querySelectorAll(".medals").forEach((el) => {
       const m = md[el.dataset.m] || {};
-      el.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"], ["chimps", "C"], ["boss", "B"]].map(([k, l]) => '<i class="md ' + k + (m[k] ? " got" : "") + '" title="' + DIFFS[k].name + (m[k] ? " cleared" : "") + '">' + l + "</i>").join("");
+      el.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"], ["chimps", "C"], ["boss", "B"], ["halfcash", "$"], ["dblhp", "2x"]].map(([k, l]) => '<i class="md ' + k + (m[k] ? " got" : "") + '" title="' + DIFFS[k].name + (m[k] ? " cleared" : "") + '">' + l + "</i>").join("");
       const card = el.closest(".mcard");
       const gold = ["easy", "medium", "hard", "elite"].every((k) => m[k]);
       if (card) {
@@ -8699,13 +9338,33 @@
       g.arc(t.x, t.y, t.base.range, 0, 7);
       g.fill();
     }
+    if (SET.ranges) {
+      g.save();
+      g.setLineDash([8, 6]);
+      g.lineWidth = 1.5;
+      g.strokeStyle = "rgba(255,255,255,.4)";
+      g.fillStyle = "rgba(255,255,255,.035)";
+      for (const t of G.towers) if (t !== selected && t.eff && t.eff.range < 1e3) {
+        const hx = t.eff.kind === "heli" && t.hx !== void 0, cx = hx ? t.hx : t.x, cy = hx ? t.hy : t.y;
+        g.beginPath();
+        g.arc(cx, cy, t.eff.range, 0, 7);
+        g.fill();
+        g.stroke();
+        G.rangeRings = (G.rangeRings || 0) + 1;
+      }
+      g.restore();
+    }
     if (selected && selected.base.range < 1e3) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
     const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
-    for (const b of bl) drawBloon(g, b);
+    for (const b of bl) {
+      drawBloon(g, b);
+      if (SYM.on) drawSym(g, b);
+    }
     const tw = G.towers.slice().sort((a, b) => a.y - b.y);
     for (const t of tw) {
       if (t.def.waterOnly) drawHull(g, t, tm);
       if (t.def.pad) drawPad(g, t, tm);
+      if (t.def.heli) drawHelipad(g, t, tm);
       if (t.paragon) drawParagonAura(g, t, tm);
       drawTower(g, t, t === selected, tm);
       if (t.def.gun) drawGun(g, t, tm);
@@ -8717,6 +9376,8 @@
     }
     drawAmbient(g, G.map, tm);
     for (const t of G.towers) if (t.eff && t.eff.kind === "ace" && t.ax !== void 0) drawAce(g, t, tm);
+    for (const t of G.towers) if (t.eff && t.eff.kind === "heli") drawHeli(g, t, tm, t === selected);
+    drawMarines(g, G, tm);
     drawBeams(g, G, tm, selected);
     drawSentries(g, G, tm);
     if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r);
@@ -8740,6 +9401,11 @@
       if (COS.star) drawStar(g, p, tm);
     }
     for (const p of G.phoenixes) drawPhoenix(g, p, tm);
+    if (SET.fx === "reduced") {
+      const n0 = G.fx.length;
+      G.fx = G.fx.filter((f) => !LOWFX.has(f.k));
+      G.fxTrimmed = (G.fxTrimmed || 0) + n0 - G.fx.length;
+    }
     for (const f of G.fx) if (G.showNums || f.k !== "text" && f.k !== "callout") drawFx(g, f);
     if (placing && hover) {
       const ok = canPlace(placing, hover[0], hover[1]) && G.cash >= buyCost(placing, hover[0], hover[1]);
@@ -9050,6 +9716,109 @@
       renderOdy();
     };
   }
+  var GEAR = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
+  var LOWFX = /* @__PURE__ */ new Set(["spark", "hit", "pop", "tracer", "dash", "brewfly"]);
+  var SET = Object.assign({ fx: "full", cb: false, ranges: false }, lsj("pf-settings", {}));
+  function applySet() {
+    SYM.on = !!SET.cb;
+  }
+  function saveSet() {
+    sj("pf-settings", SET);
+    applySet();
+  }
+  function openSettings() {
+    const el = document.querySelector("#mastery"), wasPaused = !!(G && G.paused);
+    if (G && !G.over) G.paused = true;
+    const pct = (v) => Math.round(v * 100) + "%";
+    const tg = (k, name, sub) => '<div class="srow"><span><b>' + name + "</b><small>" + sub + '</small></span><button class="tog' + (SET[k] ? " on" : "") + '" data-k="' + k + '" role="switch" aria-checked="' + !!SET[k] + '"><i></i></button></div>';
+    el.innerHTML = '<div class="tbox mast setm"><h2>Settings</h2><p class="msub">Sound, effects and accessibility. Saved on this device.</p><div class="setg"><label class="srow"><span><b>SFX Volume</b><small>Pops, shots and alerts</small></span><input type="range" id="stSfx" min="0" max="100" step="1" value="' + Math.round(getVolume() * 100) + '"><em id="stSfxV">' + pct(getVolume()) + '</em></label><label class="srow"><span><b>Music Volume</b><small>Background soundtrack</small></span><input type="range" id="stMus" min="0" max="100" step="1" value="' + Math.round(getMusicVolume() * 100) + '"><em id="stMusV">' + pct(getMusicVolume()) + '</em></label><div class="srow"><span><b>FX Density</b><small>Reduced trims sparks and secondary particles for smoother late-game play.</small></span><div class="seg" id="stFx"><button data-v="full"' + (SET.fx !== "reduced" ? ' class="on"' : "") + '>Full</button><button data-v="reduced"' + (SET.fx === "reduced" ? ' class="on"' : "") + ">Reduced</button></div></div>" + tg("cb", "Colorblind Balloon Symbols", "High-contrast shapes on every balloon tier, letters on blimps and a dashed ring on Camo.") + tg("ranges", "Always Show Ranges", "Subtle dashed range rings on every placed tower.") + '</div><button class="big" id="stClose">Done</button></div>';
+    el.classList.toggle("lite", !!(G && !G.over));
+    el.classList.add("show");
+    el.querySelector("#stSfx").oninput = (ev) => {
+      const v = +ev.target.value / 100;
+      setVolume(v);
+      el.querySelector("#stSfxV").textContent = pct(v);
+    };
+    el.querySelector("#stMus").oninput = (ev) => {
+      const v = +ev.target.value / 100;
+      setMusicVolume(v);
+      el.querySelector("#stMusV").textContent = pct(v);
+    };
+    el.querySelectorAll("#stFx button").forEach((b) => b.onclick = () => {
+      SET.fx = b.dataset.v;
+      saveSet();
+      sfx.click();
+      el.querySelectorAll("#stFx button").forEach((x) => x.classList.toggle("on", x === b));
+    });
+    el.querySelectorAll(".tog[data-k]").forEach((b) => b.onclick = () => {
+      const k = b.dataset.k;
+      SET[k] = !SET[k];
+      saveSet();
+      sfx.click();
+      b.classList.toggle("on", SET[k]);
+      b.setAttribute("aria-checked", String(SET[k]));
+    });
+    el.querySelector("#stClose").onclick = () => {
+      el.classList.remove("show", "lite");
+      if (G && !G.over && !wasPaused) G.paused = false;
+    };
+  }
+  var GUIDE = ["red", "blue", "green", "yellow", "pink", "black", "white", "purple", "lead", "zebra", "rainbow", "ceramic", "moab", "bfb", "ddt", "zomg", "bad"];
+  var GNM = (k) => ({ bfb: "BFB", zomg: "ZOMG", ddt: "DDT", bad: "BAD", moab: "MOAB" })[k] || k[0].toUpperCase() + k.slice(1);
+  var IMMN = { sharp: "Sharp", blast: "Explosive", cold: "Frozen", magic: "Magic" };
+  var GNOTE = { purple: "Also shrugs off Energy, Fire and Plasma.", lead: "Needs Lead-popping attacks.", ddt: "Always Camo and very fast.", bad: "The biggest blimp. Ignores most slows.", ceramic: "Tough shell takes 10 hits.", rainbow: "Splits into two Zebras.", black: "Small and hard to hit.", white: "Small and hard to hit." };
+  function gImm(ty) {
+    const d = BT[ty], o = [];
+    for (const k of d.imm || []) if (IMMN[k] && !o.includes(IMMN[k])) o.push(IMMN[k]);
+    if (d.camo) o.push("Camo");
+    return o;
+  }
+  function gKids(ty) {
+    const c = {};
+    for (const k of BT[ty].kids) c[k] = (c[k] || 0) + 1;
+    return Object.entries(c).map(([k, n]) => n + " " + GNM(k)).join(", ") || "Nothing";
+  }
+  var BOSSES = [
+    { id: "dread", name: "Dreadblimp", sub: "The original Boss", mech: "Heavy armor and a slow, steady advance. Leaking it ends the game, so every skull counts." },
+    { id: "vortex", name: "Vortex", sub: "Storm Overlord", mech: "Moves 70% faster than the other Bosses. Each skull also fires a Vortex Shockwave that stuns towers within 330 px for 3.5 s and speeds up nearby balloons for 3 s." },
+    { id: "phantom", name: "Phantom", sub: "Shadow Boss", mech: "Always Camo. Each skull also opens a Shadow Rift that teleports it 7% further down the track and jams towers within 300 px for 4 s, cutting their Camo support." }
+  ];
+  var SURGE_TXT = ["14 Ceramic", "8 Ceramic, 3 MOAB", "5 MOAB, 2 BFB", "3 BFB, 3 DDT, 1 ZOMG (Fortified)", "2 ZOMG, 5 DDT, 3 BFB (Fortified)"];
+  var ROMN = ["I", "II", "III", "IV", "V"];
+  function openGuide(tab) {
+    tab = tab || "bloons";
+    const el = document.querySelector("#mastery");
+    let body = "";
+    if (tab === "bloons") body = '<div class="gbl">' + GUIDE.map((ty) => {
+      const d = BT[ty], imm = gImm(ty);
+      return '<div class="gb"><canvas data-b="' + ty + '" width="128" height="128"></canvas><div><b>' + GNM(ty) + '</b><div class="gst"><span>HP ' + (d.hp ? d.hp.toLocaleString() + (d.fhp ? " / " + d.fhp.toLocaleString() + " F" : "") : 1) + "</span><span>RBE " + rbe(ty).toLocaleString() + "</span><span>Speed " + d.speed.toFixed(2) + "x</span></div><small>Immune: <i>" + (imm.length ? imm.join(", ") : "None") + "</i></small><small>Pops into: " + gKids(ty) + "</small>" + (GNOTE[ty] ? '<small class="gn">' + GNOTE[ty] + "</small>" : "") + "</div></div>";
+    }).join("") + '</div><p class="gfoot">Speed is relative to a Red balloon. F = Fortified HP. Camo balloons need Camo detection to be targeted.</p>';
+    else body = '<div class="gboss">' + BOSSES.map((b) => '<div class="gbc"><canvas data-boss="' + b.id + '" width="440" height="220"></canvas><b>' + b.name + "</b><small>" + b.sub + "</small><table><tr><th>Tier</th><th>HP</th><th>Surge per skull</th></tr>" + BOSS_HP.map((h, i) => "<tr><td>" + ROMN[i] + "</td><td>" + h.toLocaleString() + "</td><td>" + SURGE_TXT[i] + "</td></tr>").join("") + "</table><p><b>Skulls:</b> at 75%, 50% and 25% HP. Each skull triggers a Boss Surge that spawns reinforcements just behind the Boss.</p><p>" + b.mech + "</p></div>").join("") + "</div>";
+    el.classList.remove("lite");
+    el.innerHTML = '<div class="tbox mast guide"><h2>Field Guide</h2><div class="gtabs"><button data-t="bloons"' + (tab === "bloons" ? ' class="on"' : "") + '>Balloons</button><button data-t="bosses"' + (tab === "bosses" ? ' class="on"' : "") + '>Bosses</button></div><div class="gbody">' + body + '</div><button class="big" id="gClose">Done</button></div>';
+    el.classList.add("show");
+    el.querySelectorAll("canvas[data-b]").forEach((cv2) => {
+      const s = sprite(cv2.dataset.b, false, false, false).c, c = cv2.getContext("2d"), k = Math.min(128 / s.width, 128 / s.height) * 0.98;
+      c.drawImage(s, (128 - s.width * k) / 2, (128 - s.height * k) / 2, s.width * k, s.height * k);
+    });
+    el.querySelectorAll("canvas[data-boss]").forEach((cv2) => {
+      const c = cv2.getContext("2d"), id = cv2.dataset.boss;
+      c.save();
+      c.scale(1.45, 1.45);
+      try {
+        drawBoss(c, { x: 152, y: 76, ang: 0, hp: 1, maxhp: 1, bossTier: id === "dread" ? 3 : 1, skulls: 0, vortex: id === "vortex", phantom: id === "phantom", id: 1, d: 0 });
+      } catch (e) {
+      }
+      c.restore();
+    });
+    el.querySelectorAll(".gtabs button").forEach((b) => b.onclick = () => {
+      sfx.click();
+      openGuide(b.dataset.t);
+    });
+    el.querySelector("#gClose").onclick = () => el.classList.remove("show");
+  }
+  applySet();
+  Object.assign(window.__pf, { SET, SYM, openSettings, openGuide, applySet, getMusicVolume, musicLevel, getVolume, DIFFS, BOSS_HP, heliTarget, posAt });
 
   // js/main.js
   var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]]);
