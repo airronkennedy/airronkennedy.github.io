@@ -1,5 +1,5 @@
 // Hand-authored rounds 1-80. Group syntax: "count type spacing start", type code + mods (~ camo, + regrow, # fortified).
-const T = { r: 'red', b: 'blue', g: 'green', y: 'yellow', p: 'pink', k: 'black', w: 'white', u: 'purple', l: 'lead', z: 'zebra', n: 'rainbow', c: 'ceramic', M: 'moab', B: 'bfb', Z: 'zomg', D: 'ddt' };
+const T = { r: 'red', b: 'blue', g: 'green', y: 'yellow', p: 'pink', k: 'black', w: 'white', u: 'purple', l: 'lead', z: 'zebra', n: 'rainbow', c: 'ceramic', M: 'moab', B: 'bfb', Z: 'zomg', D: 'ddt', X: 'bad' };
 const R = [
  '20 r .9 0',
  '35 r .6 0',
@@ -81,6 +81,26 @@ const R = [
  '6 B# .6 0|1 Z 1 4|12 D .4 6',
  '2 Z# 2 0|6 D .4 4|10 B .5 6',
  '6 Z 1.2 0|14 D .3 4|20 c# .2 8',
+ '12 M# .4 0|6 B .7 3',
+ '40 c#+ .1 0|4 Z 1.2 3',
+ '8 B# .5 0|10 D .3 4',
+ '20 M# .25 0|3 Z# 1.5 4',
+ '60 c~#+ .08 0|10 B .4 3',
+ '5 Z .9 0|12 M# .3 4',
+ '18 D .25 0|6 B# .5 4',
+ '30 M# .2 0|5 Z# 1 3',
+ '10 B# .3 0|4 Z# 1 3|30 c# .1 6',
+ '30 D .15 0|4 Z 1 4',
+ '12 Z .6 0',
+ '20 B# .3 0|8 Z# .8 4',
+ '45 D .1 0|6 Z# .8 4',
+ '50 M# .1 0|10 Z .5 4',
+ '60 D .08 0|4 B# .5 4',
+ '14 Z# .5 0|20 B# .2 4',
+ '25 Z .35 0|40 D .1 6',
+ '40 B# .15 0|16 Z# .4 4',
+ '80 D .06 0|10 Z# .5 4',
+ '1 X 1 0|20 D .3 8|6 Z# 1 12',
 ];
 function parse(src) {
   return src.split('|').map(g => {
@@ -89,10 +109,11 @@ function parse(src) {
   });
 }
 export const ROUNDS = R.map(parse);
-// Freeplay (after 80): scaled MOAB-class waves.
+// Freeplay (after 100): scaled MOAB-class waves.
 export function roundSpec(r) {
   if (r <= ROUNDS.length) return ROUNDS[r - 1];
   const k = r - 80, out = [];
+  if (r % 20 === 0) out.push({ n: Math.floor(r / 100) + 1, type: 'bad', fort: r > 120, spacing: 3, start: 6 });
   out.push({ n: 10 + k, type: 'ceramic', fort: true, regrow: true, camo: k % 2 === 0, spacing: 0.2, start: 0 });
   out.push({ n: 2 + Math.floor(k / 2), type: 'bfb', fort: k > 4, spacing: 0.6, start: 3 });
   out.push({ n: 1 + Math.floor(k / 3), type: 'zomg', fort: k > 6, spacing: 1.2, start: 6 });

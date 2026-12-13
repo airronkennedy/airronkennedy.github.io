@@ -2,7 +2,7 @@
 // Each upgrade: [name, cost, icon, description, apply(stats)]
 const mul = (s, k, v) => { s[k] *= v; };
 export const TOWERS = [
-{ id: 'kaed', name: 'Kaed', role: 'Javelineer', cost: 200, sprite: 'kaed', key: '1', foot: 19,
+{ id: 'kaed', fx: 'glaive', name: 'Kaed', role: 'Javelineer', cost: 200, sprite: 'kaed', key: '1', foot: 19,
   desc: 'Throws javelins. Cheap, quick, reliable.',
   base: { kind: 'proj', proj: 'jav', range: 150, rate: 0.95, dmg: 1, pierce: 2, speed: 640, dtype: 'sharp', life: 0.6 },
   paths: [
@@ -21,7 +21,7 @@ export const TOWERS = [
      ['Marked Shots', 550, 'critical-ash', 'Every 5th javelin crits for 15 damage.', s => { s.critEvery = 5; s.critDmg = 15; }],
      ['Siege Spear', 4000, 'cometfleet-harpoon', '+8 vs MOAB-class, +3 pierce, crits every 4th throw.', s => { s.moab += 8; s.pierce += 3; s.critEvery = 4; s.critDmg = 25; }],
      ['Dragonbane Spear', 20000, 'starfall', 'Pops Lead. Crits for 60 every 3rd throw, +25 vs MOAB-class.', s => { s.dtype = 'normal'; s.critEvery = 3; s.critDmg = 60; s.moab += 25; s.range += 30; }]]] },
-{ id: 'kerrig', name: 'Kerrig', role: 'Bladedancer', cost: 280, sprite: 'kerrig', key: '2', foot: 19,
+{ id: 'kerrig', fx: 'flame', name: 'Kerrig', role: 'Bladedancer', cost: 280, sprite: 'kerrig', key: '2', foot: 19,
   desc: 'Spins and flings 8 blades in every direction.',
   base: { kind: 'ring', proj: 'blade', range: 100, rate: 1.2, dmg: 1, pierce: 1, speed: 420, count: 8, dtype: 'sharp', life: 0.28 },
   paths: [
@@ -40,7 +40,7 @@ export const TOWERS = [
      ['Staggering Blows', 500, 'heavy-hits', '+2 pierce, +2 vs Ceramic, knocks balloons back.', s => { s.pierce += 2; s.cer += 2; s.knock += 6; }],
      ['Concussive Edges', 2800, 'bellstroke', 'Hits stun balloons for 0.5s. +2 damage.', s => { s.stun = 0.5; s.dmg += 2; }],
      ['Riptide Dervish', 16000, 'undertow-covenant', '20 blades, +8 vs MOAB-class, 1s stun, stuns MOABs briefly.', s => { s.count = Math.max(s.count, 20); s.moab += 8; s.stun = 1; s.moabStun = 0.3; s.dmg += 1; }]]] },
-{ id: 'nessa', name: 'Nessa', role: 'Ricochet Crossbow', cost: 325, sprite: 'nessa', key: '3', foot: 19,
+{ id: 'nessa', fx: 'spark', name: 'Nessa', role: 'Ricochet Crossbow', cost: 325, sprite: 'nessa', key: '3', foot: 19,
   desc: 'Bolts ricochet from balloon to balloon.',
   base: { kind: 'proj', proj: 'bolt', range: 170, rate: 1.1, dmg: 1, pierce: 4, speed: 560, dtype: 'sharp', bounce: 3, life: 1.2 },
   paths: [
@@ -59,7 +59,7 @@ export const TOWERS = [
      ['Kinetic Ram', 1600, 'cathedral-breaker', 'Knocks balloons back and +3 vs MOAB-class.', s => { s.knock += 8; s.moab += 3; }],
      ['MOAB Breaker', 3400, 'faultline', '+10 vs MOAB-class and briefly stuns them.', s => { s.moab += 10; s.moabStun = 0.25; }],
      ['Titan Splitter', 20000, 'spire-lance', '+30 vs MOAB-class, +10 vs Ceramic, +3 damage.', s => { s.moab += 30; s.cer += 10; s.dmg += 3; s.moabKnock = 8; }]]] },
-{ id: 'pell', name: 'Pell', role: 'Bombardier', cost: 525, sprite: 'pell', key: '4', foot: 21,
+{ id: 'pell', fx: 'blast', name: 'Pell', role: 'Bombardier', cost: 525, sprite: 'pell', key: '4', foot: 21,
   desc: 'Lobs explosive charges. Cannot pop Black or Zebra.',
   base: { kind: 'proj', proj: 'bomb', range: 150, rate: 1.5, dmg: 1, pierce: 14, speed: 420, dtype: 'blast', splash: 40, life: 1 },
   paths: [
@@ -78,13 +78,13 @@ export const TOWERS = [
      ['Cluster Charges', 800, 'orbit-cinders', 'Explosions drop 6 mini bombs.', s => { s.cluster = 6; }],
      ['Recursive Cluster', 2800, 'cinder-field', 'More, stronger clusters. +1 damage.', s => { s.cluster = 10; s.dmg += 1; }],
      ['Firestorm Blitz', 35000, 'sunforged-requiem', '16 clusters, +3 damage, detects Camo, explosions burn.', s => { s.cluster = 16; s.dmg += 3; s.camo = true; s.burn += 3; s.burnDur = 2; }]]] },
-{ id: 'miren', name: 'Miren', role: 'Frostcaller', cost: 500, sprite: 'miren', key: '5', foot: 19,
+{ id: 'miren', fx: 'frost', name: 'Miren', role: 'Frostcaller', cost: 500, sprite: 'miren', key: '5', foot: 19,
   desc: 'Freezes nearby balloons solid. White and Zebra are immune.',
   base: { kind: 'nova', fx: 'frost', range: 90, rate: 2.4, dmg: 1, pierce: 40, dtype: 'cold', freeze: 1.5 },
   paths: [
     [['Permafrost', 100, 'tide-shards', 'Thawed balloons stay 50% slowed.', s => { s.slow = 0.5; s.slowDur = 2; }],
      ['Cold Snap', 350, 'clarion-gaze', 'Freezes and pops Lead, White and Zebra.', s => { s.dtype = 'coldplus'; s.freezeLead = true; }],
-     ['Ice Shards', 1500, 'needle-swarm', 'Frozen balloons shatter into 3 shards when popped.', s => { s.shards = 3; }],
+     ['Ice Shards', 1500, 'needle-swarm', 'Frozen balloons shatter into 3 shards when popped. Shards cut through ice.', s => { s.shards = 3; }],
      ['Embrittlement', 2200, 'hundred-stars', 'Frozen balloons take +1 damage from everything. Slows MOABs.', s => { s.brittle = 1; s.moabSlow = 0.6; s.camo = true; }],
      ['Super Brittle', 28000, 'starglass-rosary', 'Frozen balloons take +5 damage. +3 damage.', s => { s.brittle = 5; s.dmg += 3; }]],
     [['Enhanced Freeze', 225, 'swift-feet', 'Attacks faster, freezes longer.', s => { mul(s, 'rate', 0.75); s.freeze += 0.5; }],
@@ -97,7 +97,7 @@ export const TOWERS = [
      ['Cryo Lance', 2000, 'spire-lance', 'Fires freezing bolts at long range.', s => { s.kind = 'proj'; s.proj = 'ice'; s.range += 100; s.splash = 34; s.speed = 520; s.pierce = 8; s.rate = 0.9; s.life = 1.2; }],
      ['Icicle Drill', 2000, 'thorn-pike', '+6 vs MOAB-class, slows MOABs.', s => { s.moab += 6; s.moabSlow = 0.6; s.dmg += 1; }],
      ['Icicle Spire', 30000, 'tempest-diadem', '+3 damage, +20 vs MOAB-class, huge pierce.', s => { s.dmg += 3; s.moab += 20; s.pierce += 30; s.splash += 20; mul(s, 'rate', 0.5); }]]] },
-{ id: 'ismer', name: 'Ismer', role: 'Pyromancer', cost: 400, sprite: 'ismer', key: '6', foot: 19,
+{ id: 'ismer', fx: 'flame', name: 'Ismer', role: 'Pyromancer', cost: 400, sprite: 'ismer', key: '6', foot: 19,
   desc: 'Casts magic orbs. Cannot pop Purple.',
   base: { kind: 'proj', proj: 'orb', range: 175, rate: 1.1, dmg: 1, pierce: 3, speed: 450, dtype: 'magic', life: 1 },
   paths: [
@@ -116,7 +116,7 @@ export const TOWERS = [
      ['Shimmer', 2000, 'myrrh-veil', 'Removes Camo from balloons in range.', s => { s.decamo = true; }],
      ['Necrotic Spirits', 2500, 'grave-sigil', 'Adds two seeking spirits with 20 pierce.', s => { s.alts.push({ id: 'spirit', every: 1.6, kind: 'proj', proj: 'spirit', count: 2, spread: 40, dmg: 1, pierce: 20, dtype: 'normal', speed: 260, life: 3, seek: true }); }],
      ['Lich Ascendant', 24000, 'waxen-vow', 'Hits strip Regrow, Camo and Fortified. +20 vs MOAB-class.', s => { s.strip = true; s.moab += 20; s.dmg += 2; }]]] },
-{ id: 'ondra', name: 'Ondra', role: 'Longshot', cost: 350, sprite: 'ondra', key: '7', foot: 19,
+{ id: 'ondra', fx: 'spark', name: 'Ondra', role: 'Longshot', cost: 350, sprite: 'ondra', key: '7', foot: 19,
   desc: 'Hits anything she can see, anywhere on the map.',
   base: { kind: 'hitscan', range: 2000, rate: 1.6, dmg: 2, pierce: 1, dtype: 'sharp' },
   paths: [
@@ -135,7 +135,7 @@ export const TOWERS = [
      ['Semi-Automatic', 3500, 'armory-attack-speed', 'Fires 3x faster.', s => mul(s, 'rate', 0.33)],
      ['Full Auto', 4750, 'needle-swarm', 'Fires 2x faster, +1 damage.', s => { mul(s, 'rate', 0.5); s.dmg += 1; }],
      ['Elite Defender', 13000, 'last-vow', 'Fires faster still, and doubles speed when balloons reach the last stretch.', s => { mul(s, 'rate', 0.6); s.eliteDef = true; }]]] },
-{ id: 'wenna', name: 'Wenna', role: 'Lanternkeeper', cost: 1000, sprite: 'wenna', key: '8', foot: 26,
+{ id: 'wenna', fx: 'rune', name: 'Wenna', role: 'Lanternkeeper', cost: 1000, sprite: 'wenna', key: '8', foot: 26,
   desc: 'Support. Towers in her light get +15% range.',
   base: { kind: 'support', range: 140, support: { range: 1.15 } },
   paths: [
@@ -154,7 +154,7 @@ export const TOWERS = [
      ['Lantern Town', 10000, 'armory-field-coins', 'Pops by towers in light give 50% more cash.', s => { s.support.popCash = 0.5; }],
      ['Market City', 15000, 'armory-pickup', 'Earn $1500 at the end of each round.', s => { s.income = 1500; }],
      ['Golden Exchange', 30000, 'lucky-star', 'Earn $4000 each round.', s => { s.income = 4000; }]]] },
-{ id: 'twen', name: 'Twen', role: 'Coinsmith', cost: 1250, sprite: 'twen', key: '9', foot: 22,
+{ id: 'twen', fx: 'coin', name: 'Twen', role: 'Coinsmith', cost: 1250, sprite: 'twen', key: '9', foot: 22,
   desc: 'Forges coins every round. 4 coins worth $20 each.',
   base: { kind: 'farm', range: 60, coins: 4, coinVal: 20 },
   paths: [
@@ -163,28 +163,96 @@ export const TOWERS = [
      ['Coin Mint', 3000, 'riven-anvil', 'Forges ingots worth $70 instead.', s => { s.coinVal = 70; s.coins = Math.max(4, s.coins - 3); }],
      ['Royal Mint', 19000, 'banked-caldera', 'Ingots worth $300.', s => { s.coinVal = 300; }],
      ['Treasury of Ages', 100000, 'lucky-star', 'Ingots worth $1200.', s => { s.coinVal = 1200; }]],
-    [['Long-Life Coins', 300, 'armory-field-magnet', 'Coins worth +$5.', s => { s.coinVal += 5; }],
+    [['Long-Life Coins', 300, 'armory-field-magnet', 'Coins worth +$5 and are pulled to you.', s => { s.coinVal += 5; s.magnet = true; }],
      ['Valuable Coins', 800, 'armory-gold', 'Coins worth 25% more.', s => { s.coinVal = Math.round(s.coinVal * 1.25); }],
      ['Ledger Hall', 3650, 'chest', '+$200 at the end of each round.', s => { s.bonus = (s.bonus || 0) + 200; }],
      ['Grand Exchange', 7200, 'armory-pickup', 'Ability: Collect Taxes, gain $2000.', s => { s.abil = { id: 'tax', name: 'Collect Taxes', icon: 'armory-pickup', cd: 60, type: 'cash', amt: 2000 }; }],
      ['Gilded Monopoly', 60000, 'starglass-rosary', '+$400 per round. Ability: Monopoly, gain $5000.', s => { s.bonus = (s.bonus || 0) + 400; s.abil = { id: 'mono', name: 'Monopoly', icon: 'starglass-rosary', cd: 60, type: 'cash', amt: 5000 }; }]],
-    [['Market Cart', 250, 'armory-pickup', '+$40 at the end of each round.', s => { s.bonus = (s.bonus || 0) + 40; }],
+    [['Market Cart', 250, 'armory-pickup', '+$40 each round. Coins collect themselves.', s => { s.bonus = (s.bonus || 0) + 40; s.autoCollect = true; }],
      ['Wholesale', 400, 'armory-rerolls', 'Coins worth 20% more.', s => { s.coinVal = Math.round(s.coinVal * 1.2); }],
      ['Trade Caravan', 2700, 'armory-move-speed', '+$300 at the end of each round.', s => { s.bonus = (s.bonus || 0) + 300; }],
      ['Caravan Network', 15000, 'armory-field-turret', '+$800 at the end of each round.', s => { s.bonus = (s.bonus || 0) + 800; }],
      ['Wealth of Nations', 25000, 'hundred-stars', '+$2000 at the end of each round.', s => { s.bonus = (s.bonus || 0) + 2000; }]]] },
+{ id: 'taren', name: 'Taren', role: 'Brewmaster', cost: 550, sprite: 'taren', key: 'z', foot: 19, fx: 'brew',
+  desc: 'Throws acid potions that pop Lead and burn away layers. Brews power up nearby towers.',
+  base: { kind: 'proj', proj: 'potion', range: 150, rate: 1.6, dmg: 1, pierce: 8, speed: 420, dtype: 'normal', splash: 24, burn: 1, burnDur: 2, burnCol: 'acid', life: 1 },
+  paths: [
+    [['Larger Potions', 250, 'molten-well', 'Bigger splash, +4 pierce.', s => { s.splash += 8; s.pierce += 4; }],
+     ['Acid Dip', 350, 'ember-pull', 'Brews a nearby tower every 4s: it pops Lead and deals +1 to MOAB-class for 10s.', s => { s.alts.push({ id: 'brew', every: 4, kind: 'brew', dur: 10, lead: true, moab: 1, dmg: 0, pierce: 0, rate: 1, range: 1 }); }],
+     ['Berserker Brew', 1250, 'second-wind', 'Brews now also give +1 damage, +2 pierce, +10% range and 15% faster attacks for 12s.', s => { const b = s.alts.find(a => a.id === 'brew'); Object.assign(b, { every: 3, dur: 12, dmg: 1, pierce: 2, range: 1.1, rate: 0.85 }); }],
+     ['Stronger Stimulant', 3000, 'vital-spark', 'Brews give +2 damage, +4 pierce and 25% faster attacks. Brews every 2s.', s => { const b = s.alts.find(a => a.id === 'brew'); Object.assign(b, { every: 2, dur: 15, dmg: 2, pierce: 4, rate: 0.75, range: 1.15 }); }],
+     ['Permanent Brew', 60000, 'starglass-rosary', 'Brews never wear off. +3 damage, +6 pierce, +1 vs MOAB-class.', s => { const b = s.alts.find(a => a.id === 'brew'); Object.assign(b, { every: 1, dur: 1e9, dmg: 3, pierce: 6, rate: 0.7, range: 1.2, moab: 2 }); }]],
+    [['Stronger Acid', 250, 'cinder-field', 'Acid burns twice as hard and lasts longer.', s => { s.burn += 1; s.burnDur = 3; }],
+     ['Perishing Potions', 400, 'heavy-hits', '+5 vs MOAB-class, +3 vs Ceramic.', s => { s.moab += 5; s.cer += 3; }],
+     ['Unstable Concoction', 3000, 'last-wager', 'Hit MOAB-class carry a concoction. When they pop, it explodes for 60 damage.', s => { s.unstable = 60; }],
+     ['Transforming Tonic', 4500, 'myrrh-veil', 'Ability: Tonic, Taren becomes a monster for 20s: 8x speed, +4 damage.', s => { s.abil = { id: 'tonic', name: 'Transforming Tonic', icon: 'myrrh-veil', cd: 60, dur: 20, type: 'rate', mult: 0.125, dmg: 4 }; }],
+     ['Total Transformation', 45000, 'collapsing-firmament', 'Ability: Taren and the 4 closest towers transform for 20s: 6x speed, +6 damage.', s => { s.unstable = 120; s.abil = { id: 'ttrans', name: 'Total Transformation', icon: 'collapsing-firmament', cd: 50, dur: 20, type: 'transform', n: 4, mult: 1 / 6, dmg: 6 }; }]],
+    [['Faster Throwing', 300, 'swift-feet', 'Throws 20% faster.', s => mul(s, 'rate', 0.8)],
+     ['Acid Pool', 400, 'tide-shards', 'Drops a pool of acid on the track every 3s.', s => { s.alts.push({ id: 'pool', every: 3, kind: 'field', fk: 'acid', dmg: 1, dur: 6, r: 26, pierce: 14, dtype: 'normal' }); }],
+     ['Lead to Gold', 1000, 'armory-gold', 'Lead balloons popped by Taren pay $50.', s => { s.leadGold = 50; s.camo = true; }],
+     ['Rubber to Gold', 3000, 'armory-field-coins', 'Hit balloons turn golden: every layer popped pays +$1 more.', s => { s.gold = true; }],
+     ['Bloon Master Alchemist', 60000, 'unending-vigil', 'Shrinks any non-MOAB balloon it hits down to a Red. +2 damage.', s => { s.shrink = true; s.dmg += 2; mul(s, 'rate', 0.6); }]]] },
+{ id: 'syla', name: 'Syla', role: 'Shadowblade', cost: 400, sprite: 'syla', key: 'x', foot: 18, fx: 'shadow',
+  desc: 'Fast shuriken thrower. Sees Camo from the start.',
+  base: { kind: 'proj', proj: 'shuriken', range: 165, rate: 0.7, dmg: 1, pierce: 2, speed: 720, dtype: 'sharp', camo: true, life: 0.7 },
+  paths: [
+    [['Ninja Discipline', 300, 'swift-feet', 'Attacks 20% faster, +15 range.', s => { mul(s, 'rate', 0.8); s.range += 15; }],
+     ['Sharp Shurikens', 350, 'thorn-pike', '+2 pierce.', s => { s.pierce += 2; }],
+     ['Double Shot', 850, 'armory-projectiles', 'Throws 2 shurikens.', s => { s.count = 2; s.spread = 12; }],
+     ['Bloonjitsu', 2800, 'needle-swarm', 'Throws 5 shurikens.', s => { s.count = 5; s.spread = 20; }],
+     ['Grandmaster', 35000, 'hundred-stars', '8 shurikens, 2x speed, +2 damage. Shurikens cut through ice.', s => { s.count = 8; s.spread = 30; mul(s, 'rate', 0.5); s.dmg += 2; s.popFrozen = true; }]],
+    [['Distraction', 250, 'ember-pull', 'Hits push balloons back.', s => { s.knock += 7; }],
+     ['Counter-Espionage', 350, 'open-eye-sermon', 'Hits strip Camo from balloons.', s => { s.decamoHit = true; }],
+     ['Shinobi Tactics', 900, 'grave-sigil', 'Every Shadowblade in range attacks 10% faster (stacks up to 20).', s => { s.shinobi = true; }],
+     ['Bloon Sabotage', 5000, 'undertow-covenant', 'Ability: Sabotage, every balloon moves at half speed for 15s.', s => { s.abil = { id: 'sabo', name: 'Sabotage', icon: 'undertow-covenant', cd: 60, dur: 15, type: 'sabotage', mult: 0.5 }; }],
+     ['Grand Saboteur', 22000, 'waxen-vow', 'Sabotage lasts 30s, and MOAB-class arriving during it have 40% less health.', s => { s.abil = { id: 'gsabo', name: 'Grand Sabotage', icon: 'waxen-vow', cd: 60, dur: 30, type: 'sabotage', mult: 0.5, weaken: 0.6 }; }]],
+    [['Seeking Shuriken', 250, 'clarion-gaze', 'Shurikens seek balloons.', s => { s.seek = true; }],
+     ['Caltrops', 450, 'iron-bark', 'Scatters caltrops on the track every 4.4s.', s => { s.alts.push({ id: 'caltrops', every: 4.4, kind: 'field', fk: 'spikes', dmg: 1, dur: 10, r: 16, pierce: 6, dtype: 'sharp' }); }],
+     ['Flash Bomb', 2750, 'lucky-star', 'Throws a flash bomb every 4s that stuns balloons for 1s.', s => { s.alts.push({ id: 'flash', every: 4, kind: 'proj', proj: 'flash', dmg: 1, pierce: 50, splash: 55, dtype: 'blast', stun: 1, speed: 500, life: 1 }); }],
+     ['Sticky Bomb', 5000, 'cinder-mantle', 'Every 6s sticks a bomb to the strongest MOAB-class. It blows for 500.', s => { s.alts.push({ id: 'sticky', every: 6, kind: 'sticky', dmg: 500, fuse: 3 }); }],
+     ['Master Bomber', 40000, 'starfall', 'Sticky bombs every 3s for 1000. Bigger flash bombs.', s => { s.alts = s.alts.map(a => a.id === 'sticky' ? Object.assign({}, a, { every: 3, dmg: 1000 }) : a.id === 'flash' ? Object.assign({}, a, { every: 2.5, splash: 80, dmg: 3 }) : a); }]]] },
 ];
-export const HERO = { id: 'corvin', name: 'Corvin', role: 'Hero Gunslinger', cost: 600, sprite: 'corvin', key: '0', foot: 20, hero: true,
-  desc: 'Hero. Levels up every round. Unlocks abilities at level 3 and 10.',
-  base: { kind: 'proj', proj: 'bullet', range: 170, rate: 0.6, dmg: 1, pierce: 2, speed: 900, dtype: 'normal', life: 0.4 } };
+const P = (a) => a;
+export const HEROES = [
+ { id: 'corvin', name: 'Corvin', role: 'Gunslinger Hero', cost: 600, sprite: 'corvin', key: '0', foot: 20, hero: true, fx: 'spark',
+  desc: 'Quick-draw pistols that pop every type. Abilities: Quickdraw (Lv 3), Dead-Eye Volley (Lv 10).',
+  base: { kind: 'proj', proj: 'bullet', range: 170, rate: 0.6, dmg: 1, pierce: 2, speed: 900, dtype: 'normal', life: 0.4 },
+  perks: ['Twin pistols', 'Attacks 10% faster', 'Ability: Quickdraw', '+1 pierce', 'Detects Camo', '+1 damage', '+20 range', 'Fires 2 bullets', '+3 vs MOAB-class', 'Ability: Dead-Eye Volley', 'Attacks 15% faster', '+2 pierce', '+1 damage', '+5 vs MOAB-class', 'Attacks 15% faster', 'Fires 3 bullets', '+2 damage', '+10 vs MOAB-class', 'Attacks 20% faster', 'Dead-Eye deals 6000, +3 damage'],
+  lv(s, lvl) {
+    if (lvl >= 2) s.rate *= 0.9; if (lvl >= 4) s.pierce += 1; if (lvl >= 5) s.camo = true; if (lvl >= 6) s.dmg += 1;
+    if (lvl >= 7) s.range += 20; if (lvl >= 8) { s.count = 2; s.spread = 8; } if (lvl >= 9) s.moab += 3; if (lvl >= 11) s.rate *= 0.85;
+    if (lvl >= 12) s.pierce += 2; if (lvl >= 13) s.dmg += 1; if (lvl >= 14) s.moab += 5; if (lvl >= 15) s.rate *= 0.85; if (lvl >= 16) s.count = 3;
+    if (lvl >= 17) s.dmg += 2; if (lvl >= 18) s.moab += 10; if (lvl >= 19) s.rate *= 0.8; if (lvl >= 20) { s.dmg += 3; s.pierce += 4; }
+    s.abils = [];
+    if (lvl >= 3) s.abils.push({ id: 'quick', name: 'Quickdraw', icon: 'brass-thunder', cd: 50, dur: 8, type: 'rate', mult: 0.33 });
+    if (lvl >= 10) s.abils.push({ id: 'deadeye', name: 'Dead-Eye Volley', icon: 'critical-ash', cd: 60, type: 'strike', dmg: lvl >= 20 ? 6000 : 2000 });
+  } },
+ { id: 'aurel', name: 'Aurel', role: 'Paladin Hero', cost: 750, sprite: 'aurel', key: '0', foot: 21, hero: true, fx: 'rune',
+  desc: 'Sweeping blade strikes around him. Abilities: Rally Banner (Lv 3), Judgement (Lv 10).',
+  base: { kind: 'nova', fx: 'slash', range: 75, rate: 0.9, dmg: 1, pierce: 6, dtype: 'normal' },
+  perks: ['Sweeping strikes', '+2 pierce', 'Ability: Rally Banner', 'Attacks 15% faster', '+1 damage', 'Detects Camo', '+15 range', '+4 vs MOAB-class', '+4 pierce', 'Ability: Judgement', '+1 damage', 'Attacks 15% faster', 'Strikes stun for 0.4s', '+8 vs MOAB-class', '+20 range', '+2 damage', 'Rally Banner lasts 15s', '+15 vs MOAB-class', 'Attacks 25% faster', 'Judgement deals 5000, +3 damage'],
+  lv(s, lvl) {
+    if (lvl >= 2) s.pierce += 2; if (lvl >= 4) s.rate *= 0.85; if (lvl >= 5) s.dmg += 1; if (lvl >= 6) s.camo = true; if (lvl >= 7) s.range += 15;
+    if (lvl >= 8) s.moab += 4; if (lvl >= 9) s.pierce += 4; if (lvl >= 11) s.dmg += 1; if (lvl >= 12) s.rate *= 0.85; if (lvl >= 13) s.stun = 0.4;
+    if (lvl >= 14) s.moab += 8; if (lvl >= 15) s.range += 20; if (lvl >= 16) s.dmg += 2; if (lvl >= 18) s.moab += 15; if (lvl >= 19) s.rate *= 0.75; if (lvl >= 20) s.dmg += 3;
+    s.abils = [];
+    if (lvl >= 3) s.abils.push({ id: 'rally', name: 'Rally Banner', icon: 'vesper-peal', cd: 45, dur: lvl >= 17 ? 15 : 10, type: 'zoneRate', r: 220, mult: 0.5 });
+    if (lvl >= 10) s.abils.push({ id: 'judge', name: 'Judgement', icon: 'sunforged-requiem', cd: 60, type: 'smite', dmg: lvl >= 20 ? 5000 : 1500, all: 20 });
+  } },
+ { id: 'ilsabet', name: 'Ilsabet', role: 'Verdant Witch Hero', cost: 700, sprite: 'ilsabet', key: '0', foot: 19, hero: true, fx: 'frost',
+  desc: 'Chain lightning that arcs between balloons. Abilities: Briar Snare (Lv 3), Verdant Storm (Lv 10).',
+  base: { kind: 'proj', proj: 'arc', range: 180, rate: 1.0, dmg: 1, pierce: 4, speed: 650, dtype: 'normal', bounce: 3, life: 0.8 },
+  perks: ['Chain lightning', '+1 bounce', 'Ability: Briar Snare', 'Attacks 15% faster', 'Detects Camo', '+1 damage', '+2 bounces', '+20 range', '+3 pierce', 'Ability: Verdant Storm', '+1 damage', 'Attacks 15% faster', '+5 vs MOAB-class', '+3 bounces', '+2 damage', 'Fires 2 bolts', 'Briar Snare lasts 4s', '+10 vs MOAB-class', 'Attacks 25% faster', 'Verdant Storm hits 300 balloons for 120'],
+  lv(s, lvl) {
+    if (lvl >= 2) s.bounce += 1; if (lvl >= 4) s.rate *= 0.85; if (lvl >= 5) s.camo = true; if (lvl >= 6) s.dmg += 1; if (lvl >= 7) s.bounce += 2;
+    if (lvl >= 8) s.range += 20; if (lvl >= 9) s.pierce += 3; if (lvl >= 11) s.dmg += 1; if (lvl >= 12) s.rate *= 0.85; if (lvl >= 13) s.moab += 5;
+    if (lvl >= 14) s.bounce += 3; if (lvl >= 15) s.dmg += 2; if (lvl >= 16) { s.count = 2; s.spread = 14; } if (lvl >= 18) s.moab += 10; if (lvl >= 19) s.rate *= 0.75;
+    s.abils = [];
+    if (lvl >= 3) s.abils.push({ id: 'snare', name: 'Briar Snare', icon: 'iron-bark', cd: 40, type: 'stunAll', dur: lvl >= 17 ? 4 : 2 });
+    if (lvl >= 10) s.abils.push({ id: 'vstorm', name: 'Verdant Storm', icon: 'tempest-diadem', cd: 60, type: 'rain', dmg: lvl >= 20 ? 120 : 40, n: lvl >= 20 ? 300 : 150 });
+  } },
+];
+export const HERO = HEROES[0];
 export const HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
-export function heroStats(s, lvl) {
-  if (lvl >= 2) s.rate *= 0.9; if (lvl >= 4) s.pierce += 1; if (lvl >= 5) s.camo = true; if (lvl >= 6) s.dmg += 1;
-  if (lvl >= 7) s.range += 20; if (lvl >= 8) { s.count = 2; s.spread = 8; } if (lvl >= 9) s.moab += 3; if (lvl >= 11) s.rate *= 0.85;
-  if (lvl >= 12) s.pierce += 2; if (lvl >= 13) s.dmg += 1; if (lvl >= 14) s.moab += 5; if (lvl >= 15) s.rate *= 0.85; if (lvl >= 16) s.count = 3;
-  if (lvl >= 17) s.dmg += 2; if (lvl >= 18) s.moab += 10; if (lvl >= 19) s.rate *= 0.8; if (lvl >= 20) { s.dmg += 3; s.pierce += 4; }
-  s.abils = [];
-  if (lvl >= 3) s.abils.push({ id: 'quick', name: 'Quickdraw', icon: 'brass-thunder', cd: 50, dur: 8, type: 'rate', mult: 0.33 });
-  if (lvl >= 10) s.abils.push({ id: 'deadeye', name: 'Dead-Eye Volley', icon: 'critical-ash', cd: 60, type: 'strike', dmg: lvl >= 20 ? 6000 : 2000 });
-}
-export const ALL = TOWERS.concat([HERO]);
+export const heroLevelCost = (t) => Math.max(50, Math.round((HERO_XP(t.lvl) - t.xp) * 0.9 / 5) * 5);
+export const ALL = TOWERS.concat(HEROES);

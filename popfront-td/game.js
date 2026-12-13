@@ -114,6 +114,7 @@
     moab: { speed: 1, col: "#3d7fd6", r: 34, kids: ["ceramic", "ceramic", "ceramic", "ceramic"], hp: 200, fhp: 400, tier: 11, moab: 1, len: 78 },
     bfb: { speed: 0.25, col: "#d23a32", r: 44, kids: ["moab", "moab", "moab", "moab"], hp: 700, fhp: 1400, tier: 12, moab: 1, len: 100 },
     zomg: { speed: 0.18, col: "#2c3b2a", r: 52, kids: ["bfb", "bfb", "bfb", "bfb"], hp: 4e3, fhp: 8e3, tier: 13, moab: 1, len: 124 },
+    bad: { speed: 0.18, col: "#4b2a6e", r: 60, kids: ["zomg", "zomg", "ddt", "ddt", "ddt"], hp: 2e4, fhp: 4e4, tier: 14, moab: 1, bad: 1, len: 150 },
     ddt: { speed: 2.75, col: "#3b3f46", r: 30, kids: ["ceramic", "ceramic", "ceramic", "ceramic"], hp: 400, fhp: 800, tier: 12, moab: 1, len: 70, imm: ["sharp", "blast"], camo: 1 }
   };
   var rbeMemo = {};
@@ -233,7 +234,7 @@
     }
     g.fillStyle = "rgba(255,255,255,.18)";
     g.fillRect(-L * 0.1, -h, L * 0.06, h * 2);
-    g.fillStyle = t === "zomg" ? "#7fe36b" : t === "ddt" ? "#111" : "rgba(255,255,255,.85)";
+    g.fillStyle = t === "zomg" ? "#7fe36b" : t === "ddt" ? "#111" : t === "bad" ? "#ff3355" : "rgba(255,255,255,.85)";
     g.beginPath();
     g.arc(L * 0.16, 0, h * 0.32, 0, 7);
     g.fill();
@@ -567,57 +568,179 @@
     g.stroke();
   }
   var PATHCOL = ["#ffd23a", "#4fd1ff", "#ff6b9a"];
+  var THEME = { glaive: ["#ffd23a", "#fff3b0"], flame: ["#ff7a1a", "#ffd27a"], spark: ["#7fe3ff", "#ffffff"], blast: ["#ff5a3a", "#ffc070"], frost: ["#9fe8ff", "#ffffff"], rune: ["#c58cff", "#fff0ff"], coin: ["#ffd23a", "#fff6c0"], brew: ["#7dff5a", "#e0ffd0"], shadow: ["#8a6bff", "#e0d8ff"] };
+  function orbiter(g, kind, col, x, y, a, t) {
+    g.save();
+    g.translate(x, y);
+    if (kind === "glaive" || kind === "shadow") {
+      g.rotate(t * 8 + a);
+      g.fillStyle = col;
+      g.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const r = i % 2 ? 2 : 6;
+        g.lineTo(Math.cos(i * 1.571) * r, Math.sin(i * 1.571) * r);
+        g.lineTo(Math.cos(i * 1.571 + 0.785) * 2, Math.sin(i * 1.571 + 0.785) * 2);
+      }
+      g.fill();
+    } else if (kind === "flame" || kind === "blast") {
+      const s = 4 + Math.sin(t * 12 + a) * 1.5;
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(0, -s * 1.8);
+      g.quadraticCurveTo(s, 0, 0, s);
+      g.quadraticCurveTo(-s, 0, 0, -s * 1.8);
+      g.fill();
+      g.fillStyle = "#fff2b0";
+      g.beginPath();
+      g.arc(0, 0, s * 0.35, 0, 7);
+      g.fill();
+    } else if (kind === "frost") {
+      g.rotate(a);
+      g.fillStyle = "#e8fbff";
+      g.strokeStyle = col;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(0, -6);
+      g.lineTo(3, 0);
+      g.lineTo(0, 6);
+      g.lineTo(-3, 0);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    } else if (kind === "coin") {
+      g.scale(Math.abs(Math.cos(t * 4 + a)), 1);
+      g.fillStyle = "#ffd23a";
+      g.strokeStyle = "#9a6a00";
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.arc(0, 0, 4.5, 0, 7);
+      g.fill();
+      g.stroke();
+    } else if (kind === "brew") {
+      g.fillStyle = col;
+      g.globalAlpha *= 0.85;
+      g.beginPath();
+      g.arc(0, 0, 3 + Math.sin(t * 5 + a), 0, 7);
+      g.fill();
+      g.strokeStyle = "#fff";
+      g.lineWidth = 0.8;
+      g.stroke();
+    } else {
+      g.rotate(t * 2 + a);
+      g.strokeStyle = col;
+      g.lineWidth = 1.5;
+      g.strokeRect(-3.5, -3.5, 7, 7);
+      g.fillStyle = col;
+      g.fillRect(-1.2, -1.2, 2.4, 2.4);
+    }
+    g.restore();
+  }
   function drawTower(g, t, sel, time, alpha = 1) {
     const img = IMG[t.def.sprite];
     const maxT = Math.max(...t.tiers), mp = t.tiers.indexOf(maxT);
-    const scale2 = 1 + (maxT >= 5 ? 0.14 : maxT >= 3 ? 0.06 : 0) + (t.def.hero ? 0.08 : 0);
+    const th = THEME[t.def.fx] || THEME.glaive;
+    const pc = PATHCOL[mp];
+    const scale2 = 1 + (maxT >= 5 ? 0.16 : maxT >= 4 ? 0.1 : maxT >= 3 ? 0.05 : 0) + (t.def.hero ? 0.08 + (t.lvl || 1) * 4e-3 : 0);
+    const f = t.def.foot;
     g.save();
     g.globalAlpha = alpha;
     g.translate(t.x, t.y);
-    g.fillStyle = "rgba(0,0,0,.28)";
-    g.beginPath();
-    g.ellipse(0, 6, t.def.foot * 0.95, t.def.foot * 0.45, 0, 0, 7);
-    g.fill();
-    if (maxT >= 3) {
-      g.strokeStyle = PATHCOL[mp];
-      g.lineWidth = maxT >= 5 ? 4 : 2.5;
-      g.globalAlpha = alpha * (0.6 + 0.3 * Math.sin(time * 4));
+    if (maxT >= 5) {
+      const rg = g.createRadialGradient(0, -10, 4, 0, -10, f * 3.2);
+      rg.addColorStop(0, th[0] + "aa");
+      rg.addColorStop(1, th[0] + "00");
+      g.fillStyle = rg;
+      g.globalAlpha = alpha * (0.55 + 0.25 * Math.sin(time * 3));
       g.beginPath();
-      g.ellipse(0, 6, t.def.foot + 4, t.def.foot * 0.5 + 2, 0, 0, 7);
-      g.stroke();
+      g.arc(0, -10, f * 3.2, 0, 7);
+      g.fill();
       g.globalAlpha = alpha;
     }
-    if (maxT >= 4) {
-      for (let i = 0; i < (maxT >= 5 ? 8 : 4); i++) {
-        const a = time * 1.6 + i * 6.283 / (maxT >= 5 ? 8 : 4);
-        g.fillStyle = PATHCOL[mp];
-        g.globalAlpha = alpha * 0.8;
+    g.fillStyle = "rgba(0,0,0,.28)";
+    g.beginPath();
+    g.ellipse(0, 6, f * 0.95, f * 0.45, 0, 0, 7);
+    g.fill();
+    if (maxT >= 3) {
+      g.fillStyle = "#5d5a55";
+      g.beginPath();
+      g.ellipse(0, 7, f + 6, f * 0.5 + 4, 0, 0, 7);
+      g.fill();
+      g.fillStyle = "#8b8780";
+      g.beginPath();
+      g.ellipse(0, 5, f + 4, f * 0.5 + 2, 0, 0, 7);
+      g.fill();
+      g.strokeStyle = pc;
+      g.lineWidth = maxT >= 5 ? 3.5 : 2.5;
+      g.globalAlpha = alpha * (0.75 + 0.25 * Math.sin(time * 4));
+      g.beginPath();
+      g.ellipse(0, 5, f + 4, f * 0.5 + 2, 0, 0, 7);
+      g.stroke();
+      g.globalAlpha = alpha;
+      for (let i = 0; i < maxT; i++) {
+        const a = -Math.PI / 2 + (i - (maxT - 1) / 2) * 0.35;
+        g.fillStyle = pc;
         g.beginPath();
-        g.arc(Math.cos(a) * (t.def.foot + 6), 4 + Math.sin(a) * (t.def.foot * 0.5 + 3) - 6 - Math.abs(Math.sin(a * 2)) * 6, 2.2, 0, 7);
+        g.arc(Math.cos(a) * (f + 4), 5 + Math.sin(a) * (f * 0.5 + 2) + f + 6, 1.8, 0, 7);
         g.fill();
       }
-      g.globalAlpha = alpha;
     }
     if (t.def.hero) {
       g.strokeStyle = "#c58cff";
       g.lineWidth = 2;
       g.beginPath();
-      g.ellipse(0, 6, t.def.foot + 2, t.def.foot * 0.48, 0, 0, 7);
+      g.ellipse(0, 6, f + 2, f * 0.48, 0, 0, 7);
       g.stroke();
     }
+    const back = [], front = [];
+    if (maxT >= 4) {
+      const n = maxT >= 5 ? 6 : 3;
+      for (let i = 0; i < n; i++) {
+        const a = time * 1.8 + i * 6.283 / n;
+        const o = { x: Math.cos(a) * (f + 12), y: -16 + Math.sin(a) * (f * 0.45 + 6), a };
+        (Math.sin(a) < 0 ? back : front).push(o);
+      }
+    }
+    for (const o of back) orbiter(g, t.def.fx, th[0], o.x, o.y, o.a, time);
     if (img) {
       const h = 60 * scale2, w = h * img.width / img.height;
-      const rec = t.anim * 3.5;
+      const rec = t.anim * 3.5, sq = 1 + t.anim * 0.05;
+      g.save();
       g.scale(t.face, 1);
       g.translate(-rec, 0);
-      const sq = 1 + t.anim * 0.05;
-      if (maxT >= 5) {
-        g.shadowColor = PATHCOL[mp];
-        g.shadowBlur = 14;
+      if (maxT >= 4 || t.transform && t.transform.until > (window.__pf && window.__pf.G ? window.__pf.G.time : 0)) {
+        g.shadowColor = t.transform ? "#7dff5a" : th[0];
+        g.shadowBlur = maxT >= 5 ? 16 : 9;
       }
       g.imageSmoothingEnabled = false;
       g.drawImage(img, -w / 2, 8 - h * sq, w, h * sq);
-      g.shadowBlur = 0;
+      g.restore();
+    }
+    for (const o of front) orbiter(g, t.def.fx, th[0], o.x, o.y, o.a, time);
+    if (maxT >= 5) {
+      const y = -66 * scale2 - 4 + Math.sin(time * 3) * 2;
+      g.fillStyle = pc;
+      g.strokeStyle = "#2a1a00";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(-8, y + 5);
+      g.lineTo(-8, y - 2);
+      g.lineTo(-4, y + 1);
+      g.lineTo(0, y - 5);
+      g.lineTo(4, y + 1);
+      g.lineTo(8, y - 2);
+      g.lineTo(8, y + 5);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+    if (t.brew && window.__pf && window.__pf.G && t.brew.until > window.__pf.G.time) {
+      for (let i = 0; i < 3; i++) {
+        const yy = -((time * 30 + i * 18) % 54);
+        g.fillStyle = "rgba(125,255,90," + (1 + yy / 54) + ")";
+        g.beginPath();
+        g.arc(Math.sin(time * 3 + i * 2) * 10, yy - 10, 2.5, 0, 7);
+        g.fill();
+      }
     }
     g.restore();
   }
@@ -684,8 +807,25 @@
         g.fill();
       }
     }
+    if (b.sticky) {
+      g.fillStyle = "#222";
+      g.beginPath();
+      g.arc(0, -d.r * 0.5, 7, 0, 7);
+      g.fill();
+      g.fillStyle = Math.sin(performance.now() / 60) > 0 ? "#ff3030" : "#ffd23a";
+      g.beginPath();
+      g.arc(0, -d.r * 0.5, 2.5, 0, 7);
+      g.fill();
+    }
+    if (b.gold) {
+      g.strokeStyle = "#ffd23a";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(0, 0, d.r * 0.95, 0, 7);
+      g.stroke();
+    }
     if (b.burnT > 0) {
-      g.fillStyle = "rgba(255,120,30,.7)";
+      g.fillStyle = b.burnSrc && b.burnSrc.burnCol === "acid" ? "rgba(120,255,80,.7)" : "rgba(255,120,30,.7)";
       g.beginPath();
       g.arc(0, -d.r * 0.6, d.r * 0.35 + Math.random() * 2, 0, 7);
       g.fill();
@@ -699,7 +839,27 @@
       g.fillRect(b.x - w / 2, b.y - d.r - 14, w * b.hp / b.maxhp, 5);
     }
   }
+  var TRAIL = { jav: "#fff3b0", bolt: "#d8e0ea", arc: "#9fefff", bomb: "#ffb02e", mini: "#ffb02e", missile: "#ffcf70", orb: "#d79cff", spirit: "#9dffb0", fireball: "#ff8a1e", flame: "#ff8a1e", ice: "#cff3ff", bullet: "#ffe48a", potion: "#7dff5a", shuriken: "#b9a8ff", flash: "#ffffff", shard: "#dff8ff", blade: "#ffffff" };
   function drawProj(g, p) {
+    const tc = TRAIL[p.kind] || "#fff", tl = p.kind === "blade" ? 0.02 : 0.045 + (p.tier >= 3 ? 0.03 : 0);
+    if (p.vx !== void 0) {
+      const lg = g.createLinearGradient(p.x - p.vx * tl, p.y - p.vy * tl, p.x, p.y);
+      lg.addColorStop(0, tc + "00");
+      lg.addColorStop(1, tc + (p.tier >= 3 ? "dd" : "88"));
+      g.strokeStyle = lg;
+      g.lineWidth = (p.tier >= 4 ? 5 : p.tier >= 3 ? 3.5 : 2) * (p.size || 1);
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(p.x - p.vx * tl, p.y - p.vy * tl);
+      g.lineTo(p.x, p.y);
+      g.stroke();
+    }
+    if (p.tier >= 4) {
+      g.fillStyle = tc + "55";
+      g.beginPath();
+      g.arc(p.x, p.y, 9 * (p.size || 1), 0, 7);
+      g.fill();
+    }
     g.save();
     g.translate(p.x, p.y);
     g.rotate(p.ang || 0);
@@ -821,6 +981,46 @@
         g.fill();
         g.stroke();
         break;
+      case "potion":
+        g.rotate(performance.now() / 90);
+        g.fillStyle = "#7dff5a";
+        g.strokeStyle = "#1d4d14";
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.arc(0, 2, 6, 0, 7);
+        g.fill();
+        g.stroke();
+        g.fillStyle = "#c9b48a";
+        g.fillRect(-2, -8, 4, 5);
+        g.fillStyle = "#fff";
+        g.beginPath();
+        g.arc(-2, 0, 1.6, 0, 7);
+        g.fill();
+        break;
+      case "shuriken":
+        g.rotate(performance.now() / 30);
+        g.fillStyle = p.tier >= 5 ? "#ffd23a" : "#cfd6e0";
+        g.strokeStyle = "#2b2f3a";
+        g.lineWidth = 1;
+        g.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 ? 2.2 : 8;
+          g.lineTo(Math.cos(i * 0.785) * r, Math.sin(i * 0.785) * r);
+        }
+        g.closePath();
+        g.fill();
+        g.stroke();
+        break;
+      case "flash":
+        g.fillStyle = "#333";
+        g.beginPath();
+        g.arc(0, 0, 6, 0, 7);
+        g.fill();
+        g.fillStyle = "#fff";
+        g.beginPath();
+        g.arc(0, 0, 2.5 + Math.random() * 2, 0, 7);
+        g.fill();
+        break;
       case "bullet":
         g.fillStyle = "#ffe48a";
         g.fillRect(-6, -1.5, 12, 3);
@@ -877,6 +1077,55 @@
       g.beginPath();
       g.arc(f.x, f.y, f.r + (f.R - f.r) * (1 - k), 0, 7);
       g.stroke();
+      g.globalAlpha = 1;
+    } else if (f.k === "spark") {
+      const t = 1 - k;
+      g.fillStyle = f.col;
+      g.globalAlpha = k;
+      g.beginPath();
+      g.arc(f.x + f.vx * t * 0.5, f.y + f.vy * t * 0.5 + 120 * t * t, 2.5, 0, 7);
+      g.fill();
+      g.globalAlpha = 1;
+    } else if (f.k === "hit") {
+      g.strokeStyle = f.col;
+      g.globalAlpha = k;
+      g.lineWidth = 2;
+      const r = 4 + (1 - k) * 10;
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.571 + 0.4;
+        g.beginPath();
+        g.moveTo(f.x + Math.cos(a) * r * 0.4, f.y + Math.sin(a) * r * 0.4);
+        g.lineTo(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    } else if (f.k === "brewfly") {
+      const t = 1 - k, x = f.x + (f.x2 - f.x) * t, y = f.y + (f.y2 - f.y) * t - Math.sin(t * Math.PI) * 50;
+      g.fillStyle = "#7dff5a";
+      g.strokeStyle = "#1d4d14";
+      g.beginPath();
+      g.arc(x, y, 6, 0, 7);
+      g.fill();
+      g.stroke();
+    } else if (f.k === "coinfly") {
+      const t = 1 - k, x = f.x + (150 - f.x) * t, y = f.y + (20 - f.y) * t;
+      g.fillStyle = "#ffd23a";
+      g.strokeStyle = "#9a6a00";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(x, y, 8 * k + 3, 0, 7);
+      g.fill();
+      g.stroke();
+    } else if (f.k === "callout") {
+      const y = f.y - (1 - k) * 26;
+      g.globalAlpha = Math.min(1, k * 3);
+      g.font = "900 18px system-ui, sans-serif";
+      g.textAlign = "center";
+      g.lineWidth = 5;
+      g.strokeStyle = "#111";
+      g.fillStyle = f.col;
+      g.strokeText(f.txt, f.x, y);
+      g.fillText(f.txt, f.x, y);
       g.globalAlpha = 1;
     } else if (f.k === "tracer") {
       g.strokeStyle = "rgba(255,240,170," + k + ")";
@@ -962,6 +1211,108 @@
     g.fill();
     g.restore();
   }
+  function drawCoin(g, c, time) {
+    const y = c.y - Math.abs(Math.sin(time * 5 + c.x)) * 3;
+    g.fillStyle = "rgba(0,0,0,.25)";
+    g.beginPath();
+    g.ellipse(c.x, c.y + 8, 8, 3, 0, 0, 7);
+    g.fill();
+    g.save();
+    g.translate(c.x, y);
+    g.scale(0.6 + 0.4 * Math.abs(Math.cos(time * 3 + c.x)), 1);
+    const big = c.val >= 70;
+    g.fillStyle = big ? "#ffcf3a" : "#ffd23a";
+    g.strokeStyle = "#9a6a00";
+    g.lineWidth = 2;
+    if (big) {
+      g.beginPath();
+      g.moveTo(-11, 5);
+      g.lineTo(-7, -5);
+      g.lineTo(7, -5);
+      g.lineTo(11, 5);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    } else {
+      g.beginPath();
+      g.arc(0, 0, 9, 0, 7);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#fff6c0";
+      g.beginPath();
+      g.arc(-3, -3, 2.5, 0, 7);
+      g.fill();
+    }
+    g.restore();
+  }
+  function drawField(g, f) {
+    const k = Math.min(1, f.life / Math.min(1, f.max || 1));
+    if (f.fk === "acid") {
+      const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r);
+      rg.addColorStop(0, "rgba(150,255,90," + 0.7 * k + ")");
+      rg.addColorStop(1, "rgba(40,160,20,0)");
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r, 0, 7);
+      g.fill();
+      for (let i = 0; i < 3; i++) {
+        const a = performance.now() / 400 + i * 2;
+        g.strokeStyle = "rgba(220,255,200," + 0.6 * k + ")";
+        g.beginPath();
+        g.arc(f.x + Math.cos(a) * f.r * 0.5, f.y + Math.sin(a) * f.r * 0.4, 2.5, 0, 7);
+        g.stroke();
+      }
+    } else if (f.fk === "spikes") {
+      g.fillStyle = "rgba(60,60,70," + k + ")";
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047 + f.x;
+        const x = f.x + Math.cos(a) * f.r * 0.6, y = f.y + Math.sin(a) * f.r * 0.6;
+        g.beginPath();
+        g.moveTo(x, y - 4);
+        g.lineTo(x + 3.5, y + 2.5);
+        g.lineTo(x - 3.5, y + 2.5);
+        g.closePath();
+        g.fill();
+      }
+    } else {
+      const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r);
+      rg.addColorStop(0, "rgba(255,220,90,.75)");
+      rg.addColorStop(1, "rgba(255,60,0,0)");
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r * (0.9 + Math.random() * 0.15), 0, 7);
+      g.fill();
+    }
+  }
+  function drawAmbient(g, map, time) {
+    for (const o of map.obstacles) {
+      if (o.k === "tree") {
+        const [x, y, r] = o.c, sw = Math.sin(time * 1.3 + x * 0.05) * r * 0.06;
+        g.fillStyle = "rgba(120,200,90,.35)";
+        g.beginPath();
+        g.arc(x - r * 0.25 + sw, y - r * 0.35, r * 0.45, 0, 7);
+        g.fill();
+        g.fillStyle = "rgba(255,255,255,.1)";
+        g.beginPath();
+        g.arc(x - r * 0.35 + sw * 1.5, y - r * 0.45, r * 0.22, 0, 7);
+        g.fill();
+      }
+      if (map.theme === "citadel" && (o.k === "tower" || o.k === "keep")) {
+        const pts = o.c ? [[o.c[0], o.c[1] - o.c[2] * 0.8]] : [[o.r[0] + 10, o.r[1] + 10], [o.r[0] + o.r[2] - 10, o.r[1] + 10], [o.r[0] + 10, o.r[1] + o.r[3] - 10], [o.r[0] + o.r[2] - 10, o.r[1] + o.r[3] - 10]];
+        for (const [x, y] of pts) {
+          const fl = 0.75 + Math.sin(time * 17 + x) * 0.12 + Math.random() * 0.1;
+          const rg = g.createRadialGradient(x, y, 1, x, y, 26 * fl);
+          rg.addColorStop(0, "rgba(255,220,120,.9)");
+          rg.addColorStop(0.3, "rgba(255,140,40,.45)");
+          rg.addColorStop(1, "rgba(255,100,0,0)");
+          g.fillStyle = rg;
+          g.beginPath();
+          g.arc(x, y, 26 * fl, 0, 7);
+          g.fill();
+        }
+      }
+    }
+  }
 
   // js/towers.js
   var mul = (s, k, v) => {
@@ -970,6 +1321,7 @@
   var TOWERS = [
     {
       id: "kaed",
+      fx: "glaive",
       name: "Kaed",
       role: "Javelineer",
       cost: 200,
@@ -1058,6 +1410,7 @@
     },
     {
       id: "kerrig",
+      fx: "flame",
       name: "Kerrig",
       role: "Bladedancer",
       cost: 280,
@@ -1143,6 +1496,7 @@
     },
     {
       id: "nessa",
+      fx: "spark",
       name: "Nessa",
       role: "Ricochet Crossbow",
       cost: 325,
@@ -1228,6 +1582,7 @@
     },
     {
       id: "pell",
+      fx: "blast",
       name: "Pell",
       role: "Bombardier",
       cost: 525,
@@ -1308,6 +1663,7 @@
     },
     {
       id: "miren",
+      fx: "frost",
       name: "Miren",
       role: "Frostcaller",
       cost: 500,
@@ -1326,7 +1682,7 @@
             s.dtype = "coldplus";
             s.freezeLead = true;
           }],
-          ["Ice Shards", 1500, "needle-swarm", "Frozen balloons shatter into 3 shards when popped.", (s) => {
+          ["Ice Shards", 1500, "needle-swarm", "Frozen balloons shatter into 3 shards when popped. Shards cut through ice.", (s) => {
             s.shards = 3;
           }],
           ["Embrittlement", 2200, "hundred-stars", "Frozen balloons take +1 damage from everything. Slows MOABs.", (s) => {
@@ -1394,6 +1750,7 @@
     },
     {
       id: "ismer",
+      fx: "flame",
       name: "Ismer",
       role: "Pyromancer",
       cost: 400,
@@ -1471,6 +1828,7 @@
     },
     {
       id: "ondra",
+      fx: "spark",
       name: "Ondra",
       role: "Longshot",
       cost: 350,
@@ -1540,6 +1898,7 @@
     },
     {
       id: "wenna",
+      fx: "rune",
       name: "Wenna",
       role: "Lanternkeeper",
       cost: 1e3,
@@ -1605,6 +1964,7 @@
     },
     {
       id: "twen",
+      fx: "coin",
       name: "Twen",
       role: "Coinsmith",
       cost: 1250,
@@ -1633,8 +1993,9 @@
           }]
         ],
         [
-          ["Long-Life Coins", 300, "armory-field-magnet", "Coins worth +$5.", (s) => {
+          ["Long-Life Coins", 300, "armory-field-magnet", "Coins worth +$5 and are pulled to you.", (s) => {
             s.coinVal += 5;
+            s.magnet = true;
           }],
           ["Valuable Coins", 800, "armory-gold", "Coins worth 25% more.", (s) => {
             s.coinVal = Math.round(s.coinVal * 1.25);
@@ -1651,8 +2012,9 @@
           }]
         ],
         [
-          ["Market Cart", 250, "armory-pickup", "+$40 at the end of each round.", (s) => {
+          ["Market Cart", 250, "armory-pickup", "+$40 each round. Coins collect themselves.", (s) => {
             s.bonus = (s.bonus || 0) + 40;
+            s.autoCollect = true;
           }],
           ["Wholesale", 400, "armory-rerolls", "Coins worth 20% more.", (s) => {
             s.coinVal = Math.round(s.coinVal * 1.2);
@@ -1668,53 +2030,276 @@
           }]
         ]
       ]
+    },
+    {
+      id: "taren",
+      name: "Taren",
+      role: "Brewmaster",
+      cost: 550,
+      sprite: "taren",
+      key: "z",
+      foot: 19,
+      fx: "brew",
+      desc: "Throws acid potions that pop Lead and burn away layers. Brews power up nearby towers.",
+      base: { kind: "proj", proj: "potion", range: 150, rate: 1.6, dmg: 1, pierce: 8, speed: 420, dtype: "normal", splash: 24, burn: 1, burnDur: 2, burnCol: "acid", life: 1 },
+      paths: [
+        [
+          ["Larger Potions", 250, "molten-well", "Bigger splash, +4 pierce.", (s) => {
+            s.splash += 8;
+            s.pierce += 4;
+          }],
+          ["Acid Dip", 350, "ember-pull", "Brews a nearby tower every 4s: it pops Lead and deals +1 to MOAB-class for 10s.", (s) => {
+            s.alts.push({ id: "brew", every: 4, kind: "brew", dur: 10, lead: true, moab: 1, dmg: 0, pierce: 0, rate: 1, range: 1 });
+          }],
+          ["Berserker Brew", 1250, "second-wind", "Brews now also give +1 damage, +2 pierce, +10% range and 15% faster attacks for 12s.", (s) => {
+            const b = s.alts.find((a) => a.id === "brew");
+            Object.assign(b, { every: 3, dur: 12, dmg: 1, pierce: 2, range: 1.1, rate: 0.85 });
+          }],
+          ["Stronger Stimulant", 3e3, "vital-spark", "Brews give +2 damage, +4 pierce and 25% faster attacks. Brews every 2s.", (s) => {
+            const b = s.alts.find((a) => a.id === "brew");
+            Object.assign(b, { every: 2, dur: 15, dmg: 2, pierce: 4, rate: 0.75, range: 1.15 });
+          }],
+          ["Permanent Brew", 6e4, "starglass-rosary", "Brews never wear off. +3 damage, +6 pierce, +1 vs MOAB-class.", (s) => {
+            const b = s.alts.find((a) => a.id === "brew");
+            Object.assign(b, { every: 1, dur: 1e9, dmg: 3, pierce: 6, rate: 0.7, range: 1.2, moab: 2 });
+          }]
+        ],
+        [
+          ["Stronger Acid", 250, "cinder-field", "Acid burns twice as hard and lasts longer.", (s) => {
+            s.burn += 1;
+            s.burnDur = 3;
+          }],
+          ["Perishing Potions", 400, "heavy-hits", "+5 vs MOAB-class, +3 vs Ceramic.", (s) => {
+            s.moab += 5;
+            s.cer += 3;
+          }],
+          ["Unstable Concoction", 3e3, "last-wager", "Hit MOAB-class carry a concoction. When they pop, it explodes for 60 damage.", (s) => {
+            s.unstable = 60;
+          }],
+          ["Transforming Tonic", 4500, "myrrh-veil", "Ability: Tonic, Taren becomes a monster for 20s: 8x speed, +4 damage.", (s) => {
+            s.abil = { id: "tonic", name: "Transforming Tonic", icon: "myrrh-veil", cd: 60, dur: 20, type: "rate", mult: 0.125, dmg: 4 };
+          }],
+          ["Total Transformation", 45e3, "collapsing-firmament", "Ability: Taren and the 4 closest towers transform for 20s: 6x speed, +6 damage.", (s) => {
+            s.unstable = 120;
+            s.abil = { id: "ttrans", name: "Total Transformation", icon: "collapsing-firmament", cd: 50, dur: 20, type: "transform", n: 4, mult: 1 / 6, dmg: 6 };
+          }]
+        ],
+        [
+          ["Faster Throwing", 300, "swift-feet", "Throws 20% faster.", (s) => mul(s, "rate", 0.8)],
+          ["Acid Pool", 400, "tide-shards", "Drops a pool of acid on the track every 3s.", (s) => {
+            s.alts.push({ id: "pool", every: 3, kind: "field", fk: "acid", dmg: 1, dur: 6, r: 26, pierce: 14, dtype: "normal" });
+          }],
+          ["Lead to Gold", 1e3, "armory-gold", "Lead balloons popped by Taren pay $50.", (s) => {
+            s.leadGold = 50;
+            s.camo = true;
+          }],
+          ["Rubber to Gold", 3e3, "armory-field-coins", "Hit balloons turn golden: every layer popped pays +$1 more.", (s) => {
+            s.gold = true;
+          }],
+          ["Bloon Master Alchemist", 6e4, "unending-vigil", "Shrinks any non-MOAB balloon it hits down to a Red. +2 damage.", (s) => {
+            s.shrink = true;
+            s.dmg += 2;
+            mul(s, "rate", 0.6);
+          }]
+        ]
+      ]
+    },
+    {
+      id: "syla",
+      name: "Syla",
+      role: "Shadowblade",
+      cost: 400,
+      sprite: "syla",
+      key: "x",
+      foot: 18,
+      fx: "shadow",
+      desc: "Fast shuriken thrower. Sees Camo from the start.",
+      base: { kind: "proj", proj: "shuriken", range: 165, rate: 0.7, dmg: 1, pierce: 2, speed: 720, dtype: "sharp", camo: true, life: 0.7 },
+      paths: [
+        [
+          ["Ninja Discipline", 300, "swift-feet", "Attacks 20% faster, +15 range.", (s) => {
+            mul(s, "rate", 0.8);
+            s.range += 15;
+          }],
+          ["Sharp Shurikens", 350, "thorn-pike", "+2 pierce.", (s) => {
+            s.pierce += 2;
+          }],
+          ["Double Shot", 850, "armory-projectiles", "Throws 2 shurikens.", (s) => {
+            s.count = 2;
+            s.spread = 12;
+          }],
+          ["Bloonjitsu", 2800, "needle-swarm", "Throws 5 shurikens.", (s) => {
+            s.count = 5;
+            s.spread = 20;
+          }],
+          ["Grandmaster", 35e3, "hundred-stars", "8 shurikens, 2x speed, +2 damage. Shurikens cut through ice.", (s) => {
+            s.count = 8;
+            s.spread = 30;
+            mul(s, "rate", 0.5);
+            s.dmg += 2;
+            s.popFrozen = true;
+          }]
+        ],
+        [
+          ["Distraction", 250, "ember-pull", "Hits push balloons back.", (s) => {
+            s.knock += 7;
+          }],
+          ["Counter-Espionage", 350, "open-eye-sermon", "Hits strip Camo from balloons.", (s) => {
+            s.decamoHit = true;
+          }],
+          ["Shinobi Tactics", 900, "grave-sigil", "Every Shadowblade in range attacks 10% faster (stacks up to 20).", (s) => {
+            s.shinobi = true;
+          }],
+          ["Bloon Sabotage", 5e3, "undertow-covenant", "Ability: Sabotage, every balloon moves at half speed for 15s.", (s) => {
+            s.abil = { id: "sabo", name: "Sabotage", icon: "undertow-covenant", cd: 60, dur: 15, type: "sabotage", mult: 0.5 };
+          }],
+          ["Grand Saboteur", 22e3, "waxen-vow", "Sabotage lasts 30s, and MOAB-class arriving during it have 40% less health.", (s) => {
+            s.abil = { id: "gsabo", name: "Grand Sabotage", icon: "waxen-vow", cd: 60, dur: 30, type: "sabotage", mult: 0.5, weaken: 0.6 };
+          }]
+        ],
+        [
+          ["Seeking Shuriken", 250, "clarion-gaze", "Shurikens seek balloons.", (s) => {
+            s.seek = true;
+          }],
+          ["Caltrops", 450, "iron-bark", "Scatters caltrops on the track every 4.4s.", (s) => {
+            s.alts.push({ id: "caltrops", every: 4.4, kind: "field", fk: "spikes", dmg: 1, dur: 10, r: 16, pierce: 6, dtype: "sharp" });
+          }],
+          ["Flash Bomb", 2750, "lucky-star", "Throws a flash bomb every 4s that stuns balloons for 1s.", (s) => {
+            s.alts.push({ id: "flash", every: 4, kind: "proj", proj: "flash", dmg: 1, pierce: 50, splash: 55, dtype: "blast", stun: 1, speed: 500, life: 1 });
+          }],
+          ["Sticky Bomb", 5e3, "cinder-mantle", "Every 6s sticks a bomb to the strongest MOAB-class. It blows for 500.", (s) => {
+            s.alts.push({ id: "sticky", every: 6, kind: "sticky", dmg: 500, fuse: 3 });
+          }],
+          ["Master Bomber", 4e4, "starfall", "Sticky bombs every 3s for 1000. Bigger flash bombs.", (s) => {
+            s.alts = s.alts.map((a) => a.id === "sticky" ? Object.assign({}, a, { every: 3, dmg: 1e3 }) : a.id === "flash" ? Object.assign({}, a, { every: 2.5, splash: 80, dmg: 3 }) : a);
+          }]
+        ]
+      ]
     }
   ];
-  var HERO = {
-    id: "corvin",
-    name: "Corvin",
-    role: "Hero Gunslinger",
-    cost: 600,
-    sprite: "corvin",
-    key: "0",
-    foot: 20,
-    hero: true,
-    desc: "Hero. Levels up every round. Unlocks abilities at level 3 and 10.",
-    base: { kind: "proj", proj: "bullet", range: 170, rate: 0.6, dmg: 1, pierce: 2, speed: 900, dtype: "normal", life: 0.4 }
-  };
+  var HEROES = [
+    {
+      id: "corvin",
+      name: "Corvin",
+      role: "Gunslinger Hero",
+      cost: 600,
+      sprite: "corvin",
+      key: "0",
+      foot: 20,
+      hero: true,
+      fx: "spark",
+      desc: "Quick-draw pistols that pop every type. Abilities: Quickdraw (Lv 3), Dead-Eye Volley (Lv 10).",
+      base: { kind: "proj", proj: "bullet", range: 170, rate: 0.6, dmg: 1, pierce: 2, speed: 900, dtype: "normal", life: 0.4 },
+      perks: ["Twin pistols", "Attacks 10% faster", "Ability: Quickdraw", "+1 pierce", "Detects Camo", "+1 damage", "+20 range", "Fires 2 bullets", "+3 vs MOAB-class", "Ability: Dead-Eye Volley", "Attacks 15% faster", "+2 pierce", "+1 damage", "+5 vs MOAB-class", "Attacks 15% faster", "Fires 3 bullets", "+2 damage", "+10 vs MOAB-class", "Attacks 20% faster", "Dead-Eye deals 6000, +3 damage"],
+      lv(s, lvl) {
+        if (lvl >= 2) s.rate *= 0.9;
+        if (lvl >= 4) s.pierce += 1;
+        if (lvl >= 5) s.camo = true;
+        if (lvl >= 6) s.dmg += 1;
+        if (lvl >= 7) s.range += 20;
+        if (lvl >= 8) {
+          s.count = 2;
+          s.spread = 8;
+        }
+        if (lvl >= 9) s.moab += 3;
+        if (lvl >= 11) s.rate *= 0.85;
+        if (lvl >= 12) s.pierce += 2;
+        if (lvl >= 13) s.dmg += 1;
+        if (lvl >= 14) s.moab += 5;
+        if (lvl >= 15) s.rate *= 0.85;
+        if (lvl >= 16) s.count = 3;
+        if (lvl >= 17) s.dmg += 2;
+        if (lvl >= 18) s.moab += 10;
+        if (lvl >= 19) s.rate *= 0.8;
+        if (lvl >= 20) {
+          s.dmg += 3;
+          s.pierce += 4;
+        }
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "quick", name: "Quickdraw", icon: "brass-thunder", cd: 50, dur: 8, type: "rate", mult: 0.33 });
+        if (lvl >= 10) s.abils.push({ id: "deadeye", name: "Dead-Eye Volley", icon: "critical-ash", cd: 60, type: "strike", dmg: lvl >= 20 ? 6e3 : 2e3 });
+      }
+    },
+    {
+      id: "aurel",
+      name: "Aurel",
+      role: "Paladin Hero",
+      cost: 750,
+      sprite: "aurel",
+      key: "0",
+      foot: 21,
+      hero: true,
+      fx: "rune",
+      desc: "Sweeping blade strikes around him. Abilities: Rally Banner (Lv 3), Judgement (Lv 10).",
+      base: { kind: "nova", fx: "slash", range: 75, rate: 0.9, dmg: 1, pierce: 6, dtype: "normal" },
+      perks: ["Sweeping strikes", "+2 pierce", "Ability: Rally Banner", "Attacks 15% faster", "+1 damage", "Detects Camo", "+15 range", "+4 vs MOAB-class", "+4 pierce", "Ability: Judgement", "+1 damage", "Attacks 15% faster", "Strikes stun for 0.4s", "+8 vs MOAB-class", "+20 range", "+2 damage", "Rally Banner lasts 15s", "+15 vs MOAB-class", "Attacks 25% faster", "Judgement deals 5000, +3 damage"],
+      lv(s, lvl) {
+        if (lvl >= 2) s.pierce += 2;
+        if (lvl >= 4) s.rate *= 0.85;
+        if (lvl >= 5) s.dmg += 1;
+        if (lvl >= 6) s.camo = true;
+        if (lvl >= 7) s.range += 15;
+        if (lvl >= 8) s.moab += 4;
+        if (lvl >= 9) s.pierce += 4;
+        if (lvl >= 11) s.dmg += 1;
+        if (lvl >= 12) s.rate *= 0.85;
+        if (lvl >= 13) s.stun = 0.4;
+        if (lvl >= 14) s.moab += 8;
+        if (lvl >= 15) s.range += 20;
+        if (lvl >= 16) s.dmg += 2;
+        if (lvl >= 18) s.moab += 15;
+        if (lvl >= 19) s.rate *= 0.75;
+        if (lvl >= 20) s.dmg += 3;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "rally", name: "Rally Banner", icon: "vesper-peal", cd: 45, dur: lvl >= 17 ? 15 : 10, type: "zoneRate", r: 220, mult: 0.5 });
+        if (lvl >= 10) s.abils.push({ id: "judge", name: "Judgement", icon: "sunforged-requiem", cd: 60, type: "smite", dmg: lvl >= 20 ? 5e3 : 1500, all: 20 });
+      }
+    },
+    {
+      id: "ilsabet",
+      name: "Ilsabet",
+      role: "Verdant Witch Hero",
+      cost: 700,
+      sprite: "ilsabet",
+      key: "0",
+      foot: 19,
+      hero: true,
+      fx: "frost",
+      desc: "Chain lightning that arcs between balloons. Abilities: Briar Snare (Lv 3), Verdant Storm (Lv 10).",
+      base: { kind: "proj", proj: "arc", range: 180, rate: 1, dmg: 1, pierce: 4, speed: 650, dtype: "normal", bounce: 3, life: 0.8 },
+      perks: ["Chain lightning", "+1 bounce", "Ability: Briar Snare", "Attacks 15% faster", "Detects Camo", "+1 damage", "+2 bounces", "+20 range", "+3 pierce", "Ability: Verdant Storm", "+1 damage", "Attacks 15% faster", "+5 vs MOAB-class", "+3 bounces", "+2 damage", "Fires 2 bolts", "Briar Snare lasts 4s", "+10 vs MOAB-class", "Attacks 25% faster", "Verdant Storm hits 300 balloons for 120"],
+      lv(s, lvl) {
+        if (lvl >= 2) s.bounce += 1;
+        if (lvl >= 4) s.rate *= 0.85;
+        if (lvl >= 5) s.camo = true;
+        if (lvl >= 6) s.dmg += 1;
+        if (lvl >= 7) s.bounce += 2;
+        if (lvl >= 8) s.range += 20;
+        if (lvl >= 9) s.pierce += 3;
+        if (lvl >= 11) s.dmg += 1;
+        if (lvl >= 12) s.rate *= 0.85;
+        if (lvl >= 13) s.moab += 5;
+        if (lvl >= 14) s.bounce += 3;
+        if (lvl >= 15) s.dmg += 2;
+        if (lvl >= 16) {
+          s.count = 2;
+          s.spread = 14;
+        }
+        if (lvl >= 18) s.moab += 10;
+        if (lvl >= 19) s.rate *= 0.75;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "snare", name: "Briar Snare", icon: "iron-bark", cd: 40, type: "stunAll", dur: lvl >= 17 ? 4 : 2 });
+        if (lvl >= 10) s.abils.push({ id: "vstorm", name: "Verdant Storm", icon: "tempest-diadem", cd: 60, type: "rain", dmg: lvl >= 20 ? 120 : 40, n: lvl >= 20 ? 300 : 150 });
+      }
+    }
+  ];
+  var HERO = HEROES[0];
   var HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
-  function heroStats(s, lvl) {
-    if (lvl >= 2) s.rate *= 0.9;
-    if (lvl >= 4) s.pierce += 1;
-    if (lvl >= 5) s.camo = true;
-    if (lvl >= 6) s.dmg += 1;
-    if (lvl >= 7) s.range += 20;
-    if (lvl >= 8) {
-      s.count = 2;
-      s.spread = 8;
-    }
-    if (lvl >= 9) s.moab += 3;
-    if (lvl >= 11) s.rate *= 0.85;
-    if (lvl >= 12) s.pierce += 2;
-    if (lvl >= 13) s.dmg += 1;
-    if (lvl >= 14) s.moab += 5;
-    if (lvl >= 15) s.rate *= 0.85;
-    if (lvl >= 16) s.count = 3;
-    if (lvl >= 17) s.dmg += 2;
-    if (lvl >= 18) s.moab += 10;
-    if (lvl >= 19) s.rate *= 0.8;
-    if (lvl >= 20) {
-      s.dmg += 3;
-      s.pierce += 4;
-    }
-    s.abils = [];
-    if (lvl >= 3) s.abils.push({ id: "quick", name: "Quickdraw", icon: "brass-thunder", cd: 50, dur: 8, type: "rate", mult: 0.33 });
-    if (lvl >= 10) s.abils.push({ id: "deadeye", name: "Dead-Eye Volley", icon: "critical-ash", cd: 60, type: "strike", dmg: lvl >= 20 ? 6e3 : 2e3 });
-  }
-  var ALL = TOWERS.concat([HERO]);
+  var heroLevelCost = (t) => Math.max(50, Math.round((HERO_XP(t.lvl) - t.xp) * 0.9 / 5) * 5);
+  var ALL = TOWERS.concat(HEROES);
 
   // js/rounds.js
-  var T = { r: "red", b: "blue", g: "green", y: "yellow", p: "pink", k: "black", w: "white", u: "purple", l: "lead", z: "zebra", n: "rainbow", c: "ceramic", M: "moab", B: "bfb", Z: "zomg", D: "ddt" };
+  var T = { r: "red", b: "blue", g: "green", y: "yellow", p: "pink", k: "black", w: "white", u: "purple", l: "lead", z: "zebra", n: "rainbow", c: "ceramic", M: "moab", B: "bfb", Z: "zomg", D: "ddt", X: "bad" };
   var R = [
     "20 r .9 0",
     "35 r .6 0",
@@ -1795,7 +2380,27 @@
     "3 Z 1.5 0|8 D .5 4",
     "6 B# .6 0|1 Z 1 4|12 D .4 6",
     "2 Z# 2 0|6 D .4 4|10 B .5 6",
-    "6 Z 1.2 0|14 D .3 4|20 c# .2 8"
+    "6 Z 1.2 0|14 D .3 4|20 c# .2 8",
+    "12 M# .4 0|6 B .7 3",
+    "40 c#+ .1 0|4 Z 1.2 3",
+    "8 B# .5 0|10 D .3 4",
+    "20 M# .25 0|3 Z# 1.5 4",
+    "60 c~#+ .08 0|10 B .4 3",
+    "5 Z .9 0|12 M# .3 4",
+    "18 D .25 0|6 B# .5 4",
+    "30 M# .2 0|5 Z# 1 3",
+    "10 B# .3 0|4 Z# 1 3|30 c# .1 6",
+    "30 D .15 0|4 Z 1 4",
+    "12 Z .6 0",
+    "20 B# .3 0|8 Z# .8 4",
+    "45 D .1 0|6 Z# .8 4",
+    "50 M# .1 0|10 Z .5 4",
+    "60 D .08 0|4 B# .5 4",
+    "14 Z# .5 0|20 B# .2 4",
+    "25 Z .35 0|40 D .1 6",
+    "40 B# .15 0|16 Z# .4 4",
+    "80 D .06 0|10 Z# .5 4",
+    "1 X 1 0|20 D .3 8|6 Z# 1 12"
   ];
   function parse(src) {
     return src.split("|").map((g) => {
@@ -1807,6 +2412,7 @@
   function roundSpec(r) {
     if (r <= ROUNDS.length) return ROUNDS[r - 1];
     const k = r - 80, out = [];
+    if (r % 20 === 0) out.push({ n: Math.floor(r / 100) + 1, type: "bad", fort: r > 120, spacing: 3, start: 6 });
     out.push({ n: 10 + k, type: "ceramic", fort: true, regrow: true, camo: k % 2 === 0, spacing: 0.2, start: 0 });
     out.push({ n: 2 + Math.floor(k / 2), type: "bfb", fort: k > 4, spacing: 0.6, start: 3 });
     out.push({ n: 1 + Math.floor(k / 3), type: "zomg", fort: k > 6, spacing: 1.2, start: 6 });
@@ -1834,14 +2440,14 @@
     if (!AC) return;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.5;
+    master.gain.value = muted ? 0 : vol;
     const comp = ctx.createDynamicsCompressor();
     master.connect(comp);
     comp.connect(ctx.destination);
   }
   function setMuted(m) {
     muted = m;
-    if (master) master.gain.value = m ? 0 : 0.5;
+    if (master) master.gain.value = m ? 0 : vol;
     try {
       localStorage.setItem("pf-muted", m ? "1" : "0");
     } catch (e) {
@@ -1849,6 +2455,22 @@
   }
   function isMuted() {
     return muted;
+  }
+  var vol = 0.5;
+  try {
+    vol = +(localStorage.getItem("pf-vol") || 0.5);
+  } catch (e) {
+  }
+  function getVolume() {
+    return vol;
+  }
+  function setVolume(v) {
+    vol = v;
+    if (master && !muted) master.gain.value = v;
+    try {
+      localStorage.setItem("pf-vol", String(v));
+    } catch (e) {
+    }
   }
   try {
     muted = localStorage.getItem("pf-muted") === "1";
@@ -1876,23 +2498,23 @@
     g.gain.exponentialRampToValueAtTime(peak, t + a);
     g.gain.exponentialRampToValueAtTime(1e-4, t + a + dec);
   }
-  function tone(type, f0, f1, dur, vol, when = 0) {
+  function tone(type, f0, f1, dur, vol2, when = 0) {
     const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type;
     o.frequency.setValueAtTime(f0, t);
     if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    env(g, t, 4e-3, vol, dur);
+    env(g, t, 4e-3, vol2, dur);
     o.connect(g);
     g.connect(master);
     o.start(t);
     o.stop(t + dur + 0.05);
   }
-  function burst(dur, vol, type, freq, q = 1, when = 0) {
+  function burst(dur, vol2, type, freq, q = 1, when = 0) {
     const t = ctx.currentTime + when, n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     f.type = type;
     f.frequency.value = freq;
     f.Q.value = q;
-    env(g, t, 3e-3, vol, dur);
+    env(g, t, 3e-3, vol2, dur);
     n.connect(f);
     f.connect(g);
     g.connect(master);
@@ -1977,6 +2599,11 @@
       if (!ctx || muted) return;
       tone("square", 160, 120, 0.12, 0.12);
     },
+    clink() {
+      if (!ctx || muted || !gate("clink", 70)) return;
+      tone("triangle", 2600, 2400, 0.08, 0.1);
+      tone("sine", 3900, 3700, 0.06, 0.06);
+    },
     click() {
       if (!ctx || muted) return;
       tone("sine", 900, 700, 0.04, 0.12);
@@ -1987,23 +2614,30 @@
   var STEP = 1 / 60;
   var BASE_SPEED = 72;
   var MODES = ["First", "Last", "Close", "Strong"];
-  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 } };
+  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 } };
   var G = null;
   var uid = 1;
   var DEF = { range: 150, rate: 1, dmg: 1, pierce: 1, speed: 500, count: 1, spread: 0, dtype: "sharp", camo: false, seek: false, bounce: 0, splash: 0, moab: 0, cer: 0, slow: 0, slowDur: 0, burn: 0, burnDur: 0, stun: 0, moabStun: 0, knock: 0, moabKnock: 0, life: 1, size: 1, freeze: 0, frag: 0, cluster: 0, shards: 0, brittle: 0, critEvery: 0, critDmg: 0, cripple: 0 };
   var price = (c) => Math.max(5, Math.round(c * DIFFS[G.diff].cost / 5) * 5);
-  function newGame(mapIdx, diff) {
+  function newGame(mapIdx, diff, heroId) {
     const map = MAPS[mapIdx], d = DIFFS[diff];
-    G = { map, mapIdx, diff, cash: 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
+    G = { map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
     return G;
   }
   function emit(type, data) {
     G.events.push({ type, ...data });
   }
+  function defOf(id) {
+    return HEROES.find((h) => h.id === id) || TOWERS.find((t) => t.id === id);
+  }
+  function earn(n) {
+    G.cash += n;
+    G.cashEarned += n;
+  }
   function baseStats(t) {
     const s = Object.assign({}, DEF, JSON.parse(JSON.stringify(t.def.base)), { alts: [] });
     if (t.def.hero) {
-      heroStats(s, t.lvl);
+      t.def.lv(s, t.lvl);
       return s;
     }
     for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (t.tiers[p] >= tier) t.def.paths[p][tier - 1][4](s);
@@ -2076,7 +2710,31 @@
     refresh(t);
     sfx.upgrade();
     emit("upgrade", { t, p });
-    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 60, life: 0.45, max: 0.45, col: ["#ffd23a", "#4fd1ff", "#ff6b9a"][p] });
+    burst2(t, ["#ffd23a", "#4fd1ff", "#ff6b9a"][p], inf.u[0]);
+    return true;
+  }
+  function burst2(t, col, txt) {
+    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 70, life: 0.5, max: 0.5, col });
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * 6.283;
+      G.fx.push({ k: "spark", x: t.x, y: t.y - 20, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 60, col, life: 0.6, max: 0.6 });
+    }
+    if (txt) G.fx.push({ k: "callout", x: t.x, y: t.y - 70, txt, col, life: 1.4, max: 1.4 });
+  }
+  function heroLevelUp(t) {
+    if (!t.def.hero || t.lvl >= 20) return false;
+    const c = heroLevelCost(t);
+    if (G.cash < c) {
+      sfx.deny();
+      return false;
+    }
+    G.cash -= c;
+    t.spent += c;
+    t.xp = HERO_XP(t.lvl);
+    t.lvl++;
+    refresh(t);
+    sfx.upgrade();
+    burst2(t, "#c58cff", "Level " + t.lvl);
     return true;
   }
   var sellValue = (t) => Math.floor(t.spent * 0.7);
@@ -2112,6 +2770,25 @@
         rate *= a.mult;
         dmg += a.dmg || 0;
       }
+      if (t.brew && t.brew.until > G.time) {
+        const b = t.brew;
+        dmg += b.dmg;
+        pierce += b.pierce;
+        rMul *= b.range;
+        rate *= b.rate;
+        if (b.lead) e.lead = true;
+        e.moab = (e.moab || 0) + (b.moab || 0);
+      }
+      if (t.transform && t.transform.until > G.time) {
+        rate *= t.transform.mult;
+        dmg += t.transform.dmg;
+      }
+      if (t.def.id === "syla") {
+        let n = 0;
+        for (const w of G.towers) if (w.base.shinobi && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) n++;
+        rate *= Math.pow(0.9, Math.min(20, n));
+      }
+      for (const w of G.towers) for (const a of abilitiesOf(w)) if (a.type === "zoneRate" && w.aact[a.id] > 0 && Math.hypot(w.x - t.x, w.y - t.y) <= a.r) rate *= a.mult;
       if (globalRate) rate *= 0.5;
       if (e.eliteDef && G.bloons.some((b) => b.d / G.map.built[b.path].length > 0.75)) rate *= 0.5;
       e.range = t.base.kind === "hitscan" || t.base.kind === "support" || t.base.kind === "farm" ? t.base.range : t.base.range * rMul;
@@ -2125,7 +2802,7 @@
   }
   function makeBloon(type, o, path, d) {
     const def = BT[type], fort = !!o.fort && !!def.hp;
-    const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G.round) : 1)) : 0;
+    const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G.round) * (G.sabotage > 0 ? G.sabWeaken : 1) : 1)) : 0;
     const b = { id: uid++, type, hp, maxhp: hp, camo: !!o.camo || type === "ddt", regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
     const p = posAt(G.map.built[path], d);
     b.x = p[0];
@@ -2133,7 +2810,7 @@
     b.ang = p[2];
     return b;
   }
-  var popCash = () => G.round <= 50 ? 1 : G.round <= 60 ? 0.5 : G.round <= 85 ? 0.2 : 0.1;
+  var popCash = () => G.round <= 50 ? 1 : G.round <= 60 ? 0.5 : G.round <= 85 ? 0.2 : G.round <= 100 ? 0.1 : 0.05;
   function immune(b, src) {
     const dt = src.dtype;
     if (dt === "normal") return false;
@@ -2148,6 +2825,22 @@
     if (immune(b, src)) {
       if (b.type === "lead" || b.type === "ddt") sfx.clang();
       return;
+    }
+    if (b.frozen > 0 && src.dtype === "sharp" && !src.popFrozen) {
+      sfx.clink();
+      G.fx.push({ k: "spark", x: b.x, y: b.y, vx: 0, vy: -60, col: "#dff8ff", life: 0.25, max: 0.25 });
+      G.frozenBounces = (G.frozenBounces || 0) + 1;
+      return "frozen";
+    }
+    if (src.decamoHit && b.type !== "ddt") b.camo = false;
+    if (src.gold) b.gold = true;
+    if (src.unstable && BT[b.type].moab) b.unstable = Math.max(b.unstable || 0, src.unstable);
+    if (src.shrink && !BT[b.type].moab && b.type !== "red") {
+      b.type = "red";
+      b.hp = b.maxhp = 0;
+      b.fort = false;
+      b.regrow = false;
+      G.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 26, life: 0.3, max: 0.3, col: "#ffd23a" });
     }
     const def = BT[b.type];
     let total = dmg;
@@ -2170,6 +2863,15 @@
   }
   function status(b, src) {
     const moab = BT[b.type].moab;
+    if (BT[b.type].bad) {
+      if (src.burn) {
+        b.burnDps = Math.max(b.burnDps, src.burn);
+        b.burnT = Math.max(b.burnT, src.burnDur || 1.5);
+        b.burnSrc = src;
+      }
+      if (src.cripple) b.cripple = Math.max(b.cripple, src.cripple);
+      return;
+    }
     if (src.stun && !moab) b.stun = Math.max(b.stun, src.stun);
     if (src.moabStun && moab) b.stun = Math.max(b.stun, src.moabStun);
     if (src.knock && !moab) b.d = Math.max(0, b.d - src.knock);
@@ -2203,7 +2905,13 @@
     G.pops++;
     const tw = src.tower;
     if (tw) tw.pops++;
-    G.cash += popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0));
+    earn(popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
+    if (b.unstable) {
+      const R2 = 90;
+      G.fx.push({ k: "boom", x: b.x, y: b.y, r: R2, life: 0.5, max: 0.5, col: "#9dff6a" });
+      const us = Object.assign({}, src, { unstable: 0, dtype: "normal" });
+      for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < R2) hit(o, b.unstable, us, null, true);
+    }
     const def = BT[b.type];
     if (def.moab) {
       sfx.boom();
@@ -2214,13 +2922,14 @@
     G.fx.push({ k: "pop", x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r });
     if (b.frozen > 0 && b.shards) for (let i = 0; i < b.shards; i++) {
       const a = Math.random() * 6.28;
-      spawnProj({ tower: b.shardT, dtype: "sharp", dmg: 1, pierce: 1, speed: 420, life: 0.4, proj: "shard" }, b.x, b.y, a);
+      spawnProj({ tower: b.shardT, dtype: "sharp", popFrozen: true, dmg: 1, pierce: 1, speed: 420, life: 0.4, proj: "shard" }, b.x, b.y, a);
     }
     const kids = def.kids;
     for (let i = 0; i < kids.length; i++) {
       const k = kids[i];
       const c = makeBloon(k, { camo: b.camo && b.type !== "ddt" || b.type === "ddt", regrow: b.regrow || b.type === "ddt", origin: b.type === "ddt" ? "ceramic" : BT[b.origin] && !BT[b.origin].moab ? b.origin : k, fort: b.fort && BT[k].moab }, b.path, Math.max(0, b.d - i * 7));
       if (b.type === "ddt") c.regrow = true;
+      if (b.gold) c.gold = true;
       c.stun = b.stun * 0.5;
       c.burnT = 0;
       G.bloons.push(c);
@@ -2256,7 +2965,10 @@
       t.coinQ = [];
     }
     if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
-    G.cash += bonus;
+    earn(bonus);
+    G.roundsCleared = G.round;
+    for (const c of G.coins) earn(c.val);
+    G.coins = [];
     for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
       t.xp += 120 + G.round * 25;
       while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
@@ -2271,9 +2983,11 @@
     if (!G.freeplay && G.round >= G.maxRound) {
       G.won = true;
       G.over = true;
+      clearSave();
       emit("win", {});
       return;
     }
+    saveGame();
     if (G.auto) setTimeout(() => G && !G.over && startRound(), 400);
   }
   function progress(b) {
@@ -2302,7 +3016,7 @@
   }
   function spawnProj(s, x, y, ang, target) {
     const sp = s.speed || 500;
-    G.projs.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, sp, ang, life: s.life || 1, pierce: s.pierce || 1, dmg: s.dmg, src: s, hitSet: /* @__PURE__ */ new Set(), bounce: s.bounce || 0, seek: s.seek, target, kind: s.proj || "jav", size: s.size || 1, splash: s.splash || 0, crit: 0 });
+    G.projs.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, sp, ang, life: s.life || 1, pierce: s.pierce || 1, dmg: s.dmg, src: s, hitSet: /* @__PURE__ */ new Set(), bounce: s.bounce || 0, seek: s.seek, target, kind: s.proj || "jav", size: s.size || 1, splash: s.splash || 0, crit: 0, tier: s.tower && s.tower.tiers ? Math.max(...s.tower.tiers) : 0, trail: [] });
   }
   function srcOf(t, e, extra) {
     return Object.assign({ tower: t }, e, extra || {});
@@ -2401,8 +3115,9 @@
       }
       p.hitSet.add(b.id);
       const dmg = p.crit ? p.crit : p.dmg;
-      hit(b, dmg, p.src, p);
+      const hr = hit(b, dmg, p.src, p);
       applyFreeze(b, p.src);
+      if (hr !== "frozen" && G.fx.length < 400) G.fx.push({ k: "hit", x: b.x, y: b.y, col: p.src.hitCol || "#fff", life: 0.16, max: 0.16 });
       if (p.src.frag && p.kind !== "shard") for (let i = 0; i < p.src.frag; i++) spawnProj({ tower: p.src.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
       p.pierce--;
       if (p.pierce <= 0) {
@@ -2489,8 +3204,28 @@
     }
   }
   function altAttack(t, e, a) {
+    if (a.kind === "brew") {
+      const cand = G.towers.filter((o2) => o2 !== t && o2.base.kind !== "support" && o2.base.kind !== "farm" && Math.hypot(o2.x - t.x, o2.y - t.y) <= e.range && !(o2.brew && o2.brew.until > G.time + 1));
+      if (!cand.length) return false;
+      const o = cand[0];
+      o.brew = { until: G.time + a.dur, dmg: a.dmg, pierce: a.pierce, range: a.range, rate: a.rate, lead: a.lead, moab: a.moab };
+      G.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: o.x, y2: o.y - 30, life: 0.45, max: 0.45 });
+      G.dirty = true;
+      return true;
+    }
     const b = pickTarget(t, Object.assign({}, e, { range: e.range }));
     if (!b) return false;
+    if (a.kind === "field") {
+      G.fields.push({ fk: a.fk, x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, pierce: a.pierce, src: srcOf(t, e, { dtype: a.dtype, burn: 0, splash: 0 }) });
+      return true;
+    }
+    if (a.kind === "sticky") {
+      let m = null;
+      for (const o of G.bloons) if (!o.dead && BT[o.type].moab && !o.sticky && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 60 && (!m || o.hp > m.hp)) m = o;
+      if (!m) return false;
+      m.sticky = { t: a.fuse, dmg: a.dmg, src: srcOf(t, e, { dtype: "normal" }) };
+      return true;
+    }
     if (a.kind === "firewall") {
       G.fields.push({ x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, tick: 0, src: srcOf(t, e, { dtype: "normal", burn: 0 }) });
       return true;
@@ -2539,9 +3274,36 @@
       G.fx.push({ k: "flash", col: "rgba(190,240,255,.55)", life: 0.6, max: 0.6 });
       sfx.freeze();
     } else if (a.type === "cash") {
-      G.cash += a.amt;
+      earn(a.amt);
       G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: "+$" + a.amt, col: "#ffe066", life: 1.4, max: 1.4 });
       sfx.cash();
+    } else if (a.type === "smite") {
+      for (const b of G.bloons.slice()) {
+        if (b.dead) continue;
+        G.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
+        hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
+      }
+      G.fx.push({ k: "flash", col: "rgba(255,240,180,.5)", life: 0.5, max: 0.5 });
+    } else if (a.type === "stunAll") {
+      for (const b of G.bloons) {
+        if (BT[b.type].bad) continue;
+        if (BT[b.type].moab) {
+          b.slowT = a.dur;
+          b.slowM = 0.5;
+        } else b.stun = Math.max(b.stun, a.dur);
+      }
+      G.fx.push({ k: "flash", col: "rgba(120,220,120,.4)", life: 0.5, max: 0.5 });
+    } else if (a.type === "sabotage") {
+      G.sabotage = a.dur;
+      G.sabMult = a.mult;
+      G.sabWeaken = a.weaken || 1;
+      G.fx.push({ k: "flash", col: "rgba(60,20,90,.45)", life: 0.6, max: 0.6 });
+    } else if (a.type === "transform") {
+      const near2 = G.towers.filter((o) => o !== t && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y)).slice(0, a.n).concat([t]);
+      for (const o of near2) {
+        o.transform = { until: G.time + a.dur, mult: a.mult, dmg: a.dmg };
+        burst2(o, "#9dff6a");
+      }
     } else if (a.type === "phoenix") {
       G.phoenixes.push({ t, life: a.dur, dmg: a.dmg, ang: 0, cd: 0, x: t.x, y: t.y });
     }
@@ -2586,8 +3348,8 @@
         b.slowT -= dt;
         if (b.slowT <= 0) b.slowM = 1;
       }
-      let v = BT[b.type].speed * BASE_SPEED * sc * b.slowM;
-      if (b.frozen > 0 || b.stun > 0) v = 0;
+      let v = BT[b.type].speed * BASE_SPEED * sc * (BT[b.type].bad ? 1 : b.slowM * (G.sabotage > 0 ? G.sabMult : 1));
+      if ((b.frozen > 0 || b.stun > 0) && !BT[b.type].bad) v = 0;
       b.d += v * dt;
       const path = G.map.built[b.path];
       if (b.d >= path.length) {
@@ -2600,6 +3362,7 @@
         if (G.lives <= 0) {
           G.lives = 0;
           G.over = true;
+          clearSave();
           emit("lose", {});
         }
         continue;
@@ -2637,10 +3400,48 @@
       f.tick -= dt;
       if (f.tick <= 0) {
         f.tick = 0.15;
-        for (const b of near(f.x, f.y, f.x, f.y, f.r)) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r) hit(b, f.dmg, f.src, null);
+        for (const b of near(f.x, f.y, f.x, f.y, f.r)) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
+          hit(b, f.dmg, f.src, null);
+          if (f.pierce !== void 0 && --f.pierce <= 0) {
+            f.life = 0;
+            break;
+          }
+        }
       }
     }
     G.fields = G.fields.filter((f) => f.life > 0);
+    for (const b of G.bloons) if (b.sticky && !b.dead) {
+      b.sticky.t -= dt;
+      if (b.sticky.t <= 0) {
+        const sk = b.sticky;
+        b.sticky = null;
+        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5 });
+        G.shake = 6;
+        hit(b, sk.dmg, sk.src, null, true);
+      }
+    }
+    for (const c of G.coins) {
+      c.age += dt;
+      const k = Math.min(1, c.age * 4);
+      c.x += (c.tx - c.x) * k * 0.2;
+      c.y += (c.ty - c.y) * k * 0.2;
+      const hv = G.hover && Math.hypot(G.hover[0] - c.x, G.hover[1] - c.y) < (c.magnet ? 90 : 34);
+      if (c.auto && c.age > 0.4 || hv || c.age > 8) {
+        c.done = true;
+        earn(c.val);
+        sfx.cash();
+        G.fx.push({ k: "coinfly", x: c.x, y: c.y, life: 0.5, max: 0.5 });
+        if (G.showNums) G.fx.push({ k: "text", x: c.x, y: c.y - 6, txt: "+$" + c.val, col: "#ffe066", life: 0.9, max: 0.9 });
+      }
+    }
+    G.coins = G.coins.filter((c) => !c.done);
+    if (G.sabotage > 0) {
+      G.sabotage -= dt;
+      if (G.sabotage <= 0) {
+        G.sabMult = 1;
+        G.sabWeaken = 1;
+      }
+    }
     for (const t of G.towers) {
       const e = t.eff;
       if (!e) continue;
@@ -2652,10 +3453,9 @@
         if (G.running) {
           for (let i = t.coinQ.length - 1; i >= 0; i--) if (G.rtime >= t.coinQ[i]) {
             t.coinQ.splice(i, 1);
-            G.cash += e.coinVal;
             t.anim = 1;
-            G.fx.push({ k: "coin", x: t.x + (Math.random() - 0.5) * 30, y: t.y - 10, life: 1, max: 1, val: e.coinVal });
-            sfx.cash();
+            const a = Math.random() * 6.283, d = 30 + Math.random() * 40;
+            G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * d)), ty: Math.max(20, Math.min(H - 20, t.y + Math.sin(a) * d * 0.7)), val: e.coinVal, age: 0, auto: !!e.autoCollect, magnet: !!e.magnet, t });
           }
         }
         continue;
@@ -2709,6 +3509,53 @@
     if (G.shake) G.shake = Math.max(0, G.shake - dt * 20);
     if (G.running && !G.spawns.length && !G.bloons.length && !G.over) endRound();
   }
+  var SAVE = (m, d) => "pf-save-" + m + "-" + d;
+  function saveGame() {
+    try {
+      const data = {
+        v: 2,
+        mapIdx: G.mapIdx,
+        diff: G.diff,
+        heroId: G.heroId,
+        round: G.round,
+        cash: G.cash,
+        lives: G.lives,
+        pops: G.pops,
+        cashEarned: G.cashEarned,
+        freeplay: G.freeplay,
+        ts: Date.now(),
+        towers: G.towers.map((t) => ({ id: t.def.id, x: t.x, y: t.y, tiers: t.tiers, spent: t.spent, pops: t.pops, mode: t.mode, camoPri: t.camoPri, lvl: t.lvl, xp: t.xp }))
+      };
+      localStorage.setItem(SAVE(G.mapIdx, G.diff), JSON.stringify(data));
+    } catch (e) {
+    }
+  }
+  function clearSave() {
+    try {
+      localStorage.removeItem(SAVE(G.mapIdx, G.diff));
+    } catch (e) {
+    }
+  }
+  function readSave(m, d) {
+    try {
+      const s = localStorage.getItem(SAVE(m, d));
+      return s ? JSON.parse(s) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function loadGame(data) {
+    newGame(data.mapIdx, data.diff, data.heroId);
+    Object.assign(G, { round: data.round, cash: data.cash, lives: data.lives, pops: data.pops, cashEarned: data.cashEarned || 0, freeplay: !!data.freeplay, roundsCleared: data.round });
+    for (const s of data.towers) {
+      const def = defOf(s.id);
+      if (!def) continue;
+      const t = { id: uid++, def, x: s.x, y: s.y, tiers: s.tiers, spent: s.spent, pops: s.pops, cd: 0.2, altT: {}, mode: s.mode || 0, camoPri: !!s.camoPri, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: s.lvl || 1, xp: s.xp || 0, ang: 0, coinQ: [] };
+      refresh(t);
+      G.towers.push(t);
+    }
+    return G;
+  }
 
   // js/ui.js
   var $ = (s) => document.querySelector(s);
@@ -2741,6 +3588,14 @@
   var selected = null;
   var mapPick = 0;
   var diffPick = "medium";
+  var heroPick = "corvin";
+  var showNums = true;
+  try {
+    heroPick = localStorage.getItem("pf-hero") || "corvin";
+    showNums = localStorage.getItem("pf-nums") !== "0";
+  } catch (e) {
+  }
+  var shopDefs = () => TOWERS.concat([HEROES.find((h) => h.id === (G ? G.heroId : heroPick)) || HEROES[0]]);
   var PATHNAMES = ["Top", "Middle", "Bottom"];
   var PKEYS = [",", ".", "/"];
   function boot() {
@@ -2796,7 +3651,7 @@
   function buildShop() {
     const box = $("#shopList");
     box.innerHTML = "";
-    for (const d of ALL) {
+    for (const d of shopDefs()) {
       const b = document.createElement("button");
       b.className = "tcard" + (d.hero ? " hero" : "");
       b.dataset.id = d.id;
@@ -2835,12 +3690,15 @@
   }
   function onMove(e) {
     hover = toWorld(e);
+    if (G) G.hover = hover;
   }
   function onDown(e) {
     initAudio();
     const [x, y] = toWorld(e);
     hover = [x, y];
     if (!G) return;
+    G.hover = hover;
+    if (!placing && G.coins.some((c) => Math.hypot(c.x - x, c.y - y) < 40)) return;
     if (placing) {
       if (place(placing, x, y)) {
         const t = G.towers[G.towers.length - 1];
@@ -2894,7 +3752,7 @@
       doSell();
       return;
     }
-    const d = ALL.find((t) => t.key === k);
+    const d = shopDefs().find((t) => t.key === k);
     if (d) {
       startPlacing(d);
       return;
@@ -2931,6 +3789,13 @@
   }
   function buy(p) {
     if (!selected) return;
+    if (selected.def.hero) {
+      if (p === 1) {
+        heroLevelUp(selected);
+        renderInspector();
+      }
+      return;
+    }
     if (upgrade(selected, p)) renderInspector();
     else {
       const i = upgradeInfo(selected, p);
@@ -2951,7 +3816,7 @@
   function inspSig() {
     if (!selected) return "";
     const t = selected;
-    return [t.id, t.tiers.join(), t.mode, t.camoPri, t.lvl, ...[0, 1, 2].map((p) => upgradeInfo(t, p).state)].join("|");
+    return [t.id, t.tiers.join(), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map((p) => upgradeInfo(t, p).state)].join("|");
   }
   function renderInspector() {
     const el = $("#insp");
@@ -2967,7 +3832,9 @@
     h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + MODES[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
     if (d.hero) {
       const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
-      h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div><p>Gains XP every round. Quickdraw at level 3, Dead-Eye Volley at level 10.</p></div>';
+      let lv = "";
+      for (let i = 0; i < 20; i++) lv += '<li class="' + (i < t.lvl ? "got" : i === t.lvl ? "next" : "") + '"><b>' + (i + 1) + "</b>" + d.perks[i] + "</li>";
+      h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div>' + (t.lvl < 20 ? '<button class="ubtn ' + (G.cash >= heroLevelCost(t) ? "ok" : "poor") + ' hlup"><span class="un">Level ' + (t.lvl + 1) + ": " + d.perks[t.lvl] + '</span><span class="uc">$' + fmt(heroLevelCost(t)) + "</span><kbd>.</kbd></button>" : '<div class="ubtn max"><span class="un">Max level</span></div>') + '<ol class="perks">' + lv + "</ol></div>";
     } else for (let p = 0; p < 3; p++) {
       const inf = upgradeInfo(t, p), tier = t.tiers[p];
       let pips = "";
@@ -2992,6 +3859,11 @@
       renderInspector();
     };
     el.querySelector(".sell").onclick = doSell;
+    const hl = el.querySelector(".hlup");
+    if (hl) hl.onclick = () => {
+      heroLevelUp(t);
+      renderInspector();
+    };
     el.querySelectorAll(".ubtn[data-p]").forEach((b) => {
       const p = +b.dataset.p;
       b.onclick = () => buy(p);
@@ -3056,7 +3928,7 @@
   }
   function buildTitle() {
     const el = $("#title");
-    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="diffs"></div><button class="big" id="playBtn">' + ICON.play + ' Play</button><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
     const mbox = el.querySelector(".maps");
     MAPS.forEach((m, i) => {
       const b = document.createElement("button");
@@ -3070,6 +3942,7 @@
         mapPick = i;
         sfx.click();
         mbox.querySelectorAll(".mcard").forEach((x, j) => x.classList.toggle("on", j === i));
+        updateCont();
       };
       mbox.appendChild(b);
       requestAnimationFrame(() => c.getContext("2d").drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
@@ -3083,17 +3956,56 @@
         diffPick = k;
         sfx.click();
         dbox.querySelectorAll(".dbtn").forEach((x) => x.classList.toggle("on", x === b));
+        updateCont();
       };
       dbox.appendChild(b);
+    }
+    const hbox = el.querySelector(".heroes");
+    for (const h of HEROES) {
+      const b = document.createElement("button");
+      b.className = "hcard" + (h.id === heroPick ? " on" : "");
+      b.dataset.id = h.id;
+      b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + "</b><small>" + h.role + "</small><em>" + h.desc + "</em>";
+      b.onclick = () => {
+        heroPick = h.id;
+        try {
+          localStorage.setItem("pf-hero", h.id);
+        } catch (e) {
+        }
+        sfx.click();
+        hbox.querySelectorAll(".hcard").forEach((x) => x.classList.toggle("on", x === b));
+      };
+      hbox.appendChild(b);
     }
     el.querySelector("#playBtn").onclick = () => {
       initAudio();
       startGame(mapPick, diffPick);
     };
+    el.querySelector("#contBtn").onclick = () => {
+      const sv = readSave(mapPick, diffPick);
+      if (sv) {
+        initAudio();
+        startGame(mapPick, diffPick, sv);
+      }
+    };
+    updateCont();
     el.classList.add("show");
   }
-  function startGame(mi, diff) {
-    newGame(mi, diff);
+  function updateCont() {
+    const b = document.querySelector("#contBtn");
+    if (!b) return;
+    const sv = readSave(mapPick, diffPick);
+    b.style.display = sv ? "" : "none";
+    if (sv) {
+      const h = HEROES.find((x) => x.id === sv.heroId);
+      b.innerHTML = "Continue saved run <small>Round " + sv.round + " / " + (h ? h.name : "") + "</small>";
+    }
+  }
+  function startGame(mi, diff, save) {
+    if (save) loadGame(save);
+    else newGame(mi, diff, heroPick);
+    G.showNums = showNums;
+    buildShop();
     placing = null;
     selected = null;
     renderInspector();
@@ -3110,8 +4022,21 @@
     if (!G) return;
     G.paused = true;
     const m = $("#menu");
-    m.innerHTML = '<div class="tbox small"><h2>Paused</h2><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Main menu</button></div>';
+    m.innerHTML = '<div class="tbox small"><h2>Paused</h2><label class="set">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="' + getVolume() + '"></label><label class="set">Auto-start rounds<input type="checkbox" id="sAuto"' + (G.auto ? " checked" : "") + '></label><label class="set">Show cash pop-ups<input type="checkbox" id="sNums"' + (showNums ? " checked" : "") + '></label><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Map select</button></div>';
     m.classList.add("show");
+    m.querySelector("#sVol").oninput = (e) => setVolume(+e.target.value);
+    m.querySelector("#sAuto").onchange = (e) => {
+      G.auto = e.target.checked;
+      document.querySelector("#auto").classList.toggle("on", G.auto);
+    };
+    m.querySelector("#sNums").onchange = (e) => {
+      showNums = e.target.checked;
+      G.showNums = showNums;
+      try {
+        localStorage.setItem("pf-nums", showNums ? "1" : "0");
+      } catch (er) {
+      }
+    };
     m.querySelector("#mResume").onclick = () => {
       G.paused = false;
       m.classList.remove("show");
@@ -3119,13 +4044,19 @@
     m.querySelector("#mRestart").onclick = () => startGame(G.mapIdx, G.diff);
     m.querySelector("#mHome").onclick = () => {
       m.classList.remove("show");
+      G.paused = false;
+      updateCont();
       $("#title").classList.add("show");
     };
   }
   function showEnd() {
     const e = $("#end");
     if (e.classList.contains("show")) return;
-    e.innerHTML = G.won ? '<div class="tbox small win"><h2>Victory</h2><p>You held all ' + G.maxRound + " rounds on " + G.map.name + ". " + fmt(G.pops) + ' pops.</p><button class="big" id="eFree">Freeplay</button><button class="big alt" id="eHome">Main menu</button></div>' : '<div class="tbox small lose"><h2>Defeat</h2><p>Round ' + G.round + " on " + G.map.name + ". " + fmt(G.pops) + ' pops.</p><button class="big" id="eRetry">Try again</button><button class="big alt" id="eHome">Main menu</button></div>';
+    let mvp = null;
+    for (const t of G.towers) if (!mvp || t.pops > mvp.pops) mvp = t;
+    const mv = mvp ? '<div class="mvp"><span class="por" style="background-image:url(assets/chars/' + mvp.def.sprite + '.png)"></span><div><small>MVP</small><b>' + mvp.def.name + "</b><span>" + mvp.def.role + " / " + mvp.tiers.join("-") + '</span><span class="mp">' + fmt(mvp.pops) + " pops</span></div></div>" : "";
+    const stats = '<div class="sum"><div><small>Total pops</small><b>' + fmt(G.pops) + "</b></div><div><small>Rounds cleared</small><b>" + fmt(G.roundsCleared || 0) + "</b></div><div><small>Cash earned</small><b>$" + fmt(G.cashEarned) + "</b></div></div>";
+    e.innerHTML = '<div class="tbox small ' + (G.won ? "win" : "lose") + '"><h2>' + (G.won ? "Victory" : "Defeat") + "</h2><p>" + G.map.name + " / " + DIFFS[G.diff].name + "</p>" + stats + mv + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
     e.classList.add("show");
     const f = e.querySelector("#eFree");
     if (f) f.onclick = () => {
@@ -3133,12 +4064,14 @@
       G.won = false;
       G.freeplay = true;
       e.classList.remove("show");
+      saveGame();
       updateGo();
     };
     const r = e.querySelector("#eRetry");
     if (r) r.onclick = () => startGame(G.mapIdx, G.diff);
     e.querySelector("#eHome").onclick = () => {
       e.classList.remove("show");
+      updateCont();
       $("#title").classList.add("show");
     };
   }
@@ -3207,15 +4140,7 @@
         g.stroke();
       }
     }
-    for (const f of G.fields) {
-      const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r);
-      rg.addColorStop(0, "rgba(255,220,90,.75)");
-      rg.addColorStop(1, "rgba(255,60,0,0)");
-      g.fillStyle = rg;
-      g.beginPath();
-      g.arc(f.x, f.y, f.r * (0.9 + Math.random() * 0.15), 0, 7);
-      g.fill();
-    }
+    for (const f of G.fields) drawField(g, f);
     for (const t of G.towers) if (t.base.kind === "support") {
       g.fillStyle = "rgba(255,230,140,.07)";
       g.beginPath();
@@ -3223,13 +4148,15 @@
       g.fill();
     }
     if (selected && selected.base.range < 1e3) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
-    const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }));
+    const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
     for (const b of bl) drawBloon(g, b);
     const tw = G.towers.slice().sort((a, b) => a.y - b.y);
     for (const t of tw) drawTower(g, t, t === selected, tm);
+    drawAmbient(g, G.map, tm);
+    for (const c of G.coins) drawCoin(g, c, tm);
     for (const p of G.projs) drawProj(g, p);
     for (const p of G.phoenixes) drawPhoenix(g, p, tm);
-    for (const f of G.fx) drawFx(g, f);
+    for (const f of G.fx) if (G.showNums || f.k !== "text" && f.k !== "callout") drawFx(g, f);
     if (placing && hover) {
       const ok = canPlace(placing, hover[0], hover[1]) && G.cash >= buyCost(placing, hover[0], hover[1]);
       rangeCircle(g, hover[0], hover[1], placing.base.range > 1e3 ? 60 : placing.base.range, ok);
@@ -3252,7 +4179,7 @@
   }
   window.__pf = { get G() {
     return G;
-  }, step, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+  }, step, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
 
   // js/main.js
   var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]]);

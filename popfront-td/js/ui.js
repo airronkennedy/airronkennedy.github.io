@@ -1,9 +1,9 @@
 // DOM UI, input, hotkeys and render loop.
 import { MAPS, W, H } from './maps.js';
-import { TOWERS, HERO, ALL, HERO_XP } from './towers.js';
-import { G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step } from './engine.js';
-import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG } from './render.js';
-import { initAudio, sfx, setMuted, isMuted } from './audio.js';
+import { TOWERS, HEROES, ALL, HERO_XP } from './towers.js';
+import { G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame } from './engine.js';
+import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawAmbient } from './render.js';
+import { initAudio, sfx, setMuted, isMuted, setVolume, getVolume } from './audio.js';
 import { rbe } from './bloons.js';
 const $ = (s) => document.querySelector(s);
 export const ICON = {
@@ -26,7 +26,9 @@ export const ICON = {
 };
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 let cv, ctx, dpr = 1, scale = 1, wrap;
-let placing = null, hover = null, selected = null, mapPick = 0, diffPick = 'medium';
+let placing = null, hover = null, selected = null, mapPick = 0, diffPick = 'medium', heroPick = 'corvin', showNums = true;
+try { heroPick = localStorage.getItem('pf-hero') || 'corvin'; showNums = localStorage.getItem('pf-nums') !== '0'; } catch (e) {}
+const shopDefs = () => TOWERS.concat([HEROES.find(h => h.id === (G ? G.heroId : heroPick)) || HEROES[0]]);
 const PATHNAMES = ['Top', 'Middle', 'Bottom'], PKEYS = [',', '.', '/'];
 export function boot() {
   cv = $('#cv'); ctx = cv.getContext('2d'); wrap = $('#wrap');
@@ -54,7 +56,7 @@ function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX -
 // ---------- shop ----------
 function buildShop() {
   const box = $('#shopList'); box.innerHTML = '';
-  for (const d of ALL) {
+  for (const d of shopDefs()) {
     const b = document.createElement('button'); b.className = 'tcard' + (d.hero ? ' hero' : ''); b.dataset.id = d.id;
     b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><span class="tn">' + d.name + '</span><span class="tr">' + d.role + '</span><span class="tc" data-cost="' + d.cost + '"></span><kbd>' + d.key + '</kbd>';
     b.onclick = () => startPlacing(d);
@@ -72,11 +74,13 @@ function startPlacing(d) {
 function stopPlacing() { placing = null; document.querySelectorAll('.tcard.active').forEach(c => c.classList.remove('active')); }
 function flashCash() { const c = $('#cash'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
 // ---------- input ----------
-function onMove(e) { hover = toWorld(e); }
+function onMove(e) { hover = toWorld(e); if (G) G.hover = hover; }
 function onDown(e) {
   initAudio();
   const [x, y] = toWorld(e); hover = [x, y];
   if (!G) return;
+  G.hover = hover;
+  if (!placing && G.coins.some(c => Math.hypot(c.x - x, c.y - y) < 40)) return;
   if (placing) {
     if (place(placing, x, y)) { const t = G.towers[G.towers.length - 1]; if (!e.shiftKey) { stopPlacing(); } select(t); }
     else { sfx.deny(); if (e.pointerType !== 'mouse') {} }
@@ -94,7 +98,7 @@ function onKey(e) {
   if (selected && PKEYS.includes(k)) { e.preventDefault(); buy(PKEYS.indexOf(k)); return; }
   if (selected && k === 'Tab') { e.preventDefault(); cycleMode(e.shiftKey ? -1 : 1); return; }
   if (selected && (k === 'Backspace' || k === 'Delete')) { e.preventDefault(); doSell(); return; }
-  const d = ALL.find(t => t.key === k); if (d) { startPlacing(d); return; }
+  const d = shopDefs().find(t => t.key === k); if (d) { startPlacing(d); return; }
   const ab = 'qwertyuiop'.indexOf(k.toLowerCase()); if (ab >= 0) { const list = abilityList(); if (list[ab]) { useAbility(list[ab].t, list[ab].a); renderAbilities(true); } }
 }
 function goPressed() {
@@ -107,11 +111,11 @@ function goPressed() {
 function updateGo() { const b = $('#go'); b.innerHTML = !G.running ? ICON.play : G.speed === 1 ? ICON.play : G.speed === 2 ? ICON.ff : ICON.ff3; b.className = 'go' + (G.running ? ' s' + G.speed : ' ready'); b.title = G.running ? 'Speed ' + G.speed + 'x (Space)' : 'Start round (Space)'; }
 // ---------- inspector ----------
 function select(t) { selected = t; renderInspector(); }
-function buy(p) { if (!selected) return; if (upgrade(selected, p)) renderInspector(); else { const i = upgradeInfo(selected, p); if (i.state === 'poor') flashCash(); } }
+function buy(p) { if (!selected) return; if (selected.def.hero) { if (p === 1) { heroLevelUp(selected); renderInspector(); } return; } if (upgrade(selected, p)) renderInspector(); else { const i = upgradeInfo(selected, p); if (i.state === 'poor') flashCash(); } }
 function cycleMode(d) { selected.mode = (selected.mode + d + 4) % 4; sfx.click(); renderInspector(); }
 function doSell() { if (!selected) return; sell(selected); select(null); }
 let inspKey = '';
-function inspSig() { if (!selected) return ''; const t = selected; return [t.id, t.tiers.join(), t.mode, t.camoPri, t.lvl, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
+function inspSig() { if (!selected) return ''; const t = selected; return [t.id, t.tiers.join(), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
 function renderInspector() {
   const el = $('#insp');
   if (!selected || !G.towers.includes(selected)) { selected = null; el.className = 'insp'; inspKey = ''; return; }
@@ -121,7 +125,8 @@ function renderInspector() {
   h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + MODES[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
   if (d.hero) {
     const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
-    h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div><p>Gains XP every round. Quickdraw at level 3, Dead-Eye Volley at level 10.</p></div>';
+    let lv = ''; for (let i = 0; i < 20; i++) lv += '<li class="' + (i < t.lvl ? 'got' : i === t.lvl ? 'next' : '') + '"><b>' + (i + 1) + '</b>' + d.perks[i] + '</li>';
+    h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div>' + (t.lvl < 20 ? '<button class="ubtn ' + (G.cash >= heroLevelCost(t) ? 'ok' : 'poor') + ' hlup"><span class="un">Level ' + (t.lvl + 1) + ': ' + d.perks[t.lvl] + '</span><span class="uc">$' + fmt(heroLevelCost(t)) + '</span><kbd>.</kbd></button>' : '<div class="ubtn max"><span class="un">Max level</span></div>') + '<ol class="perks">' + lv + '</ol></div>';
   } else for (let p = 0; p < 3; p++) {
     const inf = upgradeInfo(t, p), tier = t.tiers[p];
     let pips = ''; for (let i = 0; i < 5; i++) pips += '<i class="' + (i < tier ? 'on' : '') + '"></i>';
@@ -139,6 +144,7 @@ function renderInspector() {
   el.querySelector('.tprev').onclick = () => cycleMode(-1); el.querySelector('.tnext').onclick = () => cycleMode(1);
   const cp = el.querySelector('.camop'); if (cp) cp.onclick = () => { t.camoPri = !t.camoPri; renderInspector(); };
   el.querySelector('.sell').onclick = doSell;
+  const hl = el.querySelector('.hlup'); if (hl) hl.onclick = () => { heroLevelUp(t); renderInspector(); };
   el.querySelectorAll('.ubtn[data-p]').forEach(b => {
     const p = +b.dataset.p; b.onclick = () => buy(p);
     b.onmouseenter = () => { const inf = upgradeInfo(t, p); if (!inf.u) return; showTip(b, '<b>' + PATHNAMES[p] + ' Tier ' + inf.tier + ': ' + inf.u[0] + '</b>' + inf.u[3] + (inf.state === 'locked' ? '<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>' : '')); };
@@ -163,43 +169,52 @@ function renderAbilities(force) {
 // ---------- title / menus ----------
 function buildTitle() {
   const el = $('#title');
-  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="diffs"></div><button class="big" id="playBtn">' + ICON.play + ' Play</button><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
   const mbox = el.querySelector('.maps');
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'mcard' + (i === mapPick ? ' on' : '');
     const c = document.createElement('canvas'); c.width = 320; c.height = 180; b.appendChild(c);
     b.insertAdjacentHTML('beforeend', '<span class="mt ' + m.tier.toLowerCase() + '">' + m.tier + '</span><b>' + m.name + '</b><small>' + m.blurb + '</small>');
-    b.onclick = () => { mapPick = i; sfx.click(); mbox.querySelectorAll('.mcard').forEach((x, j) => x.classList.toggle('on', j === i)); };
+    b.onclick = () => { mapPick = i; sfx.click(); mbox.querySelectorAll('.mcard').forEach((x, j) => x.classList.toggle('on', j === i)); updateCont(); };
     mbox.appendChild(b);
     requestAnimationFrame(() => c.getContext('2d').drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
   });
   const dbox = el.querySelector('.diffs');
-  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + DIFFS[k].rounds + ' rounds</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); }; dbox.appendChild(b); }
+  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + DIFFS[k].rounds + ' rounds</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
+  const hbox = el.querySelector('.heroes');
+  for (const h of HEROES) { const b = document.createElement('button'); b.className = 'hcard' + (h.id === heroPick ? ' on' : ''); b.dataset.id = h.id; b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + '</b><small>' + h.role + '</small><em>' + h.desc + '</em>'; b.onclick = () => { heroPick = h.id; try { localStorage.setItem('pf-hero', h.id); } catch (e) {} sfx.click(); hbox.querySelectorAll('.hcard').forEach(x => x.classList.toggle('on', x === b)); }; hbox.appendChild(b); }
   el.querySelector('#playBtn').onclick = () => { initAudio(); startGame(mapPick, diffPick); };
+  el.querySelector('#contBtn').onclick = () => { const sv = readSave(mapPick, diffPick); if (sv) { initAudio(); startGame(mapPick, diffPick, sv); } };
+  updateCont();
   el.classList.add('show');
 }
-export function startGame(mi, diff) {
-  newGame(mi, diff); placing = null; selected = null; renderInspector(); abKey = '';
+function updateCont() { const b = document.querySelector('#contBtn'); if (!b) return; const sv = readSave(mapPick, diffPick); b.style.display = sv ? '' : 'none'; if (sv) { const h = HEROES.find(x => x.id === sv.heroId); b.innerHTML = 'Continue saved run <small>Round ' + sv.round + ' / ' + (h ? h.name : '') + '</small>'; } }
+export function startGame(mi, diff, save) {
+  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.showNums = showNums; buildShop(); placing = null; selected = null; renderInspector(); abKey = '';
   $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#menu').classList.remove('show');
   $('#auto').classList.remove('on'); updateGo(); fit(); sfx.start();
 }
 function openMenu() {
   if (!G) return; G.paused = true; const m = $('#menu');
-  m.innerHTML = '<div class="tbox small"><h2>Paused</h2><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Main menu</button></div>';
+  m.innerHTML = '<div class="tbox small"><h2>Paused</h2><label class="set">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="' + getVolume() + '"></label><label class="set">Auto-start rounds<input type="checkbox" id="sAuto"' + (G.auto ? ' checked' : '') + '></label><label class="set">Show cash pop-ups<input type="checkbox" id="sNums"' + (showNums ? ' checked' : '') + '></label><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Map select</button></div>';
   m.classList.add('show');
+  m.querySelector('#sVol').oninput = (e) => setVolume(+e.target.value);
+  m.querySelector('#sAuto').onchange = (e) => { G.auto = e.target.checked; document.querySelector('#auto').classList.toggle('on', G.auto); };
+  m.querySelector('#sNums').onchange = (e) => { showNums = e.target.checked; G.showNums = showNums; try { localStorage.setItem('pf-nums', showNums ? '1' : '0'); } catch (er) {} };
   m.querySelector('#mResume').onclick = () => { G.paused = false; m.classList.remove('show'); };
   m.querySelector('#mRestart').onclick = () => startGame(G.mapIdx, G.diff);
-  m.querySelector('#mHome').onclick = () => { m.classList.remove('show'); $('#title').classList.add('show'); };
+  m.querySelector('#mHome').onclick = () => { m.classList.remove('show'); G.paused = false; updateCont(); $('#title').classList.add('show'); };
 }
 function showEnd() {
   const e = $('#end'); if (e.classList.contains('show')) return;
-  e.innerHTML = G.won
-    ? '<div class="tbox small win"><h2>Victory</h2><p>You held all ' + G.maxRound + ' rounds on ' + G.map.name + '. ' + fmt(G.pops) + ' pops.</p><button class="big" id="eFree">Freeplay</button><button class="big alt" id="eHome">Main menu</button></div>'
-    : '<div class="tbox small lose"><h2>Defeat</h2><p>Round ' + G.round + ' on ' + G.map.name + '. ' + fmt(G.pops) + ' pops.</p><button class="big" id="eRetry">Try again</button><button class="big alt" id="eHome">Main menu</button></div>';
+  let mvp = null; for (const t of G.towers) if (!mvp || t.pops > mvp.pops) mvp = t;
+  const mv = mvp ? '<div class="mvp"><span class="por" style="background-image:url(assets/chars/' + mvp.def.sprite + '.png)"></span><div><small>MVP</small><b>' + mvp.def.name + '</b><span>' + mvp.def.role + ' / ' + mvp.tiers.join('-') + '</span><span class="mp">' + fmt(mvp.pops) + ' pops</span></div></div>' : '';
+  const stats = '<div class="sum"><div><small>Total pops</small><b>' + fmt(G.pops) + '</b></div><div><small>Rounds cleared</small><b>' + fmt(G.roundsCleared || 0) + '</b></div><div><small>Cash earned</small><b>$' + fmt(G.cashEarned) + '</b></div></div>';
+  e.innerHTML = '<div class="tbox small ' + (G.won ? 'win' : 'lose') + '"><h2>' + (G.won ? 'Victory' : 'Defeat') + '</h2><p>' + G.map.name + ' / ' + DIFFS[G.diff].name + '</p>' + stats + mv + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
   e.classList.add('show');
-  const f = e.querySelector('#eFree'); if (f) f.onclick = () => { G.over = false; G.won = false; G.freeplay = true; e.classList.remove('show'); updateGo(); };
+  const f = e.querySelector('#eFree'); if (f) f.onclick = () => { G.over = false; G.won = false; G.freeplay = true; e.classList.remove('show'); saveGame(); updateGo(); };
   const r = e.querySelector('#eRetry'); if (r) r.onclick = () => startGame(G.mapIdx, G.diff);
-  e.querySelector('#eHome').onclick = () => { e.classList.remove('show'); $('#title').classList.add('show'); };
+  e.querySelector('#eHome').onclick = () => { e.classList.remove('show'); updateCont(); $('#title').classList.add('show'); };
 }
 // ---------- loop ----------
 let lastT = 0, acc = 0, hudT = 0;
@@ -222,17 +237,19 @@ function draw() {
   // water shimmer
   const tm = performance.now() / 1000;
   for (const o of G.map.obstacles) if (o.k === 'water') { g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(o.c[0], o.c[1], (o.c[2] * 0.3 + ((tm * 14 + i * o.c[2] * 0.35) % (o.c[2] * 0.65))), 0, 7); g.stroke(); } }
-  for (const f of G.fields) { const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r); rg.addColorStop(0, 'rgba(255,220,90,.75)'); rg.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(f.x, f.y, f.r * (0.9 + Math.random() * 0.15), 0, 7); g.fill(); }
+  for (const f of G.fields) drawField(g, f);
   // support light
   for (const t of G.towers) if (t.base.kind === 'support') { g.fillStyle = 'rgba(255,230,140,.07)'; g.beginPath(); g.arc(t.x, t.y, t.base.range, 0, 7); g.fill(); }
   if (selected && selected.base.range < 1000) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
-  const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }));
+  const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
   for (const b of bl) drawBloon(g, b);
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
   for (const t of tw) drawTower(g, t, t === selected, tm);
+  drawAmbient(g, G.map, tm);
+  for (const c of G.coins) drawCoin(g, c, tm);
   for (const p of G.projs) drawProj(g, p);
   for (const p of G.phoenixes) drawPhoenix(g, p, tm);
-  for (const f of G.fx) drawFx(g, f);
+  for (const f of G.fx) if (G.showNums || (f.k !== 'text' && f.k !== 'callout')) drawFx(g, f);
   if (placing && hover) {
     const ok = canPlace(placing, hover[0], hover[1]) && G.cash >= buyCost(placing, hover[0], hover[1]);
     rangeCircle(g, hover[0], hover[1], placing.base.range > 1000 ? 60 : placing.base.range, ok);
@@ -243,4 +260,4 @@ function draw() {
 }
 function rangeCircle(g, x, y, r, ok) { g.fillStyle = ok ? 'rgba(255,255,255,.16)' : 'rgba(255,40,40,.22)'; g.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,60,60,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.min(r, 1500), 0, 7); g.fill(); g.stroke(); }
 // test hooks
-window.__pf = { get G() { return G; }, step, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+window.__pf = { get G() { return G; }, step, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };

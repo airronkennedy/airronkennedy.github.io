@@ -4,11 +4,15 @@ const last = {};
 export function initAudio() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 0.5;
+  ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : vol;
   const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
 }
-export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.5; try { localStorage.setItem('pf-muted', m ? '1' : '0'); } catch (e) {} }
+export function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : vol; try { localStorage.setItem('pf-muted', m ? '1' : '0'); } catch (e) {} }
 export function isMuted() { return muted; }
+let vol = 0.5;
+try { vol = +(localStorage.getItem('pf-vol') || 0.5); } catch (e) {}
+export function getVolume() { return vol; }
+export function setVolume(v) { vol = v; if (master && !muted) master.gain.value = v; try { localStorage.setItem('pf-vol', String(v)); } catch (e) {} }
 try { muted = localStorage.getItem('pf-muted') === '1'; } catch (e) {}
 function gate(name, ms) { const t = performance.now(); if (last[name] && t - last[name] < ms) return false; last[name] = t; return true; }
 let noiseBuf = null;
@@ -45,5 +49,6 @@ export const sfx = {
   start() { if (!ctx || muted) return; tone('square', 330, 660, 0.15, 0.1); },
   leak() { if (!ctx || muted || !gate('leak', 200)) return; tone('sawtooth', 140, 70, 0.3, 0.2); },
   deny() { if (!ctx || muted) return; tone('square', 160, 120, 0.12, 0.12); },
+  clink() { if (!ctx || muted || !gate('clink', 70)) return; tone('triangle', 2600, 2400, 0.08, 0.1); tone('sine', 3900, 3700, 0.06, 0.06); },
   click() { if (!ctx || muted) return; tone('sine', 900, 700, 0.04, 0.12); },
 };

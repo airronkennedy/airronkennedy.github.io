@@ -15,6 +15,7 @@ export const BT = {
   moab:   { speed: 1.0, col: '#3d7fd6', r: 34, kids: ['ceramic', 'ceramic', 'ceramic', 'ceramic'], hp: 200, fhp: 400, tier: 11, moab: 1, len: 78 },
   bfb:    { speed: 0.25, col: '#d23a32', r: 44, kids: ['moab', 'moab', 'moab', 'moab'], hp: 700, fhp: 1400, tier: 12, moab: 1, len: 100 },
   zomg:   { speed: 0.18, col: '#2c3b2a', r: 52, kids: ['bfb', 'bfb', 'bfb', 'bfb'], hp: 4000, fhp: 8000, tier: 13, moab: 1, len: 124 },
+  bad:    { speed: 0.18, col: '#4b2a6e', r: 60, kids: ['zomg', 'zomg', 'ddt', 'ddt', 'ddt'], hp: 20000, fhp: 40000, tier: 14, moab: 1, bad: 1, len: 150 },
   ddt:    { speed: 2.75, col: '#3b3f46', r: 30, kids: ['ceramic', 'ceramic', 'ceramic', 'ceramic'], hp: 400, fhp: 800, tier: 12, moab: 1, len: 70, imm: ['sharp', 'blast'], camo: 1 },
 };
 // red-equivalent (lives lost on leak)
@@ -83,7 +84,7 @@ function blimp(g, t, d) {
   for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-L * 0.32, s * h * 0.5); g.lineTo(-L * 0.55, s * h * 1.05); g.lineTo(-L * 0.5, s * h * 0.2); g.closePath(); g.fill(); g.stroke(); }
   // band + emblem
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(-L * 0.1, -h, L * 0.06, h * 2);
-  g.fillStyle = t === 'zomg' ? '#7fe36b' : t === 'ddt' ? '#111' : 'rgba(255,255,255,.85)';
+  g.fillStyle = t === 'zomg' ? '#7fe36b' : t === 'ddt' ? '#111' : t === 'bad' ? '#ff3355' : 'rgba(255,255,255,.85)';
   g.beginPath(); g.arc(L * 0.16, 0, h * 0.32, 0, 7); g.fill();
   g.fillStyle = shade(c, -0.4); g.beginPath(); g.arc(L * 0.16, 0, h * 0.16, 0, 7); g.fill();
   g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(L * 0.05, -h * 0.55, L * 0.3, h * 0.14, 0, 0, 7); g.fill();
