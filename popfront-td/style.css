@@ -364,10 +364,13 @@ kbd{font:700 10px/1 system-ui;padding:2px 4px;border-radius:4px;background:rgba(
 .cbt{height:12px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:4px}.cbt span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb02e,#ffe27a)}
 .cbar:first-child .cbt span{background:linear-gradient(90deg,#3aa0ff,#7df1ff)}.cempty{opacity:.7;font-size:13px}
 @media (max-width:860px),(max-aspect-ratio:1/1){.cstat{grid-template-columns:1fr 1fr}.cs b{font-size:17px}}
-@media (min-width:861px) and (min-aspect-ratio:1/1){#title .heroes{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}#title .hcard small{font-size:10px}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .heroes{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#title .hcard small{font-size:10px}
 #title .diffs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:1000px;margin:10px auto 8px}#title .dbtn{padding:4px 8px}#title .dbtn b{font-size:14px}#title .dbtn small{font-size:10px}
 #title .maps .md{width:15px;height:15px;font-size:8px}}
 @media (min-width:861px) and (min-aspect-ratio:1/1){#title .heroes{max-width:1240px;margin-left:auto;margin-right:auto}#title .hcard{padding:6px 7px;column-gap:7px}#title .hcard .por{width:46px;height:54px}#title .hcard b{font-size:15px;white-space:nowrap}}
 
 @media (min-width:861px) and (min-aspect-ratio:1/1){#title .hcard{column-gap:7px}#title .hcard b{font-size:14px;overflow:hidden;text-overflow:ellipsis}#title .hcard small{font-size:10px}}
 @media (min-width:861px) and (min-aspect-ratio:1/1){#title .heroes .hcard{grid-template-columns:40px 1fr;padding:6px}#title .heroes .hcard .por{width:40px;height:52px}#title .heroes .hcard b{font-size:13.5px}}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .maps{grid-template-columns:repeat(4,minmax(0,1fr));max-width:780px;gap:10px}#title .diffs{grid-template-columns:repeat(7,minmax(0,1fr));max-width:1140px}#title .heroes{max-width:1300px}}
+.md.impop.got{background:#ff4a7a;color:#fff}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .heroes .hcard b{font-size:12.5px}#title .dbtn b{white-space:nowrap;font-size:13px}#title .heroes .hcard{column-gap:5px}}

@@ -421,6 +421,25 @@ export const TOWERS = [
      ['Signal Flare', 550, 'clarion-gaze', 'Blasts strip Camo from every balloon they hit.', s => { s.decamoHit = true; }],
      ['Shattering Shells', 11000, 'tide-shards', 'Blasts strip Fortified armor from Ceramics, Lead and MOAB-class blimps, halving their remaining HP.', s => { s.shatter = true; s.moab += 2; }],
      ['Blooncineration', 32000, 'votive-charge', 'Leaves a roaring Wall of Fire at the reticle that shreds blimps and strips Fortified.', s => { s.burn = 4; s.cin = true; s.alts.push({ id: 'cin', kind: 'cinder', every: 1.2, r: 64, dur: 4, dps: 30, moab: 90 }); }]]] },
+{ id: 'warden', fx: 'rune', name: 'Wildwarden', role: 'Beast Handler', cost: 650, sprite: 'osha', key: 'd', foot: 19, beast: true,
+  desc: 'Strikes nearby balloons with a spirit staff. Every path summons a Companion Beast that fights on the map: Sky beasts carry balloons backward, Sea beasts chomp blimps and Land beasts crush crowds.',
+  base: { kind: 'proj', proj: 'spirit', range: 125, rate: 0.95, dmg: 1, pierce: 2, speed: 700, life: 0.32, dtype: 'normal' },
+  paths: [
+    [['Hawk', 250, 'swift-feet', 'Summons a Hawk that dives at balloons.', s => { s.sky = 1; }],
+     ['Horned Owl', 600, 'open-eye-sermon', 'A Horned Owl that strikes harder and sees Camo.', s => { s.sky = 2; s.camo = true; }],
+     ['Golden Eagle', 2600, 'gilded-sovereign', 'Swoops onto balloons and carries them backward along the track.', s => { s.sky = 3; }],
+     ['Giant Condor', 9500, 'tempest-diadem', 'Picks up MOABs and BFBs and carries them backward.', s => { s.sky = 4; }],
+     ['Sky Sovereign Roc', 42000, 'sovereign-tempest', 'A massive winged titan that swoops down to knock back and shred ZOMGs and DDTs.', s => { s.sky = 5; }]],
+    [['Barracuda', 300, 'tide-shards', 'Summons a Barracuda that bites balloons.', s => { s.sea = 1; }],
+     ['Great White', 700, 'undertow-covenant', 'A Great White with a stronger bite.', s => { s.sea = 2; }],
+     ['Orca', 3000, 'colossal-hook', 'Leaps out of the water with massive single-target chomp bursts.', s => { s.sea = 3; }],
+     ['Abyssal Thrasher', 11000, 'sunken-nave', 'Drags MOABs and BFBs under for huge damage.', s => { s.sea = 4; s.camo = true; }],
+     ['Megalodon', 48000, 'abyssal-leviathan', 'A colossal apex chomp with huge splash that can one-bite weakened ZOMGs and BADs.', s => { s.sea = 5; }]],
+    [['Velociraptor', 280, 'thorn-pike', 'Summons a Velociraptor that slashes groups of balloons.', s => { s.land = 1; }],
+     ['Adasaurus', 650, 'heavy-hits', 'A faster, stronger raptor.', s => { s.land = 2; }],
+     ['T-Rex', 3400, 'faultline', 'Massive area chomps. Ability: Primal Stomp stuns and crushes balloons in a huge radius.', s => { s.land = 3; s.abil = { id: 'stomp', name: 'Primal Stomp', icon: 'primal-stomp', cd: 40, type: 'stomp', r: 230, dmg: 40, moab: 400, stun: 2, moabStun: 1 }; }],
+     ['Giganotosaurus', 38000, 'ground-zero', 'Huge rapid area crushes. Ability upgrades to a screen-shaking Mega Stomp.', s => { s.land = 4; s.abil = { id: 'stomp', name: 'Mega Stomp', icon: 'primal-stomp', cd: 35, type: 'stomp', r: 420, dmg: 300, moab: 4000, stun: 3, moabStun: 1.6, big: true }; }],
+     ['Primal Titan', 60000, 'riven-anvil', 'The Giganotosaurus reaches apex size with even bigger crushes.', s => { s.land = 5; s.abil = { id: 'stomp', name: 'Mega Stomp', icon: 'primal-stomp', cd: 30, type: 'stomp', r: 460, dmg: 500, moab: 7000, stun: 3, moabStun: 1.8, big: true }; }]]] },
 ];
 const P = (a) => a;
 export const HEROES = [
@@ -510,6 +529,17 @@ export const HEROES = [
     if (lvl >= 3) s.abils.push({ id: 'eclipse', name: 'Eclipse Shift', icon: 'eclipse-shift', cd: 30, type: 'eclipse', dmg: lvl >= 20 ? 1500 : lvl >= 10 ? 400 : 120, r: 170, dur: 8 });
     if (lvl >= 10) s.abils.push({ id: 'supernova', name: 'Supernova Convergence', icon: 'supernova', cd: 60, type: 'supernova', dur: 10, dmg: lvl >= 20 ? 120 : 40, moab: lvl >= 20 ? 360 : 120 });
   } },
+{ id: 'oryn', name: 'Oryn', role: 'Totem Summoner Hero', cost: 750, sprite: 'qorin', key: '0', foot: 19, hero: true, fx: 'rune', totems: true,
+  desc: 'Plants up to 3 glowing Spirit Totems beside the track: Storm Totems zap balloons, Frost Totems slow them and Valor Totems give nearby towers +1 damage and +2 pierce. Abilities: Spirit Surge (Lv 3), Ancestral Convergence (Lv 10).',
+  base: { kind: 'proj', proj: 'orb', range: 220, rate: 0.9, dmg: 1, pierce: 3, speed: 760, life: 0.5, dtype: 'normal', totemN: 1, totemDmg: 2 },
+  perks: ['Storm Totem', 'Attacks 10% faster', 'Ability: Spirit Surge', 'Frost Totem (2 totems)', '+1 damage', '+20 range', 'Valor Totem (3 totems)', 'Totems zap harder', '+2 pierce', 'Ability: Ancestral Convergence', 'Attacks 12% faster', 'Totems zap harder', '+2 damage', '+20 range', 'Guardian hits harder', 'Totems zap harder', 'Attacks 15% faster', '+3 damage', '+4 pierce', 'Spirit Surge and Guardian maxed'],
+  lv(s, lvl) {
+    s.totemN = lvl >= 7 ? 3 : lvl >= 4 ? 2 : 1; s.totemDmg = 2 + (lvl >= 8 ? 3 : 0) + (lvl >= 12 ? 6 : 0) + (lvl >= 16 ? 12 : 0);
+    if (lvl >= 2) s.rate *= 0.9; if (lvl >= 5) s.dmg += 1; if (lvl >= 6) s.range += 20; if (lvl >= 9) s.pierce += 2; if (lvl >= 11) s.rate *= 0.88; if (lvl >= 13) s.dmg += 2; if (lvl >= 14) s.range += 20; if (lvl >= 17) s.rate *= 0.85; if (lvl >= 18) s.dmg += 3; if (lvl >= 19) s.pierce += 4;
+    s.abils = [];
+    if (lvl >= 3) s.abils.push({ id: 'surge', name: 'Spirit Surge', icon: 'spirit-surge', cd: 35, type: 'surge', dur: 8 });
+    if (lvl >= 10) s.abils.push({ id: 'ancestral', name: 'Ancestral Convergence', icon: 'ancestral-convergence', cd: 60, type: 'guardian', speed: 170, dmg: lvl >= 20 ? 60 : lvl >= 15 ? 25 : 10, moab: lvl >= 20 ? 1200 : lvl >= 15 ? 450 : 160 });
+  } },
 ];
 export const HERO = HEROES[0];
 export const HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
@@ -540,5 +570,6 @@ export const PARAGONS = {
   forge: { name: 'Master Builder', cost: 280000, icon: 'master-builder', desc: 'Three colossal Mega-Sentries (Laser, Plasma-Bomb, Frost-Cannon), endless Plasma Sentries, XXXL traps and a +10% attack speed self-overclock every round, up to 10 stacks. Ability: Mega-Sentry Overdrive.', stats: s => Object.assign(s, { kind: 'proj', proj: 'jav', range: 260, rate: 0.06, dmg: 12, pierce: 20, speed: 900, count: 3, spread: 10, dtype: 'normal', camo: true, life: 0.7, moab: 20, megas: true, selfOc: true, sentry: { every: 1.2, life: 8, kinds: ['plasma'], max: 8 }, alts: [{ id: 'foam', kind: 'foam', every: 1.5, dmg: 6, r: 44, dur: 6 }, { id: 'trap', kind: 'btrap', every: 1.5, cap: 40000, cash: 1.5, big: true }], abil: { id: 'megaod', name: 'Mega-Sentry Overdrive', icon: 'mega-overdrive', cd: 45, type: 'megaod', dur: 8, dmg: 3000, r: 340 } }) },
   heli: { name: 'Sky Sovereign', cost: 300000, icon: 'sky-sovereign', desc: 'A heavy gunship with Apache Prime plasma-lasers, homing rockets, razor rotors, MOAB Shove and 4 permanent escort gunships. Ability: Air Superiority rains an orbital missile barrage along the whole track and boosts every flying tower.', stats: s => Object.assign(s, { kind: 'heli', proj: 'bolt', range: 260, rate: 0.05, dmg: 10, pierce: 10, speed: 1100, count: 6, spread: 10, dtype: 'normal', camo: true, life: 0.6, moab: 20, hspd: 420, track: 1, rotor: { dmg: 30, r: 70, every: 0.15 }, shove: { r: 160, push: 60, slow: 0.3 }, minis: { n: 4, perm: true, big: true }, alts: [{ id: 'pl', kind: 'hshot', every: 0.08, proj: 'laser', dmg: 80, pierce: 20, moab: 150, speed: 1400, life: 0.6, count: 2, laser: 1 }, { id: 'rk', kind: 'hshot', every: 0.25, proj: 'missile', dmg: 60, pierce: 30, splash: 80, moab: 200, speed: 700, life: 1.4, count: 4, seek: 1 }], abil: { id: 'airsup', name: 'Air Superiority', icon: 'air-superiority', cd: 40, type: 'airsup', dur: 15, n: 48, dmg: 2500 } }) },
   mortar: { name: 'Cataclysm Battery', cost: 320000, icon: 'cataclysm-battery', desc: 'A triple-barrel battery firing rapid Biggest One shells with permanent Blooncineration firestorms. Strips Camo and Fortified. Ability: Orbital Cataclysm turns the whole map into a 10-second artillery apocalypse.', stats: s => Object.assign(s, { kind: 'mortar', range: 2000, rate: 0.12, dmg: 40, pierce: 120, splash: 160, count: 3, acc: 26, dtype: 'normal', camo: true, cer: 20, moab: 60, stun: 1, moabStun: 1, nuke: true, burn: 30, burnDur: 3, decamoHit: true, shatter: true, cin: true, vsStun: 8, fortDmg: 10, alts: [{ id: 'cin', kind: 'cinder', every: 0.6, r: 90, dur: 5, dps: 200, moab: 600 }], abil: { id: 'cata', name: 'Orbital Cataclysm', icon: 'orbital-cataclysm', cd: 45, type: 'popawe', dur: 10, every: 0.03, dmg: 900, r: 100, stun: 1.2, moabStun: 0.6 } }) },
+  warden: { name: 'Primal Chimera', cost: 300000, icon: 'primal-chimera', desc: 'Summons all three apex beasts at once: the Sky Roc, the Megalodon and the Giganotosaurus fight in unison. Ability: Apex Roar stuns every balloon on the map and sends the beasts into a triple-speed rampage.', stats: s => Object.assign(s, { kind: 'proj', proj: 'spirit', range: 220, rate: 0.2, dmg: 30, pierce: 12, speed: 900, life: 0.4, dtype: 'normal', camo: true, moab: 40, sky: 6, sea: 6, land: 6, abil: { id: 'roar', name: 'Apex Roar', icon: 'apex-roar', cd: 45, type: 'roar', dur: 8, stun: 3, moabStun: 1.5, dmg: 200, moab: 6000 } }) },
 };
 for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];

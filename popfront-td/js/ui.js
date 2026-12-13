@@ -10,6 +10,8 @@ import { sprite } from './bloons.js';
 import { drawHelipad, drawHeli, drawMarines, drawSym, SYM, drawBoss } from './render.js';
 import { getMusicVolume, setMusicVolume, musicLevel } from './audio.js';
 import { BOSS_HP, heliTarget } from './engine.js';
+import { obstacleAt, clearObstacle } from './engine.js';
+import { drawBeasts, drawTotems, drawGuards, drawRemovables } from './render.js';
 import { posAt } from './maps.js';
 import { drawCrater, drawCarriage, drawShells, drawStance } from './render.js';
 import { setStance, heroSet, mortarAim } from './engine.js';
@@ -96,6 +98,7 @@ function onDown(e) {
   if (lockPick && G.towers.includes(lockPick)) { lockPick.lockX = x; lockPick.lockY = y; if (lockPick.def.mortar) G.retargets = (G.retargets || 0) + 1; else lockPick.mode = lockPick.def.heli ? 2 : 1; lockPick = null; sfx.click(); renderInspector(); return; }
   if (!placing && G.coins.some(c => Math.hypot(c.x - x, c.y - y) < 40)) return;
   if (powerPick) { if (usePower(powerPick, x, y)) { powerPick = null; renderPowers(); } else sfx.deny(); return; }
+  { const ob = obstacleAt(x, y); if (ob) { clearObstacle(ob); return; } }
   if (placing) {
     if (place(placing, x, y)) { const t = G.towers[G.towers.length - 1]; if (!e.shiftKey) { stopPlacing(); } select(t); }
     else { sfx.deny(); if (e.pointerType !== 'mouse') {} }
@@ -200,7 +203,7 @@ function buildTitle() {
     requestAnimationFrame(() => c.getContext('2d').drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
   });
   const dbox = el.querySelector('.diffs');
-  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + (DIFFS[k].apop ? 'Nonstop rounds' : DIFFS[k].defl ? 'R31, $20k, no income' : DIFFS[k].half ? 'Half pop and round cash' : DIFFS[k].dbl ? '2x blimp HP' : DIFFS[k].sandbox ? 'Free build' : DIFFS[k].chimps ? '1 life, no selling' : DIFFS[k].boss ? '120 rounds, 5 bosses' : DIFFS[k].rounds + ' rounds') + '</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
+  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + (DIFFS[k].impop ? '1 life, 1.2x prices' : DIFFS[k].apop ? 'Nonstop rounds' : DIFFS[k].defl ? 'R31, $20k, no income' : DIFFS[k].half ? 'Half pop and round cash' : DIFFS[k].dbl ? '2x blimp HP' : DIFFS[k].sandbox ? 'Free build' : DIFFS[k].chimps ? '1 life, no selling' : DIFFS[k].boss ? '120 rounds, 5 bosses' : DIFFS[k].rounds + ' rounds') + '</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
   const hbox = el.querySelector('.heroes');
   for (const h of HEROES) { const b = document.createElement('button'); b.className = 'hcard' + (h.id === heroPick ? ' on' : ''); b.dataset.id = h.id; b.title = h.desc; b.dataset.tip = h.desc; b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + '</b><small>' + h.role + '</small><em>' + h.desc + '</em>'; b.onclick = () => { heroPick = h.id; try { localStorage.setItem('pf-hero', h.id); } catch (e) {} sfx.click(); hbox.querySelectorAll('.hcard').forEach(x => x.classList.toggle('on', x === b)); }; hbox.appendChild(b); }
   el.querySelectorAll('#bossPick button').forEach(b => { b.classList.toggle('on', b.dataset.b === bossPick); b.onclick = () => { bossPick = b.dataset.b; try { localStorage.setItem('pf-boss', bossPick); } catch (e) {} sfx.click(); el.querySelectorAll('#bossPick button').forEach(x => x.classList.toggle('on', x === b)); }; });
@@ -216,7 +219,7 @@ function buildTitle() {
 }
 export function refreshTitle() {
   const md = loadMedals();
-  document.querySelectorAll('.medals').forEach(el => { const m = md[el.dataset.m] || {}; el.innerHTML = [['easy', 'E'], ['medium', 'M'], ['hard', 'H'], ['elite', 'X'], ['chimps', 'C'], ['boss', 'B'], ['halfcash', '$'], ['dblhp', '2x'], ['apop', 'A'], ['deflation', 'D']].map(([k, l]) => '<i class="md ' + k + (m[k] ? ' got' : '') + '" title="' + DIFFS[k].name + (m[k] ? ' cleared' : '') + '">' + l + '</i>').join(''); const card = el.closest('.mcard'); const gold = ['easy', 'medium', 'hard', 'elite'].every(k => m[k]); if (card) { card.classList.toggle('gold', gold && !m.chimps); card.classList.toggle('black', gold && !!m.chimps); } });
+  document.querySelectorAll('.medals').forEach(el => { const m = md[el.dataset.m] || {}; el.innerHTML = [['easy', 'E'], ['medium', 'M'], ['hard', 'H'], ['elite', 'X'], ['chimps', 'C'], ['impop', 'I'], ['boss', 'B'], ['halfcash', '$'], ['dblhp', '2x'], ['apop', 'A'], ['deflation', 'D']].map(([k, l]) => '<i class="md ' + k + (m[k] ? ' got' : '') + '" title="' + DIFFS[k].name + (m[k] ? ' cleared' : '') + '">' + l + '</i>').join(''); const card = el.closest('.mcard'); const gold = ['easy', 'medium', 'hard', 'elite'].every(k => m[k]); if (card) { card.classList.toggle('gold', gold && !m.chimps); card.classList.toggle('black', gold && !!m.chimps); } });
   const p = document.querySelector('#mastPts'); if (p) p.textContent = loadM().points + ' pts';
 }
 function openMastery() {
@@ -356,11 +359,13 @@ function draw() {
   for (const t of G.towers) if (t.base.kind === 'support') { g.fillStyle = 'rgba(255,230,140,.07)'; g.beginPath(); g.arc(t.x, t.y, t.base.range, 0, 7); g.fill(); }
   if (SET.ranges) { g.save(); g.setLineDash([8, 6]); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.4)'; g.fillStyle = 'rgba(255,255,255,.035)'; for (const t of G.towers) if (t !== selected && t.eff && t.eff.range < 1000) { const hx = t.eff.kind === 'heli' && t.hx !== undefined, cx = hx ? t.hx : t.x, cy = hx ? t.hy : t.y; g.beginPath(); g.arc(cx, cy, t.eff.range, 0, 7); g.fill(); g.stroke(); G.rangeRings = (G.rangeRings || 0) + 1; } g.restore(); }
   if (selected && selected.base.range < 1000) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
+  drawRemovables(g, G, tm, hover); drawTotems(g, G, tm);
   const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
   for (const b of bl) { drawBloon(g, b); if (SYM.on) drawSym(g, b); }
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
   for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.def.heli) drawHelipad(g, t, tm); if (t.def.stance) drawStance(g, t, tm, G.time); if (t.def.mortar) drawCarriage(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.def.gun) drawGun(g, t, tm); if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g, t, tm, G.time); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
   drawAmbient(g, G.map, tm);
+  drawBeasts(g, G, tm); drawGuards(g, G, tm);
   for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); for (const t of G.towers) if (t.eff && t.eff.kind === 'heli') drawHeli(g, t, tm, t === selected); drawMarines(g, G, tm); drawShells(g, G, tm, selected); drawBeams(g, G, tm, selected); drawSentries(g, G, tm); if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
   if (G.boostT > G.time || G.overdrive > G.time) { const a = 0.35 + 0.2 * Math.sin(tm * 8); g.strokeStyle = 'rgba(255,210,60,' + a + ')'; g.lineWidth = 12; g.strokeRect(6, 6, 1268, 708); }
   if (G.timeStop > G.time) { g.fillStyle = 'rgba(90,160,255,' + (0.13 + 0.04 * Math.sin(tm * 6)) + ')'; g.fillRect(0, 0, 1280, 720); }
@@ -523,7 +528,7 @@ const CGLY = ['M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z', 'M4 4h16v4
 export function openCareer() {
   const el = $('#mastery'), st = achState().st, md = loadMedals(); let medals = 0; for (const k in md) for (const x in md[k]) if (md[k][x]) medals++;
   const ds = dailyStreak();
-  const cards = [['Lifetime Pops', fmt(Math.floor(st.pops || 0))], ['Runs Won', fmt(st.wins || 0)], ['Bosses Defeated', fmt(st.bosses || 0)], ['Daily Streak', ds + (ds === 1 ? ' day' : ' days')], ['Map Medals', medals + ' / ' + MAPS.length * 10], ['Paragons Fused', fmt(st.paras || 0)]];
+  const cards = [['Lifetime Pops', fmt(Math.floor(st.pops || 0))], ['Runs Won', fmt(st.wins || 0)], ['Bosses Defeated', fmt(st.bosses || 0)], ['Daily Streak', ds + (ds === 1 ? ' day' : ' days')], ['Map Medals', medals + ' / ' + MAPS.length * 11], ['Paragons Fused', fmt(st.paras || 0)]];
   const top = Object.entries(st.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
   let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs('career') + '<div class="cstat">' + cards.map(([k, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k + '</small><b>' + v + '</b></div></div>').join('') + '</div>';
   h += '<h3 class="sect">Top 5 Towers by Lifetime Pops</h3><div class="ctop">' + (top.length ? top.map(([id, p], i) => { const d = TOWERS.find(x => x.id === id) || HEROES.find(x => x.id === id); return '<div class="cbar"><span class="rk">' + (i + 1) + '</span><i class="cpor" style="background-image:url(assets/chars/' + (d ? d.sprite : 'kaed') + '.png)"></i><div class="cb"><div class="cbl"><b>' + (d ? d.name : id) + '</b><em>' + fmt(Math.floor(p)) + '</em></div><div class="cbt"><span style="width:' + Math.max(3, p / mx * 100).toFixed(1) + '%"></span></div></div></div>'; }).join('') : '<p class="cempty">Finish a game to start your tower leaderboard.</p>') + '</div>';
@@ -532,3 +537,5 @@ export function openCareer() {
   el.querySelector('#aClose').onclick = () => { el.classList.remove('show'); renderOdy(); };
 }
 Object.assign(window.__pf, { setStance, heroSet, mortarAim, openCareer, dailyStreak, place, upgrade });
+
+Object.assign(window.__pf, { obstacleAt, clearObstacle, MAPS, canPlace, buyCost, upgradeInfo });

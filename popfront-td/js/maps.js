@@ -81,6 +81,21 @@ export const MAPS = [
     paths: [[[-40, 200], [220, 190], [360, 260], [400, 420], [330, 560], [440, 650], [640, 620], [760, 520], [720, 380], [760, 200], [900, 110], [1020, 170], [1000, 330], [900, 470], [960, 610], [1140, 600], [1320, 520]]],
     obstacles: [{ c: [190, 430, 100], k: 'island' }, { c: [560, 330, 105], k: 'island' }, { c: [1130, 360, 100], k: 'island' }, { c: [150, 390, 14], k: 'palm' }, { c: [600, 280, 14], k: 'palm' }, { c: [1170, 320, 14], k: 'palm' }, { c: [1100, 420, 12], k: 'palm' }, { c: [230, 500, 10], k: 'rock2' }, { c: [520, 380, 10], k: 'rock2' }],
   },
+  {
+    id: 'frostveil', name: 'Frostveil Ravine', tier: 'Advanced', theme: 'frost', trackW: 40,
+    blurb: 'An icy canyon split by a frozen river. Ships use the thawed pools. Clear 3 ice boulders to open prime spots.',
+    paths: [[[-40, 110], [230, 110], [360, 190], [380, 330], [300, 470], [360, 600], [560, 640], [720, 580], [760, 430], [700, 300], [780, 170], [940, 120], [1080, 200], [1100, 360], [1010, 500], [1080, 630], [1320, 640]]],
+    obstacles: [{ r: [440, 0, 50, 720], k: 'river' }, { c: [465, 250, 40], k: 'water' }, { c: [465, 470, 40], k: 'water' }, { c: [100, 250, 30], k: 'snow' }, { c: [1220, 90, 32], k: 'snow' }, { c: [1220, 300, 28], k: 'snow' }, { c: [640, 40, 28], k: 'snow' }, { c: [120, 660, 30], k: 'snow' }, { c: [60, 420, 24], k: 'pine' }, { c: [1240, 500, 24], k: 'pine' }, { c: [980, 40, 22], k: 'pine' },
+      { c: [560, 400, 34], k: 'iceboulder', rem: 500, rid: 'ib1' }, { c: [880, 330, 34], k: 'iceboulder', rem: 500, rid: 'ib2' }, { c: [220, 300, 34], k: 'iceboulder', rem: 500, rid: 'ib3' }],
+  },
+  {
+    id: 'astral', name: 'Astral Sanctuary', tier: 'Expert', theme: 'astral', trackW: 36,
+    blurb: 'Twin lanes circle a floating void temple. Shatter 3 void obelisks to claim the central vantage spots.',
+    paths: [[[-40, 170], [200, 170], [330, 250], [520, 230], [640, 150], [760, 230], [950, 250], [1080, 170], [1320, 170]], [[-40, 550], [200, 550], [330, 470], [520, 490], [640, 570], [760, 490], [950, 470], [1080, 550], [1320, 550]]],
+    deco: [[360, 300, 560, 120]],
+    obstacles: [{ c: [160, 360, 58], k: 'void' }, { c: [1120, 360, 58], k: 'void' }, { c: [640, 40, 16], k: 'rune' }, { c: [640, 680, 16], k: 'rune' }, { c: [60, 50, 14], k: 'rune' }, { c: [1220, 670, 14], k: 'rune' }, { c: [1220, 50, 14], k: 'rune' }, { c: [60, 670, 14], k: 'rune' },
+      { c: [440, 360, 30], k: 'obelisk', rem: 750, rid: 'vo1' }, { c: [640, 360, 30], k: 'obelisk', rem: 750, rid: 'vo2' }, { c: [840, 360, 30], k: 'obelisk', rem: 750, rid: 'vo3' }],
+  },
 ];
 export function prepareMap(m) {
   m.built = m.paths.map(p => buildPath(cr(p)));
