@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Popfront TD</title>
+<meta name="description" content="Popfront TD: a fast tower defense game. Place character towers, pick upgrade paths and pop every balloon.">
+<meta name="theme-color" content="#1b5fb0">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="wrap">
+      <canvas id="cv" aria-label="Game board"></canvas>
+      <div class="hud">
+        <div class="stat" title="Lives"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#ff4d6d" stroke="#7a0e22" stroke-width="2"/></svg><b id="lives">0</b></div>
+        <div class="stat" id="cash" title="Cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23a" stroke="#9a6a00" stroke-width="2"/><path d="M12 6v12M15 8.5c-1-1-5-1.5-5 1s5 1.5 5 4-4 2-5 1" fill="none" stroke="#9a6a00" stroke-width="2" stroke-linecap="round"/></svg><b id="cashv">0</b></div>
+      </div>
+      <div class="hud right"><div class="stat round"><small>Round</small><b id="round">0</b></div><button class="ibtn" id="mute" aria-label="Sound"></button><button class="ibtn" id="menuBtn" aria-label="Menu"></button></div>
+      <div id="abil"></div>
+      <div class="ctrl"><button id="auto" class="auto" title="Auto-start rounds">AUTO</button><button id="go" class="go ready" aria-label="Start round"></button></div>
+      <div id="insp" class="insp"></div>
+    </div>
+  </div>
+  <aside id="shop"><div class="shead">Towers</div><div id="shopList"></div><div class="keys">Space start / speed · , . / upgrade · Tab target · Backspace sell</div></aside>
+</div>
+<div id="title" class="screen"></div>
+<div id="menu" class="screen"></div>
+<div id="end" class="screen"></div>
+<div id="tip"></div>
+<script src="game.js?v=1"></script>
+<script data-goatcounter="https://airronkennedy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

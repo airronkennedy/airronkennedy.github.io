@@ -1,0 +1,3260 @@
+(() => {
+  // js/maps.js
+  var W = 1280;
+  var H = 720;
+  function cr(pts, seg = 14) {
+    const out = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      for (let s = 0; s < seg; s++) {
+        const t = s / seg, t2 = t * t, t3 = t2 * t;
+        out.push([
+          0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+        ]);
+      }
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+  function buildPath(points) {
+    const cum = [0];
+    for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+    return { points, cum, length: cum[cum.length - 1] };
+  }
+  function posAt(path, d) {
+    const { points, cum } = path;
+    if (d <= 0) {
+      const a2 = points[0], b2 = points[1];
+      return [a2[0], a2[1], Math.atan2(b2[1] - a2[1], b2[0] - a2[0])];
+    }
+    if (d >= path.length) {
+      const a2 = points[points.length - 2], b2 = points[points.length - 1];
+      return [b2[0], b2[1], Math.atan2(b2[1] - a2[1], b2[0] - a2[0])];
+    }
+    let lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) {
+      const m = lo + hi >> 1;
+      if (cum[m] <= d) lo = m;
+      else hi = m;
+    }
+    const a = points[lo], b = points[lo + 1], t = (d - cum[lo]) / (cum[lo + 1] - cum[lo] || 1);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0])];
+  }
+  function distToSeg(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    let t = l2 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - ax - dx * t, py - ay - dy * t);
+  }
+  function distToPath(path, x, y) {
+    let m = 1e9;
+    const p = path.points;
+    for (let i = 0; i < p.length - 1; i++) {
+      const d = distToSeg(x, y, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]);
+      if (d < m) m = d;
+    }
+    return m;
+  }
+  var MAPS = [
+    {
+      id: "meadow",
+      name: "Meadow Bend",
+      tier: "Beginner",
+      theme: "meadow",
+      trackW: 44,
+      blurb: "Long straightaways and wide loops. Plenty of room to build.",
+      paths: [[[-40, 150], [180, 150], [300, 205], [330, 330], [262, 450], [300, 575], [440, 625], [560, 545], [565, 330], [620, 205], [760, 165], [870, 245], [850, 400], [770, 505], [830, 612], [985, 635], [1105, 545], [1115, 380], [1040, 255], [1085, 120], [1320, 108]]],
+      obstacles: [{ c: [140, 420, 42], k: "tree" }, { c: [430, 410, 34], k: "tree" }, { c: [700, 420, 30], k: "rock" }, { c: [980, 420, 46], k: "tree" }, { c: [1200, 640, 40], k: "tree" }, { c: [430, 60, 30], k: "tree" }, { c: [960, 90, 26], k: "rock" }, { c: [60, 650, 36], k: "tree" }]
+    },
+    {
+      id: "pond",
+      name: "Twin Crossing",
+      tier: "Intermediate",
+      theme: "pond",
+      trackW: 42,
+      blurb: "A figure-eight that crosses itself around a central pond. Strong choke points.",
+      paths: [[[-40, 640], [200, 600], [420, 480], [640, 360], [860, 245], [1040, 200], [1150, 320], [1070, 500], [860, 470], [640, 360], [420, 245], [235, 205], [125, 310], [170, 430], [255, 520], [300, 760]]],
+      obstacles: [{ c: [640, 590, 92], k: "water" }, { c: [575, 560, 50], k: "water" }, { c: [712, 610, 55], k: "water" }, { c: [640, 120, 54], k: "water" }, { c: [1230, 90, 34], k: "tree" }, { c: [40, 80, 34], k: "tree" }, { c: [1e3, 660, 36], k: "tree" }]
+    },
+    {
+      id: "citadel",
+      name: "Citadel Split",
+      tier: "Advanced",
+      theme: "citadel",
+      trackW: 38,
+      blurb: "Two lanes through a walled courtyard. Tight pockets, alternating waves.",
+      paths: [
+        [[-40, 170], [210, 170], [300, 250], [470, 255], [560, 170], [760, 165], [850, 255], [960, 300], [1060, 360], [1320, 360]],
+        [[-40, 560], [210, 560], [300, 470], [470, 465], [560, 550], [760, 555], [850, 465], [960, 420], [1060, 360], [1320, 360]]
+      ],
+      obstacles: [{ r: [600, 300, 130, 120], k: "keep" }, { r: [0, 0, 1280, 26], k: "wall" }, { r: [0, 694, 1280, 26], k: "wall" }, { r: [330, 330, 110, 60], k: "wall" }, { c: [1150, 150, 40], k: "tower" }, { c: [1150, 570, 40], k: "tower" }, { c: [120, 360, 34], k: "well" }]
+    }
+  ];
+  function prepareMap(m) {
+    m.built = m.paths.map((p) => buildPath(cr(p)));
+    return m;
+  }
+  MAPS.forEach(prepareMap);
+
+  // js/bloons.js
+  var BT = {
+    red: { rbe: 1, speed: 1, col: "#e8333b", r: 11, kids: [], tier: 1 },
+    blue: { speed: 1.4, col: "#2f8fe8", r: 11.5, kids: ["red"], tier: 2 },
+    green: { speed: 1.8, col: "#43c043", r: 12, kids: ["blue"], tier: 3 },
+    yellow: { speed: 3.2, col: "#f5d22c", r: 12.5, kids: ["green"], tier: 4 },
+    pink: { speed: 3.5, col: "#ff7fb6", r: 13, kids: ["yellow"], tier: 5 },
+    black: { speed: 1.8, col: "#24252b", r: 9, kids: ["pink", "pink"], imm: ["blast"], tier: 6 },
+    white: { speed: 2, col: "#f1f3f6", r: 9, kids: ["pink", "pink"], imm: ["cold"], tier: 6 },
+    purple: { speed: 3, col: "#8b3fd9", r: 12.5, kids: ["pink", "pink"], imm: ["magic"], tier: 6 },
+    lead: { speed: 1, col: "#8c96a3", r: 13.5, kids: ["black", "black"], imm: ["sharp", "cold"], hp: 1, fhp: 4, tier: 7 },
+    zebra: { speed: 1.8, col: "#f1f3f6", r: 13, kids: ["black", "white"], imm: ["blast", "cold"], tier: 8 },
+    rainbow: { speed: 2.2, col: "#ff9933", r: 14, kids: ["zebra", "zebra"], tier: 9 },
+    ceramic: { speed: 2.5, col: "#b5713a", r: 15, kids: ["rainbow", "rainbow"], hp: 10, fhp: 20, tier: 10 },
+    moab: { speed: 1, col: "#3d7fd6", r: 34, kids: ["ceramic", "ceramic", "ceramic", "ceramic"], hp: 200, fhp: 400, tier: 11, moab: 1, len: 78 },
+    bfb: { speed: 0.25, col: "#d23a32", r: 44, kids: ["moab", "moab", "moab", "moab"], hp: 700, fhp: 1400, tier: 12, moab: 1, len: 100 },
+    zomg: { speed: 0.18, col: "#2c3b2a", r: 52, kids: ["bfb", "bfb", "bfb", "bfb"], hp: 4e3, fhp: 8e3, tier: 13, moab: 1, len: 124 },
+    ddt: { speed: 2.75, col: "#3b3f46", r: 30, kids: ["ceramic", "ceramic", "ceramic", "ceramic"], hp: 400, fhp: 800, tier: 12, moab: 1, len: 70, imm: ["sharp", "blast"], camo: 1 }
+  };
+  var rbeMemo = {};
+  function rbe(t, fort) {
+    const k = t + (fort ? "f" : "");
+    if (rbeMemo[k]) return rbeMemo[k];
+    const d = BT[t];
+    let v = d.hp ? fort && d.fhp ? d.fhp : d.hp : 1;
+    if (t === "lead") v = 1;
+    for (const c of d.kids) v += rbe(c, fort && BT[c].moab);
+    return rbeMemo[k] = v;
+  }
+  var REGROW_CHAIN = {
+    base: ["red", "blue", "green", "yellow", "pink"],
+    black: ["black"],
+    white: ["white"],
+    purple: ["purple"],
+    lead: ["black", "lead"],
+    zebra: ["black", "zebra"],
+    rainbow: ["black", "zebra", "rainbow"],
+    ceramic: ["black", "zebra", "rainbow", "ceramic"]
+  };
+  function regrowNext(cur, origin) {
+    const chain = REGROW_CHAIN.base.concat(REGROW_CHAIN[origin] || []);
+    const i = chain.indexOf(cur), o = chain.indexOf(origin);
+    if (i < 0 || o < 0 || i >= o) return null;
+    return chain[i + 1];
+  }
+  var cache = /* @__PURE__ */ new Map();
+  function balloonBody(g, t, r, d) {
+    const grd = g.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r * 1.25);
+    if (t === "rainbow") {
+      const lg = g.createLinearGradient(-r, -r, r, r);
+      ["#ff3b3b", "#ff9a2e", "#ffe23a", "#45d44a", "#3aa0ff", "#9a4dff"].forEach((c, i, a) => lg.addColorStop(i / (a.length - 1), c));
+      g.fillStyle = lg;
+    } else {
+      const base = d.col;
+      grd.addColorStop(0, "rgba(255,255,255,.9)");
+      grd.addColorStop(0.18, base);
+      grd.addColorStop(1, shade(base, -0.45));
+      g.fillStyle = grd;
+    }
+    g.beginPath();
+    g.ellipse(0, 0, r * 0.88, r, 0, 0, Math.PI * 2);
+    g.fill();
+    if (t === "zebra") {
+      g.save();
+      g.clip();
+      g.fillStyle = "#1d1e22";
+      for (let i = -3; i <= 3; i++) {
+        g.beginPath();
+        g.ellipse(i * r * 0.34, 0, r * 0.08, r * 1.2, 0.35, 0, 7);
+        g.fill();
+      }
+      g.restore();
+    }
+    if (t === "lead") {
+      g.save();
+      g.clip();
+      g.fillStyle = "rgba(255,255,255,.35)";
+      g.fillRect(-r * 0.5, -r, r * 0.16, r * 2);
+      g.restore();
+    }
+    if (t === "ceramic") {
+      g.save();
+      g.clip();
+      g.strokeStyle = "rgba(80,40,10,.55)";
+      g.lineWidth = 1.4;
+      for (let i = 0; i < 4; i++) {
+        g.beginPath();
+        g.ellipse(0, 0, r * 0.88, r * (0.25 + i * 0.2), 0, 0, 7);
+        g.stroke();
+      }
+      g.restore();
+    }
+    g.lineWidth = 1.6;
+    g.strokeStyle = "rgba(0,0,0,.55)";
+    g.beginPath();
+    g.ellipse(0, 0, r * 0.88, r, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = "rgba(255,255,255,.75)";
+    g.beginPath();
+    g.ellipse(-r * 0.35, -r * 0.45, r * 0.18, r * 0.28, -0.5, 0, 7);
+    g.fill();
+    g.fillStyle = shade(t === "rainbow" ? "#9a4dff" : d.col, -0.3);
+    g.beginPath();
+    g.moveTo(-3, r - 1);
+    g.lineTo(3, r - 1);
+    g.lineTo(0, r + 4);
+    g.closePath();
+    g.fill();
+    g.stroke();
+  }
+  function blimp(g, t, d) {
+    const L = d.len, h = d.r * 0.9;
+    const lg = g.createLinearGradient(0, -h, 0, h);
+    const c = d.col;
+    lg.addColorStop(0, shade(c, 0.35));
+    lg.addColorStop(0.5, c);
+    lg.addColorStop(1, shade(c, -0.5));
+    g.fillStyle = lg;
+    g.strokeStyle = "rgba(0,0,0,.7)";
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.ellipse(0, 0, L / 2, h, 0, 0, 7);
+    g.fill();
+    g.stroke();
+    g.fillStyle = shade(c, -0.25);
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(-L * 0.32, s * h * 0.5);
+      g.lineTo(-L * 0.55, s * h * 1.05);
+      g.lineTo(-L * 0.5, s * h * 0.2);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+    g.fillStyle = "rgba(255,255,255,.18)";
+    g.fillRect(-L * 0.1, -h, L * 0.06, h * 2);
+    g.fillStyle = t === "zomg" ? "#7fe36b" : t === "ddt" ? "#111" : "rgba(255,255,255,.85)";
+    g.beginPath();
+    g.arc(L * 0.16, 0, h * 0.32, 0, 7);
+    g.fill();
+    g.fillStyle = shade(c, -0.4);
+    g.beginPath();
+    g.arc(L * 0.16, 0, h * 0.16, 0, 7);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,.35)";
+    g.beginPath();
+    g.ellipse(L * 0.05, -h * 0.55, L * 0.3, h * 0.14, 0, 0, 7);
+    g.fill();
+  }
+  function sprite(t, camo, regrow, fort) {
+    const key = t + (camo ? "c" : "") + (regrow ? "r" : "") + (fort ? "f" : "");
+    if (cache.has(key)) return cache.get(key);
+    const d = BT[t];
+    const S = d.moab ? Math.ceil(d.len * 1.3 + 8) : Math.ceil(d.r * 2.6 + 12);
+    const c = document.createElement("canvas");
+    c.width = c.height = S * 2;
+    const g = c.getContext("2d");
+    g.scale(2, 2);
+    g.translate(S / 2, S / 2);
+    if (d.moab) blimp(g, t, d);
+    else balloonBody(g, t, d.r, d);
+    const rr = d.moab ? d.r * 0.9 : d.r;
+    if (camo || t === "ddt") {
+      g.save();
+      g.beginPath();
+      if (d.moab) g.ellipse(0, 0, d.len / 2, rr, 0, 0, 7);
+      else g.ellipse(0, 0, rr * 0.88, rr, 0, 0, 7);
+      g.clip();
+      const cols = ["rgba(60,90,40,.55)", "rgba(120,140,70,.5)", "rgba(35,55,30,.55)"];
+      let s = 7;
+      const rnd2 = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+      for (let i = 0; i < 16; i++) {
+        g.fillStyle = cols[i % 3];
+        g.beginPath();
+        g.ellipse((rnd2() - 0.5) * (d.moab ? d.len : rr * 2), (rnd2() - 0.5) * rr * 2, 3 + rnd2() * rr * 0.4, 2 + rnd2() * rr * 0.3, rnd2() * 3, 0, 7);
+        g.fill();
+      }
+      g.restore();
+    }
+    if (fort) {
+      g.strokeStyle = "#c9ccd2";
+      g.lineWidth = d.moab ? 5 : 3;
+      g.beginPath();
+      if (d.moab) {
+        g.moveTo(-d.len * 0.3, -rr * 0.95);
+        g.lineTo(-d.len * 0.3, rr * 0.95);
+        g.moveTo(d.len * 0.32, -rr * 0.8);
+        g.lineTo(d.len * 0.32, rr * 0.8);
+      } else {
+        g.ellipse(0, 0, rr * 0.9, rr * 0.3, 0, 0, 7);
+      }
+      g.stroke();
+      g.fillStyle = "#e8eaee";
+      for (const a of [-0.6, 0, 0.6]) {
+        g.beginPath();
+        g.arc(Math.sin(a) * rr * 0.8, Math.cos(a) * rr * 0.28, 1.4, 0, 7);
+        g.fill();
+      }
+    }
+    if (regrow) {
+      const hx = d.moab ? 0 : rr * 0.55, hy = d.moab ? -rr * 0.2 : -rr * 0.05, s2 = d.moab ? 9 : 5;
+      g.fillStyle = "#ff3d6e";
+      g.strokeStyle = "#fff";
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(hx, hy + s2 * 0.9);
+      g.bezierCurveTo(hx - s2 * 1.4, hy - s2 * 0.2, hx - s2 * 0.6, hy - s2 * 1.2, hx, hy - s2 * 0.4);
+      g.bezierCurveTo(hx + s2 * 0.6, hy - s2 * 1.2, hx + s2 * 1.4, hy - s2 * 0.2, hx, hy + s2 * 0.9);
+      g.fill();
+      g.stroke();
+    }
+    const out = { c, S };
+    cache.set(key, out);
+    return out;
+  }
+  function shade(hex, p) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = n >> 16, g = n >> 8 & 255, b = n & 255;
+    const f = (v) => Math.round(p < 0 ? v * (1 + p) : v + (255 - v) * p);
+    return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")";
+  }
+
+  // js/render.js
+  var IMG = {};
+  function loadImages(list) {
+    return Promise.all(list.map(([k, src]) => new Promise((res) => {
+      const i = new Image();
+      i.onload = () => {
+        IMG[k] = i;
+        res();
+      };
+      i.onerror = () => res();
+      i.src = src;
+    })));
+  }
+  var bgCache = /* @__PURE__ */ new Map();
+  function rnd(seed) {
+    let s = seed;
+    return () => (s = s * 16807 % 2147483647) / 2147483647;
+  }
+  function tree(g, x, y, r) {
+    g.fillStyle = "rgba(0,0,0,.25)";
+    g.beginPath();
+    g.ellipse(x + 6, y + r * 0.7, r, r * 0.45, 0, 0, 7);
+    g.fill();
+    const cols = ["#2f6b2a", "#3c8a33", "#4fa53f"];
+    for (let i = 0; i < 3; i++) {
+      g.fillStyle = cols[i];
+      g.beginPath();
+      g.arc(x - i * r * 0.12, y - i * r * 0.15, r * (1 - i * 0.22), 0, 7);
+      g.fill();
+    }
+    g.fillStyle = "rgba(255,255,255,.12)";
+    g.beginPath();
+    g.arc(x - r * 0.35, y - r * 0.4, r * 0.3, 0, 7);
+    g.fill();
+  }
+  function rock(g, x, y, r) {
+    g.fillStyle = "rgba(0,0,0,.25)";
+    g.beginPath();
+    g.ellipse(x + 4, y + r * 0.5, r, r * 0.45, 0, 0, 7);
+    g.fill();
+    const lg = g.createLinearGradient(x, y - r, x, y + r);
+    lg.addColorStop(0, "#b9b7ae");
+    lg.addColorStop(1, "#6d6a62");
+    g.fillStyle = lg;
+    g.beginPath();
+    g.moveTo(x - r, y + r * 0.3);
+    g.lineTo(x - r * 0.6, y - r * 0.6);
+    g.lineTo(x + r * 0.2, y - r * 0.8);
+    g.lineTo(x + r, y - r * 0.1);
+    g.lineTo(x + r * 0.8, y + r * 0.5);
+    g.closePath();
+    g.fill();
+  }
+  function drawMapBg(map, w = W, h = H) {
+    const key = map.id + w;
+    if (bgCache.has(key)) return bgCache.get(key);
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+    g.scale(w / W, h / H);
+    const R2 = rnd(map.id.length * 977 + 13);
+    const th = map.theme;
+    const base = th === "citadel" ? ["#8d8676", "#7b7465"] : th === "pond" ? ["#4f9a3c", "#3f8431"] : ["#6dbb45", "#58a63a"];
+    const lg = g.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, base[0]);
+    lg.addColorStop(1, base[1]);
+    g.fillStyle = lg;
+    g.fillRect(0, 0, W, H);
+    const tex = IMG[th === "citadel" ? "g_cloister" : th === "pond" ? "g_fen" : null];
+    if (tex) {
+      g.globalAlpha = th === "citadel" ? 0.55 : 0.22;
+      g.fillStyle = g.createPattern(tex, "repeat");
+      g.fillRect(0, 0, W, H);
+      g.globalAlpha = 1;
+    }
+    if (th === "citadel") {
+      g.strokeStyle = "rgba(0,0,0,.12)";
+      g.lineWidth = 1;
+      for (let x = 0; x < W; x += 48) {
+        g.beginPath();
+        g.moveTo(x, 0);
+        g.lineTo(x, H);
+        g.stroke();
+      }
+      for (let y = 0; y < H; y += 48) {
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(W, y);
+        g.stroke();
+      }
+    } else for (let i = 0; i < 1400; i++) {
+      g.fillStyle = R2() < 0.5 ? "rgba(255,255,160,.08)" : "rgba(0,40,0,.1)";
+      const x = R2() * W, y = R2() * H;
+      g.fillRect(x, y, 2, 5);
+    }
+    if (th === "meadow") for (let i = 0; i < 90; i++) {
+      g.fillStyle = ["#fff7d6", "#ffd84a", "#ff9ec7", "#c9b6ff"][i % 4];
+      g.beginPath();
+      g.arc(R2() * W, R2() * H, 2.2, 0, 7);
+      g.fill();
+    }
+    for (const o of map.obstacles) if (o.k === "water") {
+      const [x, y, r] = o.c;
+      const wg = g.createRadialGradient(x, y, r * 0.2, x, y, r);
+      wg.addColorStop(0, "#5fc6f0");
+      wg.addColorStop(1, "#2477b8");
+      g.fillStyle = "#c9b47e";
+      g.beginPath();
+      g.arc(x, y, r + 7, 0, 7);
+      g.fill();
+      g.fillStyle = wg;
+      g.beginPath();
+      g.arc(x, y, r, 0, 7);
+      g.fill();
+    }
+    for (const o of map.obstacles) if (o.k === "water") {
+      const [x, y, r] = o.c;
+      g.fillStyle = "#3fa34a";
+      for (let i = 0; i < 3; i++) {
+        const a = R2() * 6.28, d = R2() * r * 0.6;
+        g.beginPath();
+        g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 7, 0.4, 6);
+        g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+        g.fill();
+      }
+    }
+    const tw = map.trackW;
+    const ptex = IMG[th === "citadel" ? "g_strand" : "g_quarry"];
+    for (const p of map.built) {
+      stroke(g, p.points, tw + 12, th === "citadel" ? "#4a443a" : "#7a5a32");
+    }
+    for (const p of map.built) {
+      stroke(g, p.points, tw, th === "citadel" ? "#b8ad95" : "#d8b97a");
+    }
+    if (ptex) for (const p of map.built) {
+      g.save();
+      g.globalAlpha = 0.35;
+      g.strokeStyle = g.createPattern(ptex, "repeat");
+      g.lineWidth = tw;
+      g.lineJoin = g.lineCap = "round";
+      line(g, p.points);
+      g.stroke();
+      g.restore();
+    }
+    for (const p of map.built) {
+      g.save();
+      g.setLineDash([2, 18]);
+      stroke(g, p.points, 3, "rgba(255,255,255,.18)");
+      g.restore();
+    }
+    for (const o of map.obstacles) {
+      if (o.k === "tree") tree(g, o.c[0], o.c[1], o.c[2]);
+      else if (o.k === "rock") rock(g, o.c[0], o.c[1], o.c[2]);
+      else if (o.k === "well") {
+        g.fillStyle = "#5a554b";
+        g.beginPath();
+        g.arc(o.c[0], o.c[1], o.c[2], 0, 7);
+        g.fill();
+        g.fillStyle = "#245f8a";
+        g.beginPath();
+        g.arc(o.c[0], o.c[1], o.c[2] * 0.62, 0, 7);
+        g.fill();
+      } else if (o.k === "tower") {
+        const [x, y, r] = o.c;
+        g.fillStyle = "rgba(0,0,0,.3)";
+        g.beginPath();
+        g.arc(x + 6, y + 8, r, 0, 7);
+        g.fill();
+        g.fillStyle = "#6b6457";
+        g.beginPath();
+        g.arc(x, y, r, 0, 7);
+        g.fill();
+        g.fillStyle = "#857d6e";
+        g.beginPath();
+        g.arc(x, y, r * 0.75, 0, 7);
+        g.fill();
+        g.fillStyle = "#007440";
+        g.fillRect(x - 3, y - r * 1.2, 6, r * 0.9);
+      } else if (o.r) {
+        const [x, y, w2, h2] = o.r;
+        g.fillStyle = "rgba(0,0,0,.3)";
+        g.fillRect(x + 6, y + 6, w2, h2);
+        g.fillStyle = "#6b6457";
+        g.fillRect(x, y, w2, h2);
+        g.fillStyle = "#7f7768";
+        for (let i = x; i < x + w2; i += 22) g.fillRect(i, y - 6, 13, 8);
+        if (o.k === "keep") {
+          g.fillStyle = "#585246";
+          g.fillRect(x + 20, y + 20, w2 - 40, h2 - 40);
+          g.fillStyle = "#ffcc55";
+          g.fillRect(x + w2 / 2 - 6, y + h2 / 2 - 10, 12, 20);
+        }
+      }
+    }
+    if (th === "meadow") for (let i = 0; i < 26; i++) {
+      const x = R2() * W, y = R2() * H;
+      if (map.built.every((p) => nearPath(p, x, y) > 70)) tree(g, x, y, 14 + R2() * 10);
+    }
+    for (const p of map.built) {
+      arrow(g, p, 30, "#ffffff");
+      arrow(g, p, p.length - 40, "#ffdd55");
+    }
+    const out = c;
+    bgCache.set(key, out);
+    return out;
+  }
+  function nearPath(p, x, y) {
+    let m = 1e9;
+    for (const q of p.points) {
+      const d = Math.hypot(q[0] - x, q[1] - y);
+      if (d < m) m = d;
+    }
+    return m;
+  }
+  function arrow(g, p, d, col) {
+    const [x, y, a] = posAt(p, Math.max(0, Math.min(p.length, d)));
+    const cx = Math.max(24, Math.min(W - 24, x)), cy = Math.max(24, Math.min(H - 24, y));
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(a);
+    g.fillStyle = col;
+    g.strokeStyle = "rgba(0,0,0,.5)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(14, 0);
+    g.lineTo(-8, -11);
+    g.lineTo(-3, 0);
+    g.lineTo(-8, 11);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+  function line(g, pts) {
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (const p of pts) g.lineTo(p[0], p[1]);
+  }
+  function stroke(g, pts, w, col) {
+    g.strokeStyle = col;
+    g.lineWidth = w;
+    g.lineJoin = "round";
+    g.lineCap = "round";
+    line(g, pts);
+    g.stroke();
+  }
+  var PATHCOL = ["#ffd23a", "#4fd1ff", "#ff6b9a"];
+  function drawTower(g, t, sel, time, alpha = 1) {
+    const img = IMG[t.def.sprite];
+    const maxT = Math.max(...t.tiers), mp = t.tiers.indexOf(maxT);
+    const scale2 = 1 + (maxT >= 5 ? 0.14 : maxT >= 3 ? 0.06 : 0) + (t.def.hero ? 0.08 : 0);
+    g.save();
+    g.globalAlpha = alpha;
+    g.translate(t.x, t.y);
+    g.fillStyle = "rgba(0,0,0,.28)";
+    g.beginPath();
+    g.ellipse(0, 6, t.def.foot * 0.95, t.def.foot * 0.45, 0, 0, 7);
+    g.fill();
+    if (maxT >= 3) {
+      g.strokeStyle = PATHCOL[mp];
+      g.lineWidth = maxT >= 5 ? 4 : 2.5;
+      g.globalAlpha = alpha * (0.6 + 0.3 * Math.sin(time * 4));
+      g.beginPath();
+      g.ellipse(0, 6, t.def.foot + 4, t.def.foot * 0.5 + 2, 0, 0, 7);
+      g.stroke();
+      g.globalAlpha = alpha;
+    }
+    if (maxT >= 4) {
+      for (let i = 0; i < (maxT >= 5 ? 8 : 4); i++) {
+        const a = time * 1.6 + i * 6.283 / (maxT >= 5 ? 8 : 4);
+        g.fillStyle = PATHCOL[mp];
+        g.globalAlpha = alpha * 0.8;
+        g.beginPath();
+        g.arc(Math.cos(a) * (t.def.foot + 6), 4 + Math.sin(a) * (t.def.foot * 0.5 + 3) - 6 - Math.abs(Math.sin(a * 2)) * 6, 2.2, 0, 7);
+        g.fill();
+      }
+      g.globalAlpha = alpha;
+    }
+    if (t.def.hero) {
+      g.strokeStyle = "#c58cff";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(0, 6, t.def.foot + 2, t.def.foot * 0.48, 0, 0, 7);
+      g.stroke();
+    }
+    if (img) {
+      const h = 60 * scale2, w = h * img.width / img.height;
+      const rec = t.anim * 3.5;
+      g.scale(t.face, 1);
+      g.translate(-rec, 0);
+      const sq = 1 + t.anim * 0.05;
+      if (maxT >= 5) {
+        g.shadowColor = PATHCOL[mp];
+        g.shadowBlur = 14;
+      }
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, -w / 2, 8 - h * sq, w, h * sq);
+      g.shadowBlur = 0;
+    }
+    g.restore();
+  }
+  function drawBloon(g, b) {
+    const d = BT[b.type];
+    const s = sprite(b.type, b.camo, b.regrow, b.fort);
+    g.save();
+    g.translate(b.x, b.y);
+    if (d.moab) g.rotate(b.ang);
+    else g.translate(0, Math.sin(b.id + b.d * 0.05) * 1.2);
+    if (b.frozen > 0) g.filter = "none";
+    g.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
+    if (d.moab && b.hp < b.maxhp) {
+      const k = 1 - b.hp / b.maxhp;
+      g.strokeStyle = "rgba(0,0,0,.6)";
+      g.lineWidth = 2;
+      for (let i = 0; i < Math.floor(k * 5); i++) {
+        g.beginPath();
+        g.moveTo(-d.len * 0.3 + i * 12, -d.r * 0.5);
+        g.lineTo(-d.len * 0.25 + i * 12, 0);
+        g.lineTo(-d.len * 0.3 + i * 12 + 6, d.r * 0.4);
+        g.stroke();
+      }
+    }
+    if (b.type === "ceramic" && b.hp < b.maxhp) {
+      const k = 1 - b.hp / b.maxhp;
+      g.strokeStyle = "rgba(40,15,0,.8)";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(-6, -10);
+      g.lineTo(-1, -2);
+      g.lineTo(-5, 4);
+      if (k > 0.4) {
+        g.moveTo(5, -9);
+        g.lineTo(2, 0);
+        g.lineTo(7, 6);
+      }
+      if (k > 0.7) {
+        g.moveTo(-2, 6);
+        g.lineTo(3, 12);
+      }
+      g.stroke();
+    }
+    if (b.frozen > 0) {
+      g.fillStyle = "rgba(190,240,255,.55)";
+      g.strokeStyle = "#e8fbff";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      const r = d.r + 4;
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047;
+        g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+    if (b.stun > 0) {
+      g.fillStyle = "#ffe066";
+      for (let i = 0; i < 3; i++) {
+        const a = performance.now() / 200 + i * 2.1;
+        g.beginPath();
+        g.arc(Math.cos(a) * d.r * 0.7, -d.r - 4 + Math.sin(a) * 3, 2.2, 0, 7);
+        g.fill();
+      }
+    }
+    if (b.burnT > 0) {
+      g.fillStyle = "rgba(255,120,30,.7)";
+      g.beginPath();
+      g.arc(0, -d.r * 0.6, d.r * 0.35 + Math.random() * 2, 0, 7);
+      g.fill();
+    }
+    g.restore();
+    if (d.moab) {
+      const w = d.len * 0.7;
+      g.fillStyle = "rgba(0,0,0,.6)";
+      g.fillRect(b.x - w / 2, b.y - d.r - 14, w, 5);
+      g.fillStyle = "#ff4d4d";
+      g.fillRect(b.x - w / 2, b.y - d.r - 14, w * b.hp / b.maxhp, 5);
+    }
+  }
+  function drawProj(g, p) {
+    g.save();
+    g.translate(p.x, p.y);
+    g.rotate(p.ang || 0);
+    const s = p.size || 1;
+    switch (p.kind) {
+      case "jav":
+        g.strokeStyle = "#6b4a2a";
+        g.lineWidth = 2.5 * s;
+        g.beginPath();
+        g.moveTo(-12 * s, 0);
+        g.lineTo(8 * s, 0);
+        g.stroke();
+        g.fillStyle = p.crit ? "#ff5a3a" : "#d9dde3";
+        g.beginPath();
+        g.moveTo(14 * s, 0);
+        g.lineTo(7 * s, -3.5 * s);
+        g.lineTo(7 * s, 3.5 * s);
+        g.fill();
+        break;
+      case "blade":
+        g.rotate(performance.now() / 40);
+        g.fillStyle = "#e8edf3";
+        g.strokeStyle = "#59606b";
+        g.lineWidth = 1;
+        for (let i = 0; i < 2; i++) {
+          g.rotate(Math.PI);
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(9, -2);
+          g.lineTo(0, 3);
+          g.fill();
+          g.stroke();
+        }
+        break;
+      case "bolt":
+      case "shard":
+        g.strokeStyle = p.kind === "shard" ? "#cfefff" : "#3b2a1a";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-9, 0);
+        g.lineTo(7, 0);
+        g.stroke();
+        g.fillStyle = "#c9d0d8";
+        g.beginPath();
+        g.moveTo(10, 0);
+        g.lineTo(5, -3);
+        g.lineTo(5, 3);
+        g.fill();
+        break;
+      case "arc":
+        g.strokeStyle = "#bff3ff";
+        g.lineWidth = 2;
+        g.shadowColor = "#6fe0ff";
+        g.shadowBlur = 10;
+        g.beginPath();
+        g.moveTo(-10, 0);
+        for (let i = -6; i <= 10; i += 4) g.lineTo(i, (Math.random() - 0.5) * 7);
+        g.stroke();
+        break;
+      case "bomb":
+      case "mini":
+        g.fillStyle = "#222";
+        g.beginPath();
+        g.arc(0, 0, (p.kind === "mini" ? 4 : 7) * s, 0, 7);
+        g.fill();
+        g.fillStyle = "#ffb02e";
+        g.beginPath();
+        g.arc(-3, -3, 2, 0, 7);
+        g.fill();
+        break;
+      case "missile":
+        g.fillStyle = "#ddd";
+        g.fillRect(-9, -3, 16, 6);
+        g.fillStyle = "#d33";
+        g.beginPath();
+        g.moveTo(11, 0);
+        g.lineTo(7, -3);
+        g.lineTo(7, 3);
+        g.fill();
+        g.fillStyle = "#ffb02e";
+        g.beginPath();
+        g.arc(-11, 0, 3 + Math.random() * 2, 0, 7);
+        g.fill();
+        break;
+      case "orb":
+      case "spirit": {
+        const c = p.kind === "spirit" ? "#9dffb0" : "#c070ff";
+        const rg = g.createRadialGradient(0, 0, 1, 0, 0, 9);
+        rg.addColorStop(0, "#fff");
+        rg.addColorStop(0.4, c);
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = rg;
+        g.beginPath();
+        g.arc(0, 0, 9, 0, 7);
+        g.fill();
+        break;
+      }
+      case "fireball":
+      case "flame": {
+        const rg = g.createRadialGradient(0, 0, 1, 0, 0, p.kind === "flame" ? 10 : 12);
+        rg.addColorStop(0, "#fff6a0");
+        rg.addColorStop(0.45, "#ff8a1e");
+        rg.addColorStop(1, "rgba(255,40,0,0)");
+        g.fillStyle = rg;
+        g.beginPath();
+        g.arc(0, 0, 12, 0, 7);
+        g.fill();
+        break;
+      }
+      case "ice":
+        g.fillStyle = "#d8f6ff";
+        g.strokeStyle = "#6fc6e8";
+        g.beginPath();
+        g.moveTo(12, 0);
+        g.lineTo(-6, -5);
+        g.lineTo(-2, 0);
+        g.lineTo(-6, 5);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        break;
+      case "bullet":
+        g.fillStyle = "#ffe48a";
+        g.fillRect(-6, -1.5, 12, 3);
+        break;
+      default:
+        g.fillStyle = "#fff";
+        g.beginPath();
+        g.arc(0, 0, 3, 0, 7);
+        g.fill();
+    }
+    g.restore();
+  }
+  function drawFx(g, f) {
+    const k = f.life / f.max;
+    if (f.k === "pop") {
+      g.strokeStyle = "#fff";
+      g.lineWidth = 2;
+      const r = f.r * (1.6 - k * 0.8);
+      for (let i = 0; i < 8; i++) {
+        const a = i * 0.785;
+        g.beginPath();
+        g.moveTo(f.x + Math.cos(a) * r * 0.5, f.y + Math.sin(a) * r * 0.5);
+        g.lineTo(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r);
+        g.stroke();
+      }
+      g.fillStyle = f.col;
+      g.globalAlpha = k;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r * 0.5 * k, 0, 7);
+      g.fill();
+      g.globalAlpha = 1;
+    } else if (f.k === "boom") {
+      const r = f.r * (1.2 - k * 0.6);
+      const rg = g.createRadialGradient(f.x, f.y, 1, f.x, f.y, r);
+      rg.addColorStop(0, f.col || "rgba(255,250,200," + k + ")");
+      rg.addColorStop(0.5, f.col ? "rgba(160,230,255," + k * 0.6 + ")" : "rgba(255,140,40," + k * 0.8 + ")");
+      rg.addColorStop(1, "rgba(120,40,0,0)");
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(f.x, f.y, r, 0, 7);
+      g.fill();
+    } else if (f.k === "nova") {
+      g.strokeStyle = f.col;
+      g.globalAlpha = k;
+      g.lineWidth = 6 * k + 1;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r * (1 - k * 0.7), 0, 7);
+      g.stroke();
+      g.globalAlpha = 1;
+    } else if (f.k === "ring") {
+      g.strokeStyle = f.col;
+      g.globalAlpha = k;
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r + (f.R - f.r) * (1 - k), 0, 7);
+      g.stroke();
+      g.globalAlpha = 1;
+    } else if (f.k === "tracer") {
+      g.strokeStyle = "rgba(255,240,170," + k + ")";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(f.x, f.y);
+      g.lineTo(f.x2, f.y2);
+      g.stroke();
+    } else if (f.k === "rain") {
+      g.strokeStyle = "rgba(230,230,255," + k + ")";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(f.x - 20 * k, f.y - 60 * k);
+      g.lineTo(f.x, f.y);
+      g.stroke();
+    } else if (f.k === "text" || f.k === "coin") {
+      const y = f.y - (1 - k) * 30;
+      g.globalAlpha = Math.min(1, k * 2);
+      if (f.k === "coin") {
+        g.fillStyle = "#ffd23a";
+        g.strokeStyle = "#a3730d";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(f.x, y, 8, 0, 7);
+        g.fill();
+        g.stroke();
+      }
+      g.font = "900 16px system-ui, sans-serif";
+      g.lineWidth = 4;
+      g.strokeStyle = "#2a1a00";
+      g.fillStyle = f.col || "#ffe066";
+      const txt = f.txt || "+$" + f.val;
+      g.textAlign = "center";
+      g.strokeText(txt, f.x, y - 12);
+      g.fillText(txt, f.x, y - 12);
+      g.globalAlpha = 1;
+    }
+  }
+  function drawOverlayFx(g, f) {
+    const k = f.life / f.max;
+    if (f.k === "flash") {
+      g.fillStyle = f.col;
+      g.globalAlpha = k;
+      g.fillRect(0, 0, W, H);
+      g.globalAlpha = 1;
+    }
+    if (f.k === "banner") {
+      g.globalAlpha = Math.min(1, k * 3);
+      g.font = "900 38px system-ui, sans-serif";
+      g.textAlign = "center";
+      g.lineWidth = 8;
+      g.strokeStyle = "#123";
+      g.fillStyle = "#fff";
+      g.strokeText(f.txt, W / 2, 120);
+      g.fillText(f.txt, W / 2, 120);
+      g.globalAlpha = 1;
+    }
+  }
+  function drawPhoenix(g, p, time) {
+    g.save();
+    g.translate(p.x, p.y);
+    g.rotate(p.ang + Math.PI / 2);
+    const rg = g.createRadialGradient(0, 0, 2, 0, 0, 34);
+    rg.addColorStop(0, "rgba(255,240,160,.95)");
+    rg.addColorStop(0.5, "rgba(255,120,20,.6)");
+    rg.addColorStop(1, "rgba(255,40,0,0)");
+    g.fillStyle = rg;
+    g.beginPath();
+    g.arc(0, 0, 34, 0, 7);
+    g.fill();
+    const fl = Math.sin(time * 14) * 8;
+    g.fillStyle = "#ff7a1a";
+    g.beginPath();
+    g.moveTo(0, -16);
+    g.quadraticCurveTo(-30, -6 + fl, -36, 10);
+    g.quadraticCurveTo(-14, 2, 0, 12);
+    g.quadraticCurveTo(14, 2, 36, 10);
+    g.quadraticCurveTo(30, -6 + fl, 0, -16);
+    g.fill();
+    g.fillStyle = "#fff2a8";
+    g.beginPath();
+    g.ellipse(0, 0, 5, 12, 0, 0, 7);
+    g.fill();
+    g.restore();
+  }
+
+  // js/towers.js
+  var mul = (s, k, v) => {
+    s[k] *= v;
+  };
+  var TOWERS = [
+    {
+      id: "kaed",
+      name: "Kaed",
+      role: "Javelineer",
+      cost: 200,
+      sprite: "kaed",
+      key: "1",
+      foot: 19,
+      desc: "Throws javelins. Cheap, quick, reliable.",
+      base: { kind: "proj", proj: "jav", range: 150, rate: 0.95, dmg: 1, pierce: 2, speed: 640, dtype: "sharp", life: 0.6 },
+      paths: [
+        [
+          ["Barbed Tips", 140, "thorn-pike", "+1 pierce.", (s) => {
+            s.pierce += 1;
+          }],
+          ["Serrated Heads", 170, "needle-swarm", "+2 pierce and +1 damage to Ceramics.", (s) => {
+            s.pierce += 2;
+            s.cer += 1;
+          }],
+          ["Ricochet Javelins", 330, "chain-spark", "Javelins bounce to 3 more balloons after a hit.", (s) => {
+            s.bounce += 3;
+            s.pierce += 2;
+          }],
+          ["Tempered Steel", 1900, "riven-anvil", "Pops Lead and every other type. +2 damage, +6 pierce.", (s) => {
+            s.dtype = "normal";
+            s.dmg += 2;
+            s.pierce += 6;
+            s.size = 1.4;
+          }],
+          ["Juggernaut Lance", 13e3, "spire-lance", "A giant rolling lance. +5 damage, 60 pierce, +10 vs Ceramic, +8 vs MOAB-class.", (s) => {
+            s.dmg += 5;
+            s.pierce += 52;
+            s.cer += 10;
+            s.moab += 8;
+            s.bounce += 6;
+            s.size = 2.2;
+            s.speed *= 0.8;
+            s.life = 1.4;
+          }]
+        ],
+        [
+          ["Quick Hands", 100, "swift-feet", "Throws 15% faster.", (s) => mul(s, "rate", 0.85)],
+          ["Very Quick Hands", 190, "rapid-fire", "Throws 20% faster again.", (s) => mul(s, "rate", 0.8)],
+          ["Triple Throw", 400, "armory-projectiles", "Throws 3 javelins in a spread.", (s) => {
+            s.count = 3;
+            s.spread = 18;
+          }],
+          ["Storm Captain", 7200, "tempest-diadem", "Throws 40% faster. Ability: Javelin Storm, 4x attack speed for 8s.", (s) => {
+            mul(s, "rate", 0.6);
+            s.abil = { id: "jstorm", name: "Javelin Storm", icon: "tempest-diadem", cd: 45, dur: 8, type: "rate", mult: 0.25 };
+          }],
+          ["Sky Legion", 36e3, "hundred-stars", "5 javelins per throw, +2 damage. Ability: Legion Barrage, 6x speed for 10s.", (s) => {
+            s.count = 5;
+            s.spread = 30;
+            s.dmg += 2;
+            s.dtype = s.dtype === "sharp" ? "sharp" : s.dtype;
+            s.abil = { id: "legion", name: "Legion Barrage", icon: "hundred-stars", cd: 50, dur: 10, type: "rate", mult: 1 / 6 };
+          }]
+        ],
+        [
+          ["Long Reach", 90, "plumb-line", "+35 range and faster javelins.", (s) => {
+            s.range += 35;
+            s.speed *= 1.25;
+          }],
+          ["Hawk Eye", 120, "bright-mind", "Detects Camo balloons. +25 range.", (s) => {
+            s.camo = true;
+            s.range += 25;
+          }],
+          ["Marked Shots", 550, "critical-ash", "Every 5th javelin crits for 15 damage.", (s) => {
+            s.critEvery = 5;
+            s.critDmg = 15;
+          }],
+          ["Siege Spear", 4e3, "cometfleet-harpoon", "+8 vs MOAB-class, +3 pierce, crits every 4th throw.", (s) => {
+            s.moab += 8;
+            s.pierce += 3;
+            s.critEvery = 4;
+            s.critDmg = 25;
+          }],
+          ["Dragonbane Spear", 2e4, "starfall", "Pops Lead. Crits for 60 every 3rd throw, +25 vs MOAB-class.", (s) => {
+            s.dtype = "normal";
+            s.critEvery = 3;
+            s.critDmg = 60;
+            s.moab += 25;
+            s.range += 30;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "kerrig",
+      name: "Kerrig",
+      role: "Bladedancer",
+      cost: 280,
+      sprite: "kerrig",
+      key: "2",
+      foot: 19,
+      desc: "Spins and flings 8 blades in every direction.",
+      base: { kind: "ring", proj: "blade", range: 100, rate: 1.2, dmg: 1, pierce: 1, speed: 420, count: 8, dtype: "sharp", life: 0.28 },
+      paths: [
+        [
+          ["Sharper Edges", 150, "greatsword-slash", "+1 pierce per blade.", (s) => {
+            s.pierce += 1;
+          }],
+          ["Ember Steel", 300, "ember-bolt", "Blades burn and pop Lead.", (s) => {
+            s.dtype = "normal";
+            s.burn += 1;
+            s.burnDur = 1.5;
+          }],
+          ["Blade Inferno", 600, "cinder-mantle", "Replaces blades with a ring of fire that hits everything in range.", (s) => {
+            s.kind = "nova";
+            s.fx = "fire";
+            s.dmg += 1;
+            s.pierce = 60;
+            s.rate *= 0.75;
+            s.range += 15;
+          }],
+          ["Crucible Dance", 3500, "molten-well", "+1 damage, stronger burn, +4 vs MOAB-class.", (s) => {
+            s.dmg += 1;
+            s.burn += 2;
+            s.moab += 4;
+            s.pierce += 40;
+          }],
+          ["Sunblade Maelstrom", 45e3, "sunforged-requiem", "Ring of fire nearly every tick. +3 damage, +10 vs MOAB-class.", (s) => {
+            s.dmg += 3;
+            s.rate = 0.12;
+            s.burn += 4;
+            s.moab += 10;
+            s.range += 30;
+          }]
+        ],
+        [
+          ["Faster Spin", 100, "swift-feet", "Attacks 25% faster.", (s) => mul(s, "rate", 0.75)],
+          ["Even Faster Spin", 225, "rapid-fire", "Attacks 25% faster again.", (s) => mul(s, "rate", 0.75)],
+          ["Blade Whirl", 500, "orbit-cinders", "Throws 16 blades.", (s) => {
+            s.count = 16;
+          }],
+          ["Tempest Dance", 3200, "tempest-diadem", "Ability: Blade Tempest, triple speed and +3 damage for 6s.", (s) => {
+            s.abil = { id: "btemp", name: "Blade Tempest", icon: "tempest-diadem", cd: 40, dur: 6, type: "rate", mult: 0.33, dmg: 3 };
+            mul(s, "rate", 0.85);
+          }],
+          ["Thousand Cuts", 32e3, "collapsing-firmament", "24 blades. Ability: Endless Storm, 5x speed and +5 damage for 10s.", (s) => {
+            s.count = 24;
+            s.abil = { id: "estorm", name: "Endless Storm", icon: "collapsing-firmament", cd: 45, dur: 10, type: "rate", mult: 0.2, dmg: 5 };
+          }]
+        ],
+        [
+          ["Long Arms", 100, "plumb-line", "+20 range.", (s) => {
+            s.range += 20;
+            s.life *= 1.2;
+          }],
+          ["Keen Senses", 300, "bright-mind", "Detects Camo. 12 blades.", (s) => {
+            s.camo = true;
+            s.count = Math.max(s.count, 12);
+          }],
+          ["Staggering Blows", 500, "heavy-hits", "+2 pierce, +2 vs Ceramic, knocks balloons back.", (s) => {
+            s.pierce += 2;
+            s.cer += 2;
+            s.knock += 10;
+          }],
+          ["Concussive Edges", 2800, "bellstroke", "Hits stun balloons for 0.5s. +2 damage.", (s) => {
+            s.stun = 0.5;
+            s.dmg += 2;
+          }],
+          ["Riptide Dervish", 16e3, "undertow-covenant", "20 blades, +8 vs MOAB-class, 1s stun, stuns MOABs briefly.", (s) => {
+            s.count = Math.max(s.count, 20);
+            s.moab += 8;
+            s.stun = 1;
+            s.moabStun = 0.3;
+            s.dmg += 1;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "nessa",
+      name: "Nessa",
+      role: "Ricochet Crossbow",
+      cost: 325,
+      sprite: "nessa",
+      key: "3",
+      foot: 19,
+      desc: "Bolts ricochet from balloon to balloon.",
+      base: { kind: "proj", proj: "bolt", range: 170, rate: 1.1, dmg: 1, pierce: 4, speed: 560, dtype: "sharp", bounce: 3, life: 1.2 },
+      paths: [
+        [
+          ["Split Bolts", 140, "needle-swarm", "+2 pierce, +1 bounce.", (s) => {
+            s.pierce += 2;
+            s.bounce += 1;
+          }],
+          ["Chain Bolts", 250, "chain-spark", "+3 pierce, +3 bounces.", (s) => {
+            s.pierce += 3;
+            s.bounce += 3;
+          }],
+          ["Gravebound Ricochet", 1500, "grave-sigil", "Bolts seek and ricochet up to 12 times. 18 pierce.", (s) => {
+            s.pierce = 18;
+            s.bounce = 12;
+            s.seek = true;
+            mul(s, "rate", 0.75);
+          }],
+          ["Arc Lightning", 3200, "litany-coil", "Bolts become lightning: pop Lead and Purple, +1 damage.", (s) => {
+            s.dtype = "normal";
+            s.dmg += 1;
+            s.proj = "arc";
+            s.pierce += 10;
+            s.bounce += 8;
+          }],
+          ["Endless Ricochet", 28e3, "endless-litany", "60 pierce, +3 damage, attacks twice as fast.", (s) => {
+            s.pierce = 60;
+            s.bounce = 50;
+            s.dmg += 3;
+            mul(s, "rate", 0.5);
+          }]
+        ],
+        [
+          ["Fast Draw", 200, "swift-feet", "Fires 20% faster.", (s) => mul(s, "rate", 0.8)],
+          ["Repeater", 280, "armory-projectiles", "Fires 2 bolts per shot.", (s) => {
+            s.count = 2;
+            s.spread = 10;
+          }],
+          ["Heavy Repeater", 1300, "rapid-fire", "+1 damage and 40% faster.", (s) => {
+            s.dmg += 1;
+            mul(s, "rate", 0.6);
+          }],
+          ["Iron Rain", 3e3, "starglass-rosary", "Ability: Bolt Rain, 20 damage to 60 balloons across the map.", (s) => {
+            s.abil = { id: "brain", name: "Bolt Rain", icon: "starglass-rosary", cd: 40, type: "rain", dmg: 20, n: 60 };
+          }],
+          ["Storm of Bolts", 24e3, "hundred-stars", "Fires 40% faster. Ability: Bolt Tempest, 80 damage to 120 balloons.", (s) => {
+            mul(s, "rate", 0.6);
+            s.count = 3;
+            s.abil = { id: "btempest", name: "Bolt Tempest", icon: "hundred-stars", cd: 40, type: "rain", dmg: 80, n: 120 };
+          }]
+        ],
+        [
+          ["Weighted Bolts", 100, "heavy-hits", "+2 damage to Ceramics. +20 range.", (s) => {
+            s.cer += 2;
+            s.range += 20;
+          }],
+          ["Concussive Shots", 300, "bellstroke", "Hits stun balloons for 0.3s. Detects Camo.", (s) => {
+            s.stun = 0.3;
+            s.camo = true;
+          }],
+          ["Kinetic Ram", 1600, "cathedral-breaker", "Knocks balloons back and +3 vs MOAB-class.", (s) => {
+            s.knock += 22;
+            s.moab += 3;
+          }],
+          ["MOAB Breaker", 3400, "faultline", "+10 vs MOAB-class and briefly stuns them.", (s) => {
+            s.moab += 10;
+            s.moabStun = 0.25;
+          }],
+          ["Titan Splitter", 2e4, "spire-lance", "+30 vs MOAB-class, +10 vs Ceramic, +3 damage.", (s) => {
+            s.moab += 30;
+            s.cer += 10;
+            s.dmg += 3;
+            s.moabKnock = 8;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "pell",
+      name: "Pell",
+      role: "Bombardier",
+      cost: 525,
+      sprite: "pell",
+      key: "4",
+      foot: 21,
+      desc: "Lobs explosive charges. Cannot pop Black or Zebra.",
+      base: { kind: "proj", proj: "bomb", range: 150, rate: 1.5, dmg: 1, pierce: 14, speed: 420, dtype: "blast", splash: 40, life: 1 },
+      paths: [
+        [
+          ["Bigger Bombs", 350, "brass-thunder", "Larger blast, +8 pierce.", (s) => {
+            s.splash += 12;
+            s.pierce += 8;
+          }],
+          ["Heavy Charges", 650, "heavy-hits", "+1 damage.", (s) => {
+            s.dmg += 1;
+          }],
+          ["Big Boomer", 1100, "last-wager", "+2 damage, huge blast, 40 pierce.", (s) => {
+            s.dmg += 2;
+            s.splash = 80;
+            s.pierce = 40;
+          }],
+          ["Shockwave Payload", 3800, "faultline", "Explosions stun balloons for 1s. +1 damage.", (s) => {
+            s.dmg += 1;
+            s.stun = 1;
+          }],
+          ["Groundbreaker", 5e4, "collapsing-firmament", "+5 damage, 130 blast radius, stuns MOAB-class.", (s) => {
+            s.dmg += 5;
+            s.splash = 130;
+            s.pierce = 100;
+            s.stun = 2;
+            s.moabStun = 0.5;
+          }]
+        ],
+        [
+          ["Faster Reload", 250, "swift-feet", "Attacks 25% faster.", (s) => mul(s, "rate", 0.75)],
+          ["Missile Launcher", 400, "cometfleet-harpoon", "Fast missiles, +30 range.", (s) => {
+            s.speed *= 2;
+            s.range += 30;
+            mul(s, "rate", 0.85);
+            s.proj = "missile";
+          }],
+          ["MOAB Mauler", 900, "cathedral-breaker", "+15 vs MOAB-class.", (s) => {
+            s.moab += 15;
+          }],
+          ["MOAB Assassin", 3e3, "spire-lance", "+15 vs MOAB-class. Ability: Payload Strike, 750 damage to the strongest MOAB-class.", (s) => {
+            s.moab += 15;
+            s.abil = { id: "payload", name: "Payload Strike", icon: "spire-lance", cd: 30, type: "strike", dmg: 750 };
+          }],
+          ["MOAB Eliminator", 25e3, "starfall", "+70 vs MOAB-class. Payload Strike deals 4500 every 10s.", (s) => {
+            s.moab += 70;
+            s.abil = { id: "payload2", name: "Eliminate", icon: "starfall", cd: 10, type: "strike", dmg: 4500 };
+          }]
+        ],
+        [
+          ["Extra Range", 200, "plumb-line", "+28 range.", (s) => {
+            s.range += 28;
+          }],
+          ["Frag Shrapnel", 300, "tide-shards", "Explosions throw 8 sharp fragments.", (s) => {
+            s.frag = 8;
+          }],
+          ["Cluster Charges", 800, "orbit-cinders", "Explosions drop 6 mini bombs.", (s) => {
+            s.cluster = 6;
+          }],
+          ["Recursive Cluster", 2800, "cinder-field", "More, stronger clusters. +1 damage.", (s) => {
+            s.cluster = 10;
+            s.dmg += 1;
+          }],
+          ["Firestorm Blitz", 35e3, "sunforged-requiem", "16 clusters, +3 damage, detects Camo, explosions burn.", (s) => {
+            s.cluster = 16;
+            s.dmg += 3;
+            s.camo = true;
+            s.burn += 3;
+            s.burnDur = 2;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "miren",
+      name: "Miren",
+      role: "Frostcaller",
+      cost: 500,
+      sprite: "miren",
+      key: "5",
+      foot: 19,
+      desc: "Freezes nearby balloons solid. White and Zebra are immune.",
+      base: { kind: "nova", fx: "frost", range: 90, rate: 2.4, dmg: 1, pierce: 40, dtype: "cold", freeze: 1.5 },
+      paths: [
+        [
+          ["Permafrost", 100, "tide-shards", "Thawed balloons stay 50% slowed.", (s) => {
+            s.slow = 0.5;
+            s.slowDur = 2;
+          }],
+          ["Cold Snap", 350, "clarion-gaze", "Freezes and pops Lead, White and Zebra.", (s) => {
+            s.dtype = "coldplus";
+            s.freezeLead = true;
+          }],
+          ["Ice Shards", 1500, "needle-swarm", "Frozen balloons shatter into 3 shards when popped.", (s) => {
+            s.shards = 3;
+          }],
+          ["Embrittlement", 2200, "hundred-stars", "Frozen balloons take +1 damage from everything. Slows MOABs.", (s) => {
+            s.brittle = 1;
+            s.moabSlow = 0.6;
+            s.camo = true;
+          }],
+          ["Super Brittle", 28e3, "starglass-rosary", "Frozen balloons take +5 damage. +3 damage.", (s) => {
+            s.brittle = 5;
+            s.dmg += 3;
+          }]
+        ],
+        [
+          ["Enhanced Freeze", 225, "swift-feet", "Attacks faster, freezes longer.", (s) => {
+            mul(s, "rate", 0.75);
+            s.freeze += 0.5;
+          }],
+          ["Deep Freeze", 350, "ember-aegis", "+1 damage.", (s) => {
+            s.dmg += 1;
+          }],
+          ["Arctic Wind", 2900, "myrrh-veil", "Aura slows every balloon in range by 60%. +25 range.", (s) => {
+            s.auraSlow = 0.4;
+            s.range += 25;
+          }],
+          ["Snowstorm", 3e3, "tempest-diadem", "Ability: Snowstorm, freezes every balloon on screen for 4s.", (s) => {
+            s.abil = { id: "snow", name: "Snowstorm", icon: "tempest-diadem", cd: 30, type: "freezeAll", dur: 4, dmg: 1 };
+          }],
+          ["Absolute Zero", 26e3, "collapsing-firmament", "Ability freezes everything for 10s and slows MOABs.", (s) => {
+            s.abil = { id: "azero", name: "Absolute Zero", icon: "collapsing-firmament", cd: 20, type: "freezeAll", dur: 10, dmg: 3 };
+            mul(s, "rate", 0.6);
+          }]
+        ],
+        [
+          ["Larger Radius", 100, "plumb-line", "+20 range.", (s) => {
+            s.range += 20;
+          }],
+          ["Re-Freeze", 200, "bright-mind", "Detects Camo. Freezes longer.", (s) => {
+            s.camo = true;
+            s.freeze += 0.4;
+          }],
+          ["Cryo Lance", 2e3, "spire-lance", "Fires freezing bolts at long range.", (s) => {
+            s.kind = "proj";
+            s.proj = "ice";
+            s.range += 100;
+            s.splash = 34;
+            s.speed = 520;
+            s.pierce = 8;
+            s.rate = 0.9;
+            s.life = 1.2;
+          }],
+          ["Icicle Drill", 2e3, "thorn-pike", "+6 vs MOAB-class, slows MOABs.", (s) => {
+            s.moab += 6;
+            s.moabSlow = 0.6;
+            s.dmg += 1;
+          }],
+          ["Icicle Spire", 3e4, "tempest-diadem", "+3 damage, +20 vs MOAB-class, huge pierce.", (s) => {
+            s.dmg += 3;
+            s.moab += 20;
+            s.pierce += 30;
+            s.splash += 20;
+            mul(s, "rate", 0.5);
+          }]
+        ]
+      ]
+    },
+    {
+      id: "ismer",
+      name: "Ismer",
+      role: "Pyromancer",
+      cost: 400,
+      sprite: "ismer",
+      key: "6",
+      foot: 19,
+      desc: "Casts magic orbs. Cannot pop Purple.",
+      base: { kind: "proj", proj: "orb", range: 175, rate: 1.1, dmg: 1, pierce: 3, speed: 450, dtype: "magic", life: 1 },
+      paths: [
+        [
+          ["Guided Orbs", 150, "clarion-gaze", "Orbs seek their target.", (s) => {
+            s.seek = true;
+          }],
+          ["Arcane Blast", 600, "ember-bolt", "+1 damage, faster orbs.", (s) => {
+            s.dmg += 1;
+            s.speed *= 1.3;
+          }],
+          ["Arcane Mastery", 1300, "bright-mind", "+1 damage, +4 pierce, much faster, +30 range.", (s) => {
+            s.dmg += 1;
+            s.pierce += 4;
+            mul(s, "rate", 0.55);
+            s.range += 30;
+          }],
+          ["Arcane Spike", 9e3, "spire-lance", "+2 damage, +10 vs MOAB-class.", (s) => {
+            s.dmg += 2;
+            s.moab += 10;
+          }],
+          ["Archmage Sovereign", 32e3, "open-eye-sermon", "Three orbs per cast, +4 damage, detects Camo.", (s) => {
+            s.dmg += 4;
+            s.pierce += 10;
+            s.count = 3;
+            s.spread = 14;
+            s.camo = true;
+          }]
+        ],
+        [
+          ["Fireball", 300, "cinder-mantle", "Adds a fireball that explodes every 2.2s.", (s) => {
+            s.alts.push({ id: "fireball", every: 2.2, kind: "proj", proj: "fireball", dmg: 1, pierce: 12, splash: 32, dtype: "normal", speed: 420, life: 1.2, burn: 1, burnDur: 1.5 });
+          }],
+          ["Wall of Embers", 800, "cinder-field", "Drops a wall of fire on the track every 5.5s.", (s) => {
+            s.alts.push({ id: "firewall", every: 5.5, kind: "firewall", dmg: 1, dur: 4.5, r: 34 });
+          }],
+          ["Dragon's Breath", 3e3, "molten-well", "Adds a constant flamethrower.", (s) => {
+            s.alts.push({ id: "flame", every: 0.1, kind: "proj", proj: "flame", dmg: 1, pierce: 4, dtype: "normal", speed: 520, life: 0.3, burn: 1, burnDur: 1 });
+          }],
+          ["Phoenix Rising", 4200, "second-wind", "Ability: Phoenix, a fire bird that blasts balloons for 20s.", (s) => {
+            s.abil = { id: "phoenix", name: "Phoenix", icon: "second-wind", cd: 60, dur: 20, type: "phoenix", dmg: 3 };
+          }],
+          ["Eternal Phoenix", 54e3, "sunforged-requiem", "A permanent phoenix. Ability summons a second, stronger one.", (s) => {
+            s.permPhoenix = true;
+            s.abil = { id: "phoenix2", name: "Lord Phoenix", icon: "sunforged-requiem", cd: 60, dur: 20, type: "phoenix", dmg: 12 };
+          }]
+        ],
+        [
+          ["Sight Rune", 300, "open-eye-sermon", "Detects Camo.", (s) => {
+            s.camo = true;
+          }],
+          ["Ember Brands", 400, "ember-pull", "Orbs burn balloons.", (s) => {
+            s.burn += 1;
+            s.burnDur = 3;
+          }],
+          ["Shimmer", 2e3, "myrrh-veil", "Removes Camo from balloons in range.", (s) => {
+            s.decamo = true;
+          }],
+          ["Necrotic Spirits", 2500, "grave-sigil", "Adds two seeking spirits with 20 pierce.", (s) => {
+            s.alts.push({ id: "spirit", every: 1.6, kind: "proj", proj: "spirit", count: 2, spread: 40, dmg: 1, pierce: 20, dtype: "normal", speed: 260, life: 3, seek: true });
+          }],
+          ["Lich Ascendant", 24e3, "waxen-vow", "Hits strip Regrow, Camo and Fortified. +20 vs MOAB-class.", (s) => {
+            s.strip = true;
+            s.moab += 20;
+            s.dmg += 2;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "ondra",
+      name: "Ondra",
+      role: "Longshot",
+      cost: 350,
+      sprite: "ondra",
+      key: "7",
+      foot: 19,
+      desc: "Hits anything she can see, anywhere on the map.",
+      base: { kind: "hitscan", range: 2e3, rate: 1.6, dmg: 2, pierce: 1, dtype: "sharp" },
+      paths: [
+        [
+          ["Full Metal Rounds", 350, "riven-anvil", "Pops Lead. 4 damage.", (s) => {
+            s.dtype = "normal";
+            s.dmg = 4;
+          }],
+          ["Large Calibre", 1300, "brass-thunder", "7 damage.", (s) => {
+            s.dmg = 7;
+          }],
+          ["Deadly Precision", 2500, "critical-ash", "20 damage, +15 vs Ceramic.", (s) => {
+            s.dmg = 20;
+            s.cer += 15;
+          }],
+          ["Maim Rounds", 5e3, "faultline", "30 damage. Stuns MOAB-class for 1.5s.", (s) => {
+            s.dmg = 30;
+            s.moabStun = 1.5;
+            s.stun = 1.5;
+          }],
+          ["Cripple Shot", 27e3, "cathedral-breaker", "60 damage. Hit balloons take +5 damage from all sources.", (s) => {
+            s.dmg = 60;
+            s.cripple = 5;
+            s.moabStun = 3;
+          }]
+        ],
+        [
+          ["Night Vision", 300, "bright-mind", "Detects Camo.", (s) => {
+            s.camo = true;
+          }],
+          ["Shrapnel Shot", 450, "tide-shards", "Hits spray 5 sharp fragments.", (s) => {
+            s.frag = 5;
+          }],
+          ["Bouncing Bullet", 3200, "chain-spark", "Bullets bounce to 3 more balloons. +1 damage.", (s) => {
+            s.bounce = 3;
+            s.dmg += 1;
+          }],
+          ["Supply Ops", 7500, "chest", "Bounces 5 times. Ability: Airdrop Cache, gain $1200.", (s) => {
+            s.bounce = 5;
+            s.abil = { id: "cache", name: "Airdrop Cache", icon: "chest", cd: 60, type: "cash", amt: 1200 };
+          }],
+          ["Elite Ops", 14e3, "lucky-star", "Fires twice as fast. Ability: Covert Strike, 500 to every MOAB-class.", (s) => {
+            mul(s, "rate", 0.5);
+            s.abil = { id: "covert", name: "Covert Strike", icon: "lucky-star", cd: 45, type: "moabAll", dmg: 500 };
+          }]
+        ],
+        [
+          ["Fast Firing", 400, "swift-feet", "Fires 30% faster.", (s) => mul(s, "rate", 0.7)],
+          ["Even Faster Firing", 400, "rapid-fire", "Fires 30% faster again.", (s) => mul(s, "rate", 0.7)],
+          ["Semi-Automatic", 3500, "armory-attack-speed", "Fires 3x faster.", (s) => mul(s, "rate", 0.33)],
+          ["Full Auto", 4750, "needle-swarm", "Fires 2x faster, +1 damage.", (s) => {
+            mul(s, "rate", 0.5);
+            s.dmg += 1;
+          }],
+          ["Elite Defender", 13e3, "last-vow", "Fires faster still, and doubles speed when balloons reach the last stretch.", (s) => {
+            mul(s, "rate", 0.6);
+            s.eliteDef = true;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "wenna",
+      name: "Wenna",
+      role: "Lanternkeeper",
+      cost: 1e3,
+      sprite: "wenna",
+      key: "8",
+      foot: 26,
+      desc: "Support. Towers in her light get +15% range.",
+      base: { kind: "support", range: 140, support: { range: 1.15 } },
+      paths: [
+        [
+          ["Brighter Lantern", 400, "votive-charge", "+25 light radius.", (s) => {
+            s.range += 25;
+          }],
+          ["Steady Drums", 1500, "bellstroke", "Towers in light attack 15% faster.", (s) => {
+            s.support.rate = 0.85;
+          }],
+          ["Drillmaster", 2500, "armory-experience", "Towers in light get +1 pierce.", (s) => {
+            s.support.pierce = 1;
+          }],
+          ["Lantern Dawn", 6e3, "last-vow", "Towers in light get +1 damage.", (s) => {
+            s.support.dmg = 1;
+          }],
+          ["Sunbearer", 25e3, "sunforged-requiem", "Towers in light get +2 damage and pop every balloon type.", (s) => {
+            s.support.dmg = 2;
+            s.support.allTypes = true;
+          }]
+        ],
+        [
+          ["Watchtower Lens", 1800, "open-eye-sermon", "Towers in light detect Camo.", (s) => {
+            s.support.camo = true;
+          }],
+          ["Kindling", 3500, "ember-pull", "Towers in light pop Lead.", (s) => {
+            s.support.lead = true;
+          }],
+          ["Hall of Wardens", 5e3, "sunken-nave", "Upgrades for towers in light cost 15% less.", (s) => {
+            s.support.discount = 0.15;
+          }],
+          ["Call to Arms", 2e4, "vesper-peal", "Ability: Call to Arms, towers in light attack 2x faster for 12s.", (s) => {
+            s.abil = { id: "cta", name: "Call to Arms", icon: "vesper-peal", cd: 45, dur: 12, type: "auraRate", mult: 0.5 };
+          }],
+          ["Homeland Vigil", 4e4, "banked-caldera", "Ability: every tower on the map attacks 2x faster for 20s.", (s) => {
+            s.abil = { id: "vigil", name: "Homeland Vigil", icon: "banked-caldera", cd: 60, dur: 20, type: "globalRate", mult: 0.5 };
+          }]
+        ],
+        [
+          ["Guild Discount", 500, "armory-gold", "Towers bought in light cost 10% less.", (s) => {
+            s.support.buyDiscount = 0.1;
+          }],
+          ["Trade Charter", 500, "armory-rerolls", "Upgrades in light cost 5% less.", (s) => {
+            s.support.discount = Math.max(s.support.discount || 0, 0.05);
+          }],
+          ["Lantern Town", 1e4, "armory-field-coins", "Pops by towers in light give 50% more cash.", (s) => {
+            s.support.popCash = 0.5;
+          }],
+          ["Market City", 15e3, "armory-pickup", "Earn $1500 at the end of each round.", (s) => {
+            s.income = 1500;
+          }],
+          ["Golden Exchange", 3e4, "lucky-star", "Earn $4000 each round.", (s) => {
+            s.income = 4e3;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "twen",
+      name: "Twen",
+      role: "Coinsmith",
+      cost: 1250,
+      sprite: "twen",
+      key: "9",
+      foot: 22,
+      desc: "Forges coins every round. 4 coins worth $20 each.",
+      base: { kind: "farm", range: 60, coins: 4, coinVal: 20 },
+      paths: [
+        [
+          ["Bigger Purse", 500, "armory-field-coins", "+2 coins per round.", (s) => {
+            s.coins += 2;
+          }],
+          ["Busy Forge", 600, "hearth-nail", "+3 coins per round.", (s) => {
+            s.coins += 3;
+          }],
+          ["Coin Mint", 3e3, "riven-anvil", "Forges ingots worth $70 instead.", (s) => {
+            s.coinVal = 70;
+            s.coins = Math.max(4, s.coins - 3);
+          }],
+          ["Royal Mint", 19e3, "banked-caldera", "Ingots worth $300.", (s) => {
+            s.coinVal = 300;
+          }],
+          ["Treasury of Ages", 1e5, "lucky-star", "Ingots worth $1200.", (s) => {
+            s.coinVal = 1200;
+          }]
+        ],
+        [
+          ["Long-Life Coins", 300, "armory-field-magnet", "Coins worth +$5.", (s) => {
+            s.coinVal += 5;
+          }],
+          ["Valuable Coins", 800, "armory-gold", "Coins worth 25% more.", (s) => {
+            s.coinVal = Math.round(s.coinVal * 1.25);
+          }],
+          ["Ledger Hall", 3650, "chest", "+$200 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 200;
+          }],
+          ["Grand Exchange", 7200, "armory-pickup", "Ability: Collect Taxes, gain $2000.", (s) => {
+            s.abil = { id: "tax", name: "Collect Taxes", icon: "armory-pickup", cd: 60, type: "cash", amt: 2e3 };
+          }],
+          ["Gilded Monopoly", 6e4, "starglass-rosary", "+$400 per round. Ability: Monopoly, gain $5000.", (s) => {
+            s.bonus = (s.bonus || 0) + 400;
+            s.abil = { id: "mono", name: "Monopoly", icon: "starglass-rosary", cd: 60, type: "cash", amt: 5e3 };
+          }]
+        ],
+        [
+          ["Market Cart", 250, "armory-pickup", "+$40 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 40;
+          }],
+          ["Wholesale", 400, "armory-rerolls", "Coins worth 20% more.", (s) => {
+            s.coinVal = Math.round(s.coinVal * 1.2);
+          }],
+          ["Trade Caravan", 2700, "armory-move-speed", "+$300 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 300;
+          }],
+          ["Caravan Network", 15e3, "armory-field-turret", "+$800 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 800;
+          }],
+          ["Wealth of Nations", 25e3, "hundred-stars", "+$2000 at the end of each round.", (s) => {
+            s.bonus = (s.bonus || 0) + 2e3;
+          }]
+        ]
+      ]
+    }
+  ];
+  var HERO = {
+    id: "corvin",
+    name: "Corvin",
+    role: "Hero Gunslinger",
+    cost: 600,
+    sprite: "corvin",
+    key: "0",
+    foot: 20,
+    hero: true,
+    desc: "Hero. Levels up every round. Unlocks abilities at level 3 and 10.",
+    base: { kind: "proj", proj: "bullet", range: 170, rate: 0.6, dmg: 1, pierce: 2, speed: 900, dtype: "normal", life: 0.4 }
+  };
+  var HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
+  function heroStats(s, lvl) {
+    if (lvl >= 2) s.rate *= 0.9;
+    if (lvl >= 4) s.pierce += 1;
+    if (lvl >= 5) s.camo = true;
+    if (lvl >= 6) s.dmg += 1;
+    if (lvl >= 7) s.range += 20;
+    if (lvl >= 8) {
+      s.count = 2;
+      s.spread = 8;
+    }
+    if (lvl >= 9) s.moab += 3;
+    if (lvl >= 11) s.rate *= 0.85;
+    if (lvl >= 12) s.pierce += 2;
+    if (lvl >= 13) s.dmg += 1;
+    if (lvl >= 14) s.moab += 5;
+    if (lvl >= 15) s.rate *= 0.85;
+    if (lvl >= 16) s.count = 3;
+    if (lvl >= 17) s.dmg += 2;
+    if (lvl >= 18) s.moab += 10;
+    if (lvl >= 19) s.rate *= 0.8;
+    if (lvl >= 20) {
+      s.dmg += 3;
+      s.pierce += 4;
+    }
+    s.abils = [];
+    if (lvl >= 3) s.abils.push({ id: "quick", name: "Quickdraw", icon: "brass-thunder", cd: 50, dur: 8, type: "rate", mult: 0.33 });
+    if (lvl >= 10) s.abils.push({ id: "deadeye", name: "Dead-Eye Volley", icon: "critical-ash", cd: 60, type: "strike", dmg: lvl >= 20 ? 6e3 : 2e3 });
+  }
+  var ALL = TOWERS.concat([HERO]);
+
+  // js/rounds.js
+  var T = { r: "red", b: "blue", g: "green", y: "yellow", p: "pink", k: "black", w: "white", u: "purple", l: "lead", z: "zebra", n: "rainbow", c: "ceramic", M: "moab", B: "bfb", Z: "zomg", D: "ddt" };
+  var R = [
+    "20 r .9 0",
+    "35 r .6 0",
+    "25 r .6 0|5 b .8 6",
+    "35 r .5 0|18 b .6 4",
+    "5 r .8 0|27 b .5 2",
+    "15 r .5 0|15 b .5 3|4 g .9 8",
+    "20 r .4 0|25 b .4 3|5 g .8 10",
+    "10 r .4 0|20 b .4 2|14 g .5 7",
+    "30 g .4 0",
+    "102 b .18 0",
+    "10 r .5 0|20 b .4 1|12 g .5 4|3 y 1 9",
+    "15 b .4 0|10 g .5 3|5 y .8 6",
+    "50 b .3 0|23 g .35 5",
+    "49 r .25 0|15 b .3 4|10 g .4 7|9 y .5 10",
+    "20 r .3 0|15 g .4 3|12 y .45 7|5 p .6 11",
+    "20 g .3 0|8 y .4 5",
+    "12 y+ .5 0",
+    "80 g .22 0",
+    "10 g .4 0|4 y .5 4|5 y+ .6 7|7 p .5 10",
+    "6 k .7 0",
+    "14 y .4 0|8 p .4 4",
+    "16 w .6 0",
+    "7 k .6 0|7 w .6 4",
+    "1 g~ 1 0|20 b .4 1",
+    "10 u .6 0|31 y+ .3 3",
+    "23 p .35 0|4 z 1 6",
+    "100 r .1 0|60 b .12 3|45 g .15 6|45 y .15 9",
+    "6 l 1.2 0",
+    "25 y+ .3 0|12 p .4 5",
+    "9 l .9 0",
+    "8 z .8 0|4 k+ .6 4|4 w+ .6 6",
+    "25 k .4 0|20 w .4 3|5 u .6 7",
+    "20 y~ .35 0|13 r~ .3 4",
+    "160 y .1 0|6 z .9 8",
+    "35 p .3 0|30 k .3 4|25 w .3 7|5 n 1.2 11",
+    "140 p .12 0|10 g~ .4 6",
+    "25 k .3 0|20 w .3 3|7 l+ .8 6|15 z~ .5 9",
+    "42 p .2 0|17 w .4 3|11 l .7 6|10 z .6 9|2 c 1.5 12",
+    "10 k .4 0|10 w .4 2|20 z .4 5|18 n .5 9",
+    "1 M 1 0",
+    "60 k .2 0|60 z .2 4",
+    "6 n+ .8 0|6 c 1 4",
+    "10 n .5 0|7 c .9 3",
+    "50 z .2 0",
+    "200 p .06 0|8 c 1 6",
+    "2 M 1.6 0|20 n~ .3 4",
+    "70 p~ .15 0|12 c+ .7 6",
+    "120 p .08 0|50 c .35 4",
+    "343 g .03 0|20 z .3 6|20 n .3 9|10 c+ 1 12",
+    "20 l .5 0|8 c# .9 4|2 M 2 9",
+    "10 n .5 0|28 c .5 3",
+    "25 n+ .3 0|10 c 1 3|2 M 2 8",
+    "80 p~ .1 0|3 M 2 5",
+    "35 c .3 0|2 M 2 6",
+    "45 c .25 0",
+    "40 n+ .3 0|1 B 1 6",
+    "40 n .2 0|10 c+ .5 3|1 B 1 8",
+    "20 n .3 0|5 M .8 4|29 c .3 6",
+    "50 l# .25 0|35 c .3 5",
+    "28 n~+ .2 0|8 M .7 4",
+    "20 c+ .3 0|5 M .6 4",
+    "3 B 1.6 0|30 c .2 3",
+    "76 l .12 0|25 c# .3 6",
+    "9 M .5 0",
+    "3 B 1 0|60 c .15 3",
+    "1 Z 1 0",
+    "15 c# .3 0|8 M .6 3",
+    "29 n~ .2 0|4 B 1 4",
+    "60 c .1 0|20 c~ .3 4",
+    "200 n .05 0|4 M .8 6",
+    "10 M# .5 0",
+    "7 B .8 0",
+    "1 Z 1 0|8 D .6 4",
+    "10 M .5 0|4 B .8 3|2 Z 2 6",
+    "5 D .6 0|30 c# .2 3|3 B 1 6",
+    "50 c~+ .1 0|8 B .6 4",
+    "3 Z 1.5 0|8 D .5 4",
+    "6 B# .6 0|1 Z 1 4|12 D .4 6",
+    "2 Z# 2 0|6 D .4 4|10 B .5 6",
+    "6 Z 1.2 0|14 D .3 4|20 c# .2 8"
+  ];
+  function parse(src) {
+    return src.split("|").map((g) => {
+      const [n, code, sp, st] = g.trim().split(/\s+/);
+      return { n: +n, type: T[code[0]], camo: code.includes("~"), regrow: code.includes("+"), fort: code.includes("#"), spacing: +sp, start: +st };
+    });
+  }
+  var ROUNDS = R.map(parse);
+  function roundSpec(r) {
+    if (r <= ROUNDS.length) return ROUNDS[r - 1];
+    const k = r - 80, out = [];
+    out.push({ n: 10 + k, type: "ceramic", fort: true, regrow: true, camo: k % 2 === 0, spacing: 0.2, start: 0 });
+    out.push({ n: 2 + Math.floor(k / 2), type: "bfb", fort: k > 4, spacing: 0.6, start: 3 });
+    out.push({ n: 1 + Math.floor(k / 3), type: "zomg", fort: k > 6, spacing: 1.2, start: 6 });
+    out.push({ n: 4 + k, type: "ddt", spacing: 0.4, start: 8 });
+    return out;
+  }
+  function hpScale(r) {
+    return r <= 80 ? 1 : r <= 100 ? 1 + (r - 80) * 0.02 : 1.4 + (r - 100) * 0.05;
+  }
+  function speedScale(r) {
+    return r <= 80 ? 1 : 1 + Math.min(0.6, (r - 80) * 0.02);
+  }
+
+  // js/audio.js
+  var ctx = null;
+  var master = null;
+  var muted = false;
+  var last = {};
+  function initAudio() {
+    if (ctx) {
+      if (ctx.state === "suspended") ctx.resume();
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.5;
+    const comp = ctx.createDynamicsCompressor();
+    master.connect(comp);
+    comp.connect(ctx.destination);
+  }
+  function setMuted(m) {
+    muted = m;
+    if (master) master.gain.value = m ? 0 : 0.5;
+    try {
+      localStorage.setItem("pf-muted", m ? "1" : "0");
+    } catch (e) {
+    }
+  }
+  function isMuted() {
+    return muted;
+  }
+  try {
+    muted = localStorage.getItem("pf-muted") === "1";
+  } catch (e) {
+  }
+  function gate(name, ms) {
+    const t = performance.now();
+    if (last[name] && t - last[name] < ms) return false;
+    last[name] = t;
+    return true;
+  }
+  var noiseBuf = null;
+  function noise() {
+    if (!noiseBuf) {
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuf;
+    return s;
+  }
+  function env(g, t, a, peak, dec) {
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + a + dec);
+  }
+  function tone(type, f0, f1, dur, vol, when = 0) {
+    const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    env(g, t, 4e-3, vol, dur);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function burst(dur, vol, type, freq, q = 1, when = 0) {
+    const t = ctx.currentTime + when, n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    env(g, t, 3e-3, vol, dur);
+    n.connect(f);
+    f.connect(g);
+    g.connect(master);
+    n.start(t);
+    n.stop(t + dur + 0.05);
+  }
+  var sfx = {
+    pop() {
+      if (!ctx || muted || !gate("pop", 28)) return;
+      const p = 500 + Math.random() * 700;
+      tone("sine", p * 2, p * 0.6, 0.06, 0.22);
+      burst(0.04, 0.18, "highpass", 2500);
+    },
+    crack() {
+      if (!ctx || muted || !gate("crack", 70)) return;
+      burst(0.09, 0.3, "bandpass", 900, 3);
+      tone("square", 180, 90, 0.06, 0.08);
+    },
+    clang() {
+      if (!ctx || muted || !gate("clang", 90)) return;
+      [1, 2.76, 5.4].forEach((m, i) => tone("triangle", 420 * m, 420 * m * 0.98, 0.25 - i * 0.05, 0.08));
+    },
+    freeze() {
+      if (!ctx || muted || !gate("freeze", 150)) return;
+      burst(0.3, 0.16, "highpass", 6e3);
+      for (let i = 0; i < 4; i++) tone("sine", 2400 + i * 500, 3200 + i * 300, 0.06, 0.04, i * 0.03);
+    },
+    boom() {
+      if (!ctx || muted || !gate("boom", 60)) return;
+      burst(0.35, 0.45, "lowpass", 700);
+      tone("sine", 140, 40, 0.3, 0.35);
+    },
+    throw() {
+      if (!ctx || muted || !gate("throw", 45)) return;
+      burst(0.05, 0.07, "bandpass", 1800, 2);
+    },
+    shot() {
+      if (!ctx || muted || !gate("shot", 60)) return;
+      burst(0.08, 0.25, "bandpass", 1400, 1);
+      tone("square", 300, 80, 0.05, 0.08);
+    },
+    zap() {
+      if (!ctx || muted || !gate("zap", 60)) return;
+      tone("sawtooth", 900, 1600, 0.08, 0.06);
+    },
+    place() {
+      if (!ctx || muted) return;
+      tone("sine", 220, 120, 0.12, 0.35);
+      burst(0.06, 0.2, "lowpass", 600);
+    },
+    upgrade() {
+      if (!ctx || muted) return;
+      [523, 659, 784, 1047].forEach((f, i) => tone("triangle", f, f, 0.18, 0.18, i * 0.06));
+    },
+    cash() {
+      if (!ctx || muted || !gate("cash", 80)) return;
+      tone("sine", 1320, 1320, 0.07, 0.15);
+      tone("sine", 1760, 1760, 0.12, 0.15, 0.06);
+    },
+    sell() {
+      if (!ctx || muted) return;
+      tone("sine", 1500, 600, 0.2, 0.18);
+    },
+    ability() {
+      if (!ctx || muted) return;
+      tone("sawtooth", 200, 1200, 0.4, 0.14);
+      burst(0.4, 0.15, "bandpass", 2e3, 0.7);
+    },
+    roundClear() {
+      if (!ctx || muted) return;
+      [392, 494, 587, 784].forEach((f, i) => tone("triangle", f, f, 0.5, 0.12, i * 0.02));
+    },
+    start() {
+      if (!ctx || muted) return;
+      tone("square", 330, 660, 0.15, 0.1);
+    },
+    leak() {
+      if (!ctx || muted || !gate("leak", 200)) return;
+      tone("sawtooth", 140, 70, 0.3, 0.2);
+    },
+    deny() {
+      if (!ctx || muted) return;
+      tone("square", 160, 120, 0.12, 0.12);
+    },
+    click() {
+      if (!ctx || muted) return;
+      tone("sine", 900, 700, 0.04, 0.12);
+    }
+  };
+
+  // js/engine.js
+  var STEP = 1 / 60;
+  var BASE_SPEED = 72;
+  var MODES = ["First", "Last", "Close", "Strong"];
+  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 } };
+  var G = null;
+  var uid = 1;
+  var DEF = { range: 150, rate: 1, dmg: 1, pierce: 1, speed: 500, count: 1, spread: 0, dtype: "sharp", camo: false, seek: false, bounce: 0, splash: 0, moab: 0, cer: 0, slow: 0, slowDur: 0, burn: 0, burnDur: 0, stun: 0, moabStun: 0, knock: 0, moabKnock: 0, life: 1, size: 1, freeze: 0, frag: 0, cluster: 0, shards: 0, brittle: 0, critEvery: 0, critDmg: 0, cripple: 0 };
+  var price = (c) => Math.max(5, Math.round(c * DIFFS[G.diff].cost / 5) * 5);
+  function newGame(mapIdx, diff) {
+    const map = MAPS[mapIdx], d = DIFFS[diff];
+    G = { map, mapIdx, diff, cash: 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
+    return G;
+  }
+  function emit(type, data) {
+    G.events.push({ type, ...data });
+  }
+  function baseStats(t) {
+    const s = Object.assign({}, DEF, JSON.parse(JSON.stringify(t.def.base)), { alts: [] });
+    if (t.def.hero) {
+      heroStats(s, t.lvl);
+      return s;
+    }
+    for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (t.tiers[p] >= tier) t.def.paths[p][tier - 1][4](s);
+    return s;
+  }
+  function abilitiesOf(t) {
+    const b = t.base;
+    return b.abils ? b.abils : b.abil ? [b.abil] : [];
+  }
+  function refresh(t) {
+    t.base = baseStats(t);
+    for (const a of abilitiesOf(t)) if (!(a.id in t.acd)) t.acd[a.id] = a.cd * 0.35;
+    G.dirty = true;
+  }
+  function canPlace(def, x, y) {
+    const f = def.foot;
+    if (x < f || y < f || x > W - f || y > H - f) return false;
+    const tw = G.map.trackW / 2 + f * 0.55;
+    for (const p of G.map.built) if (distToPath(p, x, y) < tw) return false;
+    for (const o of G.map.obstacles) {
+      if (o.c) {
+        if (Math.hypot(x - o.c[0], y - o.c[1]) < o.c[2] + f * 0.45) return false;
+      } else {
+        const [rx, ry, rw, rh] = o.r;
+        const cx = Math.max(rx, Math.min(x, rx + rw)), cy = Math.max(ry, Math.min(y, ry + rh));
+        if (Math.hypot(x - cx, y - cy) < f * 0.6) return false;
+      }
+    }
+    for (const t of G.towers) if (Math.hypot(t.x - x, t.y - y) < (f + t.def.foot) * 0.92) return false;
+    return true;
+  }
+  function buyCost(def, x, y) {
+    let disc = 0;
+    for (const w of G.towers) if (w.base.support && w.base.support.buyDiscount && Math.hypot(w.x - x, w.y - y) <= w.base.range) disc = Math.max(disc, w.base.support.buyDiscount);
+    return price(def.cost * (1 - disc));
+  }
+  function place(def, x, y) {
+    if (def.hero && G.towers.some((t2) => t2.def.hero)) return null;
+    const cost = buyCost(def, x, y);
+    if (!canPlace(def, x, y) || G.cash < cost) return null;
+    G.cash -= cost;
+    const t = { id: uid++, def, x, y, tiers: [0, 0, 0], spent: cost, pops: 0, cd: 0.2, altT: {}, mode: 0, camoPri: false, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
+    refresh(t);
+    G.towers.push(t);
+    sfx.place();
+    emit("place", { t });
+    return t;
+  }
+  function upgradeInfo(t, p) {
+    if (t.def.hero) return { state: "none" };
+    const cur = t.tiers[p];
+    if (cur >= 5) return { state: "max" };
+    const others = [0, 1, 2].filter((i) => i !== p);
+    const lockedOther = cur === 0 && others.every((i) => t.tiers[i] > 0);
+    const capped = cur + 1 > 2 && others.some((i) => t.tiers[i] > 2);
+    const u = t.def.paths[p][cur];
+    const cost = price(u[1] * (1 - (t.eff ? t.eff.discount || 0 : 0)));
+    if (lockedOther || capped) return { state: "locked", u, cost, tier: cur + 1 };
+    return { state: G.cash >= cost ? "ok" : "poor", u, cost, tier: cur + 1 };
+  }
+  function upgrade(t, p) {
+    const inf = upgradeInfo(t, p);
+    if (inf.state !== "ok") {
+      sfx.deny();
+      return false;
+    }
+    G.cash -= inf.cost;
+    t.spent += inf.cost;
+    t.tiers[p]++;
+    refresh(t);
+    sfx.upgrade();
+    emit("upgrade", { t, p });
+    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 60, life: 0.45, max: 0.45, col: ["#ffd23a", "#4fd1ff", "#ff6b9a"][p] });
+    return true;
+  }
+  var sellValue = (t) => Math.floor(t.spent * 0.7);
+  function sell(t) {
+    G.cash += sellValue(t);
+    G.towers = G.towers.filter((x) => x !== t);
+    G.phoenixes = G.phoenixes.filter((p) => p.t !== t);
+    G.dirty = true;
+    sfx.sell();
+    G.fx.push({ k: "text", x: t.x, y: t.y - 30, txt: "+$" + sellValue(t), col: "#ffe066", life: 1, max: 1 });
+  }
+  function computeEff() {
+    const globalRate = G.towers.some((w) => abilitiesOf(w).some((a) => a.type === "globalRate" && w.aact[a.id] > 0));
+    for (const t of G.towers) {
+      const e = Object.assign({}, t.base);
+      let rMul = 1, rate = 1, pierce = 0, dmg = 0, disc = 0, pc = 0;
+      if (t.base.kind !== "support") for (const w of G.towers) {
+        const sp = w.base.support;
+        if (!sp || w === t) continue;
+        if (Math.hypot(w.x - t.x, w.y - t.y) > w.base.range) continue;
+        rMul = Math.max(rMul, sp.range || 1);
+        rate = Math.min(rate, sp.rate || 1);
+        pierce = Math.max(pierce, sp.pierce || 0);
+        dmg = Math.max(dmg, sp.dmg || 0);
+        if (sp.camo) e.camo = true;
+        if (sp.lead) e.lead = true;
+        if (sp.allTypes) e.dtype = "normal";
+        disc = Math.max(disc, sp.discount || 0);
+        pc = Math.max(pc, sp.popCash || 0);
+        for (const a of abilitiesOf(w)) if (a.type === "auraRate" && w.aact[a.id] > 0) rate *= a.mult;
+      }
+      for (const a of abilitiesOf(t)) if (a.type === "rate" && t.aact[a.id] > 0) {
+        rate *= a.mult;
+        dmg += a.dmg || 0;
+      }
+      if (globalRate) rate *= 0.5;
+      if (e.eliteDef && G.bloons.some((b) => b.d / G.map.built[b.path].length > 0.75)) rate *= 0.5;
+      e.range = t.base.kind === "hitscan" || t.base.kind === "support" || t.base.kind === "farm" ? t.base.range : t.base.range * rMul;
+      e.rate = t.base.rate * rate;
+      e.pierce = t.base.pierce + pierce;
+      e.dmg = (t.base.dmg || 0) + dmg;
+      e.discount = disc;
+      e.popBonus = pc;
+      t.eff = e;
+    }
+  }
+  function makeBloon(type, o, path, d) {
+    const def = BT[type], fort = !!o.fort && !!def.hp;
+    const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G.round) : 1)) : 0;
+    const b = { id: uid++, type, hp, maxhp: hp, camo: !!o.camo || type === "ddt", regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
+    const p = posAt(G.map.built[path], d);
+    b.x = p[0];
+    b.y = p[1];
+    b.ang = p[2];
+    return b;
+  }
+  var popCash = () => G.round <= 50 ? 1 : G.round <= 60 ? 0.5 : G.round <= 85 ? 0.2 : 0.1;
+  function immune(b, src) {
+    const dt = src.dtype;
+    if (dt === "normal") return false;
+    const imm = BT[b.type].imm;
+    if (!imm) return false;
+    if (dt === "coldplus") return false;
+    if (dt === "sharp" && src.lead && imm.includes("sharp") && b.type === "lead") return false;
+    return imm.includes(dt);
+  }
+  function hit(b, dmg, src, proj, raw) {
+    if (b.dead) return;
+    if (immune(b, src)) {
+      if (b.type === "lead" || b.type === "ddt") sfx.clang();
+      return;
+    }
+    const def = BT[b.type];
+    let total = dmg;
+    if (!raw) {
+      if (def.moab) total += src.moab || 0;
+      if (b.type === "ceramic") total += src.cer || 0;
+      if (b.frozen > 0) total += b.brittle;
+      total += b.cripple;
+    }
+    if (total <= 0) return;
+    if (b.hp > 0) {
+      b.hp -= total;
+      if (b.hp > 0) {
+        if (b.type === "ceramic") sfx.crack();
+        status(b, src);
+        return;
+      }
+      popInto(b, Math.max(0, -b.hp), src, proj);
+    } else popInto(b, total - 1, src, proj);
+  }
+  function status(b, src) {
+    const moab = BT[b.type].moab;
+    if (src.stun && !moab) b.stun = Math.max(b.stun, src.stun);
+    if (src.moabStun && moab) b.stun = Math.max(b.stun, src.moabStun);
+    if (src.knock && !moab) b.d = Math.max(0, b.d - src.knock);
+    if (src.moabKnock && moab) b.d = Math.max(0, b.d - src.moabKnock);
+    if (src.slow) {
+      b.slowT = Math.max(b.slowT, src.slowDur || 1);
+      b.slowM = Math.min(b.slowM, 1 - src.slow);
+    }
+    if (src.moabSlow && moab) {
+      b.slowT = Math.max(b.slowT, 1);
+      b.slowM = Math.min(b.slowM, src.moabSlow);
+    }
+    if (src.burn) {
+      b.burnDps = Math.max(b.burnDps, src.burn);
+      b.burnT = Math.max(b.burnT, src.burnDur || 1.5);
+      b.burnSrc = src;
+    }
+    if (src.cripple) b.cripple = Math.max(b.cripple, src.cripple);
+    if (src.strip) {
+      b.regrow = false;
+      b.camo = b.type === "ddt";
+      if (b.fort) {
+        b.fort = false;
+        b.hp = Math.ceil(b.hp / 2);
+        b.maxhp = Math.ceil(b.maxhp / 2);
+      }
+    }
+  }
+  function popInto(b, left, src, proj) {
+    b.dead = true;
+    G.pops++;
+    const tw = src.tower;
+    if (tw) tw.pops++;
+    G.cash += popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0));
+    const def = BT[b.type];
+    if (def.moab) {
+      sfx.boom();
+      G.fx.push({ k: "boom", x: b.x, y: b.y, r: def.r * 1.6, life: 0.5, max: 0.5 });
+      G.shake = Math.max(G.shake || 0, def.r / 6);
+    } else if (b.type === "lead") sfx.clang();
+    else sfx.pop();
+    G.fx.push({ k: "pop", x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r });
+    if (b.frozen > 0 && b.shards) for (let i = 0; i < b.shards; i++) {
+      const a = Math.random() * 6.28;
+      spawnProj({ tower: b.shardT, dtype: "sharp", dmg: 1, pierce: 1, speed: 420, life: 0.4, proj: "shard" }, b.x, b.y, a);
+    }
+    const kids = def.kids;
+    for (let i = 0; i < kids.length; i++) {
+      const k = kids[i];
+      const c = makeBloon(k, { camo: b.camo && b.type !== "ddt" || b.type === "ddt", regrow: b.regrow || b.type === "ddt", origin: b.type === "ddt" ? "ceramic" : BT[b.origin] && !BT[b.origin].moab ? b.origin : k, fort: b.fort && BT[k].moab }, b.path, Math.max(0, b.d - i * 7));
+      if (b.type === "ddt") c.regrow = true;
+      c.stun = b.stun * 0.5;
+      c.burnT = 0;
+      G.bloons.push(c);
+      if (proj) proj.hitSet.add(c.id);
+      if (left > 0) hit(c, left, src, proj, true);
+    }
+  }
+  function startRound() {
+    if (G.running || G.over) return false;
+    G.round++;
+    G.running = true;
+    G.rtime = 0;
+    const spec = roundSpec(G.round), npaths = G.map.built.length;
+    let k = 0;
+    G.spawns = [];
+    for (const g of spec) for (let i = 0; i < g.n; i++) G.spawns.push({ t: g.start + i * g.spacing, type: g.type, camo: g.camo, regrow: g.regrow, fort: g.fort, path: npaths > 1 ? k++ % npaths : 0 });
+    G.spawns.sort((a, b) => a.t - b.t);
+    for (const t of G.towers) if (t.base.kind === "farm") {
+      t.coinQ = [];
+      for (let i = 0; i < t.base.coins; i++) t.coinQ.push(1 + i * (9 / t.base.coins));
+    }
+    sfx.start();
+    emit("roundStart", {});
+    return true;
+  }
+  function endRound() {
+    G.running = false;
+    let bonus = 100 + G.round;
+    for (const t of G.towers) {
+      bonus += t.base.bonus || 0;
+      bonus += t.base.income || 0;
+      if (t.base.kind === "farm") for (const _ of t.coinQ) bonus += t.base.coinVal;
+      t.coinQ = [];
+    }
+    if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
+    G.cash += bonus;
+    for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
+      t.xp += 120 + G.round * 25;
+      while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
+        t.lvl++;
+        refresh(t);
+        emit("heroLevel", { t });
+      }
+    }
+    G.fx.push({ k: "banner", txt: "Round " + G.round + " clear  +$" + bonus, life: 1.6, max: 1.6 });
+    sfx.roundClear();
+    emit("roundEnd", { bonus });
+    if (!G.freeplay && G.round >= G.maxRound) {
+      G.won = true;
+      G.over = true;
+      emit("win", {});
+      return;
+    }
+    if (G.auto) setTimeout(() => G && !G.over && startRound(), 400);
+  }
+  function progress(b) {
+    return b.d / G.map.built[b.path].length;
+  }
+  function pickTarget(t, e, x = t.x, y = t.y, range = e.range) {
+    let best = null, bs = -1e18;
+    const camoOnly = e.camo && t.camoPri && G.bloons.some((b) => b.camo && Math.hypot(b.x - x, b.y - y) <= range + BT[b.type].r);
+    for (const b of G.bloons) {
+      if (b.dead || b.camo && !e.camo) continue;
+      if (camoOnly && !b.camo) continue;
+      const dd = Math.hypot(b.x - x, b.y - y);
+      if (dd > range + BT[b.type].r) continue;
+      let sc;
+      const m = t.mode;
+      if (m === 0) sc = progress(b);
+      else if (m === 1) sc = -progress(b);
+      else if (m === 2) sc = -dd;
+      else sc = BT[b.type].tier * 10 + progress(b);
+      if (sc > bs) {
+        bs = sc;
+        best = b;
+      }
+    }
+    return best;
+  }
+  function spawnProj(s, x, y, ang, target) {
+    const sp = s.speed || 500;
+    G.projs.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, sp, ang, life: s.life || 1, pierce: s.pierce || 1, dmg: s.dmg, src: s, hitSet: /* @__PURE__ */ new Set(), bounce: s.bounce || 0, seek: s.seek, target, kind: s.proj || "jav", size: s.size || 1, splash: s.splash || 0, crit: 0 });
+  }
+  function srcOf(t, e, extra) {
+    return Object.assign({ tower: t }, e, extra || {});
+  }
+  function explode(p, x, y) {
+    const s = p.src, R2 = p.splash;
+    let n = s.pierce || 10;
+    sfx.boom();
+    G.fx.push({ k: "boom", x, y, r: R2, life: 0.32, max: 0.32, col: s.proj === "ice" ? "#bfefff" : null });
+    for (const b of G.bloons) {
+      if (n <= 0) break;
+      if (b.dead) continue;
+      if (Math.hypot(b.x - x, b.y - y) <= R2 + BT[b.type].r * 0.6) {
+        applyFreeze(b, s);
+        hit(b, p.dmg, s, null);
+        n--;
+      }
+    }
+    if (s.frag) for (let i = 0; i < s.frag; i++) spawnProj({ tower: s.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.35, proj: "shard", lead: s.lead }, x, y, i / s.frag * 6.283);
+    if (s.cluster) for (let i = 0; i < s.cluster; i++) {
+      const a = i / s.cluster * 6.283;
+      G.projs.push({ x: x + Math.cos(a) * 4, y: y + Math.sin(a) * 4, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, life: 0.3, pierce: 8, dmg: s.dmg, src: Object.assign({}, s, { cluster: 0, frag: 0, splash: 26, pierce: 8 }), hitSet: /* @__PURE__ */ new Set(), bounce: 0, kind: "mini", size: 0.6, splash: 26, fuse: true });
+    }
+  }
+  function applyFreeze(b, s) {
+    if (!s.freeze || b.dead) return;
+    if (BT[b.type].moab) {
+      if (s.moabSlow) {
+        b.slowT = 1.5;
+        b.slowM = Math.min(b.slowM, s.moabSlow);
+      }
+      return;
+    }
+    if ((b.type === "white" || b.type === "zebra" || b.type === "lead") && !s.freezeLead) return;
+    b.frozen = Math.max(b.frozen, s.freeze);
+    b.brittle = s.brittle || 0;
+    b.shards = s.shards || 0;
+    b.shardT = s.tower;
+    if (s.slow) {
+      b.thawSlow = s.slow;
+      b.thawDur = s.slowDur;
+    }
+  }
+  var grid = /* @__PURE__ */ new Map();
+  var CELL = 64;
+  function buildGrid() {
+    grid = /* @__PURE__ */ new Map();
+    for (const b of G.bloons) {
+      if (b.dead) continue;
+      const k = (b.x / CELL | 0) + "," + (b.y / CELL | 0);
+      let a = grid.get(k);
+      if (!a) grid.set(k, a = []);
+      a.push(b);
+    }
+  }
+  function near(x0, y0, x1, y1, pad) {
+    const out = [];
+    const ax = Math.floor((Math.min(x0, x1) - pad) / CELL), bx = Math.floor((Math.max(x0, x1) + pad) / CELL), ay = Math.floor((Math.min(y0, y1) - pad) / CELL), by = Math.floor((Math.max(y0, y1) + pad) / CELL);
+    for (let i = ax; i <= bx; i++) for (let j = ay; j <= by; j++) {
+      const a = grid.get(i + "," + j);
+      if (a) for (const b of a) out.push(b);
+    }
+    return out;
+  }
+  function updateProj(p, dt) {
+    if (p.seek) {
+      if (!p.target || p.target.dead) p.target = nearestBloon(p.x, p.y, 260, p.hitSet, p.src.camo);
+      if (p.target) {
+        const want = Math.atan2(p.target.y - p.y, p.target.x - p.x), cur = Math.atan2(p.vy, p.vx);
+        let d = want - cur;
+        while (d > Math.PI) d -= 6.283;
+        while (d < -Math.PI) d += 6.283;
+        const a = cur + Math.max(-8 * dt, Math.min(8 * dt, d));
+        p.vx = Math.cos(a) * p.sp;
+        p.vy = Math.sin(a) * p.sp;
+      }
+    }
+    const x0 = p.x, y0 = p.y;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.ang = Math.atan2(p.vy, p.vx);
+    p.life -= dt;
+    if (p.fuse && p.life <= 0) {
+      explode(p, p.x, p.y);
+      p.dead = true;
+      return;
+    }
+    const pr = 5 * p.size;
+    for (const b of near(x0, y0, p.x, p.y, 60)) {
+      if (b.dead || p.hitSet.has(b.id)) continue;
+      if (distToSeg(b.x, b.y, x0, y0, p.x, p.y) > BT[b.type].r * 0.9 + pr) continue;
+      if (p.splash > 0) {
+        explode(p, b.x, b.y);
+        p.dead = true;
+        return;
+      }
+      p.hitSet.add(b.id);
+      const dmg = p.crit ? p.crit : p.dmg;
+      hit(b, dmg, p.src, p);
+      applyFreeze(b, p.src);
+      if (p.src.frag && p.kind !== "shard") for (let i = 0; i < p.src.frag; i++) spawnProj({ tower: p.src.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
+      p.pierce--;
+      if (p.pierce <= 0) {
+        p.dead = true;
+        return;
+      }
+      if (p.bounce > 0) {
+        const nb = nearestBloon(b.x, b.y, 150, p.hitSet, true);
+        if (nb) {
+          p.bounce--;
+          const a = Math.atan2(nb.y - p.y, nb.x - p.x);
+          p.vx = Math.cos(a) * p.sp;
+          p.vy = Math.sin(a) * p.sp;
+          p.life = Math.max(p.life, 0.5);
+          p.target = nb;
+          break;
+        }
+      }
+    }
+    if (p.life <= 0 || p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) p.dead = true;
+  }
+  function nearestBloon(x, y, r, skip, camo) {
+    let best = null, bd = r;
+    for (const b of G.bloons) {
+      if (b.dead || skip && skip.has(b.id) || b.camo && !camo) continue;
+      const d = Math.hypot(b.x - x, b.y - y);
+      if (d < bd) {
+        bd = d;
+        best = b;
+      }
+    }
+    return best;
+  }
+  function attack(t, e, b) {
+    const ang = Math.atan2(b.y - t.y, b.x - t.x);
+    t.ang = ang;
+    t.face = b.x < t.x ? -1 : 1;
+    t.anim = 1;
+    const src = srcOf(t, e);
+    t.shots++;
+    if (e.kind === "proj") {
+      const n = e.count || 1;
+      for (let i = 0; i < n; i++) {
+        const a = ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread * Math.PI / 180) : 0);
+        spawnProj(src, t.x + Math.cos(a) * 14, t.y - 14 + Math.sin(a) * 14, a, b);
+        if (e.critEvery && t.shots % e.critEvery === 0) G.projs[G.projs.length - 1].crit = e.critDmg + e.dmg;
+      }
+      if (e.proj === "bomb" || e.proj === "missile") sfx.throw();
+      else if (e.proj === "bullet") sfx.shot();
+      else if (e.proj === "arc") sfx.zap();
+      else sfx.throw();
+    } else if (e.kind === "ring") {
+      const n = e.count;
+      for (let i = 0; i < n; i++) spawnProj(src, t.x, t.y - 10, i / n * 6.283 + t.shots % 2 * (3.1416 / n), null);
+      sfx.throw();
+    } else if (e.kind === "nova") {
+      let n = e.pierce;
+      for (const o of G.bloons) {
+        if (n <= 0) break;
+        if (o.dead || o.camo && !e.camo) continue;
+        if (Math.hypot(o.x - t.x, o.y - t.y) > e.range + BT[o.type].r) continue;
+        applyFreeze(o, src);
+        hit(o, e.dmg, src, null);
+        n--;
+      }
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: e.range, life: 0.35, max: 0.35, col: e.fx === "fire" ? "#ff8a2a" : "#9fe8ff" });
+      if (e.fx === "frost") sfx.freeze();
+      else sfx.boom();
+    } else if (e.kind === "hitscan") {
+      sfx.shot();
+      G.fx.push({ k: "tracer", x: t.x, y: t.y - 16, x2: b.x, y2: b.y, life: 0.12, max: 0.12 });
+      const seen = /* @__PURE__ */ new Set([b.id]);
+      hit(b, e.dmg, src, null);
+      if (e.frag) for (let i = 0; i < e.frag; i++) spawnProj({ tower: t, dtype: "sharp", dmg: 1, pierce: 2, speed: 400, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
+      let cur = b;
+      for (let i = 0; i < (e.bounce || 0); i++) {
+        const nb = nearestBloon(cur.x, cur.y, 170, seen, e.camo);
+        if (!nb) break;
+        seen.add(nb.id);
+        G.fx.push({ k: "tracer", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.1, max: 0.1 });
+        hit(nb, e.dmg, src, null);
+        cur = nb;
+      }
+    }
+  }
+  function altAttack(t, e, a) {
+    const b = pickTarget(t, Object.assign({}, e, { range: e.range }));
+    if (!b) return false;
+    if (a.kind === "firewall") {
+      G.fields.push({ x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, tick: 0, src: srcOf(t, e, { dtype: "normal", burn: 0 }) });
+      return true;
+    }
+    const s = srcOf(t, e, a);
+    const n = a.count || 1;
+    const ang = Math.atan2(b.y - t.y, b.x - t.x);
+    for (let i = 0; i < n; i++) spawnProj(s, t.x, t.y - 14, ang + (n > 1 ? (i - (n - 1) / 2) * (a.spread || 10) * Math.PI / 180 : 0), b);
+    return true;
+  }
+  function useAbility(t, a) {
+    if (!t || (t.acd[a.id] || 0) > 0 || G.over) {
+      sfx.deny();
+      return false;
+    }
+    t.acd[a.id] = a.cd;
+    if (a.dur) t.aact[a.id] = a.dur;
+    const src = srcOf(t, t.eff, { dtype: "normal", moab: 0, cer: 0 });
+    if (a.type === "rain") {
+      const list = G.bloons.filter((b) => !b.dead).sort(() => Math.random() - 0.5).slice(0, a.n);
+      for (const b of list) {
+        G.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
+        hit(b, a.dmg, src, null);
+      }
+    } else if (a.type === "strike") {
+      const m = strongest();
+      if (m) {
+        G.fx.push({ k: "boom", x: m.x, y: m.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
+        hit(m, a.dmg, src, null, true);
+      }
+    } else if (a.type === "moabAll") {
+      for (const b of G.bloons.slice()) if (BT[b.type].moab && !b.dead) {
+        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 50, life: 0.5, max: 0.5 });
+        hit(b, a.dmg, src, null, true);
+      }
+    } else if (a.type === "freezeAll") {
+      for (const b of G.bloons.slice()) {
+        if (BT[b.type].moab) {
+          b.slowT = a.dur;
+          b.slowM = 0.5;
+        } else {
+          b.frozen = a.dur;
+        }
+        hit(b, a.dmg, src, null);
+      }
+      G.fx.push({ k: "flash", col: "rgba(190,240,255,.55)", life: 0.6, max: 0.6 });
+      sfx.freeze();
+    } else if (a.type === "cash") {
+      G.cash += a.amt;
+      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: "+$" + a.amt, col: "#ffe066", life: 1.4, max: 1.4 });
+      sfx.cash();
+    } else if (a.type === "phoenix") {
+      G.phoenixes.push({ t, life: a.dur, dmg: a.dmg, ang: 0, cd: 0, x: t.x, y: t.y });
+    }
+    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 120, life: 0.6, max: 0.6, col: "#ffffff" });
+    sfx.ability();
+    emit("ability", { t, a });
+    G.dirty = true;
+    return true;
+  }
+  function strongest() {
+    let m = null;
+    for (const b of G.bloons) if (!b.dead && (!m || BT[b.type].tier > BT[m.type].tier || BT[b.type].tier === BT[m.type].tier && b.d > m.d)) m = b;
+    return m;
+  }
+  function step(dt) {
+    if (!G || G.over || G.paused) return;
+    G.time += dt;
+    G.stepN++;
+    if (G.dirty || G.stepN % 6 === 0) {
+      computeEff();
+      G.dirty = false;
+    }
+    if (G.running) {
+      G.rtime += dt;
+      while (G.spawns.length && G.spawns[0].t <= G.rtime) {
+        const s = G.spawns.shift();
+        G.bloons.push(makeBloon(s.type, s, s.path, 0));
+      }
+    }
+    const sc = speedScale(G.round);
+    for (const b of G.bloons) {
+      if (b.dead) continue;
+      if (b.frozen > 0) {
+        b.frozen -= dt;
+        if (b.frozen <= 0 && b.thawSlow) {
+          b.slowT = b.thawDur;
+          b.slowM = 1 - b.thawSlow;
+        }
+      }
+      if (b.stun > 0) b.stun -= dt;
+      if (b.slowT > 0) {
+        b.slowT -= dt;
+        if (b.slowT <= 0) b.slowM = 1;
+      }
+      let v = BT[b.type].speed * BASE_SPEED * sc * b.slowM;
+      if (b.frozen > 0 || b.stun > 0) v = 0;
+      b.d += v * dt;
+      const path = G.map.built[b.path];
+      if (b.d >= path.length) {
+        b.dead = true;
+        b.leaked = true;
+        const l = Math.ceil(rbe(b.type, b.fort));
+        G.lives -= l;
+        sfx.leak();
+        emit("leak", { l });
+        if (G.lives <= 0) {
+          G.lives = 0;
+          G.over = true;
+          emit("lose", {});
+        }
+        continue;
+      }
+      const p = posAt(path, b.d);
+      b.x = p[0];
+      b.y = p[1];
+      b.ang = p[2];
+      if (b.regrow && !BT[b.type].moab) {
+        b.rgT += dt;
+        if (b.rgT >= 3) {
+          b.rgT = 0;
+          const n = regrowNext(b.type, b.origin);
+          if (n) {
+            b.type = n;
+            if (BT[n].hp) {
+              b.hp = b.maxhp = b.fort ? BT[n].fhp : BT[n].hp;
+            }
+          }
+        }
+      }
+      if (b.burnT > 0) {
+        b.burnT -= dt;
+        b.burnAcc += b.burnDps * dt;
+        if (b.burnAcc >= 1) {
+          const d = Math.floor(b.burnAcc);
+          b.burnAcc -= d;
+          hit(b, d, Object.assign({}, b.burnSrc, { burn: 0, stun: 0, knock: 0, dtype: "normal" }), null, true);
+        }
+      }
+    }
+    buildGrid();
+    for (const f of G.fields) {
+      f.life -= dt;
+      f.tick -= dt;
+      if (f.tick <= 0) {
+        f.tick = 0.15;
+        for (const b of near(f.x, f.y, f.x, f.y, f.r)) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r) hit(b, f.dmg, f.src, null);
+      }
+    }
+    G.fields = G.fields.filter((f) => f.life > 0);
+    for (const t of G.towers) {
+      const e = t.eff;
+      if (!e) continue;
+      for (const id in t.acd) if (t.acd[id] > 0) t.acd[id] -= dt;
+      for (const id in t.aact) if (t.aact[id] > 0) t.aact[id] -= dt;
+      t.anim = Math.max(0, t.anim - dt * 6);
+      if (e.kind === "support") continue;
+      if (e.kind === "farm") {
+        if (G.running) {
+          for (let i = t.coinQ.length - 1; i >= 0; i--) if (G.rtime >= t.coinQ[i]) {
+            t.coinQ.splice(i, 1);
+            G.cash += e.coinVal;
+            t.anim = 1;
+            G.fx.push({ k: "coin", x: t.x + (Math.random() - 0.5) * 30, y: t.y - 10, life: 1, max: 1, val: e.coinVal });
+            sfx.cash();
+          }
+        }
+        continue;
+      }
+      if (e.decamo) {
+        for (const b of G.bloons) if (b.camo && b.type !== "ddt" && Math.hypot(b.x - t.x, b.y - t.y) < e.range) b.camo = false;
+      }
+      if (e.auraSlow) {
+        for (const b of G.bloons) if (Math.hypot(b.x - t.x, b.y - t.y) < e.range) {
+          b.slowT = Math.max(b.slowT, 0.1);
+          b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.85 : e.auraSlow);
+        }
+      }
+      if (e.permPhoenix && !G.phoenixes.some((p) => p.t === t && p.perm)) G.phoenixes.push({ t, perm: true, life: 1e9, dmg: 4, ang: 3, cd: 0, x: t.x, y: t.y });
+      t.cd -= dt;
+      if (t.cd <= 0) {
+        const b = pickTarget(t, e);
+        if (b) {
+          attack(t, e, b);
+          t.cd = e.rate;
+        }
+      }
+      for (const a of e.alts || []) {
+        t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+        if (t.altT[a.id] <= 0) {
+          if (altAttack(t, e, a)) t.altT[a.id] = a.every;
+          else t.altT[a.id] = 0.1;
+        }
+      }
+    }
+    for (const ph of G.phoenixes) {
+      ph.life -= dt;
+      ph.ang += dt * 1.4;
+      ph.x = 640 + Math.cos(ph.ang) * 300;
+      ph.y = 360 + Math.sin(ph.ang) * 190;
+      ph.cd -= dt;
+      if (ph.cd <= 0) {
+        const b = nearestBloon(ph.x, ph.y, 2e3, null, true);
+        if (b) {
+          ph.cd = 0.18;
+          spawnProj({ tower: ph.t, dtype: "normal", dmg: ph.dmg, pierce: 8, splash: 30, speed: 700, life: 1.2, proj: "fireball", camo: true, moab: 2 }, ph.x, ph.y, Math.atan2(b.y - ph.y, b.x - ph.x), b);
+        }
+      }
+    }
+    G.phoenixes = G.phoenixes.filter((p) => p.life > 0);
+    for (const p of G.projs) if (!p.dead) updateProj(p, dt);
+    G.projs = G.projs.filter((p) => !p.dead);
+    G.bloons = G.bloons.filter((b) => !b.dead);
+    for (const f of G.fx) f.life -= dt;
+    G.fx = G.fx.filter((f) => f.life > 0);
+    if (G.shake) G.shake = Math.max(0, G.shake - dt * 20);
+    if (G.running && !G.spawns.length && !G.bloons.length && !G.over) endRound();
+  }
+
+  // js/ui.js
+  var $ = (s) => document.querySelector(s);
+  var ICON = {
+    coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23a" stroke="#9a6a00" stroke-width="2"/><path d="M12 6v12M15 8.5c-1-1-5-1.5-5 1s5 1.5 5 4-4 2-5 1" fill="none" stroke="#9a6a00" stroke-width="2" stroke-linecap="round"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#ff4d6d" stroke="#7a0e22" stroke-width="2"/></svg>',
+    flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="#7de36b" stroke="#1d4d14" stroke-width="2" stroke-linejoin="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+    ff: '<svg viewBox="0 0 24 24"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z" fill="currentColor"/></svg>',
+    ff3: '<svg viewBox="0 0 30 24"><path d="M1 5l8 7-8 7zM10 5l8 7-8 7zM19 5l8 7-8 7z" fill="currentColor"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>',
+    sound: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    mute: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    menu: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+    left: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    right: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    pop: '<svg viewBox="0 0 24 24"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></g><circle cx="12" cy="12" r="3.5" fill="#ff5a5a"/></svg>',
+    balloon: '<svg viewBox="0 0 40 52"><ellipse cx="20" cy="20" rx="16" ry="19" fill="#e8333b" stroke="#6b0f13" stroke-width="2.5"/><ellipse cx="13" cy="12" rx="4" ry="6" fill="#fff" opacity=".7" transform="rotate(-25 13 12)"/><path d="M16 39h8l-4 5z" fill="#b0222a"/><path d="M20 44c-3 3 3 5 0 8" stroke="#ddd" stroke-width="1.5" fill="none"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>'
+  };
+  var fmt = (n) => Math.floor(n).toLocaleString("en-US");
+  var cv;
+  var ctx2;
+  var dpr = 1;
+  var scale = 1;
+  var wrap;
+  var placing = null;
+  var hover = null;
+  var selected = null;
+  var mapPick = 0;
+  var diffPick = "medium";
+  var PATHNAMES = ["Top", "Middle", "Bottom"];
+  var PKEYS = [",", ".", "/"];
+  function boot() {
+    cv = $("#cv");
+    ctx2 = cv.getContext("2d");
+    wrap = $("#wrap");
+    buildShop();
+    buildTitle();
+    window.addEventListener("resize", fit);
+    fit();
+    cv.addEventListener("pointermove", onMove);
+    cv.addEventListener("pointerdown", onDown);
+    cv.addEventListener("pointerleave", () => {
+      hover = null;
+    });
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", () => initAudio(), { once: false, capture: true });
+    $("#go").onclick = goPressed;
+    $("#auto").onclick = () => {
+      G.auto = !G.auto;
+      $("#auto").classList.toggle("on", G.auto);
+      sfx.click();
+      if (G.auto && !G.running) startRound();
+    };
+    $("#mute").onclick = () => {
+      setMuted(!isMuted());
+      $("#mute").innerHTML = isMuted() ? ICON.mute : ICON.sound;
+    };
+    $("#mute").innerHTML = isMuted() ? ICON.mute : ICON.sound;
+    $("#menuBtn").innerHTML = ICON.menu;
+    $("#menuBtn").onclick = () => openMenu();
+    requestAnimationFrame(loop);
+  }
+  function fit() {
+    const st = $("#stage");
+    const r = st.getBoundingClientRect();
+    scale = Math.min(r.width / W, r.height / H);
+    if (!isFinite(scale) || scale <= 0) scale = 0.5;
+    const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
+    wrap.style.width = cw + "px";
+    wrap.style.height = ch + "px";
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.floor(cw * dpr);
+    cv.height = Math.floor(ch * dpr);
+    cv.style.width = cw + "px";
+    cv.style.height = ch + "px";
+    wrap.style.setProperty("--ui", Math.max(0.62, Math.min(1, cw / 1100)));
+  }
+  function toWorld(e) {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+  }
+  function buildShop() {
+    const box = $("#shopList");
+    box.innerHTML = "";
+    for (const d of ALL) {
+      const b = document.createElement("button");
+      b.className = "tcard" + (d.hero ? " hero" : "");
+      b.dataset.id = d.id;
+      b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><span class="tn">' + d.name + '</span><span class="tr">' + d.role + '</span><span class="tc" data-cost="' + d.cost + '"></span><kbd>' + d.key + "</kbd>";
+      b.onclick = () => startPlacing(d);
+      b.onmouseenter = () => showTip(b, "<b>" + d.name + " <i>" + d.role + "</i></b>" + d.desc);
+      b.onmouseleave = hideTip;
+      box.appendChild(b);
+    }
+  }
+  function startPlacing(d) {
+    if (!G || G.over) return;
+    if (d.hero && G.towers.some((t) => t.def.hero)) {
+      sfx.deny();
+      return;
+    }
+    if (G.cash < price(d.cost)) {
+      sfx.deny();
+      flashCash();
+      return;
+    }
+    placing = d;
+    select(null);
+    sfx.click();
+    document.querySelectorAll(".tcard").forEach((c) => c.classList.toggle("active", c.dataset.id === d.id));
+  }
+  function stopPlacing() {
+    placing = null;
+    document.querySelectorAll(".tcard.active").forEach((c) => c.classList.remove("active"));
+  }
+  function flashCash() {
+    const c = $("#cash");
+    c.classList.remove("flash");
+    void c.offsetWidth;
+    c.classList.add("flash");
+  }
+  function onMove(e) {
+    hover = toWorld(e);
+  }
+  function onDown(e) {
+    initAudio();
+    const [x, y] = toWorld(e);
+    hover = [x, y];
+    if (!G) return;
+    if (placing) {
+      if (place(placing, x, y)) {
+        const t = G.towers[G.towers.length - 1];
+        if (!e.shiftKey) {
+          stopPlacing();
+        }
+        select(t);
+      } else {
+        sfx.deny();
+        if (e.pointerType !== "mouse") {
+        }
+      }
+      return;
+    }
+    let best = null, bd = 1e9;
+    for (const t of G.towers) {
+      const d = Math.hypot(t.x - x, t.y - 10 - y);
+      if (d < Math.max(28, t.def.foot + 10) && d < bd) {
+        bd = d;
+        best = t;
+      }
+    }
+    select(best);
+  }
+  function onKey(e) {
+    if (!G || $("#title").classList.contains("show")) return;
+    if (e.target && e.target.tagName === "INPUT") return;
+    const k = e.key;
+    if (k === " ") {
+      e.preventDefault();
+      goPressed();
+      return;
+    }
+    if (k === "Escape") {
+      stopPlacing();
+      select(null);
+      return;
+    }
+    if (selected && PKEYS.includes(k)) {
+      e.preventDefault();
+      buy(PKEYS.indexOf(k));
+      return;
+    }
+    if (selected && k === "Tab") {
+      e.preventDefault();
+      cycleMode(e.shiftKey ? -1 : 1);
+      return;
+    }
+    if (selected && (k === "Backspace" || k === "Delete")) {
+      e.preventDefault();
+      doSell();
+      return;
+    }
+    const d = ALL.find((t) => t.key === k);
+    if (d) {
+      startPlacing(d);
+      return;
+    }
+    const ab = "qwertyuiop".indexOf(k.toLowerCase());
+    if (ab >= 0) {
+      const list = abilityList();
+      if (list[ab]) {
+        useAbility(list[ab].t, list[ab].a);
+        renderAbilities(true);
+      }
+    }
+  }
+  function goPressed() {
+    initAudio();
+    if (!G || G.over) return;
+    if (!G.running) {
+      startRound();
+    } else {
+      G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1;
+      sfx.click();
+    }
+    updateGo();
+  }
+  function updateGo() {
+    const b = $("#go");
+    b.innerHTML = !G.running ? ICON.play : G.speed === 1 ? ICON.play : G.speed === 2 ? ICON.ff : ICON.ff3;
+    b.className = "go" + (G.running ? " s" + G.speed : " ready");
+    b.title = G.running ? "Speed " + G.speed + "x (Space)" : "Start round (Space)";
+  }
+  function select(t) {
+    selected = t;
+    renderInspector();
+  }
+  function buy(p) {
+    if (!selected) return;
+    if (upgrade(selected, p)) renderInspector();
+    else {
+      const i = upgradeInfo(selected, p);
+      if (i.state === "poor") flashCash();
+    }
+  }
+  function cycleMode(d) {
+    selected.mode = (selected.mode + d + 4) % 4;
+    sfx.click();
+    renderInspector();
+  }
+  function doSell() {
+    if (!selected) return;
+    sell(selected);
+    select(null);
+  }
+  var inspKey = "";
+  function inspSig() {
+    if (!selected) return "";
+    const t = selected;
+    return [t.id, t.tiers.join(), t.mode, t.camoPri, t.lvl, ...[0, 1, 2].map((p) => upgradeInfo(t, p).state)].join("|");
+  }
+  function renderInspector() {
+    const el = $("#insp");
+    if (!selected || !G.towers.includes(selected)) {
+      selected = null;
+      el.className = "insp";
+      inspKey = "";
+      return;
+    }
+    const t = selected, d = t.def;
+    el.className = "insp show " + (t.x > W / 2 ? "left" : "right");
+    let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops</div></div><button class="iclose" aria-label="Close">' + ICON.close + "</button></div>";
+    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + MODES[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
+    if (d.hero) {
+      const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
+      h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div><p>Gains XP every round. Quickdraw at level 3, Dead-Eye Volley at level 10.</p></div>';
+    } else for (let p = 0; p < 3; p++) {
+      const inf = upgradeInfo(t, p), tier = t.tiers[p];
+      let pips = "";
+      for (let i = 0; i < 5; i++) pips += '<i class="' + (i < tier ? "on" : "") + '"></i>';
+      let btn;
+      if (inf.state === "max") btn = '<div class="ubtn max"><span class="un">Path maxed</span><span class="uc">' + d.paths[p][4][0] + "</span></div>";
+      else {
+        const u = inf.u;
+        btn = '<button class="ubtn ' + inf.state + '" data-p="' + p + '"><img src="assets/icons/' + u[2] + '.png" alt=""><span class="un">' + u[0] + '</span><span class="uc">' + (inf.state === "locked" ? ICON.lock + "Locked" : "$" + fmt(inf.cost)) + "</span><kbd>" + PKEYS[p] + "</kbd></button>";
+      }
+      h += '<div class="upath p' + p + '"><div class="pips">' + pips + "</div>" + btn + "</div>";
+    }
+    h += '<button class="sell">Sell <b>$' + fmt(sellValue(t)) + "</b></button>";
+    el.innerHTML = h;
+    inspKey = inspSig();
+    el.querySelector(".iclose").onclick = () => select(null);
+    el.querySelector(".tprev").onclick = () => cycleMode(-1);
+    el.querySelector(".tnext").onclick = () => cycleMode(1);
+    const cp = el.querySelector(".camop");
+    if (cp) cp.onclick = () => {
+      t.camoPri = !t.camoPri;
+      renderInspector();
+    };
+    el.querySelector(".sell").onclick = doSell;
+    el.querySelectorAll(".ubtn[data-p]").forEach((b) => {
+      const p = +b.dataset.p;
+      b.onclick = () => buy(p);
+      b.onmouseenter = () => {
+        const inf = upgradeInfo(t, p);
+        if (!inf.u) return;
+        showTip(b, "<b>" + PATHNAMES[p] + " Tier " + inf.tier + ": " + inf.u[0] + "</b>" + inf.u[3] + (inf.state === "locked" ? "<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>" : ""));
+      };
+      b.onmouseleave = hideTip;
+    });
+  }
+  function showTip(anchor, html) {
+    const tp = $("#tip");
+    tp.innerHTML = html;
+    tp.classList.add("show");
+    const r = anchor.getBoundingClientRect();
+    const tw = tp.offsetWidth;
+    let x = r.left - tw - 10;
+    if (x < 8) x = r.right + 10;
+    if (x + tw > innerWidth - 8) x = Math.max(8, innerWidth - tw - 8);
+    tp.style.left = x + "px";
+    tp.style.top = Math.max(8, Math.min(innerHeight - tp.offsetHeight - 8, r.top)) + "px";
+  }
+  function hideTip() {
+    $("#tip").classList.remove("show");
+  }
+  function abilityList() {
+    const out = [];
+    if (!G) return out;
+    for (const t of G.towers) for (const a of abilitiesOf(t)) out.push({ t, a });
+    return out;
+  }
+  var abKey = "";
+  function renderAbilities(force) {
+    const list = abilityList();
+    const key = list.map((x) => x.t.id + x.a.id).join();
+    const bar = $("#abil");
+    if (key !== abKey || force) {
+      abKey = key;
+      bar.innerHTML = "";
+      list.forEach((x, i) => {
+        const b = document.createElement("button");
+        b.className = "ab";
+        b.title = x.a.name + " (" + x.t.def.name + ")";
+        b.innerHTML = '<img src="assets/icons/' + x.a.icon + '.png" alt=""><span class="sw"></span><kbd>' + "QWERTYUIOP"[i] + "</kbd>";
+        b.onclick = () => {
+          useAbility(x.t, x.a);
+        };
+        bar.appendChild(b);
+      });
+    }
+    const btns = bar.children;
+    list.forEach((x, i) => {
+      const b = btns[i];
+      if (!b) return;
+      const cd = Math.max(0, x.t.acd[x.a.id] || 0);
+      const f = cd / x.a.cd;
+      b.style.setProperty("--cd", f * 360 + "deg");
+      b.classList.toggle("ready", cd <= 0);
+      b.classList.toggle("active", (x.t.aact[x.a.id] || 0) > 0);
+    });
+  }
+  function buildTitle() {
+    const el = $("#title");
+    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="diffs"></div><button class="big" id="playBtn">' + ICON.play + ' Play</button><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    const mbox = el.querySelector(".maps");
+    MAPS.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.className = "mcard" + (i === mapPick ? " on" : "");
+      const c = document.createElement("canvas");
+      c.width = 320;
+      c.height = 180;
+      b.appendChild(c);
+      b.insertAdjacentHTML("beforeend", '<span class="mt ' + m.tier.toLowerCase() + '">' + m.tier + "</span><b>" + m.name + "</b><small>" + m.blurb + "</small>");
+      b.onclick = () => {
+        mapPick = i;
+        sfx.click();
+        mbox.querySelectorAll(".mcard").forEach((x, j) => x.classList.toggle("on", j === i));
+      };
+      mbox.appendChild(b);
+      requestAnimationFrame(() => c.getContext("2d").drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
+    });
+    const dbox = el.querySelector(".diffs");
+    for (const k of Object.keys(DIFFS)) {
+      const b = document.createElement("button");
+      b.className = "dbtn " + k + (k === diffPick ? " on" : "");
+      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + DIFFS[k].rounds + " rounds</small>";
+      b.onclick = () => {
+        diffPick = k;
+        sfx.click();
+        dbox.querySelectorAll(".dbtn").forEach((x) => x.classList.toggle("on", x === b));
+      };
+      dbox.appendChild(b);
+    }
+    el.querySelector("#playBtn").onclick = () => {
+      initAudio();
+      startGame(mapPick, diffPick);
+    };
+    el.classList.add("show");
+  }
+  function startGame(mi, diff) {
+    newGame(mi, diff);
+    placing = null;
+    selected = null;
+    renderInspector();
+    abKey = "";
+    $("#title").classList.remove("show");
+    $("#end").classList.remove("show");
+    $("#menu").classList.remove("show");
+    $("#auto").classList.remove("on");
+    updateGo();
+    fit();
+    sfx.start();
+  }
+  function openMenu() {
+    if (!G) return;
+    G.paused = true;
+    const m = $("#menu");
+    m.innerHTML = '<div class="tbox small"><h2>Paused</h2><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Main menu</button></div>';
+    m.classList.add("show");
+    m.querySelector("#mResume").onclick = () => {
+      G.paused = false;
+      m.classList.remove("show");
+    };
+    m.querySelector("#mRestart").onclick = () => startGame(G.mapIdx, G.diff);
+    m.querySelector("#mHome").onclick = () => {
+      m.classList.remove("show");
+      $("#title").classList.add("show");
+    };
+  }
+  function showEnd() {
+    const e = $("#end");
+    if (e.classList.contains("show")) return;
+    e.innerHTML = G.won ? '<div class="tbox small win"><h2>Victory</h2><p>You held all ' + G.maxRound + " rounds on " + G.map.name + ". " + fmt(G.pops) + ' pops.</p><button class="big" id="eFree">Freeplay</button><button class="big alt" id="eHome">Main menu</button></div>' : '<div class="tbox small lose"><h2>Defeat</h2><p>Round ' + G.round + " on " + G.map.name + ". " + fmt(G.pops) + ' pops.</p><button class="big" id="eRetry">Try again</button><button class="big alt" id="eHome">Main menu</button></div>';
+    e.classList.add("show");
+    const f = e.querySelector("#eFree");
+    if (f) f.onclick = () => {
+      G.over = false;
+      G.won = false;
+      G.freeplay = true;
+      e.classList.remove("show");
+      updateGo();
+    };
+    const r = e.querySelector("#eRetry");
+    if (r) r.onclick = () => startGame(G.mapIdx, G.diff);
+    e.querySelector("#eHome").onclick = () => {
+      e.classList.remove("show");
+      $("#title").classList.add("show");
+    };
+  }
+  var lastT = 0;
+  var acc = 0;
+  var hudT = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.1, (ts - lastT) / 1e3 || 0);
+    lastT = ts;
+    if (G && !G.paused && !G.over) {
+      acc += dt * (G.running ? G.speed : 1);
+      let n = 0;
+      while (acc >= STEP && n < 12) {
+        step(STEP);
+        acc -= STEP;
+        n++;
+      }
+      if (n >= 12) acc = 0;
+    }
+    if (G) {
+      draw();
+      if (G.events.length) {
+        for (const ev of G.events) if (ev.type === "roundEnd" || ev.type === "roundStart") updateGo();
+        G.events.length = 0;
+      }
+      hudT -= dt;
+      if (hudT <= 0) {
+        hud();
+        hudT = 0.1;
+      }
+      renderAbilities();
+      if (G.over) showEnd();
+    }
+  }
+  function hud() {
+    $("#lives").textContent = fmt(G.lives);
+    $("#cashv").textContent = fmt(G.cash);
+    $("#round").textContent = G.round + (G.freeplay ? "" : " / " + G.maxRound);
+    document.querySelectorAll(".tcard").forEach((c) => {
+      const d = ALL.find((x) => x.id === c.dataset.id);
+      const cost = price(d.cost);
+      c.querySelector(".tc").textContent = "$" + fmt(cost);
+      c.classList.toggle("poor", G.cash < cost || d.hero && G.towers.some((t) => t.def.hero));
+    });
+    if (selected) {
+      if (inspSig() !== inspKey) renderInspector();
+      else {
+        const p = $("#ipops");
+        if (p) p.textContent = fmt(selected.pops);
+      }
+    }
+  }
+  function draw() {
+    const g = ctx2;
+    g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    if (G.shake) g.translate((Math.random() - 0.5) * G.shake, (Math.random() - 0.5) * G.shake);
+    g.drawImage(drawMapBg(G.map), 0, 0, W, H);
+    const tm = performance.now() / 1e3;
+    for (const o of G.map.obstacles) if (o.k === "water") {
+      g.strokeStyle = "rgba(255,255,255,.25)";
+      g.lineWidth = 2;
+      for (let i = 0; i < 2; i++) {
+        g.beginPath();
+        g.arc(o.c[0], o.c[1], o.c[2] * 0.3 + (tm * 14 + i * o.c[2] * 0.35) % (o.c[2] * 0.65), 0, 7);
+        g.stroke();
+      }
+    }
+    for (const f of G.fields) {
+      const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r);
+      rg.addColorStop(0, "rgba(255,220,90,.75)");
+      rg.addColorStop(1, "rgba(255,60,0,0)");
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r * (0.9 + Math.random() * 0.15), 0, 7);
+      g.fill();
+    }
+    for (const t of G.towers) if (t.base.kind === "support") {
+      g.fillStyle = "rgba(255,230,140,.07)";
+      g.beginPath();
+      g.arc(t.x, t.y, t.base.range, 0, 7);
+      g.fill();
+    }
+    if (selected) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
+    const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }));
+    for (const b of bl) drawBloon(g, b);
+    const tw = G.towers.slice().sort((a, b) => a.y - b.y);
+    for (const t of tw) drawTower(g, t, t === selected, tm);
+    for (const p of G.projs) drawProj(g, p);
+    for (const p of G.phoenixes) drawPhoenix(g, p, tm);
+    for (const f of G.fx) drawFx(g, f);
+    if (placing && hover) {
+      const ok = canPlace(placing, hover[0], hover[1]) && G.cash >= buyCost(placing, hover[0], hover[1]);
+      rangeCircle(g, hover[0], hover[1], placing.base.range > 1e3 ? 60 : placing.base.range, ok);
+      g.fillStyle = ok ? "rgba(255,255,255,.35)" : "rgba(255,40,40,.5)";
+      g.beginPath();
+      g.arc(hover[0], hover[1], placing.foot, 0, 7);
+      g.fill();
+      drawTower(g, { def: placing, x: hover[0], y: hover[1], tiers: [0, 0, 0], face: 1, anim: 0 }, false, tm, 0.75);
+    }
+    for (const f of G.fx) drawOverlayFx(g, f);
+  }
+  function rangeCircle(g, x, y, r, ok) {
+    g.fillStyle = ok ? "rgba(255,255,255,.16)" : "rgba(255,40,40,.22)";
+    g.strokeStyle = ok ? "rgba(255,255,255,.7)" : "rgba(255,60,60,.9)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(x, y, Math.min(r, 1500), 0, 7);
+    g.fill();
+    g.stroke();
+  }
+  window.__pf = { get G() {
+    return G;
+  }, step, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+
+  // js/main.js
+  var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]]);
+  loadImages(imgs).then(boot);
+})();

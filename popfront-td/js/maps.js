@@ -1,0 +1,67 @@
+// Map definitions: smooth Catmull-Rom tracks in a 1280x720 world.
+export const W = 1280, H = 720;
+function cr(pts, seg = 14) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let s = 0; s < seg; s++) {
+      const t = s / seg, t2 = t * t, t3 = t2 * t;
+      out.push([
+        0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+        0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+export function buildPath(points) {
+  const cum = [0];
+  for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  return { points, cum, length: cum[cum.length - 1] };
+}
+export function posAt(path, d) {
+  const { points, cum } = path;
+  if (d <= 0) { const a = points[0], b = points[1]; return [a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0])]; }
+  if (d >= path.length) { const a = points[points.length - 2], b = points[points.length - 1]; return [b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0])]; }
+  let lo = 0, hi = cum.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= d) lo = m; else hi = m; }
+  const a = points[lo], b = points[lo + 1], t = (d - cum[lo]) / ((cum[lo + 1] - cum[lo]) || 1);
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0])];
+}
+export function distToSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  let t = l2 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - ax - dx * t, py - ay - dy * t);
+}
+export function distToPath(path, x, y) {
+  let m = 1e9; const p = path.points;
+  for (let i = 0; i < p.length - 1; i++) { const d = distToSeg(x, y, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]); if (d < m) m = d; }
+  return m;
+}
+export const MAPS = [
+  {
+    id: 'meadow', name: 'Meadow Bend', tier: 'Beginner', theme: 'meadow', trackW: 44,
+    blurb: 'Long straightaways and wide loops. Plenty of room to build.',
+    paths: [[[-40, 150], [180, 150], [300, 205], [330, 330], [262, 450], [300, 575], [440, 625], [560, 545], [565, 330], [620, 205], [760, 165], [870, 245], [850, 400], [770, 505], [830, 612], [985, 635], [1105, 545], [1115, 380], [1040, 255], [1085, 120], [1320, 108]]],
+    obstacles: [{ c: [140, 420, 42], k: 'tree' }, { c: [430, 410, 34], k: 'tree' }, { c: [700, 420, 30], k: 'rock' }, { c: [980, 420, 46], k: 'tree' }, { c: [1200, 640, 40], k: 'tree' }, { c: [430, 60, 30], k: 'tree' }, { c: [960, 90, 26], k: 'rock' }, { c: [60, 650, 36], k: 'tree' }],
+  },
+  {
+    id: 'pond', name: 'Twin Crossing', tier: 'Intermediate', theme: 'pond', trackW: 42,
+    blurb: 'A figure-eight that crosses itself around a central pond. Strong choke points.',
+    paths: [[[-40, 640], [200, 600], [420, 480], [640, 360], [860, 245], [1040, 200], [1150, 320], [1070, 500], [860, 470], [640, 360], [420, 245], [235, 205], [125, 310], [170, 430], [255, 520], [300, 760]]],
+    obstacles: [{ c: [640, 590, 92], k: 'water' }, { c: [575, 560, 50], k: 'water' }, { c: [712, 610, 55], k: 'water' }, { c: [640, 120, 54], k: 'water' }, { c: [1230, 90, 34], k: 'tree' }, { c: [40, 80, 34], k: 'tree' }, { c: [1000, 660, 36], k: 'tree' }],
+  },
+  {
+    id: 'citadel', name: 'Citadel Split', tier: 'Advanced', theme: 'citadel', trackW: 38,
+    blurb: 'Two lanes through a walled courtyard. Tight pockets, alternating waves.',
+    paths: [
+      [[-40, 170], [210, 170], [300, 250], [470, 255], [560, 170], [760, 165], [850, 255], [960, 300], [1060, 360], [1320, 360]],
+      [[-40, 560], [210, 560], [300, 470], [470, 465], [560, 550], [760, 555], [850, 465], [960, 420], [1060, 360], [1320, 360]]],
+    obstacles: [{ r: [600, 300, 130, 120], k: 'keep' }, { r: [0, 0, 1280, 26], k: 'wall' }, { r: [0, 694, 1280, 26], k: 'wall' }, { r: [330, 330, 110, 60], k: 'wall' }, { c: [1150, 150, 40], k: 'tower' }, { c: [1150, 570, 40], k: 'tower' }, { c: [120, 360, 34], k: 'well' }],
+  },
+];
+export function prepareMap(m) {
+  m.built = m.paths.map(p => buildPath(cr(p)));
+  return m;
+}
+MAPS.forEach(prepareMap);

@@ -1,0 +1,246 @@
+// DOM UI, input, hotkeys and render loop.
+import { MAPS, W, H } from './maps.js';
+import { TOWERS, HERO, ALL, HERO_XP } from './towers.js';
+import { G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step } from './engine.js';
+import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG } from './render.js';
+import { initAudio, sfx, setMuted, isMuted } from './audio.js';
+import { rbe } from './bloons.js';
+const $ = (s) => document.querySelector(s);
+export const ICON = {
+  coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23a" stroke="#9a6a00" stroke-width="2"/><path d="M12 6v12M15 8.5c-1-1-5-1.5-5 1s5 1.5 5 4-4 2-5 1" fill="none" stroke="#9a6a00" stroke-width="2" stroke-linecap="round"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#ff4d6d" stroke="#7a0e22" stroke-width="2"/></svg>',
+  flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="#7de36b" stroke="#1d4d14" stroke-width="2" stroke-linejoin="round"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+  ff: '<svg viewBox="0 0 24 24"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z" fill="currentColor"/></svg>',
+  ff3: '<svg viewBox="0 0 30 24"><path d="M1 5l8 7-8 7zM10 5l8 7-8 7zM19 5l8 7-8 7z" fill="currentColor"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>',
+  sound: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  mute: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  left: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  right: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pop: '<svg viewBox="0 0 24 24"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></g><circle cx="12" cy="12" r="3.5" fill="#ff5a5a"/></svg>',
+  balloon: '<svg viewBox="0 0 40 52"><ellipse cx="20" cy="20" rx="16" ry="19" fill="#e8333b" stroke="#6b0f13" stroke-width="2.5"/><ellipse cx="13" cy="12" rx="4" ry="6" fill="#fff" opacity=".7" transform="rotate(-25 13 12)"/><path d="M16 39h8l-4 5z" fill="#b0222a"/><path d="M20 44c-3 3 3 5 0 8" stroke="#ddd" stroke-width="1.5" fill="none"/></svg>',
+  eye: '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>',
+};
+const fmt = (n) => Math.floor(n).toLocaleString('en-US');
+let cv, ctx, dpr = 1, scale = 1, wrap;
+let placing = null, hover = null, selected = null, mapPick = 0, diffPick = 'medium';
+const PATHNAMES = ['Top', 'Middle', 'Bottom'], PKEYS = [',', '.', '/'];
+export function boot() {
+  cv = $('#cv'); ctx = cv.getContext('2d'); wrap = $('#wrap');
+  buildShop(); buildTitle();
+  window.addEventListener('resize', fit); fit();
+  cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointerleave', () => { hover = null; });
+  window.addEventListener('keydown', onKey);
+  document.addEventListener('pointerdown', () => initAudio(), { once: false, capture: true });
+  $('#go').onclick = goPressed; $('#auto').onclick = () => { G.auto = !G.auto; $('#auto').classList.toggle('on', G.auto); sfx.click(); if (G.auto && !G.running) startRound(); };
+  $('#mute').onclick = () => { setMuted(!isMuted()); $('#mute').innerHTML = isMuted() ? ICON.mute : ICON.sound; };
+  $('#mute').innerHTML = isMuted() ? ICON.mute : ICON.sound; $('#menuBtn').innerHTML = ICON.menu;
+  $('#menuBtn').onclick = () => openMenu();
+  requestAnimationFrame(loop);
+}
+function fit() {
+  const st = $('#stage'); const r = st.getBoundingClientRect();
+  scale = Math.min(r.width / W, r.height / H); if (!isFinite(scale) || scale <= 0) scale = 0.5;
+  const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
+  wrap.style.width = cw + 'px'; wrap.style.height = ch + 'px';
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.floor(cw * dpr); cv.height = Math.floor(ch * dpr); cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  wrap.style.setProperty('--ui', Math.max(0.62, Math.min(1, cw / 1100)));
+}
+function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+// ---------- shop ----------
+function buildShop() {
+  const box = $('#shopList'); box.innerHTML = '';
+  for (const d of ALL) {
+    const b = document.createElement('button'); b.className = 'tcard' + (d.hero ? ' hero' : ''); b.dataset.id = d.id;
+    b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><span class="tn">' + d.name + '</span><span class="tr">' + d.role + '</span><span class="tc" data-cost="' + d.cost + '"></span><kbd>' + d.key + '</kbd>';
+    b.onclick = () => startPlacing(d);
+    b.onmouseenter = () => showTip(b, '<b>' + d.name + ' <i>' + d.role + '</i></b>' + d.desc);
+    b.onmouseleave = hideTip;
+    box.appendChild(b);
+  }
+}
+function startPlacing(d) {
+  if (!G || G.over) return;
+  if (d.hero && G.towers.some(t => t.def.hero)) { sfx.deny(); return; }
+  if (G.cash < price(d.cost)) { sfx.deny(); flashCash(); return; }
+  placing = d; select(null); sfx.click(); document.querySelectorAll('.tcard').forEach(c => c.classList.toggle('active', c.dataset.id === d.id));
+}
+function stopPlacing() { placing = null; document.querySelectorAll('.tcard.active').forEach(c => c.classList.remove('active')); }
+function flashCash() { const c = $('#cash'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+// ---------- input ----------
+function onMove(e) { hover = toWorld(e); }
+function onDown(e) {
+  initAudio();
+  const [x, y] = toWorld(e); hover = [x, y];
+  if (!G) return;
+  if (placing) {
+    if (place(placing, x, y)) { const t = G.towers[G.towers.length - 1]; if (!e.shiftKey) { stopPlacing(); } select(t); }
+    else { sfx.deny(); if (e.pointerType !== 'mouse') {} }
+    return;
+  }
+  let best = null, bd = 1e9; for (const t of G.towers) { const d = Math.hypot(t.x - x, t.y - 10 - y); if (d < Math.max(28, t.def.foot + 10) && d < bd) { bd = d; best = t; } }
+  select(best);
+}
+function onKey(e) {
+  if (!G || $('#title').classList.contains('show')) return;
+  if (e.target && e.target.tagName === 'INPUT') return;
+  const k = e.key;
+  if (k === ' ') { e.preventDefault(); goPressed(); return; }
+  if (k === 'Escape') { stopPlacing(); select(null); return; }
+  if (selected && PKEYS.includes(k)) { e.preventDefault(); buy(PKEYS.indexOf(k)); return; }
+  if (selected && k === 'Tab') { e.preventDefault(); cycleMode(e.shiftKey ? -1 : 1); return; }
+  if (selected && (k === 'Backspace' || k === 'Delete')) { e.preventDefault(); doSell(); return; }
+  const d = ALL.find(t => t.key === k); if (d) { startPlacing(d); return; }
+  const ab = 'qwertyuiop'.indexOf(k.toLowerCase()); if (ab >= 0) { const list = abilityList(); if (list[ab]) { useAbility(list[ab].t, list[ab].a); renderAbilities(true); } }
+}
+function goPressed() {
+  initAudio();
+  if (!G || G.over) return;
+  if (!G.running) { startRound(); }
+  else { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; sfx.click(); }
+  updateGo();
+}
+function updateGo() { const b = $('#go'); b.innerHTML = !G.running ? ICON.play : G.speed === 1 ? ICON.play : G.speed === 2 ? ICON.ff : ICON.ff3; b.className = 'go' + (G.running ? ' s' + G.speed : ' ready'); b.title = G.running ? 'Speed ' + G.speed + 'x (Space)' : 'Start round (Space)'; }
+// ---------- inspector ----------
+function select(t) { selected = t; renderInspector(); }
+function buy(p) { if (!selected) return; if (upgrade(selected, p)) renderInspector(); else { const i = upgradeInfo(selected, p); if (i.state === 'poor') flashCash(); } }
+function cycleMode(d) { selected.mode = (selected.mode + d + 4) % 4; sfx.click(); renderInspector(); }
+function doSell() { if (!selected) return; sell(selected); select(null); }
+let inspKey = '';
+function inspSig() { if (!selected) return ''; const t = selected; return [t.id, t.tiers.join(), t.mode, t.camoPri, t.lvl, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
+function renderInspector() {
+  const el = $('#insp');
+  if (!selected || !G.towers.includes(selected)) { selected = null; el.className = 'insp'; inspKey = ''; return; }
+  const t = selected, d = t.def;
+  el.className = 'insp show ' + (t.x > W / 2 ? 'left' : 'right');
+  let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops</div></div><button class="iclose" aria-label="Close">' + ICON.close + '</button></div>';
+  h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + MODES[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
+  if (d.hero) {
+    const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
+    h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div><p>Gains XP every round. Quickdraw at level 3, Dead-Eye Volley at level 10.</p></div>';
+  } else for (let p = 0; p < 3; p++) {
+    const inf = upgradeInfo(t, p), tier = t.tiers[p];
+    let pips = ''; for (let i = 0; i < 5; i++) pips += '<i class="' + (i < tier ? 'on' : '') + '"></i>';
+    let btn;
+    if (inf.state === 'max') btn = '<div class="ubtn max"><span class="un">Path maxed</span><span class="uc">' + d.paths[p][4][0] + '</span></div>';
+    else {
+      const u = inf.u;
+      btn = '<button class="ubtn ' + inf.state + '" data-p="' + p + '"><img src="assets/icons/' + u[2] + '.png" alt=""><span class="un">' + u[0] + '</span><span class="uc">' + (inf.state === 'locked' ? ICON.lock + 'Locked' : '$' + fmt(inf.cost)) + '</span><kbd>' + PKEYS[p] + '</kbd></button>';
+    }
+    h += '<div class="upath p' + p + '"><div class="pips">' + pips + '</div>' + btn + '</div>';
+  }
+  h += '<button class="sell">Sell <b>$' + fmt(sellValue(t)) + '</b></button>';
+  el.innerHTML = h; inspKey = inspSig();
+  el.querySelector('.iclose').onclick = () => select(null);
+  el.querySelector('.tprev').onclick = () => cycleMode(-1); el.querySelector('.tnext').onclick = () => cycleMode(1);
+  const cp = el.querySelector('.camop'); if (cp) cp.onclick = () => { t.camoPri = !t.camoPri; renderInspector(); };
+  el.querySelector('.sell').onclick = doSell;
+  el.querySelectorAll('.ubtn[data-p]').forEach(b => {
+    const p = +b.dataset.p; b.onclick = () => buy(p);
+    b.onmouseenter = () => { const inf = upgradeInfo(t, p); if (!inf.u) return; showTip(b, '<b>' + PATHNAMES[p] + ' Tier ' + inf.tier + ': ' + inf.u[0] + '</b>' + inf.u[3] + (inf.state === 'locked' ? '<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>' : '')); };
+    b.onmouseleave = hideTip;
+  });
+}
+function showTip(anchor, html) { const tp = $('#tip'); tp.innerHTML = html; tp.classList.add('show'); const r = anchor.getBoundingClientRect(); const tw = tp.offsetWidth; let x = r.left - tw - 10; if (x < 8) x = r.right + 10; if (x + tw > innerWidth - 8) x = Math.max(8, innerWidth - tw - 8); tp.style.left = x + 'px'; tp.style.top = Math.max(8, Math.min(innerHeight - tp.offsetHeight - 8, r.top)) + 'px'; }
+function hideTip() { $('#tip').classList.remove('show'); }
+// ---------- abilities ----------
+function abilityList() { const out = []; if (!G) return out; for (const t of G.towers) for (const a of abilitiesOf(t)) out.push({ t, a }); return out; }
+let abKey = '';
+function renderAbilities(force) {
+  const list = abilityList(); const key = list.map(x => x.t.id + x.a.id).join();
+  const bar = $('#abil');
+  if (key !== abKey || force) {
+    abKey = key; bar.innerHTML = '';
+    list.forEach((x, i) => { const b = document.createElement('button'); b.className = 'ab'; b.title = x.a.name + ' (' + x.t.def.name + ')'; b.innerHTML = '<img src="assets/icons/' + x.a.icon + '.png" alt=""><span class="sw"></span><kbd>' + 'QWERTYUIOP'[i] + '</kbd>'; b.onclick = () => { useAbility(x.t, x.a); }; bar.appendChild(b); });
+  }
+  const btns = bar.children;
+  list.forEach((x, i) => { const b = btns[i]; if (!b) return; const cd = Math.max(0, x.t.acd[x.a.id] || 0); const f = cd / x.a.cd; b.style.setProperty('--cd', (f * 360) + 'deg'); b.classList.toggle('ready', cd <= 0); b.classList.toggle('active', (x.t.aact[x.a.id] || 0) > 0); });
+}
+// ---------- title / menus ----------
+function buildTitle() {
+  const el = $('#title');
+  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="diffs"></div><button class="big" id="playBtn">' + ICON.play + ' Play</button><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+  const mbox = el.querySelector('.maps');
+  MAPS.forEach((m, i) => {
+    const b = document.createElement('button'); b.className = 'mcard' + (i === mapPick ? ' on' : '');
+    const c = document.createElement('canvas'); c.width = 320; c.height = 180; b.appendChild(c);
+    b.insertAdjacentHTML('beforeend', '<span class="mt ' + m.tier.toLowerCase() + '">' + m.tier + '</span><b>' + m.name + '</b><small>' + m.blurb + '</small>');
+    b.onclick = () => { mapPick = i; sfx.click(); mbox.querySelectorAll('.mcard').forEach((x, j) => x.classList.toggle('on', j === i)); };
+    mbox.appendChild(b);
+    requestAnimationFrame(() => c.getContext('2d').drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
+  });
+  const dbox = el.querySelector('.diffs');
+  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + DIFFS[k].rounds + ' rounds</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); }; dbox.appendChild(b); }
+  el.querySelector('#playBtn').onclick = () => { initAudio(); startGame(mapPick, diffPick); };
+  el.classList.add('show');
+}
+export function startGame(mi, diff) {
+  newGame(mi, diff); placing = null; selected = null; renderInspector(); abKey = '';
+  $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#menu').classList.remove('show');
+  $('#auto').classList.remove('on'); updateGo(); fit(); sfx.start();
+}
+function openMenu() {
+  if (!G) return; G.paused = true; const m = $('#menu');
+  m.innerHTML = '<div class="tbox small"><h2>Paused</h2><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Main menu</button></div>';
+  m.classList.add('show');
+  m.querySelector('#mResume').onclick = () => { G.paused = false; m.classList.remove('show'); };
+  m.querySelector('#mRestart').onclick = () => startGame(G.mapIdx, G.diff);
+  m.querySelector('#mHome').onclick = () => { m.classList.remove('show'); $('#title').classList.add('show'); };
+}
+function showEnd() {
+  const e = $('#end'); if (e.classList.contains('show')) return;
+  e.innerHTML = G.won
+    ? '<div class="tbox small win"><h2>Victory</h2><p>You held all ' + G.maxRound + ' rounds on ' + G.map.name + '. ' + fmt(G.pops) + ' pops.</p><button class="big" id="eFree">Freeplay</button><button class="big alt" id="eHome">Main menu</button></div>'
+    : '<div class="tbox small lose"><h2>Defeat</h2><p>Round ' + G.round + ' on ' + G.map.name + '. ' + fmt(G.pops) + ' pops.</p><button class="big" id="eRetry">Try again</button><button class="big alt" id="eHome">Main menu</button></div>';
+  e.classList.add('show');
+  const f = e.querySelector('#eFree'); if (f) f.onclick = () => { G.over = false; G.won = false; G.freeplay = true; e.classList.remove('show'); updateGo(); };
+  const r = e.querySelector('#eRetry'); if (r) r.onclick = () => startGame(G.mapIdx, G.diff);
+  e.querySelector('#eHome').onclick = () => { e.classList.remove('show'); $('#title').classList.add('show'); };
+}
+// ---------- loop ----------
+let lastT = 0, acc = 0, hudT = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (ts - lastT) / 1000 || 0); lastT = ts;
+  if (G && !G.paused && !G.over) { acc += dt * (G.running ? G.speed : 1); let n = 0; while (acc >= STEP && n < 12) { step(STEP); acc -= STEP; n++; } if (n >= 12) acc = 0; }
+  if (G) { draw(); if (G.events.length) { for (const ev of G.events) if (ev.type === 'roundEnd' || ev.type === 'roundStart') updateGo(); G.events.length = 0; } hudT -= dt; if (hudT <= 0) { hud(); hudT = 0.1; } renderAbilities(); if (G.over) showEnd(); }
+}
+function hud() {
+  $('#lives').textContent = fmt(G.lives); $('#cashv').textContent = fmt(G.cash);
+  $('#round').textContent = G.round + (G.freeplay ? '' : ' / ' + G.maxRound);
+  document.querySelectorAll('.tcard').forEach(c => { const d = ALL.find(x => x.id === c.dataset.id); const cost = price(d.cost); c.querySelector('.tc').textContent = '$' + fmt(cost); c.classList.toggle('poor', G.cash < cost || (d.hero && G.towers.some(t => t.def.hero))); });
+  if (selected) { if (inspSig() !== inspKey) renderInspector(); else { const p = $('#ipops'); if (p) p.textContent = fmt(selected.pops); } }
+}
+function draw() {
+  const g = ctx; g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  if (G.shake) g.translate((Math.random() - 0.5) * G.shake, (Math.random() - 0.5) * G.shake);
+  g.drawImage(drawMapBg(G.map), 0, 0, W, H);
+  // water shimmer
+  const tm = performance.now() / 1000;
+  for (const o of G.map.obstacles) if (o.k === 'water') { g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(o.c[0], o.c[1], (o.c[2] * 0.3 + ((tm * 14 + i * o.c[2] * 0.35) % (o.c[2] * 0.65))), 0, 7); g.stroke(); } }
+  for (const f of G.fields) { const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r); rg.addColorStop(0, 'rgba(255,220,90,.75)'); rg.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(f.x, f.y, f.r * (0.9 + Math.random() * 0.15), 0, 7); g.fill(); }
+  // support light
+  for (const t of G.towers) if (t.base.kind === 'support') { g.fillStyle = 'rgba(255,230,140,.07)'; g.beginPath(); g.arc(t.x, t.y, t.base.range, 0, 7); g.fill(); }
+  if (selected   if (selected) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);  if (selected) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true); selected.base.range < 1000) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
+  const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }));
+  for (const b of bl) drawBloon(g, b);
+  const tw = G.towers.slice().sort((a, b) => a.y - b.y);
+  for (const t of tw) drawTower(g, t, t === selected, tm);
+  for (const p of G.projs) drawProj(g, p);
+  for (const p of G.phoenixes) drawPhoenix(g, p, tm);
+  for (const f of G.fx) drawFx(g, f);
+  if (placing && hover) {
+    const ok = canPlace(placing, hover[0], hover[1]) && G.cash >= buyCost(placing, hover[0], hover[1]);
+    rangeCircle(g, hover[0], hover[1], placing.base.range > 1000 ? 60 : placing.base.range, ok);
+    g.fillStyle = ok ? 'rgba(255,255,255,.35)' : 'rgba(255,40,40,.5)'; g.beginPath(); g.arc(hover[0], hover[1], placing.foot, 0, 7); g.fill();
+    drawTower(g, { def: placing, x: hover[0], y: hover[1], tiers: [0, 0, 0], face: 1, anim: 0 }, false, tm, 0.75);
+  }
+  for (const f of G.fx) drawOverlayFx(g, f);
+}
+function rangeCircle(g, x, y, r, ok) { g.fillStyle = ok ? 'rgba(255,255,255,.16)' : 'rgba(255,40,40,.22)'; g.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,60,60,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.min(r, 1500), 0, 7); g.fill(); g.stroke(); }
+// test hooks
+window.__pf = { get G() { return G; }, step, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
