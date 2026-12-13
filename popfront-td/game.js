@@ -114,6 +114,17 @@
         [[900, 760], [900, 560], [840, 460], [720, 400], [640, 360], [560, 320], [440, 260], [380, 160], [380, -40]]
       ],
       obstacles: [{ c: [640, 170, 44], k: "lava" }, { c: [640, 552, 44], k: "lava" }, { c: [170, 360, 46], k: "lava" }, { c: [1110, 360, 46], k: "lava" }, { c: [640, 360, 30], k: "core" }, { c: [100, 70, 28], k: "basalt" }, { c: [1180, 650, 28], k: "basalt" }, { c: [1180, 70, 28], k: "basalt" }, { c: [100, 650, 28], k: "basalt" }]
+    },
+    {
+      id: "atoll",
+      name: "Coral Atoll",
+      tier: "Intermediate",
+      theme: "atoll",
+      trackW: 40,
+      sea: true,
+      blurb: "A boardwalk winds across a turquoise lagoon. Ships build on the water, land towers on 3 coral islands.",
+      paths: [[[-40, 200], [220, 190], [360, 260], [400, 420], [330, 560], [440, 650], [640, 620], [760, 520], [720, 380], [760, 200], [900, 110], [1020, 170], [1e3, 330], [900, 470], [960, 610], [1140, 600], [1320, 520]]],
+      obstacles: [{ c: [190, 430, 100], k: "island" }, { c: [560, 330, 105], k: "island" }, { c: [1130, 360, 100], k: "island" }, { c: [150, 390, 14], k: "palm" }, { c: [600, 280, 14], k: "palm" }, { c: [1170, 320, 14], k: "palm" }, { c: [1100, 420, 12], k: "palm" }, { c: [230, 500, 10], k: "rock2" }, { c: [520, 380, 10], k: "rock2" }]
     }
   ];
   function prepareMap(m) {
@@ -409,7 +420,7 @@
     g.scale(w / W, h / H);
     const R2 = rnd(map.id.length * 977 + 13);
     const th = map.theme;
-    if (th === "harbor" || th === "obsidian") {
+    if (th === "harbor" || th === "obsidian" || th === "atoll") {
       drawThemed(g, map, R2);
       bgCache.set(key, c);
       return c;
@@ -1699,7 +1710,8 @@
   }
   function drawThemed(g, map, R2) {
     const th = map.theme, tw = map.trackW;
-    if (th === "harbor") {
+    if (th === "atoll") drawAtoll(g, map, R2, tw);
+    else if (th === "harbor") {
       const lg = g.createLinearGradient(0, 0, 0, H);
       lg.addColorStop(0, "#a8a090");
       lg.addColorStop(1, "#8a8274");
@@ -2202,6 +2214,142 @@
     g.arc(4, 0, 2.5, 0, 7);
     g.fill();
     g.restore();
+  }
+  function drawAtoll(g, map, R2, tw) {
+    const lg = g.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.5, 820);
+    lg.addColorStop(0, "#46e3d8");
+    lg.addColorStop(0.55, "#1fb3c8");
+    lg.addColorStop(1, "#0c6c98");
+    g.fillStyle = lg;
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 46; i++) {
+      g.fillStyle = ["rgba(255,120,150,.16)", "rgba(255,200,120,.15)", "rgba(120,255,200,.12)"][i % 3];
+      g.beginPath();
+      g.arc(R2() * W, R2() * H, 6 + R2() * 16, 0, 7);
+      g.fill();
+    }
+    g.lineWidth = 1.6;
+    for (let i = 0; i < 260; i++) {
+      const x = R2() * W, y = R2() * H;
+      g.strokeStyle = "rgba(255,255,255," + (0.05 + R2() * 0.12) + ")";
+      g.beginPath();
+      g.arc(x, y, 6 + R2() * 10, 3.6, 5.8);
+      g.stroke();
+    }
+    for (const o of map.obstacles) if (o.k === "island") {
+      const [x, y, r] = o.c;
+      const sh = g.createRadialGradient(x, y, r * 0.8, x, y, r + 46);
+      sh.addColorStop(0, "rgba(190,255,245,.85)");
+      sh.addColorStop(1, "rgba(190,255,245,0)");
+      g.fillStyle = sh;
+      g.beginPath();
+      g.arc(x, y, r + 46, 0, 7);
+      g.fill();
+      g.fillStyle = "rgba(0,0,0,.15)";
+      g.beginPath();
+      g.ellipse(x + 5, y + 7, r, r * 0.96, 0, 0, 7);
+      g.fill();
+      const sg = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 8, x, y, r);
+      sg.addColorStop(0, "#fbeec0");
+      sg.addColorStop(1, "#e0bd74");
+      g.fillStyle = sg;
+      g.beginPath();
+      for (let k = 0; k <= 36; k++) {
+        const a = k / 36 * 6.283, rr = r * (0.96 + 0.04 * Math.sin(k * 2.3 + x));
+        g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+      }
+      g.closePath();
+      g.fill();
+      for (let k = 0; k < 26; k++) {
+        const a = R2() * 6.283;
+        g.fillStyle = ["#ff7a8a", "#ffb05a", "#ff5ad0"][k % 3];
+        g.beginPath();
+        g.arc(x + Math.cos(a) * (r + 6), y + Math.sin(a) * (r + 6), 3 + R2() * 3, 0, 7);
+        g.fill();
+      }
+      const gg = g.createRadialGradient(x, y, 4, x, y, r * 0.6);
+      gg.addColorStop(0, "#7fd35a");
+      gg.addColorStop(1, "#4fa83a");
+      g.fillStyle = gg;
+      g.beginPath();
+      g.ellipse(x, y, r * 0.58, r * 0.5, 0, 0, 7);
+      g.fill();
+      g.fillStyle = "rgba(30,90,30,.35)";
+      for (let k = 0; k < 30; k++) {
+        const a = R2() * 6.283, d = R2() * r * 0.5;
+        g.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.85, 3, 2);
+      }
+    }
+    for (const p of map.built) {
+      for (let d = 0; d < p.length; d += 34) {
+        const q = posAt(p, d);
+        const nx = -Math.sin(q[2]), ny = Math.cos(q[2]);
+        for (const s of [-1, 1]) {
+          g.fillStyle = "rgba(0,0,0,.25)";
+          g.beginPath();
+          g.arc(q[0] + nx * s * (tw / 2 + 3) + 2, q[1] + ny * s * (tw / 2 + 3) + 3, 4, 0, 7);
+          g.fill();
+          g.fillStyle = "#4a2c14";
+          g.beginPath();
+          g.arc(q[0] + nx * s * (tw / 2 + 3), q[1] + ny * s * (tw / 2 + 3), 4, 0, 7);
+          g.fill();
+        }
+      }
+    }
+    for (const p of map.built) stroke(g, p.points, tw + 10, "#5a3a1e");
+    for (const p of map.built) stroke(g, p.points, tw, "#c99760");
+    for (const p of map.built) {
+      g.save();
+      g.setLineDash([2, 7]);
+      stroke(g, p.points, tw - 2, "rgba(95,58,26,.55)");
+      g.restore();
+    }
+    for (const p of map.built) {
+      g.save();
+      g.setLineDash([22, 10]);
+      stroke(g, p.points, 3, "rgba(255,235,190,.35)");
+      g.restore();
+    }
+    for (const o of map.obstacles) {
+      if (o.k === "palm") {
+        const [x, y, r] = o.c;
+        g.fillStyle = "rgba(0,0,0,.25)";
+        g.beginPath();
+        g.ellipse(x + 8, y + 6, r * 1.4, r * 0.6, 0, 0, 7);
+        g.fill();
+        g.strokeStyle = "#7a5228";
+        g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(x, y + r);
+        g.quadraticCurveTo(x + 4, y, x + 2, y - r);
+        g.stroke();
+        g.fillStyle = "#2f9a3a";
+        for (let k = 0; k < 6; k++) {
+          const a = k * 1.047 + 0.3;
+          g.beginPath();
+          g.ellipse(x + 2 + Math.cos(a) * r * 0.9, y - r + Math.sin(a) * r * 0.55, r * 0.95, r * 0.32, a, 0, 7);
+          g.fill();
+        }
+        g.fillStyle = "#6b3f1a";
+        g.beginPath();
+        g.arc(x + 2, y - r + 3, 3.5, 0, 7);
+        g.fill();
+      } else if (o.k === "rock2") {
+        const [x, y, r] = o.c;
+        g.fillStyle = "rgba(0,0,0,.25)";
+        g.beginPath();
+        g.ellipse(x + 3, y + 4, r, r * 0.7, 0, 0, 7);
+        g.fill();
+        g.fillStyle = "#8a8f96";
+        g.beginPath();
+        g.ellipse(x, y, r, r * 0.75, 0, 0, 7);
+        g.fill();
+        g.fillStyle = "#b4b9c0";
+        g.beginPath();
+        g.ellipse(x - r * 0.3, y - r * 0.25, r * 0.45, r * 0.3, 0, 0, 7);
+        g.fill();
+      }
+    }
   }
 
   // js/towers.js
@@ -3478,6 +3626,86 @@
           }]
         ]
       ]
+    },
+    {
+      id: "depth",
+      fx: "spark",
+      name: "Depthcaller",
+      role: "Submarine",
+      cost: 325,
+      sprite: "orrin",
+      key: "l",
+      foot: 20,
+      waterOnly: true,
+      desc: "Water only. A submarine that fires homing darts. Can strike anywhere other towers can see.",
+      base: { kind: "proj", proj: "bolt", range: 150, rate: 0.75, dmg: 1, pierce: 2, speed: 700, seek: true, dtype: "sharp", life: 0.7 },
+      paths: [
+        [
+          ["Longer Range", 130, "plumb-line", "+40 range.", (s) => {
+            s.range += 40;
+          }],
+          ["Advanced Intel", 500, "clarion-gaze", "Can shoot any balloon inside another tower's range anywhere on the map.", (s) => {
+            s.intel = true;
+            s.life = 2.6;
+            s.speed = 820;
+          }],
+          ["Submerge and Support", 700, "undertow-covenant", "Submerges and strips Camo from balloons in range.", (s) => {
+            s.decamo = true;
+            s.camo = true;
+          }],
+          ["Bloontonium Reactor", 2500, "vital-spark", "A damaging water-ring pulse. Water tower abilities recharge 15% faster.", (s) => {
+            s.reactor = true;
+            s.alts.push({ id: "reactor", every: 0.5, kind: "nova", r: 120, dmg: 2, pierce: 60 });
+          }],
+          ["Energizer", 22e3, "votive-charge", "Every ability on the map recharges 20% faster and heroes gain 50% more XP.", (s) => {
+            s.energizer = true;
+            s.alts.find((a) => a.id === "reactor").dmg = 6;
+            s.dmg += 1;
+          }]
+        ],
+        [
+          ["Barbed Darts", 300, "thorn-pike", "+2 pierce.", (s) => {
+            s.pierce += 2;
+          }],
+          ["Heat-tipped Darts", 400, "molten-well", "Pops Lead and Frozen balloons. +1 damage.", (s) => {
+            s.dtype = "normal";
+            s.popFrozen = true;
+            s.dmg += 1;
+          }],
+          ["Ballistic Missile", 1300, "cometfleet-harpoon", "Adds global-range homing explosive missiles.", (s) => {
+            s.alts.push({ id: "bmis", every: 1.5, kind: "gmissile", proj: "bomb", dmg: 4, pierce: 20, splash: 45, speed: 600, life: 3.5, seek: true, dtype: "normal", moab: 6, camo: true });
+          }],
+          ["First Strike Capability", 13e3, "first-strike", "Ability: First Strike launches a 10,000 damage nuclear missile at the strongest blimp or Boss.", (s) => {
+            s.abil = { id: "fstrike", name: "First Strike", icon: "first-strike", cd: 45, type: "nuke", dmg: 1e4, r: 120 };
+            s.alts.find((a) => a.id === "bmis").dmg = 10;
+          }],
+          ["Pre-Emptive Strike", 32e3, "brass-thunder", "Fires a 750 damage missile at every MOAB-class blimp the instant it spawns.", (s) => {
+            s.preempt = 750;
+          }]
+        ],
+        [
+          ["Twin Guns", 450, "armory-projectiles", "Fires 2 darts.", (s) => {
+            s.count = 2;
+            s.spread = 8;
+          }],
+          ["Airburst Darts", 1e3, "tide-shards", "Darts burst into 3 on impact.", (s) => {
+            s.frag = 3;
+          }],
+          ["Triple Guns", 1100, "rapid-fire", "Fires 3 darts, 20% faster.", (s) => {
+            s.count = 3;
+            s.spread = 10;
+            mul(s, "rate", 0.8);
+          }],
+          ["Armor Piercing Darts", 3e3, "spire-lance", "+1 damage, +8 vs MOAB-class.", (s) => {
+            s.dmg += 1;
+            s.moab += 8;
+          }],
+          ["Sub Commander", 25e3, "unending-vigil", "Doubles damage and adds +4 pierce for every Depthcaller nearby, itself included.", (s) => {
+            s.subCmd = true;
+            s.dmg += 2;
+          }]
+        ]
+      ]
     }
   ];
   var HEROES = [
@@ -3633,6 +3861,38 @@
         if (lvl >= 3) s.abils.push({ id: "overclk", name: "Overclock", icon: "overclock-core", cd: 45, type: "overclock", dur: 10 });
         if (lvl >= 10) s.abils.push({ id: "siphon", name: "Siphon Surge", icon: "siphon-surge", cd: 60, type: "siphon", dur: 12 });
       }
+    },
+    {
+      id: "selka",
+      name: "Selka",
+      role: "Water Admiral Hero",
+      cost: 800,
+      sprite: "selka",
+      key: "0",
+      foot: 19,
+      hero: true,
+      fx: "spark",
+      amphibious: true,
+      desc: "Amphibious: place her on land or water. Revolver shots and floating naval mines, and she speeds up water towers. Abilities: Naval Tactics (Lv 3), Mega Mine (Lv 10).",
+      base: { kind: "proj", proj: "bullet", range: 175, rate: 0.55, dmg: 1, pierce: 2, speed: 950, dtype: "normal", life: 0.4 },
+      perks: ["Revolver and naval mines", "Attacks 10% faster", "Ability: Naval Tactics", "Water towers attack 10% faster", "+1 pierce", "Detects Camo", "Up to 8 mines", "+1 damage", "Mines deal 20", "Ability: Mega Mine", "Attacks 15% faster", "+3 vs MOAB-class", "Bigger mine blasts that stun", "+2 pierce", "Mines every 1.8s", "+2 damage", "Mines deal 60", "+8 vs MOAB-class", "Attacks 20% faster", "Mega Mine deals 30,000"],
+      lv(s, lvl) {
+        s.alts = [{ id: "nmine", every: lvl >= 15 ? 1.8 : 3, kind: "nmine", max: lvl >= 7 ? 8 : 5, mine: { dmg: lvl >= 17 ? 60 : lvl >= 9 ? 20 : 6, r: lvl >= 13 ? 80 : 55, stun: lvl >= 13 ? 0.4 : 0 } }];
+        if (lvl >= 2) s.rate *= 0.9;
+        if (lvl >= 4) s.support = { rate: 0.9, water: true, global: true };
+        if (lvl >= 5) s.pierce += 1;
+        if (lvl >= 6) s.camo = true;
+        if (lvl >= 8) s.dmg += 1;
+        if (lvl >= 11) s.rate *= 0.85;
+        if (lvl >= 12) s.moab += 3;
+        if (lvl >= 14) s.pierce += 2;
+        if (lvl >= 16) s.dmg += 2;
+        if (lvl >= 18) s.moab += 8;
+        if (lvl >= 19) s.rate *= 0.8;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "naval", name: "Naval Tactics", icon: "naval-tactics", cd: 40, type: "naval", dur: 10, r: 260 });
+        if (lvl >= 10) s.abils.push({ id: "mmine", name: "Mega Mine", icon: "mega-mine", cd: 50, type: "megamine", dmg: lvl >= 20 ? 3e4 : 8e3, r: 220, stun: 2.5 });
+      }
     }
   ];
   var HERO = HEROES[0];
@@ -3651,7 +3911,11 @@
     miren: { name: "Absolute Frostweaver", cost: 2e5, icon: "absolute-frostweaver", desc: "A permanent sub-zero aura that freezes everything nearby and even chills BADs. Frozen balloons shatter for triple damage. Ability: Ice Age.", stats: (s) => Object.assign(s, { kind: "nova", fx: "frost", range: 240, rate: 0.3, dmg: 12, pierce: 500, dtype: "normal", freeze: 1.4, freezeLead: true, popFrozen: true, camo: true, moab: 40, cer: 20, shatter: 3, frostAura: true, moabSlow: 0.5, alts: [], abil: { id: "iceage", name: "Ice Age", icon: "ice-age", cd: 40, type: "iceAge", dur: 10, dmg: 500 } }) },
     vessa: { name: "Primordial Mire", cost: 21e4, icon: "primordial-mire", desc: "A global corrosive mire that melts Ceramics and blimps and leaves every balloon brittle for +4 damage. Ability: Mire Cataclysm locks the whole track down.", stats: (s) => Object.assign(s, { kind: "proj", proj: "glob", range: 2e3, rate: 0.1, dmg: 6, pierce: 20, speed: 900, life: 2, dtype: "normal", camo: true, splash: 45, slow: 0.6, slowDur: 4, moabSlow: 0.5, burn: 60, burnDur: 5, burnCol: "acid", cer: 30, moab: 40, soak: true, stripRegrow: true, seek: true, alts: [{ id: "pmire", every: 2, kind: "mireAll", len: 4, bonus: 4 }], abil: { id: "mcata", name: "Mire Cataclysm", icon: "mire-cataclysm", cd: 45, type: "cataclysm", dur: 6, len: 15, bonus: 8, dmg: 800 } }) },
     orlan: { name: "Tempest Sovereign", cost: 23e4, icon: "tempest-sovereign", desc: "Permanent map-wide bramble vines, chained superstorms that hurl blimps back, and Avatar of Wrath damage that grows with the threat. Ability: Sovereign Tempest.", stats: (s) => Object.assign(s, { kind: "proj", proj: "thorn", range: 300, rate: 0.1, dmg: 14, pierce: 10, speed: 800, count: 12, spread: 10, life: 0.6, dtype: "normal", camo: true, popFrozen: true, moab: 25, cer: 12, stripRegrow: true, wrath: true, avatar: true, forest: { dmg: 20, near: 80 }, alts: [{ id: "sthunder", every: 0.7, kind: "chain", dmg: 60, n: 30 }, { id: "sstorm", every: 1, proj: "tornado", dmg: 40, pierce: 300, speed: 280, knock: 160, moabKnock: 60, life: 2.4, size: 3, dtype: "normal", moab: 80, camo: true }], abil: { id: "stemp", name: "Sovereign Tempest", icon: "sovereign-tempest", cd: 40, type: "rain", dmg: 5e3, n: 500 } }) },
-    adeyo: { name: "True Astral Sovereign", cost: 4e5, icon: "astral-sovereign", desc: "The ultimate Paragon. Triple golden-void sunbeams, a global Darkshift to the front of every wave, a black hole that swallows leaks, and +3 damage for every tower. Ability: Supernova.", stats: (s) => Object.assign(s, { kind: "proj", proj: "sunbeam", range: 460, rate: 0.035, dmg: 40, pierce: 45, speed: 1300, count: 3, spread: 9, life: 0.8, dtype: "normal", camo: true, popFrozen: true, moab: 120, cer: 30, size: 1.8, blackHole: 4, support: { dmg: 3, range: 1.15, global: true }, alts: [{ id: "gshift", every: 6, kind: "gshift" }], abil: { id: "snova", name: "Supernova", icon: "supernova", cd: 50, type: "supernova", dmg: 2e5, all: 99999 } }) }
+    adeyo: { name: "True Astral Sovereign", cost: 4e5, icon: "astral-sovereign", desc: "The ultimate Paragon. Triple golden-void sunbeams, a global Darkshift to the front of every wave, a black hole that swallows leaks, and +3 damage for every tower. Ability: Supernova.", stats: (s) => Object.assign(s, { kind: "proj", proj: "sunbeam", range: 460, rate: 0.035, dmg: 40, pierce: 45, speed: 1300, count: 3, spread: 9, life: 0.8, dtype: "normal", camo: true, popFrozen: true, moab: 120, cer: 30, size: 1.8, blackHole: 4, support: { dmg: 3, range: 1.15, global: true }, alts: [{ id: "gshift", every: 6, kind: "gshift" }], abil: { id: "snova", name: "Supernova", icon: "supernova", cd: 50, type: "supernova", dmg: 2e5, all: 99999 } }) },
+    taren: { name: "Grand Alchemist", cost: 22e4, icon: "grand-alchemist", desc: "A permanent map-wide God-Brew: every tower gets +3 damage, +4 pierce, 25% faster attacks and pops Lead and Frozen. Rapid acid-gold flasks. Ability: Transmute Beam shrinks every non-Boss blimp to a Red.", stats: (s) => Object.assign(s, { kind: "proj", proj: "potion", range: 280, rate: 0.08, dmg: 20, pierce: 30, speed: 700, count: 3, spread: 14, dtype: "normal", camo: true, splash: 50, burn: 40, burnDur: 3, burnCol: "acid", life: 1, moab: 30, cer: 20, support: { global: true, dmg: 3, pierce: 4, rate: 0.8, lead: true, popFrozen: true }, alts: [], abil: { id: "tbeam", name: "Transmute Beam", icon: "transmute-beam", cd: 50, type: "transmute" } }) },
+    wenna: { name: "Citadel Beacon", cost: 25e4, icon: "citadel-beacon", desc: "A global beacon: every tower attacks 30% faster with 25% more range and Camo sight, and every ability recharges 20% faster. Fires radiant pulse waves. Ability: Beacon Overdrive.", stats: (s) => Object.assign(s, { kind: "nova", fx: "rune", range: 260, rate: 0.6, dmg: 25, pierce: 300, dtype: "normal", camo: true, moab: 40, cer: 20, support: { global: true, rate: 0.77, range: 1.25, camo: true }, alts: [], abil: { id: "bover", name: "Beacon Overdrive", icon: "beacon-overdrive", cd: 45, type: "overdrive", dur: 10 } }) },
+    twen: { name: "Gilded Sovereign", cost: 23e4, icon: "gilded-sovereign", desc: "Collects every coin on screen, drops golden cash crates all round, pays $5,000 at the end of each round and fires golden coin volleys. Ability: Golden Bailout.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bullet", range: 260, rate: 0.07, dmg: 15, pierce: 6, speed: 900, count: 5, spread: 24, life: 0.6, dtype: "normal", camo: true, moab: 30, magnetAll: true, bonus: 5e3, alts: [{ id: "gcrate", every: 3.5, kind: "gcrate", val: 1500 }], abil: { id: "bail", name: "Golden Bailout", icon: "golden-bailout", cd: 60, type: "bailout", cash: 15e3, lives: 50 } }) },
+    halven: { name: "Navarch of the Seas", cost: 26e4, icon: "navarch", desc: "6 flagship jets with darts and missiles, automatic grappling hooks that reel in MOABs, BFBs and ZOMGs, and a buff for every water tower. Ability: Colossal Hook can even reel in a BAD.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 300, rate: 0.05, dmg: 12, pierce: 10, speed: 900, count: 4, spread: 12, life: 0.6, dtype: "normal", camo: true, moab: 40, planes: { n: 6, rate: 0.06, dmg: 20, pierce: 8, missile: { every: 0.6, dmg: 150, moab: 300 } }, support: { rate: 0.7, water: true, global: true, dmg: 2 }, alts: [{ id: "ahook", every: 4, kind: "autohook", n: 1 }], abil: { id: "chook", name: "Colossal Hook", icon: "colossal-hook", cd: 45, type: "colossal" } }) }
   };
   for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
 
@@ -4152,7 +4416,7 @@
   function newGame(mapIdx, diff, heroId) {
     const map = MAPS[mapIdx], d = DIFFS[diff];
     const M = d.chimps ? {} : loadM().owned;
-    G = { M, powers: { spikes: 2, trap: 2, time: 2 }, timeStop: 0, bossMode: !!d.boss, boss: null, bossKills: 0, surges: 0, chimps: !!d.chimps, livesLost: 0, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: d.cash || 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
+    G = { M, powers: { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 }, timeStop: 0, bossMode: !!d.boss, boss: null, bossKills: 0, surges: 0, chimps: !!d.chimps, livesLost: 0, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: d.cash || 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
     if (M.cash) G.cash += 200;
     if (d.sandbox) G.cash = 999999;
     return G;
@@ -4196,9 +4460,13 @@
     const tw = G.map.trackW / 2 + f * 0.55;
     for (const p of G.map.built) if (distToPath(p, x, y) < tw) return false;
     const wet = (o) => o.k === "water" || o.k === "canal";
-    if (def.waterOnly && !G.map.obstacles.some((o) => wet(o) && inObs(o, x, y, -f * 0.35))) return false;
+    if (G.map.sea) {
+      const onIsl = G.map.obstacles.some((o) => o.k === "island" && inObs(o, x, y, def.waterOnly ? f * 0.3 : -f * 0.35));
+      if (def.waterOnly ? onIsl : !def.amphibious && !onIsl) return false;
+    } else if (def.waterOnly && !G.map.obstacles.some((o) => wet(o) && inObs(o, x, y, -f * 0.35))) return false;
     for (const o of G.map.obstacles) {
-      if (def.waterOnly && wet(o)) continue;
+      if (o.k === "island") continue;
+      if ((def.waterOnly || def.amphibious) && wet(o)) continue;
       if (o.c) {
         if (Math.hypot(x - o.c[0], y - o.c[1]) < o.c[2] + f * 0.45) return false;
       } else {
@@ -4357,6 +4625,8 @@
     G.fx.push({ k: "text", x: t.x, y: t.y - 30, txt: "+$" + sellValue(t), col: "#ffe066", life: 1, max: 1 });
   }
   function computeEff() {
+    G.cdMul = 1 + (G.towers.some((w) => w.paragon && w.def.id === "wenna") ? 0.25 : 0) + (G.towers.some((w) => w.base.energizer) ? 0.25 : 0);
+    G.reactor = G.towers.some((w) => w.base.reactor);
     const globalRate = G.towers.some((w) => abilitiesOf(w).some((a) => a.type === "globalRate" && w.aact[a.id] > 0));
     for (const t of G.towers) {
       const e = Object.assign({}, t.base);
@@ -4372,6 +4642,7 @@
         dmg = Math.max(dmg, sp.dmg || 0);
         if (sp.camo) e.camo = true;
         if (sp.lead) e.lead = true;
+        if (sp.popFrozen) e.popFrozen = true;
         if (sp.allTypes) e.dtype = "normal";
         disc = Math.max(disc, sp.discount || 0);
         pc = Math.max(pc, sp.popCash || 0);
@@ -4402,6 +4673,14 @@
       }
       for (const w of G.towers) for (const a of abilitiesOf(w)) if (a.type === "zoneRate" && w.aact[a.id] > 0 && Math.hypot(w.x - t.x, w.y - t.y) <= a.r) rate *= a.mult;
       if (globalRate) rate *= 0.5;
+      if (G.overdrive > G.time) rate /= 1.6;
+      if (G.boostT > G.time) rate *= 0.5;
+      if (t.naval && t.naval.until > G.time) {
+        rate *= t.naval.w ? 0.45 : 0.667;
+        pierce += t.naval.w ? 4 : 2;
+        e.camo = true;
+        e.lead = true;
+      }
       if (e.eliteDef && G.bloons.some((b) => b.d / G.map.built[b.path].length > 0.75)) rate *= 0.5;
       e.range = t.base.kind === "hitscan" || t.base.kind === "support" || t.base.kind === "farm" ? t.base.range : t.base.range * rMul;
       e.rate = t.base.rate * rate;
@@ -4426,6 +4705,10 @@
           for (const b of G.bloons) if (!b.dead) G._rbe += rbe(b.type, b.fort);
         }
         e.dmg += Math.min(40, Math.floor(G._rbe / 250));
+      }
+      if (t.def.id === "depth" && G.towers.some((w) => w.base.subCmd && (w === t || Math.hypot(w.x - t.x, w.y - t.y) <= 320))) {
+        e.dmg *= 2;
+        e.pierce += 4;
       }
       if (t.base.merchant && !t.base.tradeEmpire && G.towers.some((w) => w.base.tradeEmpire)) {
         e.dmg += 1;
@@ -4676,7 +4959,7 @@
     for (const c of G.coins) earn(c.val);
     G.coins = [];
     for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
-      t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1);
+      t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1) * (G.towers.some((w) => w.base.energizer) ? 1.5 : 1);
       while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
         t.lvl++;
         refresh(t);
@@ -4945,6 +5228,31 @@
     }
   }
   function altAttack(t, e, a) {
+    if (a.kind === "autohook") return hook(t, a.n, (b2) => b2.type === "moab" || b2.type === "bfb" || b2.type === "zomg", 1);
+    if (a.kind === "gmissile") {
+      const b2 = pickTarget(t, e, t.x, t.y, 2e3);
+      if (!b2) return false;
+      spawnProj(srcOf(t, e, a), t.x, t.y - 14, Math.atan2(b2.y - t.y, b2.x - t.x), b2);
+      G.gmissiles = (G.gmissiles || 0) + 1;
+      return true;
+    }
+    if (a.kind === "nmine") {
+      if (!G.running && !G.bloons.length) return false;
+      if (G.fields.filter((f) => f.owner === t).length >= a.max) return false;
+      const pts = trackPts(t, e.range);
+      if (!pts.length) return false;
+      const p = pts[Math.floor(Math.random() * pts.length)];
+      makePile(t, Object.assign({}, e, { mine: a.mine, dmg: 1, longLife: false }), p.x, p.y, 1, 20);
+      G.navalMines = (G.navalMines || 0) + 1;
+      return true;
+    }
+    if (a.kind === "gcrate") {
+      if (!G.running || G.chimps) return false;
+      const an = Math.random() * 6.283, d = 40 + Math.random() * 60;
+      G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(an) * d)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(an) * d * 0.7)), val: a.val, age: 0, auto: true, crate: true, t });
+      G.crates = (G.crates || 0) + 1;
+      return true;
+    }
     if (a.kind === "gshift") {
       if (!G.bloons.length) return false;
       darkshift(t);
@@ -5166,6 +5474,65 @@
       G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#c58cff" });
       G.fx.push({ k: "flash", col: "rgba(120,60,200,.35)", life: 0.5, max: 0.5 });
       for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
+    } else if (a.type === "colossal") {
+      hook(t, 1, () => true, 1);
+    } else if (a.type === "transmute") {
+      let n = 0;
+      for (const b of G.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad) {
+        G.fx.push({ k: "bolt", x: t.x, y: t.y - 30, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
+        G.fx.push({ k: "ring", x: b.x, y: b.y, r: 10, R: 70, life: 0.5, max: 0.5, col: "#ffd23a" });
+        b.type = "red";
+        b.hp = b.maxhp = 1;
+        b.fort = false;
+        b.regrow = false;
+        b.sticky = null;
+        n++;
+      }
+      G.transmuted = (G.transmuted || 0) + n;
+      G.fx.push({ k: "flash", col: "rgba(255,220,80,.45)", life: 0.7, max: 0.7 });
+      G.fx.push({ k: "banner", txt: "Transmute Beam", life: 1.6, max: 1.6 });
+      sfx.ability();
+    } else if (a.type === "overdrive") {
+      G.overdrive = G.time + a.dur;
+      G.dirty = true;
+      G.fx.push({ k: "flash", col: "rgba(255,240,170,.5)", life: 0.7, max: 0.7 });
+      G.fx.push({ k: "banner", txt: "Beacon Overdrive", life: 1.6, max: 1.6 });
+    } else if (a.type === "bailout") {
+      if (!G.chimps) {
+        earn(a.cash);
+        G.lives += a.lives;
+      }
+      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.cash + "  +" + a.lives + " lives", col: "#ffe066", life: 1.6, max: 1.6 });
+      G.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
+      sfx.cash();
+    } else if (a.type === "nuke") {
+      const m = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0];
+      if (m) {
+        G.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.6, max: 0.6 });
+        G.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r + 40, life: 0.8, max: 0.8, col: "#fff0a0" });
+        G.fx.push({ k: "flash", col: "rgba(255,250,220,.6)", life: 0.7, max: 0.7 });
+        G.shake = 16;
+        G.nukes = (G.nukes || 0) + 1;
+        hit(m, a.dmg, src, null, true);
+        for (const b of G.bloons.slice()) if (!b.dead && b !== m && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, 500, src, null, true);
+        sfx.boom();
+      }
+    } else if (a.type === "naval") {
+      for (const o of G.towers) if (Math.hypot(o.x - t.x, o.y - t.y) <= a.r) {
+        o.naval = { until: G.time + a.dur, w: !!o.def.waterOnly };
+        G.fx.push({ k: "ring", x: o.x, y: o.y, r: 8, R: 40, life: 0.5, max: 0.5, col: o.def.waterOnly ? "#7df1ff" : "#ffd23a" });
+      }
+      G.navalUses = (G.navalUses || 0) + 1;
+      G.dirty = true;
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#7df1ff" });
+    } else if (a.type === "megamine") {
+      const m = strongest();
+      if (m) {
+        const p = G.map.built[m.path];
+        const q = posAt(p, Math.min(p.length - 10, m.d + 50));
+        G.fields.push({ fk: "pile", mega: true, x: q[0], y: q[1], r: 30, dmg: 1, life: 30, max: 30, tick: 0, tickRate: 0.05, pierce: 1, maxp: 1, longLife: true, mine: { dmg: a.dmg, r: a.r, stun: a.stun }, owner: t, tier: 5, src: srcOf(t, t.eff, { burn: 0, splash: 0, knock: 0 }) });
+        G.megaMines = (G.megaMines || 0) + 1;
+      }
     } else if (a.type === "harpoon") {
       const pool = G.bloons.filter((b) => !b.dead && BT[b.type].moab && !BT[b.type].bad && (a.big || b.type === "moab" || b.type === "bfb")).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, a.n);
       for (const b of pool) {
@@ -5263,7 +5630,9 @@
           if (!k.length) continue;
           ty = k[0];
         }
-        G.bloons.push(makeBloon(ty, s, s.path, 0));
+        const nb = makeBloon(ty, s, s.path, 0);
+        G.bloons.push(nb);
+        onSpawn(nb);
       }
     }
     const sc = speedScale(G.round);
@@ -5391,8 +5760,10 @@
         hit(b, sk.dmg, sk.src, null, true);
       }
     }
+    const magAll = G.towers.some((t) => t.base.magnetAll);
     for (const c of G.coins) {
       c.age += dt;
+      if (magAll) c.auto = true;
       const k = Math.min(1, c.age * 4);
       c.x += (c.tx - c.x) * k * 0.2;
       c.y += (c.ty - c.y) * k * 0.2;
@@ -5413,7 +5784,11 @@
       G.sbT = (G.sbT || 0) - dt;
       while (G.sbQueue.length && G.sbT <= 0) {
         const q = G.sbQueue.shift();
-        G.bloons.push(makeBloon(q.type, q, q.path, 0));
+        {
+          const nb = makeBloon(q.type, q, q.path, 0);
+          G.bloons.push(nb);
+          onSpawn(nb);
+        }
         G.sbT = 0.12;
       }
     }
@@ -5427,7 +5802,7 @@
     for (const t of G.towers) {
       const e = t.eff;
       if (!e) continue;
-      for (const id in t.acd) if (t.acd[id] > 0) t.acd[id] -= dt;
+      for (const id in t.acd) if (t.acd[id] > 0) t.acd[id] -= dt * (G.cdMul || 1) * (G.reactor && t.def.waterOnly ? 1.15 : 1);
       for (const id in t.aact) if (t.aact[id] > 0) t.aact[id] -= dt;
       t.anim = Math.max(0, t.anim - dt * 6);
       if (e.kind === "support") continue;
@@ -5549,7 +5924,8 @@
       }
       t.cd -= dt;
       if (t.cd <= 0) {
-        const b = pickTarget(t, e);
+        let b = pickTarget(t, e);
+        if (!b && e.intel) b = intelTarget(t, e);
         if (b) {
           attack(t, e, b);
           t.cd = e.rate;
@@ -5799,9 +6175,19 @@
   }
   function usePower(kind, x, y) {
     if (!G || G.chimps || G.over) return false;
-    if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2 };
+    if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
     if (!G.sandbox && !(G.powers[kind] > 0)) return false;
-    if (kind === "time") {
+    if (kind === "boost") {
+      G.boostT = G.time + 10;
+      G.dirty = true;
+      G.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
+      G.fx.push({ k: "banner", txt: "Tower Boost", life: 1.4, max: 1.4 });
+      sfx.ability();
+    } else if (kind === "cash") {
+      G.coins.push({ x: 640, y: 80, tx: 640, ty: 320, val: 2e3, age: 0, auto: true, crate: true });
+      G.fx.push({ k: "banner", txt: "Cash Drop", life: 1.4, max: 1.4 });
+      sfx.cash();
+    } else if (kind === "time") {
       G.timeStop = G.time + 8;
       G.fx.push({ k: "flash", col: "rgba(110,180,255,.4)", life: 0.6, max: 0.6 });
       G.fx.push({ k: "banner", txt: "Time Stop", life: 1.4, max: 1.4 });
@@ -5816,6 +6202,46 @@
     if (!G.sandbox) G.powers[kind]--;
     G.powersUsed = (G.powersUsed || 0) + 1;
     return true;
+  }
+  function hook(t, n, allow, cash) {
+    const pool = G.bloons.filter((b) => !b.dead && b.type !== "boss" && BT[b.type].moab && allow(b)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, n);
+    for (const b of pool) {
+      const r0 = Math.round(rbe(b.type, b.fort)), v = Math.round(r0 * cash);
+      b.dead = true;
+      G.pops++;
+      t.pops += r0;
+      G.harpooned = (G.harpooned || 0) + 1;
+      if (b.type === "bad") G.badHooked = (G.badHooked || 0) + 1;
+      if (!G.chimps) earn(v);
+      G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
+      G.fx.push({ k: "boom", x: b.x, y: b.y, r: b.type === "bad" ? 120 : 70, life: 0.6, max: 0.6, col: "#ffd23a" });
+      G.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G.chimps ? "Hooked" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
+    }
+    if (pool.length) {
+      G.shake = 8;
+      sfx.boom();
+    }
+    return pool.length > 0;
+  }
+  function intelTarget(t, e) {
+    for (const o of G.towers) {
+      if (o === t || !o.eff || o.eff.kind === "support" || o.eff.kind === "farm" || o.eff.range > 1e3) continue;
+      const b = pickTarget(t, e, o.x, o.y, o.eff.range);
+      if (b) {
+        G.intelShots = (G.intelShots || 0) + 1;
+        return b;
+      }
+    }
+    return null;
+  }
+  function onSpawn(b) {
+    if (!BT[b.type].moab) return;
+    for (const t of G.towers) if (t.eff && t.eff.preempt) {
+      G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.4, max: 0.4 });
+      G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5, col: "#ff8a2a" });
+      G.preempts = (G.preempts || 0) + 1;
+      hit(b, t.eff.preempt, srcOf(t, t.eff, { dtype: "normal", knock: 0 }), null, true);
+    }
   }
 
   // js/ui.js
@@ -6654,6 +7080,12 @@
       const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05);
       drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile);
     }
+    if (G.boostT > G.time || G.overdrive > G.time) {
+      const a = 0.35 + 0.2 * Math.sin(tm * 8);
+      g.strokeStyle = "rgba(255,210,60," + a + ")";
+      g.lineWidth = 12;
+      g.strokeRect(6, 6, 1268, 708);
+    }
     if (G.timeStop > G.time) {
       g.fillStyle = "rgba(90,160,255," + (0.13 + 0.04 * Math.sin(tm * 6)) + ")";
       g.fillRect(0, 0, 1280, 720);
@@ -6709,7 +7141,7 @@
     g.stroke();
   }
   var powerPick = null;
-  var POWERS = [["spikes", "Road Spikes", "road-spikes", "Drop a 25-pierce spike pile anywhere on the track."], ["trap", "Camo Trap", "camo-trap", "A track rune that strips Camo from the next 100 Camo balloons."], ["time", "Time Stop", "time-stop", "Slows every balloon by 70% for 8 seconds."]];
+  var POWERS = [["spikes", "Road Spikes", "road-spikes", "Drop a 25-pierce spike pile anywhere on the track."], ["trap", "Camo Trap", "camo-trap", "A track rune that strips Camo from the next 100 Camo balloons."], ["time", "Time Stop", "time-stop", "Slows every balloon by 70% for 8 seconds."], ["boost", "Tower Boost", "tower-boost", "Every tower attacks 2x faster for 10 seconds."], ["cash", "Cash Drop", "cash-drop", "Drops a crate worth $2,000."]];
   function buildPowers() {
     let b = $("#pwrBtn");
     if (!b) {
@@ -6741,7 +7173,7 @@
   function renderPowers() {
     const tr = $("#pwr");
     if (!tr || !G) return;
-    if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2 };
+    if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
     tr.innerHTML = POWERS.map((p) => {
       const off = !G.sandbox && !(G.powers[p[0]] > 0);
       return '<button class="pw' + (powerPick === p[0] ? " on" : "") + (off ? " off" : "") + '" data-k="' + p[0] + '" title="' + p[3] + '"><img src="assets/icons/' + p[2] + '.png" alt=""><b>' + p[1] + "</b><small>" + (G.sandbox ? "Free" : "x" + G.powers[p[0]]) + "</small></button>";
@@ -6753,8 +7185,8 @@
         return;
       }
       initAudio();
-      if (k === "time") {
-        if (usePower("time")) sfx.ability();
+      if (k === "time" || k === "boost" || k === "cash") {
+        if (usePower(k)) sfx.ability();
         powerPick = null;
       } else {
         powerPick = powerPick === k ? null : k;

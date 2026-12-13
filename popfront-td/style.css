@@ -261,3 +261,11 @@ kbd{font:700 10px/1 system-ui;padding:2px 4px;border-radius:4px;background:rgba(
 .dbt span{margin-left:auto;color:#ffe066;font-weight:900}.dbt span small{color:#cfe3ff;font-weight:700;margin-left:3px}
 .dbb{height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:3px}.dbb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3fae2c,#ffd23a)}
 @media (max-width:860px),(max-aspect-ratio:1/1){.pw{width:70px}.pw img{width:32px;height:32px}.pwrbtn{font-size:12px;padding:7px 10px}}
+
+/* M7: 3x2 map grid, 5 heroes */
+.maps{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.maps .medals{top:8px;right:8px;left:auto}
+.heroes{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.mt.intermediate+.medals,.mt+.medals{max-width:58%}
+@media (max-width:860px),(max-aspect-ratio:1/1){.maps{grid-template-columns:1fr}.heroes{grid-template-columns:1fr 1fr}}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .maps{max-width:860px;margin-left:auto;margin-right:auto}.hcard em{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}

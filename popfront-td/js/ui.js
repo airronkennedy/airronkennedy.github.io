@@ -342,6 +342,7 @@ function draw() {
   for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
   drawAmbient(g, G.map, tm);
   for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
+  if (G.boostT > G.time || G.overdrive > G.time) { const a = 0.35 + 0.2 * Math.sin(tm * 8); g.strokeStyle = 'rgba(255,210,60,' + a + ')'; g.lineWidth = 12; g.strokeRect(6, 6, 1268, 708); }
   if (G.timeStop > G.time) { g.fillStyle = 'rgba(90,160,255,' + (0.13 + 0.04 * Math.sin(tm * 6)) + ')'; g.fillRect(0, 0, 1280, 720); }
   for (const c of G.coins) drawCoin(g, c, tm);
   for (const p of G.projs) drawProj(g, p);
@@ -360,16 +361,16 @@ function draw() {
 function rangeCircle(g, x, y, r, ok) { g.fillStyle = ok ? 'rgba(255,255,255,.16)' : 'rgba(255,40,40,.22)'; g.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,60,60,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.min(r, 1500), 0, 7); g.fill(); g.stroke(); }
 // ---------- powers ----------
 let powerPick = null;
-const POWERS = [['spikes', 'Road Spikes', 'road-spikes', 'Drop a 25-pierce spike pile anywhere on the track.'], ['trap', 'Camo Trap', 'camo-trap', 'A track rune that strips Camo from the next 100 Camo balloons.'], ['time', 'Time Stop', 'time-stop', 'Slows every balloon by 70% for 8 seconds.']];
+const POWERS = [['spikes', 'Road Spikes', 'road-spikes', 'Drop a 25-pierce spike pile anywhere on the track.'], ['trap', 'Camo Trap', 'camo-trap', 'A track rune that strips Camo from the next 100 Camo balloons.'], ['time', 'Time Stop', 'time-stop', 'Slows every balloon by 70% for 8 seconds.'], ['boost', 'Tower Boost', 'tower-boost', 'Every tower attacks 2x faster for 10 seconds.'], ['cash', 'Cash Drop', 'cash-drop', 'Drops a crate worth $2,000.']];
 function buildPowers() {
   let b = $('#pwrBtn');
   if (!b) { b = document.createElement('button'); b.id = 'pwrBtn'; b.className = 'pwrbtn'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffe066" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Powers</span>'; $('#wrap').appendChild(b); const tr = document.createElement('div'); tr.id = 'pwr'; tr.className = 'pwr'; $('#wrap').appendChild(tr); b.onclick = () => { sfx.click(); $('#pwr').classList.toggle('open'); b.classList.toggle('on', $('#pwr').classList.contains('open')); powerPick = null; renderPowers(); }; }
   powerPick = null; b.style.display = G.chimps ? 'none' : ''; b.classList.remove('on'); const tr = $('#pwr'); tr.classList.remove('open'); tr.style.display = G.chimps ? 'none' : ''; renderPowers();
 }
 function renderPowers() {
-  const tr = $('#pwr'); if (!tr || !G) return; if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2 };
+  const tr = $('#pwr'); if (!tr || !G) return; if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
   tr.innerHTML = POWERS.map(p => { const off = !G.sandbox && !(G.powers[p[0]] > 0); return '<button class="pw' + (powerPick === p[0] ? ' on' : '') + (off ? ' off' : '') + '" data-k="' + p[0] + '" title="' + p[3] + '"><img src="assets/icons/' + p[2] + '.png" alt=""><b>' + p[1] + '</b><small>' + (G.sandbox ? 'Free' : 'x' + G.powers[p[0]]) + '</small></button>'; }).join('');
-  tr.querySelectorAll('.pw').forEach(x => x.onclick = () => { const k = x.dataset.k; if (x.classList.contains('off')) { sfx.deny(); return; } initAudio(); if (k === 'time') { if (usePower('time')) sfx.ability(); powerPick = null; } else { powerPick = powerPick === k ? null : k; placing = null; } renderPowers(); });
+  tr.querySelectorAll('.pw').forEach(x => x.onclick = () => { const k = x.dataset.k; if (x.classList.contains('off')) { sfx.deny(); return; } initAudio(); if (k === 'time' || k === 'boost' || k === 'cash') { if (usePower(k)) sfx.ability(); powerPick = null; } else { powerPick = powerPick === k ? null : k; placing = null; } renderPowers(); });
 }
 // test hooks
 window.__pf = { usePower, onTrack, canPlace, planePos, renderPowers, get G() { return G; }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };

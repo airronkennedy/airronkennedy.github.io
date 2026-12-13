@@ -75,6 +75,12 @@ export const MAPS = [
       [[900, 760], [900, 560], [840, 460], [720, 400], [640, 360], [560, 320], [440, 260], [380, 160], [380, -40]]],
     obstacles: [{ c: [640, 170, 44], k: 'lava' }, { c: [640, 552, 44], k: 'lava' }, { c: [170, 360, 46], k: 'lava' }, { c: [1110, 360, 46], k: 'lava' }, { c: [640, 360, 30], k: 'core' }, { c: [100, 70, 28], k: 'basalt' }, { c: [1180, 650, 28], k: 'basalt' }, { c: [1180, 70, 28], k: 'basalt' }, { c: [100, 650, 28], k: 'basalt' }],
   },
+  {
+    id: 'atoll', name: 'Coral Atoll', tier: 'Intermediate', theme: 'atoll', trackW: 40, sea: true,
+    blurb: 'A boardwalk winds across a turquoise lagoon. Ships build on the water, land towers on 3 coral islands.',
+    paths: [[[-40, 200], [220, 190], [360, 260], [400, 420], [330, 560], [440, 650], [640, 620], [760, 520], [720, 380], [760, 200], [900, 110], [1020, 170], [1000, 330], [900, 470], [960, 610], [1140, 600], [1320, 520]]],
+    obstacles: [{ c: [190, 430, 100], k: 'island' }, { c: [560, 330, 105], k: 'island' }, { c: [1130, 360, 100], k: 'island' }, { c: [150, 390, 14], k: 'palm' }, { c: [600, 280, 14], k: 'palm' }, { c: [1170, 320, 14], k: 'palm' }, { c: [1100, 420, 12], k: 'palm' }, { c: [230, 500, 10], k: 'rock2' }, { c: [520, 380, 10], k: 'rock2' }],
+  },
 ];
 export function prepareMap(m) {
   m.built = m.paths.map(p => buildPath(cr(p)));

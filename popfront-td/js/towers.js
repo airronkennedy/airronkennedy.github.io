@@ -307,6 +307,25 @@ export const TOWERS = [
      ['Merchant Vessel', 2300, 'chest', 'Earns $250 at the end of each round.', s => { s.bonus = 250; s.merchant = true; }],
      ['Favored Trades', 5500, 'armory-gold', 'Earns $550 per round. Towers nearby sell for 10% more.', s => { s.bonus = 550; s.favored = true; }],
      ['Trade Empire', 23000, 'starglass-rosary', 'Earns $1,000 per round. Every other Merchant Corsair earns 25% more and gets +1 damage and pierce.', s => { s.bonus = 1000; s.tradeEmpire = true; s.dmg += 1; }]]] },
+{ id: 'depth', fx: 'spark', name: 'Depthcaller', role: 'Submarine', cost: 325, sprite: 'orrin', key: 'l', foot: 20, waterOnly: true,
+  desc: 'Water only. A submarine that fires homing darts. Can strike anywhere other towers can see.',
+  base: { kind: 'proj', proj: 'bolt', range: 150, rate: 0.75, dmg: 1, pierce: 2, speed: 700, seek: true, dtype: 'sharp', life: 0.7 },
+  paths: [
+    [['Longer Range', 130, 'plumb-line', '+40 range.', s => { s.range += 40; }],
+     ['Advanced Intel', 500, 'clarion-gaze', 'Can shoot any balloon inside another tower\'s range anywhere on the map.', s => { s.intel = true; s.life = 2.6; s.speed = 820; }],
+     ['Submerge and Support', 700, 'undertow-covenant', 'Submerges and strips Camo from balloons in range.', s => { s.decamo = true; s.camo = true; }],
+     ['Bloontonium Reactor', 2500, 'vital-spark', 'A damaging water-ring pulse. Water tower abilities recharge 15% faster.', s => { s.reactor = true; s.alts.push({ id: 'reactor', every: 0.5, kind: 'nova', r: 120, dmg: 2, pierce: 60 }); }],
+     ['Energizer', 22000, 'votive-charge', 'Every ability on the map recharges 20% faster and heroes gain 50% more XP.', s => { s.energizer = true; s.alts.find(a => a.id === 'reactor').dmg = 6; s.dmg += 1; }]],
+    [['Barbed Darts', 300, 'thorn-pike', '+2 pierce.', s => { s.pierce += 2; }],
+     ['Heat-tipped Darts', 400, 'molten-well', 'Pops Lead and Frozen balloons. +1 damage.', s => { s.dtype = 'normal'; s.popFrozen = true; s.dmg += 1; }],
+     ['Ballistic Missile', 1300, 'cometfleet-harpoon', 'Adds global-range homing explosive missiles.', s => { s.alts.push({ id: 'bmis', every: 1.5, kind: 'gmissile', proj: 'bomb', dmg: 4, pierce: 20, splash: 45, speed: 600, life: 3.5, seek: true, dtype: 'normal', moab: 6, camo: true }); }],
+     ['First Strike Capability', 13000, 'first-strike', 'Ability: First Strike launches a 10,000 damage nuclear missile at the strongest blimp or Boss.', s => { s.abil = { id: 'fstrike', name: 'First Strike', icon: 'first-strike', cd: 45, type: 'nuke', dmg: 10000, r: 120 }; s.alts.find(a => a.id === 'bmis').dmg = 10; }],
+     ['Pre-Emptive Strike', 32000, 'brass-thunder', 'Fires a 750 damage missile at every MOAB-class blimp the instant it spawns.', s => { s.preempt = 750; }]],
+    [['Twin Guns', 450, 'armory-projectiles', 'Fires 2 darts.', s => { s.count = 2; s.spread = 8; }],
+     ['Airburst Darts', 1000, 'tide-shards', 'Darts burst into 3 on impact.', s => { s.frag = 3; }],
+     ['Triple Guns', 1100, 'rapid-fire', 'Fires 3 darts, 20% faster.', s => { s.count = 3; s.spread = 10; mul(s, 'rate', 0.8); }],
+     ['Armor Piercing Darts', 3000, 'spire-lance', '+1 damage, +8 vs MOAB-class.', s => { s.dmg += 1; s.moab += 8; }],
+     ['Sub Commander', 25000, 'unending-vigil', 'Doubles damage and adds +4 pierce for every Depthcaller nearby, itself included.', s => { s.subCmd = true; s.dmg += 2; }]]] },
 ];
 const P = (a) => a;
 export const HEROES = [
@@ -361,6 +380,18 @@ export const HEROES = [
     if (lvl >= 3) s.abils.push({ id: 'overclk', name: 'Overclock', icon: 'overclock-core', cd: 45, type: 'overclock', dur: 10 });
     if (lvl >= 10) s.abils.push({ id: 'siphon', name: 'Siphon Surge', icon: 'siphon-surge', cd: 60, type: 'siphon', dur: 12 });
   } },
+{ id: 'selka', name: 'Selka', role: 'Water Admiral Hero', cost: 800, sprite: 'selka', key: '0', foot: 19, hero: true, fx: 'spark', amphibious: true,
+  desc: 'Amphibious: place her on land or water. Revolver shots and floating naval mines, and she speeds up water towers. Abilities: Naval Tactics (Lv 3), Mega Mine (Lv 10).',
+  base: { kind: 'proj', proj: 'bullet', range: 175, rate: 0.55, dmg: 1, pierce: 2, speed: 950, dtype: 'normal', life: 0.4 },
+  perks: ['Revolver and naval mines', 'Attacks 10% faster', 'Ability: Naval Tactics', 'Water towers attack 10% faster', '+1 pierce', 'Detects Camo', 'Up to 8 mines', '+1 damage', 'Mines deal 20', 'Ability: Mega Mine', 'Attacks 15% faster', '+3 vs MOAB-class', 'Bigger mine blasts that stun', '+2 pierce', 'Mines every 1.8s', '+2 damage', 'Mines deal 60', '+8 vs MOAB-class', 'Attacks 20% faster', 'Mega Mine deals 30,000'],
+  lv(s, lvl) {
+    s.alts = [{ id: 'nmine', every: lvl >= 15 ? 1.8 : 3, kind: 'nmine', max: lvl >= 7 ? 8 : 5, mine: { dmg: lvl >= 17 ? 60 : lvl >= 9 ? 20 : 6, r: lvl >= 13 ? 80 : 55, stun: lvl >= 13 ? 0.4 : 0 } }];
+    if (lvl >= 2) s.rate *= 0.9; if (lvl >= 4) s.support = { rate: 0.9, water: true, global: true }; if (lvl >= 5) s.pierce += 1; if (lvl >= 6) s.camo = true; if (lvl >= 8) s.dmg += 1;
+    if (lvl >= 11) s.rate *= 0.85; if (lvl >= 12) s.moab += 3; if (lvl >= 14) s.pierce += 2; if (lvl >= 16) s.dmg += 2; if (lvl >= 18) s.moab += 8; if (lvl >= 19) s.rate *= 0.8;
+    s.abils = [];
+    if (lvl >= 3) s.abils.push({ id: 'naval', name: 'Naval Tactics', icon: 'naval-tactics', cd: 40, type: 'naval', dur: 10, r: 260 });
+    if (lvl >= 10) s.abils.push({ id: 'mmine', name: 'Mega Mine', icon: 'mega-mine', cd: 50, type: 'megamine', dmg: lvl >= 20 ? 30000 : 8000, r: 220, stun: 2.5 });
+  } },
 ];
 export const HERO = HEROES[0];
 export const HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
@@ -381,5 +412,9 @@ export const PARAGONS = {
   vessa: { name: 'Primordial Mire', cost: 210000, icon: 'primordial-mire', desc: 'A global corrosive mire that melts Ceramics and blimps and leaves every balloon brittle for +4 damage. Ability: Mire Cataclysm locks the whole track down.', stats: s => Object.assign(s, { kind: 'proj', proj: 'glob', range: 2000, rate: 0.1, dmg: 6, pierce: 20, speed: 900, life: 2, dtype: 'normal', camo: true, splash: 45, slow: 0.6, slowDur: 4, moabSlow: 0.5, burn: 60, burnDur: 5, burnCol: 'acid', cer: 30, moab: 40, soak: true, stripRegrow: true, seek: true, alts: [{ id: 'pmire', every: 2, kind: 'mireAll', len: 4, bonus: 4 }], abil: { id: 'mcata', name: 'Mire Cataclysm', icon: 'mire-cataclysm', cd: 45, type: 'cataclysm', dur: 6, len: 15, bonus: 8, dmg: 800 } }) },
   orlan: { name: 'Tempest Sovereign', cost: 230000, icon: 'tempest-sovereign', desc: 'Permanent map-wide bramble vines, chained superstorms that hurl blimps back, and Avatar of Wrath damage that grows with the threat. Ability: Sovereign Tempest.', stats: s => Object.assign(s, { kind: 'proj', proj: 'thorn', range: 300, rate: 0.1, dmg: 14, pierce: 10, speed: 800, count: 12, spread: 10, life: 0.6, dtype: 'normal', camo: true, popFrozen: true, moab: 25, cer: 12, stripRegrow: true, wrath: true, avatar: true, forest: { dmg: 20, near: 80 }, alts: [{ id: 'sthunder', every: 0.7, kind: 'chain', dmg: 60, n: 30 }, { id: 'sstorm', every: 1.0, proj: 'tornado', dmg: 40, pierce: 300, speed: 280, knock: 160, moabKnock: 60, life: 2.4, size: 3, dtype: 'normal', moab: 80, camo: true }], abil: { id: 'stemp', name: 'Sovereign Tempest', icon: 'sovereign-tempest', cd: 40, type: 'rain', dmg: 5000, n: 500 } }) },
   adeyo: { name: 'True Astral Sovereign', cost: 400000, icon: 'astral-sovereign', desc: 'The ultimate Paragon. Triple golden-void sunbeams, a global Darkshift to the front of every wave, a black hole that swallows leaks, and +3 damage for every tower. Ability: Supernova.', stats: s => Object.assign(s, { kind: 'proj', proj: 'sunbeam', range: 460, rate: 0.035, dmg: 40, pierce: 45, speed: 1300, count: 3, spread: 9, life: 0.8, dtype: 'normal', camo: true, popFrozen: true, moab: 120, cer: 30, size: 1.8, blackHole: 4, support: { dmg: 3, range: 1.15, global: true }, alts: [{ id: 'gshift', every: 6, kind: 'gshift' }], abil: { id: 'snova', name: 'Supernova', icon: 'supernova', cd: 50, type: 'supernova', dmg: 200000, all: 99999 } }) },
+  taren: { name: 'Grand Alchemist', cost: 220000, icon: 'grand-alchemist', desc: 'A permanent map-wide God-Brew: every tower gets +3 damage, +4 pierce, 25% faster attacks and pops Lead and Frozen. Rapid acid-gold flasks. Ability: Transmute Beam shrinks every non-Boss blimp to a Red.', stats: s => Object.assign(s, { kind: 'proj', proj: 'potion', range: 280, rate: 0.08, dmg: 20, pierce: 30, speed: 700, count: 3, spread: 14, dtype: 'normal', camo: true, splash: 50, burn: 40, burnDur: 3, burnCol: 'acid', life: 1, moab: 30, cer: 20, support: { global: true, dmg: 3, pierce: 4, rate: 0.8, lead: true, popFrozen: true }, alts: [], abil: { id: 'tbeam', name: 'Transmute Beam', icon: 'transmute-beam', cd: 50, type: 'transmute' } }) },
+  wenna: { name: 'Citadel Beacon', cost: 250000, icon: 'citadel-beacon', desc: 'A global beacon: every tower attacks 30% faster with 25% more range and Camo sight, and every ability recharges 20% faster. Fires radiant pulse waves. Ability: Beacon Overdrive.', stats: s => Object.assign(s, { kind: 'nova', fx: 'rune', range: 260, rate: 0.6, dmg: 25, pierce: 300, dtype: 'normal', camo: true, moab: 40, cer: 20, support: { global: true, rate: 0.77, range: 1.25, camo: true }, alts: [], abil: { id: 'bover', name: 'Beacon Overdrive', icon: 'beacon-overdrive', cd: 45, type: 'overdrive', dur: 10 } }) },
+  twen: { name: 'Gilded Sovereign', cost: 230000, icon: 'gilded-sovereign', desc: 'Collects every coin on screen, drops golden cash crates all round, pays $5,000 at the end of each round and fires golden coin volleys. Ability: Golden Bailout.', stats: s => Object.assign(s, { kind: 'proj', proj: 'bullet', range: 260, rate: 0.07, dmg: 15, pierce: 6, speed: 900, count: 5, spread: 24, life: 0.6, dtype: 'normal', camo: true, moab: 30, magnetAll: true, bonus: 5000, alts: [{ id: 'gcrate', every: 3.5, kind: 'gcrate', val: 1500 }], abil: { id: 'bail', name: 'Golden Bailout', icon: 'golden-bailout', cd: 60, type: 'bailout', cash: 15000, lives: 50 } }) },
+  halven: { name: 'Navarch of the Seas', cost: 260000, icon: 'navarch', desc: '6 flagship jets with darts and missiles, automatic grappling hooks that reel in MOABs, BFBs and ZOMGs, and a buff for every water tower. Ability: Colossal Hook can even reel in a BAD.', stats: s => Object.assign(s, { kind: 'proj', proj: 'bolt', range: 300, rate: 0.05, dmg: 12, pierce: 10, speed: 900, count: 4, spread: 12, life: 0.6, dtype: 'normal', camo: true, moab: 40, planes: { n: 6, rate: 0.06, dmg: 20, pierce: 8, missile: { every: 0.6, dmg: 150, moab: 300 } }, support: { rate: 0.7, water: true, global: true, dmg: 2 }, alts: [{ id: 'ahook', every: 4, kind: 'autohook', n: 1 }], abil: { id: 'chook', name: 'Colossal Hook', icon: 'colossal-hook', cd: 45, type: 'colossal' } }) },
 };
 for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
