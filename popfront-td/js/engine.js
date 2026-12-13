@@ -200,6 +200,7 @@ function immune(b, src) {
   return imm.includes(dt);
 }
 export function hit(b, dmg, src, proj, raw) {
+  if (dmg >= 1500 && b.type !== undefined && G.fx.length < 430 && (G.critT || 0) < G.time) { G.critT = G.time + 0.3; G.fx.push({ k: 'crit', x: b.x, y: b.y - (BT[b.type].r || 12) - 10, txt: (dmg >= 1e6 ? (dmg / 1e6).toFixed(1) + 'M' : dmg >= 1e4 ? Math.round(dmg / 1000) + 'K' : String(Math.round(dmg))) + (b.type === 'boss' ? ' BOSS HIT' : ' CRIT'), big: dmg >= 5000, col: b.type === 'boss' ? '#ff5a5a' : '#ff9a2a', life: 0.9, max: 0.9 }); G.crits = (G.crits || 0) + 1; }
   if (b.dead) return;
   if (immune(b, src)) { if (b.type === 'lead' || b.type === 'ddt') sfx.clang(); return; }
   if (b.frozen > 0 && src.dtype === 'sharp' && !src.popFrozen) { sfx.clink(); G.fx.push({ k: 'spark', x: b.x, y: b.y, vx: 0, vy: -60, col: '#dff8ff', life: 0.25, max: 0.25 }); G.frozenBounces = (G.frozenBounces || 0) + 1; return 'frozen'; }
@@ -247,7 +248,7 @@ function popInto(b, left, src, proj) {
   const def = BT[b.type];
   if (def.moab) { sfx.boom(); G.fx.push({ k: 'boom', x: b.x, y: b.y, r: def.r * 1.6, life: 0.5, max: 0.5 }); G.shake = Math.max(G.shake || 0, def.r / 6); }
   else if (b.type === 'lead') sfx.clang(); else sfx.pop();
-  G.fx.push({ k: 'pop', x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r });
+  G.fx.push({ k: 'pop', x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r }); if (G.fx.length < 420) G.fx.push({ k: 'pop2', x: b.x, y: b.y, col: def.col || '#ffffff', life: 0.32, max: 0.32, r: def.r || 10 });
   if (b.frozen > 0 && b.shards) for (let i = 0; i < b.shards; i++) { const a = Math.random() * 6.28; spawnProj({ tower: b.shardT, dtype: 'sharp', popFrozen: true, dmg: 1, pierce: 1, speed: 420, life: 0.4, proj: 'shard' }, b.x, b.y, a); }
   const kids = def.kids;
   for (let i = 0; i < kids.length; i++) {
@@ -374,6 +375,7 @@ function nearestBloon(x, y, r, skip, camo) {
 // ---------- tower attacks ----------
 function attack(t, e, b) {
   const ang = Math.atan2(b.y - t.y, b.x - t.x); t.ang = ang; t.face = b.x < t.x ? -1 : 1; t.anim = 1;
+  if (G.fx.length < 420 && !t.def.hero) G.fx.push({ k: 'muzzle', x: t.x + Math.cos(ang) * 12, y: t.y - 22 + Math.sin(ang) * 8, a: ang, life: 0.07, max: 0.07 });
   const src = srcOf(t, e);
   t.shots++;
   if (e.drones) { for (let i = 0; i < e.drones; i++) { const da = G.time * 2 + i * 6.283 / e.drones; const dx = t.x + Math.cos(da) * 34, dy = t.y - 40 + Math.sin(da) * 12; spawnProj(src, dx, dy, Math.atan2(b.y - dy, b.x - dx), b); } sfx.zap(); return; }

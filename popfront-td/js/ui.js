@@ -11,7 +11,7 @@ import { drawHelipad, drawHeli, drawMarines, drawSym, SYM, drawBoss } from './re
 import { getMusicVolume, setMusicVolume, musicLevel } from './audio.js';
 import { BOSS_HP, heliTarget } from './engine.js';
 import { obstacleAt, clearObstacle } from './engine.js';
-import { drawBeasts, drawTotems, drawGuards, drawRemovables } from './render.js';
+import { drawBeasts, drawTotems, drawGuards, drawRemovables, drawPortals14, ambient14, halos14 } from './render.js';
 import { posAt } from './maps.js';
 import { drawCrater, drawCarriage, drawShells, drawStance } from './render.js';
 import { setStance, heroSet, mortarAim } from './engine.js';
@@ -342,13 +342,15 @@ function hud() {
   if (G.round > 0 && G.towers.length && $('#qtip')) hideQtip();
   const sh = $('#shieldStat'); sh.style.display = G.shieldMax ? '' : 'none'; if (G.shieldMax) $('#shield').textContent = G.shield; $('#cashv').textContent = fmt(G.cash);
   $('#round').textContent = G.sandbox ? 'Sandbox' : G.round + (G.freeplay ? '' : ' / ' + G.maxRound);
+  { const rs = document.querySelector('.stat.round'); let pb = rs && rs.querySelector('.rprog'); if (rs && !pb) { rs.insertAdjacentHTML('beforeend', '<i class="rprog"><b></b></i>'); pb = rs.querySelector('.rprog'); } if (pb) { if (G.running && G._rr !== G.round) { G._rr = G.round; G._rt = G.spawns.length + G.bloons.length + 1; } const left = G.spawns.length + G.bloons.length; const pr = G.running ? Math.max(0, Math.min(1, 1 - left / Math.max(1, G._rt || 1))) : (G.round ? 1 : 0); G.roundProg = pr; pb.firstChild.style.width = Math.round(pr * 100) + '%'; } }
   document.querySelectorAll('.tcard').forEach(c => { const d = ALL.find(x => x.id === c.dataset.id); const cost = price(d.cost); c.querySelector('.tc').textContent = '$' + fmt(cost); c.classList.toggle('poor', G.cash < cost || (d.hero && G.towers.some(t => t.def.hero))); });
   if (selected) { if (inspSig() !== inspKey) renderInspector(); else { const p = $('#ipops'); if (p) p.textContent = fmt(selected.pops); const dp = $('#idps'); if (dp) dp.textContent = fmt(Math.round(selected.dps || 0)); } }
 }
 function draw() {
   const g = ctx; g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-  if (G.shake) g.translate((Math.random() - 0.5) * G.shake, (Math.random() - 0.5) * G.shake);
+  G.lowFx = SET.fx === 'reduced'; if (G.shake) { const sk = Math.min(G.shake, 9) * (G.lowFx ? 0.5 : 1); g.translate((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk); }
   g.drawImage(drawMapBg(G.map), 0, 0, W, H);
+  drawPortals14(g, G, performance.now() / 1000);
   // water shimmer
   const tm = performance.now() / 1000;
   for (const o of G.map.obstacles) if (o.k === 'water') { g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(o.c[0], o.c[1], (o.c[2] * 0.3 + ((tm * 14 + i * o.c[2] * 0.35) % (o.c[2] * 0.65))), 0, 7); g.stroke(); } }
@@ -359,12 +361,12 @@ function draw() {
   for (const t of G.towers) if (t.base.kind === 'support') { g.fillStyle = 'rgba(255,230,140,.07)'; g.beginPath(); g.arc(t.x, t.y, t.base.range, 0, 7); g.fill(); }
   if (SET.ranges) { g.save(); g.setLineDash([8, 6]); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.4)'; g.fillStyle = 'rgba(255,255,255,.035)'; for (const t of G.towers) if (t !== selected && t.eff && t.eff.range < 1000) { const hx = t.eff.kind === 'heli' && t.hx !== undefined, cx = hx ? t.hx : t.x, cy = hx ? t.hy : t.y; g.beginPath(); g.arc(cx, cy, t.eff.range, 0, 7); g.fill(); g.stroke(); G.rangeRings = (G.rangeRings || 0) + 1; } g.restore(); }
   if (selected && selected.base.range < 1000) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
-  drawRemovables(g, G, tm, hover); drawTotems(g, G, tm);
+  drawRemovables(g, G, tm, hover); halos14(g, G, tm); drawTotems(g, G, tm);
   const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
   for (const b of bl) { drawBloon(g, b); if (SYM.on) drawSym(g, b); }
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
   for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.def.heli) drawHelipad(g, t, tm); if (t.def.stance) drawStance(g, t, tm, G.time); if (t.def.mortar) drawCarriage(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.def.gun) drawGun(g, t, tm); if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g, t, tm, G.time); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
-  drawAmbient(g, G.map, tm);
+  drawAmbient(g, G.map, tm); ambient14(g, G.map, tm, G.lowFx);
   drawBeasts(g, G, tm); drawGuards(g, G, tm);
   for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); for (const t of G.towers) if (t.eff && t.eff.kind === 'heli') drawHeli(g, t, tm, t === selected); drawMarines(g, G, tm); drawShells(g, G, tm, selected); drawBeams(g, G, tm, selected); drawSentries(g, G, tm); if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
   if (G.boostT > G.time || G.overdrive > G.time) { const a = 0.35 + 0.2 * Math.sin(tm * 8); g.strokeStyle = 'rgba(255,210,60,' + a + ')'; g.lineWidth = 12; g.strokeRect(6, 6, 1268, 708); }
@@ -470,7 +472,7 @@ export function openAch(tab) {
 
 // ---------- M11: Settings, Field Guide ----------
 const GEAR = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
-const LOWFX = new Set(['spark', 'hit', 'pop', 'tracer', 'dash', 'brewfly']);
+const LOWFX = new Set(['spark', 'hit', 'pop', 'tracer', 'dash', 'brewfly', 'pop2', 'muzzle', 'crit']);
 export const SET = Object.assign({ fx: 'full', cb: false, ranges: false }, lsj('pf-settings', {}));
 export function applySet() { SYM.on = !!SET.cb; }
 function saveSet() { sj('pf-settings', SET); applySet(); }
