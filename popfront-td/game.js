@@ -839,7 +839,7 @@
       g.fillRect(b.x - w / 2, b.y - d.r - 14, w * b.hp / b.maxhp, 5);
     }
   }
-  var TRAIL = { vdart: "#b48aff", laser: "#ff4d6d", plasma: "#7df1ff", sunbeam: "#ffe27a", jav: "#fff3b0", bolt: "#d8e0ea", arc: "#9fefff", bomb: "#ffb02e", mini: "#ffb02e", missile: "#ffcf70", orb: "#d79cff", spirit: "#9dffb0", fireball: "#ff8a1e", flame: "#ff8a1e", ice: "#cff3ff", bullet: "#ffe48a", potion: "#7dff5a", shuriken: "#b9a8ff", flash: "#ffffff", shard: "#dff8ff", blade: "#ffffff" };
+  var TRAIL = { glob: "#9be05a", thorn: "#9bd06a", tornado: "#e6eef6", vdart: "#b48aff", laser: "#ff4d6d", plasma: "#7df1ff", sunbeam: "#ffe27a", jav: "#fff3b0", bolt: "#d8e0ea", arc: "#9fefff", bomb: "#ffb02e", mini: "#ffb02e", missile: "#ffcf70", orb: "#d79cff", spirit: "#9dffb0", fireball: "#ff8a1e", flame: "#ff8a1e", ice: "#cff3ff", bullet: "#ffe48a", potion: "#7dff5a", shuriken: "#b9a8ff", flash: "#ffffff", shard: "#dff8ff", blade: "#ffffff" };
   function drawProj(g, p) {
     const tc = TRAIL[p.kind] || "#fff", tl = p.kind === "blade" ? 0.02 : 0.045 + (p.tier >= 3 ? 0.03 : 0);
     if (p.vx !== void 0) {
@@ -1049,6 +1049,44 @@
         g.fillRect(-14 * s, -1.6 * s, 28 * s, 3.2 * s);
         break;
       }
+      case "glob": {
+        g.fillStyle = "#8fd14f";
+        g.strokeStyle = "#3d6b1c";
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.ellipse(0, 0, 6 * s, 4.5 * s, 0, 0, 7);
+        g.fill();
+        g.stroke();
+        g.fillStyle = "rgba(255,255,255,.5)";
+        g.beginPath();
+        g.arc(-2 * s, -1.5 * s, 1.5 * s, 0, 7);
+        g.fill();
+        break;
+      }
+      case "thorn":
+        g.fillStyle = "#6a9a2a";
+        g.strokeStyle = "#24400f";
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(7 * s, 0);
+        g.lineTo(-5 * s, -2.5 * s);
+        g.lineTo(-5 * s, 2.5 * s);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        break;
+      case "tornado": {
+        g.rotate(-p.ang);
+        const tt = performance.now() / 70;
+        for (let i = 0; i < 5; i++) {
+          g.strokeStyle = "rgba(225,235,245," + (0.8 - i * 0.12) + ")";
+          g.lineWidth = 2.4;
+          g.beginPath();
+          g.ellipse(Math.sin(tt + i) * 2 * s, (-12 + i * 6) * s, (15 - i * 2.4) * s, (4.2 - i * 0.45) * s, 0, tt + i, tt + i + 4.6);
+          g.stroke();
+        }
+        break;
+      }
       case "bullet":
         g.fillStyle = "#ffe48a";
         g.fillRect(-6, -1.5, 12, 3);
@@ -1170,6 +1208,31 @@
       g.beginPath();
       g.arc(f.x, f.y, r * 0.8, k * 9, k * 9 + 4);
       g.stroke();
+    } else if (f.k === "bolt") {
+      g.save();
+      g.strokeStyle = "#e6f6ff";
+      g.shadowColor = "#7dc8ff";
+      g.shadowBlur = 10;
+      g.lineWidth = 2.5 * k + 0.5;
+      g.beginPath();
+      g.moveTo(f.x, f.y);
+      for (let i = 1; i < 6; i++) {
+        const u = i / 6;
+        g.lineTo(f.x + (f.x2 - f.x) * u + (Math.random() - 0.5) * 14, f.y + (f.y2 - f.y) * u + (Math.random() - 0.5) * 14);
+      }
+      g.lineTo(f.x2, f.y2);
+      g.stroke();
+      g.restore();
+    } else if (f.k === "vine") {
+      g.strokeStyle = "#5fbf3a";
+      g.lineWidth = 3;
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.256;
+        g.beginPath();
+        g.moveTo(f.x, f.y);
+        g.quadraticCurveTo(f.x + Math.cos(a + 1) * 14, f.y + Math.sin(a + 1) * 14, f.x + Math.cos(a) * 26 * (1 - k * 0.5), f.y + Math.sin(a) * 26 * (1 - k * 0.5));
+        g.stroke();
+      }
     } else if (f.k === "tracer") {
       g.strokeStyle = "rgba(255,240,170," + k + ")";
       g.lineWidth = 2;
@@ -1333,6 +1396,23 @@
         g.arc(f.x, f.y, 2.5, 0, 7);
         g.fill();
       }
+    } else if (f.fk === "briar") {
+      g.strokeStyle = "#4a7a22";
+      g.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05 + f.x;
+        g.beginPath();
+        g.moveTo(f.x, f.y);
+        g.quadraticCurveTo(f.x + Math.cos(a + 0.6) * 10, f.y + Math.sin(a + 0.6) * 10, f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r);
+        g.stroke();
+      }
+      g.fillStyle = "#7a4a22";
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05 + f.x;
+        g.beginPath();
+        g.arc(f.x + Math.cos(a) * f.r * 0.6, f.y + Math.sin(a) * f.r * 0.6, 1.8, 0, 7);
+        g.fill();
+      }
     } else if (f.fk === "spikes") {
       g.fillStyle = "rgba(60,60,70," + k + ")";
       for (let i = 0; i < 6; i++) {
@@ -1383,6 +1463,134 @@
         }
       }
     }
+  }
+  function drawVines(g, G2, tm) {
+    g.save();
+    for (const p of G2.map.built) {
+      const pts = p.points;
+      g.strokeStyle = "rgba(52,110,30,.8)";
+      g.lineWidth = 5;
+      g.setLineDash([14, 6]);
+      g.beginPath();
+      pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]));
+      g.stroke();
+      g.setLineDash([]);
+      g.strokeStyle = "rgba(120,190,60,.85)";
+      g.lineWidth = 2;
+      g.beginPath();
+      pts.forEach((q, i) => i ? g.lineTo(q[0] + 6 * Math.sin(i * 0.5), q[1] + 6 * Math.cos(i * 0.5)) : g.moveTo(q[0], q[1]));
+      g.stroke();
+      let acc2 = 0;
+      for (let i = 1; i < pts.length; i++) {
+        acc2 += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        if (acc2 < 22) continue;
+        acc2 = 0;
+        const q = pts[i], sw = Math.sin(tm * 2 + i) * 1.2;
+        g.fillStyle = i % 3 ? "#7a4a22" : "#c2e870";
+        g.beginPath();
+        g.moveTo(q[0] + sw, q[1] - 7);
+        g.lineTo(q[0] + 3, q[1]);
+        g.lineTo(q[0] - 3, q[1]);
+        g.closePath();
+        g.fill();
+        if (i % 2) {
+          g.fillStyle = "#4f9a2a";
+          g.beginPath();
+          g.ellipse(q[0] + 7, q[1] + 3, 4, 2, 0.6, 0, 7);
+          g.fill();
+        }
+      }
+    }
+    g.restore();
+  }
+  function drawParagonAura(g, t, tm) {
+    g.save();
+    g.translate(t.x, t.y);
+    const rg = g.createRadialGradient(0, -12, 4, 0, -12, 85);
+    rg.addColorStop(0, "rgba(255,230,140,.5)");
+    rg.addColorStop(0.5, "rgba(197,140,255,.28)");
+    rg.addColorStop(1, "rgba(197,140,255,0)");
+    g.fillStyle = rg;
+    g.beginPath();
+    g.arc(0, -12, 85, 0, 7);
+    g.fill();
+    for (let i = 0; i < 3; i++) {
+      const R2 = 62 - i * 10;
+      g.strokeStyle = "hsla(" + (tm * 80 + i * 120) % 360 + ",95%,65%,.7)";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.ellipse(0, 4, R2, R2 * 0.42, 0, tm * (i + 1), tm * (i + 1) + 4.2);
+      g.stroke();
+    }
+    g.restore();
+  }
+  function drawParagon(g, t, tm, gt) {
+    g.save();
+    g.translate(t.x, t.y);
+    const e = t.eff || t.base;
+    if (e.orbit) {
+      const o = e.orbit;
+      for (let i = 0; i < o.n; i++) {
+        const a = gt * 2.4 + i * 6.283 / o.n;
+        g.save();
+        g.translate(Math.cos(a) * o.r, -10 + Math.sin(a) * o.r * 0.8);
+        g.rotate(tm * 12);
+        g.shadowColor = "#ffd23a";
+        g.shadowBlur = 10;
+        g.fillStyle = "#ffe9a8";
+        g.strokeStyle = "#7a4a00";
+        g.lineWidth = 1.2;
+        g.beginPath();
+        for (let j = 0; j < 3; j++) {
+          const b = j * 2.094;
+          g.moveTo(0, 0);
+          g.quadraticCurveTo(Math.cos(b + 0.5) * 9, Math.sin(b + 0.5) * 9, Math.cos(b) * 14, Math.sin(b) * 14);
+          g.quadraticCurveTo(Math.cos(b - 0.3) * 5, Math.sin(b - 0.3) * 5, 0, 0);
+        }
+        g.fill();
+        g.stroke();
+        g.restore();
+      }
+    }
+    const y = -96 + Math.sin(tm * 3) * 2;
+    const grd = g.createLinearGradient(-14, y - 8, 14, y + 6);
+    grd.addColorStop(0, "#ffd23a");
+    grd.addColorStop(0.5, "#ff7ad9");
+    grd.addColorStop(1, "#7df1ff");
+    g.fillStyle = grd;
+    g.strokeStyle = "#2a1040";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-14, y + 7);
+    g.lineTo(-14, y - 3);
+    g.lineTo(-8, y + 2);
+    g.lineTo(-4, y - 9);
+    g.lineTo(0, y + 1);
+    g.lineTo(4, y - 9);
+    g.lineTo(8, y + 2);
+    g.lineTo(14, y - 3);
+    g.lineTo(14, y + 7);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    const bx = 24, by = -34;
+    g.fillStyle = "#1a0f2a";
+    g.strokeStyle = "#ffd23a";
+    g.lineWidth = 2.5;
+    g.beginPath();
+    for (let j = 0; j < 6; j++) {
+      const a = j * 1.047 + 0.52;
+      g.lineTo(bx + Math.cos(a) * 15, by + Math.sin(a) * 15);
+    }
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#ffe9a8";
+    g.font = "900 12px system-ui, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(String(t.degree), bx, by + 1);
+    g.restore();
   }
 
   // js/towers.js
@@ -2422,6 +2630,167 @@
           }]
         ]
       ]
+    },
+    {
+      id: "vessa",
+      fx: "brew",
+      name: "Vessa",
+      role: "Mirebinder",
+      cost: 275,
+      sprite: "vessa",
+      key: "b",
+      foot: 18,
+      desc: "Flings sticky mire that slows balloons. Later paths melt crowds and pin blimps in place.",
+      base: { kind: "proj", proj: "glob", range: 160, rate: 1, dmg: 0, pierce: 1, speed: 520, dtype: "normal", slow: 0.5, slowDur: 6, glue: true, life: 0.8, hitCol: "#9be05a" },
+      paths: [
+        [
+          ["Soaking Mire", 200, "myrrh-veil", "Mire soaks through every layer, so popped children stay slowed.", (s) => {
+            s.soak = true;
+          }],
+          ["Corrosive Mire", 300, "cinder-field", "Mire eats through balloons, popping 1 layer every second.", (s) => {
+            s.burn = 1;
+            s.burnDur = 6;
+            s.burnCol = "acid";
+          }],
+          ["Dissolver", 2500, "molten-well", "Pops 3 layers per second and strips Regrow.", (s) => {
+            s.burn = 3;
+            s.stripRegrow = true;
+          }],
+          ["Liquefier", 5e3, "banked-caldera", "Pops 7 layers per second and attacks faster.", (s) => {
+            s.burn = 7;
+            s.rate *= 0.75;
+          }],
+          ["Bloon Solver", 22e3, "collapsing-firmament", "Pops 18 layers per second, melts Ceramics and leaves acid puddles on pops.", (s) => {
+            s.burn = 18;
+            s.cer += 8;
+            s.moab += 4;
+            s.popPuddle = 0.25;
+            s.rate *= 0.6;
+            s.pierce += 2;
+          }]
+        ],
+        [
+          ["Bigger Globs", 100, "heavy-hits", "Globs hit 2 balloons.", (s) => {
+            s.pierce += 1;
+          }],
+          ["Mire Splatter", 970, "tide-shards", "Globs splatter, slowing 6 balloons in an area.", (s) => {
+            s.splash = 30;
+            s.pierce = 6;
+          }],
+          ["Mire Hose", 1950, "rapid-fire", "Shoots mire 2.5x as fast.", (s) => {
+            s.rate *= 0.4;
+          }],
+          ["Mire Strike", 3200, "ash-thurible", "Ability: Mire Strike coats every balloon on screen. Mired balloons take +2 damage from every hit.", (s) => {
+            s.abil = { id: "mstrike", name: "Mire Strike", icon: "ash-thurible", cd: 30, type: "mireAll", dur: 0, len: 10, bonus: 2 };
+          }],
+          ["Mire Storm", 15e3, "uncounted-coals", "Coats the whole screen every 3s. Mired balloons turn brittle and take +3 damage. Ability lasts longer.", (s) => {
+            s.alts.push({ id: "mstormA", every: 3, kind: "mireAll", len: 4, bonus: 3 });
+            s.abil = { id: "mstorm", name: "Mire Storm", icon: "uncounted-coals", cd: 20, type: "mireAll", dur: 0, len: 14, bonus: 3 };
+          }]
+        ],
+        [
+          ["Stickier Mire", 120, "iron-bark", "Slow lasts almost twice as long.", (s) => {
+            s.slowDur = 11;
+          }],
+          ["Stronger Slow", 400, "undertow-covenant", "Slows balloons by 65%.", (s) => {
+            s.slow = 0.65;
+          }],
+          ["MOAB Mire", 3400, "cometfleet-harpoon", "Mire slows MOAB, BFB, ZOMG and DDT blimps to 55% speed.", (s) => {
+            s.moabSlow = 0.55;
+            s.pierce += 1;
+          }],
+          ["Relentless Mire", 3e3, "faultline", "Each pop of a mired balloon stuns nearby balloons for a moment.", (s) => {
+            s.popStun = 0.5;
+            s.range += 15;
+          }],
+          ["Super Mire", 28e3, "waxen-vow", "Mire pins MOAB-class blimps in place for 1.6s, and they crawl at 30% speed after.", (s) => {
+            s.moabSlow = 0.3;
+            s.moabPin = 1.6;
+            s.rate *= 0.8;
+            s.camo = true;
+          }]
+        ]
+      ]
+    },
+    {
+      id: "orlan",
+      fx: "spark",
+      name: "Orlan",
+      role: "Stormcaller",
+      cost: 425,
+      sprite: "orlan",
+      key: "n",
+      foot: 19,
+      desc: "Hurls a spread of 5 thorns. Commands lightning, tornadoes, living brambles and wrath.",
+      base: { kind: "proj", proj: "thorn", range: 160, rate: 1.1, dmg: 1, pierce: 1, speed: 620, count: 5, spread: 12, dtype: "sharp", life: 0.42 },
+      paths: [
+        [
+          ["Hard Thorns", 250, "thorn-pike", "Thorns pop Lead and Frozen balloons. +1 pierce.", (s) => {
+            s.dtype = "normal";
+            s.popFrozen = true;
+            s.pierce += 1;
+          }],
+          ["Heart of Thunder", 1e3, "chain-spark", "Calls chain lightning that arcs through 7 balloons.", (s) => {
+            s.alts.push({ id: "thunder", every: 2.2, kind: "chain", dmg: 1, n: 7 });
+          }],
+          ["Druid of the Storm", 1650, "tempest-diadem", "Summons tornadoes that blow balloons back along the track.", (s) => {
+            s.alts.push({ id: "tornado", every: 2.6, proj: "tornado", dmg: 0, pierce: 30, speed: 260, knock: 70, life: 1.6, size: 1.2, dtype: "normal" });
+          }],
+          ["Ball Lightning", 4500, "vital-spark", "Hurls freezing ball lightning that seeks and shocks balloons.", (s) => {
+            s.alts.push({ id: "ball", every: 3.2, proj: "orb", dmg: 2, pierce: 40, speed: 240, life: 3, seek: true, freeze: 0.6, dtype: "normal", camo: true });
+            s.alts.find((a) => a.id === "thunder").dmg = 3;
+          }],
+          ["Superstorm", 6e4, "collapsing-firmament", "Giant tornadoes blow back MOABs and DDTs and shred everything inside.", (s) => {
+            const t = s.alts.find((a) => a.id === "tornado");
+            Object.assign(t, { every: 1.4, dmg: 10, pierce: 120, knock: 150, moabKnock: 90, size: 2.6, life: 2.2, moab: 30 });
+            s.alts.find((a) => a.id === "thunder").n = 14;
+            s.dmg += 3;
+          }]
+        ],
+        [
+          ["Thorn Swarm", 250, "needle-swarm", "Throws 8 thorns per attack.", (s) => {
+            s.count = 8;
+            s.spread = 10;
+          }],
+          ["Heart of Oak", 350, "hearth-nail", "Thorns strip Regrow from balloons.", (s) => {
+            s.stripRegrow = true;
+          }],
+          ["Druid of the Jungle", 950, "litany-coil", "Vines grab and instantly destroy the strongest non-blimp balloon, leaving briars behind.", (s) => {
+            s.alts.push({ id: "vine", every: 1.6, kind: "vine", briar: 6, bp: 12 });
+          }],
+          ["Jungle's Bounty", 5e3, "field-medkit", "Ability: Jungle's Bounty grants $350 and 10 lives.", (s) => {
+            s.abil = { id: "bounty", name: "Jungle's Bounty", icon: "field-medkit", cd: 45, type: "bounty", amt: 350, lives: 10 };
+            const v = s.alts.find((a) => a.id === "vine");
+            v.every = 1.1;
+          }],
+          ["Spirit of the Forest", 35e3, "endless-litany", "Covers the entire track in permanent bramble vines that damage every balloon, strongest near Orlan.", (s) => {
+            s.forest = { dmg: 2, near: 12 };
+            s.alts.find((a) => a.id === "vine").every = 0.6;
+          }]
+        ],
+        [
+          ["Druidic Reach", 100, "plumb-line", "+30 range and +1 pierce.", (s) => {
+            s.range += 30;
+            s.pierce += 1;
+          }],
+          ["Heart of Vengeance", 300, "ember-pull", "Attacks faster for every life you have lost, up to double speed.", (s) => {
+            s.vengeance = true;
+          }],
+          ["Druid of Wrath", 600, "brass-thunder", "Attack speed builds up while balloons stay in range, up to 2x.", (s) => {
+            s.wrath = true;
+            s.camo = true;
+          }],
+          ["Poplust", 2500, "votive-charge", "Each Poplust Stormcaller nearby (up to 5) boosts speed and pierce of all of them.", (s) => {
+            s.poplust = true;
+            s.dmg += 1;
+          }],
+          ["Avatar of Wrath", 45e3, "open-eye-sermon", "Massive damage that scales with the total balloon strength on screen.", (s) => {
+            s.avatar = true;
+            s.dmg += 4;
+            s.moab += 6;
+          }]
+        ]
+      ]
     }
   ];
   var HEROES = [
@@ -2544,6 +2913,13 @@
   var HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
   var heroLevelCost = (t) => Math.max(50, Math.round((HERO_XP(t.lvl) - t.xp) * 0.9 / 5) * 5);
   var ALL = TOWERS.concat(HEROES);
+  var PARAGONS = {
+    kaed: { name: "Apex Javelineer", cost: 18e4, icon: "starfall", desc: "Triple plasma-bolt volleys that bounce off the map edges and shred blimps. Ability: Apex Volley.", stats: (s) => Object.assign(s, { kind: "proj", proj: "plasma", range: 320, rate: 0.14, dmg: 14, pierce: 45, speed: 1150, count: 3, spread: 10, dtype: "normal", camo: true, life: 1.6, edgeBounce: 3, bounce: 2, moab: 30, cer: 14, size: 1.6, abil: { id: "apex", name: "Apex Volley", icon: "armory-banish", cd: 30, dur: 8, type: "rate", mult: 0.3 } }) },
+    nessa: { name: "Glaive Dominus", cost: 24e4, icon: "chain-spark", desc: "A permanent storm of orbiting glaives, rapid ricochet bolts, and a heavy glaive that knocks blimps back.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 270, rate: 0.07, dmg: 10, pierce: 30, speed: 900, dtype: "normal", camo: true, bounce: 10, life: 1.3, cer: 10, moab: 12, size: 1.4, orbit: { n: 6, r: 80, dmg: 25 }, alts: [{ id: "mglaive", every: 1.2, proj: "blade", dmg: 120, pierce: 30, speed: 700, moabKnock: 10, knock: 14, life: 1, size: 3, moab: 300 }] }) },
+    syla: { name: "Ascended Shadow", cost: 28e4, icon: "grave-sigil", desc: "Permanent global Sabotage, a seeking shuriken storm, sticky blimp bombs, and Camo sight for every tower.", stats: (s) => Object.assign(s, { kind: "proj", proj: "shuriken", range: 250, rate: 0.05, dmg: 9, pierce: 10, speed: 900, count: 4, spread: 14, seek: true, camo: true, dtype: "normal", life: 1, moab: 10, permSab: 0.65, support: { camo: true, global: true }, alts: [{ id: "psticky", every: 0.7, kind: "sticky", fuse: 1, dmg: 3e3 }] }) },
+    kerrig: { name: "Crucible of Blades", cost: 3e5, icon: "sunforged-requiem", desc: "A blazing 360-degree inferno ring and a maelstrom of blades. Ability: Mega Meteor.", stats: (s) => Object.assign(s, { kind: "ring", proj: "blade", range: 200, rate: 0.09, dmg: 10, pierce: 18, speed: 620, count: 32, dtype: "normal", camo: true, life: 0.45, burn: 20, burnDur: 3, moab: 15, cer: 8, size: 1.3, alts: [{ id: "inferno", every: 0.3, kind: "nova", r: 170, dmg: 30, pierce: 200 }], abil: { id: "meteor", name: "Mega Meteor", icon: "prayer-knot", cd: 25, type: "meteor", dmg: 25e3, r: 180 } }) }
+  };
+  for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
 
   // js/rounds.js
   var T = { r: "red", b: "blue", g: "green", y: "yellow", p: "pink", k: "black", w: "white", u: "purple", l: "lead", z: "zebra", n: "rainbow", c: "ceramic", M: "moab", B: "bfb", Z: "zomg", D: "ddt", X: "bad" };
@@ -2947,7 +3323,7 @@
   }
 
   // js/mastery.js
-  var CAT = { kaed: "primary", kerrig: "primary", nessa: "primary", pell: "primary", miren: "primary", ondra: "military", syla: "military", joryn: "military", ismer: "magic", taren: "magic", adeyo: "magic", wenna: "support", twen: "support" };
+  var CAT = { kaed: "primary", kerrig: "primary", nessa: "primary", pell: "primary", miren: "primary", ondra: "military", syla: "military", joryn: "military", vessa: "primary", orlan: "magic", ismer: "magic", taren: "magic", adeyo: "magic", wenna: "support", twen: "support" };
   var COLS = [["primary", "Primary"], ["military", "Military"], ["magic", "Magic"], ["support", "Support"]];
   var PERKS = [
     { id: "cash", col: "primary", name: "Bonus Starting Cash", desc: "+$200 starting cash.", cost: 1 },
@@ -3023,21 +3399,21 @@
     } catch (e) {
     }
   }
-  var ABIL_ICON = { jstorm: "tempest-diadem", legion: "hundred-stars", btemp: "greatsword-slash", estorm: "orbit-cinders", brain: "starglass-rosary", btempest: "needle-swarm", payload: "spire-lance", payload2: "starfall", snow: "tide-shards", azero: "clarion-gaze", phoenix: "second-wind", phoenix2: "sunforged-requiem", cache: "chest", covert: "lucky-star", cta: "vesper-peal", vigil: "banked-caldera", tax: "armory-pickup", mono: "armory-gold", tonic: "myrrh-veil", ttrans: "collapsing-firmament", sabo: "undertow-covenant", gsabo: "waxen-vow", quick: "brass-thunder", deadeye: "critical-ash", rally: "bellstroke", judge: "last-vow", snare: "iron-bark", vstorm: "litany-coil", sstorm: "uncounted-needles", carpet: "cinder-field", annih: "cathedral-breaker", annih2: "unending-vigil", dshift: "grave-sigil", dshift2: "sunken-nave" };
+  var ABIL_ICON = { jstorm: "tempest-diadem", legion: "hundred-stars", btemp: "greatsword-slash", estorm: "orbit-cinders", brain: "starglass-rosary", btempest: "needle-swarm", payload: "spire-lance", payload2: "starfall", snow: "tide-shards", azero: "clarion-gaze", phoenix: "second-wind", phoenix2: "sunforged-requiem", cache: "chest", covert: "lucky-star", cta: "vesper-peal", vigil: "banked-caldera", tax: "armory-pickup", mono: "armory-gold", tonic: "myrrh-veil", ttrans: "collapsing-firmament", sabo: "undertow-covenant", gsabo: "waxen-vow", quick: "brass-thunder", deadeye: "critical-ash", rally: "bellstroke", judge: "last-vow", snare: "iron-bark", vstorm: "litany-coil", sstorm: "uncounted-needles", carpet: "cinder-field", annih: "cathedral-breaker", annih2: "unending-vigil", dshift: "grave-sigil", dshift2: "sunken-nave", mstrike: "ash-thurible", mstorm: "uncounted-coals", bounty: "field-medkit", apex: "armory-banish", meteor: "prayer-knot" };
 
   // js/engine.js
   var STEP = 1 / 60;
   var BASE_SPEED = 72;
   var MODES = ["First", "Last", "Close", "Strong"];
-  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 }, sandbox: { name: "Sandbox", rounds: 1e9, lives: 99999, cost: 1, sandbox: true } };
+  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 }, chimps: { name: "CHIMPS", rounds: 100, lives: 1, cost: 1.08, chimps: true }, sandbox: { name: "Sandbox", rounds: 1e9, lives: 99999, cost: 1, sandbox: true } };
   var G = null;
   var uid = 1;
   var DEF = { range: 150, rate: 1, dmg: 1, pierce: 1, speed: 500, count: 1, spread: 0, dtype: "sharp", camo: false, seek: false, bounce: 0, splash: 0, moab: 0, cer: 0, slow: 0, slowDur: 0, burn: 0, burnDur: 0, stun: 0, moabStun: 0, knock: 0, moabKnock: 0, life: 1, size: 1, freeze: 0, frag: 0, cluster: 0, shards: 0, brittle: 0, critEvery: 0, critDmg: 0, cripple: 0 };
   var price = (c) => Math.max(5, Math.round(c * DIFFS[G.diff].cost / 5) * 5);
   function newGame(mapIdx, diff, heroId) {
     const map = MAPS[mapIdx], d = DIFFS[diff];
-    const M = loadM().owned;
-    G = { M, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
+    const M = d.chimps ? {} : loadM().owned;
+    G = { M, chimps: !!d.chimps, livesLost: 0, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
     if (M.cash) G.cash += 200;
     if (d.sandbox) G.cash = 999999;
     return G;
@@ -3056,6 +3432,11 @@
     const s = Object.assign({}, DEF, JSON.parse(JSON.stringify(t.def.base)), { alts: [] });
     if (t.def.hero) {
       t.def.lv(s, t.lvl);
+      return s;
+    }
+    if (t.paragon) {
+      t.def.paragon.stats(s);
+      paragonScale(s, t.degree || 1);
       return s;
     }
     for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (t.tiers[p] >= tier) t.def.paths[p][tier - 1][4](s);
@@ -3158,8 +3539,74 @@
     burst2(t, "#c58cff", "Level " + t.lvl);
     return true;
   }
+  function paragonScale(s, deg) {
+    const k = 1 + deg / 100;
+    s.dmg = Math.round(s.dmg * k + Math.floor(deg / 10));
+    s.pierce = Math.round(s.pierce * (1 + deg / 50));
+    s.rate /= 1 + deg * 6e-3;
+    s.moab = Math.round((s.moab || 0) * k);
+    s.boss = 1 + deg * 0.02;
+    if (s.orbit) s.orbit.dmg = Math.round(s.orbit.dmg * k);
+    for (const a of s.alts || []) if (a.dmg) a.dmg = Math.round(a.dmg * k);
+  }
+  function paragonInfo(t) {
+    const P = t.def.paragon;
+    if (!P || t.paragon || t.def.hero || !G) return null;
+    if (!t.tiers.some((x) => x >= 5)) return null;
+    if (G.towers.some((o) => o.paragon && o.def.id === t.def.id)) return null;
+    const same = G.towers.filter((o) => o.def.id === t.def.id && !o.paragon);
+    const has = [0, 1, 2].map((p) => same.some((o) => o.tiers[p] >= 5));
+    const cost = G.sandbox ? 0 : price(P.cost);
+    const ready = has.every(Boolean);
+    return { ready, has, cost, ok: ready && G.cash >= cost, P, same, degree: paragonDegree(same) };
+  }
+  function paragonDegree(list) {
+    let pops = 0, spent = 0, tiers = 0;
+    for (const o of list) {
+      pops += o.pops;
+      spent += o.spent;
+      tiers += o.tiers[0] + o.tiers[1] + o.tiers[2];
+    }
+    const power = Math.min(9e4, pops) + spent * 0.15 + Math.max(0, tiers - 21) * 1500;
+    return Math.max(1, Math.min(100, 1 + Math.floor(99 * Math.pow(Math.min(1, power / 2e5), 0.55))));
+  }
+  function makeParagon(t) {
+    const inf = paragonInfo(t);
+    if (!inf || !inf.ok) {
+      sfx.deny();
+      return null;
+    }
+    G.cash -= inf.cost;
+    let pops = 0, spent = inf.cost;
+    for (const o of inf.same) {
+      pops += o.pops;
+      spent += o.spent;
+    }
+    G.towers = G.towers.filter((o) => !inf.same.includes(o));
+    G.phoenixes = G.phoenixes.filter((p2) => !inf.same.includes(p2.t));
+    const p = { id: uid++, def: t.def, x: t.x, y: t.y, tiers: [5, 5, 5], paragon: true, degree: inf.degree, spent, pops, dmgDone: 0, cd: 0.4, altT: {}, mode: t.mode, camoPri: false, face: t.face, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
+    refresh(p);
+    G.towers.push(p);
+    G.paragons = (G.paragons || 0) + 1;
+    G.fx.push({ k: "flash", col: "rgba(255,240,255,.75)", life: 0.8, max: 0.8 });
+    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: p.x, y: p.y, r: 10 + i * 20, R: 260 + i * 120, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, col: ["#ffd23a", "#c58cff", "#7df1ff"][i] });
+    for (let i = 0; i < 36; i++) {
+      const a = i / 36 * 6.283;
+      G.fx.push({ k: "spark", x: p.x, y: p.y - 20, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320 - 60, col: i % 2 ? "#ffd23a" : "#c58cff", life: 0.9, max: 0.9 });
+    }
+    G.fx.push({ k: "callout", x: p.x, y: p.y - 90, txt: inf.P.name + "  Degree " + inf.degree, col: "#ffd23a", life: 2.4, max: 2.4 });
+    G.shake = 14;
+    sfx.horn();
+    sfx.ability();
+    emit("paragon", { t: p });
+    return p;
+  }
   var sellValue = (t) => Math.floor(t.spent * (G.M.discount ? 0.75 : 0.7));
   function sell(t) {
+    if (G.chimps) {
+      sfx.deny();
+      return false;
+    }
     G.cash += sellValue(t);
     G.towers = G.towers.filter((x) => x !== t);
     G.phoenixes = G.phoenixes.filter((p) => p.t !== t);
@@ -3218,6 +3665,24 @@
       e.dmg = (t.base.dmg || 0) + dmg;
       e.discount = disc;
       e.popBonus = pc;
+      if (t.base.wrath) e.rate /= 1 + 0.1 * (t.wrath || 0);
+      if (t.base.vengeance) e.rate /= 1 + Math.min(1, G.livesLost * 0.02);
+      if (t.base.poplust) {
+        let n = 1;
+        for (const w of G.towers) if (w !== t && w.base.poplust && Math.hypot(w.x - t.x, w.y - t.y) <= 220) n++;
+        n = Math.min(5, n);
+        e.rate *= Math.pow(0.88, n);
+        e.pierce = Math.round(e.pierce * (1 + 0.15 * n));
+        e.poplustN = n;
+      }
+      if (t.base.avatar) {
+        if (G._rbeStep !== G.stepN) {
+          G._rbeStep = G.stepN;
+          G._rbe = 0;
+          for (const b of G.bloons) if (!b.dead) G._rbe += rbe(b.type, b.fort);
+        }
+        e.dmg += Math.min(40, Math.floor(G._rbe / 250));
+      }
       const cat = CAT[t.def.id], M = G.M;
       if (cat === "primary") {
         if (M.edges) e.pierce += 1;
@@ -3271,6 +3736,7 @@
       return "frozen";
     }
     if (src.decamoHit && b.type !== "ddt") b.camo = false;
+    if (src.stripRegrow) b.regrow = false;
     if (src.gold) b.gold = true;
     if (src.unstable && BT[b.type].moab) b.unstable = Math.max(b.unstable || 0, src.unstable);
     if (src.shrink && !BT[b.type].moab && b.type !== "red") {
@@ -3288,8 +3754,14 @@
       if (b.frozen > 0) total += b.brittle;
       total += b.cripple;
       if (def.moab && src.moabMul) total *= src.moabMul;
+      if (dmg > 0 && b.mired > G.time) total += b.miredAmt || 2;
     }
-    if (total <= 0) return;
+    if (def.bad && src.boss) total *= src.boss;
+    if (total <= 0) {
+      status(b, src);
+      return;
+    }
+    if (src.tower) src.tower.dmgDone = (src.tower.dmgDone || 0) + total;
     if (b.hp > 0) {
       b.hp -= total;
       if (b.hp > 0) {
@@ -3329,6 +3801,11 @@
       b.burnSrc = src;
     }
     if (src.cripple) b.cripple = Math.max(b.cripple, src.cripple);
+    if (src.soak) b.soak = true;
+    if (src.moabPin && moab && !(b.pinCd > G.time)) {
+      b.stun = Math.max(b.stun, src.moabPin);
+      b.pinCd = G.time + 5;
+    }
     if (src.strip) {
       b.regrow = false;
       b.camo = b.type === "ddt";
@@ -3342,6 +3819,10 @@
   function popInto(b, left, src, proj) {
     b.dead = true;
     G.pops++;
+    if (src.popStun && b.slowT > 0) {
+      for (const o of G.bloons) if (!o.dead && o !== b && !BT[o.type].moab && Math.abs(o.x - b.x) < 40 && Math.abs(o.y - b.y) < 40) o.stun = Math.max(o.stun, src.popStun);
+    }
+    if (src.popPuddle && Math.random() < src.popPuddle && G.fields.length < 150) G.fields.push({ fk: "acid", x: b.x, y: b.y, r: 22, dmg: 2, life: 3, max: 3, tick: 0, tickRate: 0.3, pierce: 12, src: Object.assign({}, src, { popPuddle: 0, popStun: 0, dtype: "normal", burn: 0 }) });
     const tw = src.tower;
     if (tw) tw.pops++;
     earn(popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
@@ -3371,6 +3852,16 @@
       if (b.gold) c.gold = true;
       c.stun = b.stun * 0.5;
       c.burnT = 0;
+      if (b.soak) {
+        c.soak = true;
+        c.slowT = b.slowT;
+        c.slowM = b.slowM;
+        c.burnT = b.burnT;
+        c.burnDps = b.burnDps;
+        c.burnSrc = b.burnSrc;
+        c.mired = b.mired;
+        c.miredAmt = b.miredAmt;
+      }
       G.bloons.push(c);
       if (proj) proj.hitSet.add(c.id);
       if (left > 0) hit(c, left, src, proj, true);
@@ -3406,6 +3897,7 @@
     }
     if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
     if (G.M.supply) bonus += 50;
+    if (G.chimps) bonus = 0;
     earn(bonus);
     G.roundsCleared = G.round;
     G.fields = G.fields.filter((f) => f.fk !== "pile" || f.longLife);
@@ -3433,7 +3925,7 @@
       clearSave();
       if (!G.sandbox) {
         awardMedal(G.mapIdx, G.diff);
-        const pts = { easy: 1, medium: 2, hard: 3, elite: 4 }[G.diff] || 0;
+        const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5 }[G.diff] || 0;
         grant(pts);
         G.pointsEarned = (G.pointsEarned || 0) + pts;
       }
@@ -3460,6 +3952,7 @@
       else if (m === 1) sc = -progress(b);
       else if (m === 2) sc = -dd;
       else sc = BT[b.type].tier * 10 + progress(b);
+      if (e.glue && b.slowT > 0.6 && (!e.moabSlow || !BT[b.type].moab || b.slowM <= e.moabSlow)) sc -= 1e3;
       if (sc > bs) {
         bs = sc;
         best = b;
@@ -3590,6 +4083,25 @@
         }
       }
     }
+    if (p.src.edgeBounce) {
+      if (p.eb === void 0) p.eb = p.src.edgeBounce;
+      if (p.eb > 0 && (p.x < 0 || p.x > W)) {
+        p.vx = -p.vx;
+        p.x = Math.max(0, Math.min(W, p.x));
+        p.eb--;
+        p.hitSet.clear();
+        p.life = Math.max(p.life, 0.8);
+        G.edgeBounces = (G.edgeBounces || 0) + 1;
+      }
+      if (p.eb > 0 && (p.y < 0 || p.y > H)) {
+        p.vy = -p.vy;
+        p.y = Math.max(0, Math.min(H, p.y));
+        p.eb--;
+        p.hitSet.clear();
+        p.life = Math.max(p.life, 0.8);
+        G.edgeBounces = (G.edgeBounces || 0) + 1;
+      }
+    }
     if (p.life <= 0 || p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) p.dead = true;
   }
   function nearestBloon(x, y, r, skip, camo) {
@@ -3657,6 +4169,11 @@
     }
   }
   function altAttack(t, e, a) {
+    if (a.kind === "mireAll") {
+      if (!G.bloons.length) return false;
+      mireAll(t, a);
+      return true;
+    }
     if (a.kind === "brew") {
       const cand = G.towers.filter((o2) => o2 !== t && o2.base.kind !== "support" && o2.base.kind !== "farm" && Math.hypot(o2.x - t.x, o2.y - t.y) <= e.range && !(o2.brew && o2.brew.until > G.time + 1));
       if (!cand.length) return false;
@@ -3668,6 +4185,46 @@
     }
     const b = pickTarget(t, Object.assign({}, e, { range: e.range }));
     if (!b) return false;
+    if (a.kind === "nova") {
+      let n2 = a.pierce || 999;
+      const s2 = srcOf(t, e, { knock: 0 });
+      for (const o of G.bloons.slice()) {
+        if (n2 <= 0) break;
+        if (o.dead || o.camo && !e.camo) continue;
+        if (Math.hypot(o.x - t.x, o.y - t.y) > a.r + BT[o.type].r) continue;
+        hit(o, a.dmg, s2, null);
+        n2--;
+      }
+      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.35, max: 0.35, col: "#ff8a2a" });
+      return true;
+    }
+    if (a.kind === "chain") {
+      const s2 = srcOf(t, e, { dtype: "normal", burn: 0, knock: 0, slow: 0 });
+      const seen = /* @__PURE__ */ new Set([b.id]);
+      G.fx.push({ k: "bolt", x: t.x, y: t.y - 40, x2: b.x, y2: b.y, life: 0.2, max: 0.2 });
+      hit(b, a.dmg, s2, null);
+      let cur = b;
+      for (let i = 0; i < a.n; i++) {
+        const nb = nearestBloon(cur.x, cur.y, 130, seen, e.camo);
+        if (!nb) break;
+        seen.add(nb.id);
+        G.fx.push({ k: "bolt", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.2, max: 0.2 });
+        hit(nb, a.dmg, s2, null);
+        cur = nb;
+      }
+      sfx.zap();
+      return true;
+    }
+    if (a.kind === "vine") {
+      let v = null;
+      for (const o of G.bloons) if (!o.dead && !BT[o.type].moab && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 20 && (!v || BT[o.type].tier > BT[v.type].tier)) v = o;
+      if (!v) return false;
+      G.fx.push({ k: "vine", x: v.x, y: v.y, life: 0.5, max: 0.5 });
+      G.fields.push({ fk: "briar", x: v.x, y: v.y, r: 20, dmg: 1, life: a.briar, max: a.briar, tick: 0, tickRate: 0.15, pierce: a.bp, src: srcOf(t, e, { dtype: "normal", burn: 0, knock: 0 }) });
+      hit(v, 9999, srcOf(t, e, { dtype: "normal" }), null, true);
+      G.vines = (G.vines || 0) + 1;
+      return true;
+    }
     if (a.kind === "field") {
       G.fields.push({ fk: a.fk, x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, pierce: a.pierce, src: srcOf(t, e, { dtype: a.dtype, burn: 0, splash: 0 }) });
       return true;
@@ -3726,7 +4283,25 @@
       }
       G.fx.push({ k: "flash", col: "rgba(190,240,255,.55)", life: 0.6, max: 0.6 });
       sfx.freeze();
+    } else if (a.type === "mireAll") {
+      mireAll(t, a);
+    } else if (a.type === "bounty") {
+      if (!G.chimps) {
+        earn(a.amt);
+        G.lives += a.lives;
+      }
+      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.amt + "  +" + a.lives + " lives", col: "#9dff6a", life: 1.4, max: 1.4 });
+      sfx.cash();
+    } else if (a.type === "meteor") {
+      const m = strongest();
+      if (m) {
+        G.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r, life: 0.8, max: 0.8, col: "#ff7a2a" });
+        G.fx.push({ k: "flash", col: "rgba(255,140,40,.45)", life: 0.6, max: 0.6 });
+        G.shake = 14;
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, a.dmg, src, null, true);
+      }
     } else if (a.type === "cash") {
+      if (G.chimps) return true;
       earn(a.amt);
       G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: "+$" + a.amt, col: "#ffe066", life: 1.4, max: 1.4 });
       sfx.cash();
@@ -3773,6 +4348,17 @@
     emit("ability", { t, a });
     G.dirty = true;
     return true;
+  }
+  function mireAll(t, a) {
+    for (const b of G.bloons) {
+      if (b.dead || BT[b.type].bad) continue;
+      b.slowT = Math.max(b.slowT, a.len);
+      b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.7 : 0.45);
+      b.mired = G.time + a.len;
+      b.miredAmt = a.bonus || 2;
+    }
+    G.fx.push({ k: "flash", col: "rgba(110,200,60,.28)", life: 0.5, max: 0.5 });
+    G.mires = (G.mires || 0) + 1;
   }
   function strongest() {
     let m = null;
@@ -3831,6 +4417,7 @@
           l -= a;
         }
         G.lives -= l;
+        G.livesLost += l;
         sfx.leak();
         emit("leak", { l });
         if (G.lives <= 0) {
@@ -3950,7 +4537,7 @@
         continue;
       }
       if (e.kind === "farm") {
-        if (G.running) {
+        if (G.running && !G.chimps) {
           for (let i = t.coinQ.length - 1; i >= 0; i--) if (G.rtime >= t.coinQ[i]) {
             t.coinQ.splice(i, 1);
             t.anim = 1;
@@ -3970,6 +4557,34 @@
         }
       }
       if (e.permPhoenix && !G.phoenixes.some((p) => p.t === t && p.perm)) G.phoenixes.push({ t, perm: true, life: 1e9, dmg: 4, ang: 3, cd: 0, x: t.x, y: t.y });
+      if (e.permSab) {
+        G.sabotage = Math.max(G.sabotage, 0.5);
+        G.sabMult = Math.min(G.sabMult, e.permSab);
+      }
+      if (e.wrath) {
+        const has = G.bloons.some((b) => Math.abs(b.x - t.x) < e.range && Math.abs(b.y - t.y) < e.range);
+        t.wrath = Math.max(0, Math.min(10, (t.wrath || 0) + (has ? dt * 1.5 : -dt * 4)));
+      }
+      if (e.orbit) {
+        t.orbT = (t.orbT || 0) - dt;
+        if (t.orbT <= 0) {
+          t.orbT = 0.1;
+          const o = e.orbit, s = srcOf(t, e, { knock: 0 });
+          for (let i = 0; i < o.n; i++) {
+            const a = G.time * 2.4 + i * 6.283 / o.n;
+            const ox = t.x + Math.cos(a) * o.r, oy = t.y - 10 + Math.sin(a) * o.r * 0.8;
+            for (const b of near(ox, oy, ox, oy, 40)) if (!b.dead && Math.hypot(b.x - ox, b.y - oy) < 16 + BT[b.type].r * 0.6) hit(b, o.dmg, s, null);
+          }
+        }
+      }
+      if (e.forest) {
+        t.forT = (t.forT || 0) - dt;
+        if (t.forT <= 0) {
+          t.forT = 0.5;
+          const s = srcOf(t, e, { dtype: "normal", knock: 0, burn: 0, slow: 0 });
+          for (const b of G.bloons.slice()) if (!b.dead && (!b.camo || e.camo)) hit(b, Math.hypot(b.x - t.x, b.y - t.y) < e.range ? e.forest.near : e.forest.dmg, s, null);
+        }
+      }
       t.cd -= dt;
       if (t.cd <= 0) {
         const b = pickTarget(t, e);
@@ -4013,6 +4628,7 @@
       }
     }
     G.phoenixes = G.phoenixes.filter((p) => p.life > 0);
+    if (Math.floor(G.time) !== Math.floor(G.time - dt)) sampleDps();
     for (const p of G.projs) if (!p.dead) updateProj(p, dt);
     G.projs = G.projs.filter((p) => !p.dead);
     G.bloons = G.bloons.filter((b) => !b.dead);
@@ -4023,7 +4639,7 @@
   }
   var SAVE = (m, d) => "pf-save-" + m + "-" + d;
   function saveGame() {
-    if (G.sandbox) return;
+    if (G.sandbox || G.chimps) return;
     try {
       const data = {
         v: 2,
@@ -4037,7 +4653,7 @@
         cashEarned: G.cashEarned,
         freeplay: G.freeplay,
         ts: Date.now(),
-        towers: G.towers.map((t) => ({ id: t.def.id, x: t.x, y: t.y, tiers: t.tiers, spent: t.spent, pops: t.pops, mode: t.mode, camoPri: t.camoPri, lvl: t.lvl, xp: t.xp }))
+        towers: G.towers.map((t) => ({ id: t.def.id, x: t.x, y: t.y, tiers: t.tiers, spent: t.spent, pops: t.pops, mode: t.mode, camoPri: t.camoPri, lvl: t.lvl, xp: t.xp, paragon: !!t.paragon, degree: t.degree || 0 }))
       };
       localStorage.setItem(SAVE(G.mapIdx, G.diff), JSON.stringify(data));
     } catch (e) {
@@ -4063,7 +4679,7 @@
     for (const s of data.towers) {
       const def = defOf(s.id);
       if (!def) continue;
-      const t = { id: uid++, def, x: s.x, y: s.y, tiers: s.tiers, spent: s.spent, pops: s.pops, cd: 0.2, altT: {}, mode: s.mode || 0, camoPri: !!s.camoPri, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: s.lvl || 1, xp: s.xp || 0, ang: 0, coinQ: [] };
+      const t = { id: uid++, def, x: s.x, y: s.y, tiers: s.tiers, spent: s.spent, pops: s.pops, cd: 0.2, altT: {}, mode: s.mode || 0, camoPri: !!s.camoPri, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: s.lvl || 1, xp: s.xp || 0, ang: 0, coinQ: [], paragon: !!s.paragon, degree: s.degree || 0 };
       refresh(t);
       G.towers.push(t);
     }
@@ -4157,6 +4773,14 @@
   }
   function sandboxResetCds() {
     for (const t of G.towers) for (const id in t.acd) t.acd[id] = 0;
+  }
+  function sampleDps() {
+    if (!G) return;
+    for (const t of G.towers) {
+      (t.dh || (t.dh = [])).push(t.dmgDone || 0);
+      if (t.dh.length > 6) t.dh.shift();
+      t.dps = t.dh.length > 1 ? (t.dh[t.dh.length - 1] - t.dh[0]) / (t.dh.length - 1) : 0;
+    }
   }
 
   // js/ui.js
@@ -4431,7 +5055,7 @@
   function inspSig() {
     if (!selected) return "";
     const t = selected;
-    return [t.id, t.tiers.join(), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map((p) => upgradeInfo(t, p).state)].join("|");
+    return [t.id, t.tiers.join(), !!t.paragon, JSON.stringify(paragonInfo(t) && [paragonInfo(t).ok, paragonInfo(t).has, paragonInfo(t).degree]), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map((p) => upgradeInfo(t, p).state)].join("|");
   }
   function renderInspector() {
     const el = $("#insp");
@@ -4443,13 +5067,15 @@
     }
     const t = selected, d = t.def;
     el.className = "insp show " + (t.x > W / 2 ? "left" : "right");
-    let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops</div></div><button class="iclose" aria-label="Close">' + ICON.close + "</button></div>";
+    let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="itree" title="Upgrade tree">Tree</button><button class="iclose" aria-label="Close">' + ICON.close + "</button></div>";
     h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.modes || MODES)[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
     if (d.hero) {
       const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
       let lv = "";
       for (let i = 0; i < 20; i++) lv += '<li class="' + (i < t.lvl ? "got" : i === t.lvl ? "next" : "") + '"><b>' + (i + 1) + "</b>" + d.perks[i] + "</li>";
       h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div>' + (t.lvl < 20 ? '<button class="ubtn ' + (G.cash >= heroLevelCost(t) ? "ok" : "poor") + ' hlup"><span class="un">Level ' + (t.lvl + 1) + ": " + d.perks[t.lvl] + '</span><span class="uc">$' + fmt(heroLevelCost(t)) + "</span><kbd>.</kbd></button>" : '<div class="ubtn max"><span class="un">Max level</span></div>') + '<ol class="perks">' + lv + "</ol></div>";
+    } else if (t.paragon) {
+      h += '<div class="para"><div class="pbadge"><small>Degree</small>' + t.degree + "</div><div><b>" + d.paragon.name + "</b><small>Paragon / Tier 6</small><p>" + d.paragon.desc + "</p></div></div>";
     } else for (let p = 0; p < 3; p++) {
       const inf = upgradeInfo(t, p), tier = t.tiers[p];
       let pips = "";
@@ -4462,7 +5088,9 @@
       }
       h += '<div class="upath p' + p + '"><div class="pips">' + pips + "</div>" + btn + "</div>";
     }
-    h += '<button class="sell">Sell <b>$' + fmt(sellValue(t)) + "</b></button>";
+    const pi = paragonInfo(t);
+    if (pi) h += pi.ready ? '<button class="pbtn' + (pi.ok ? " ok" : " poor") + '"><b>Paragon Upgrade</b><span>' + pi.P.name + " / Degree " + pi.degree + "</span><em>" + (pi.cost ? "$" + fmt(pi.cost) : "Free in Sandbox") + "</em></button>" : '<div class="pbtn wait"><b>Paragon: ' + pi.P.name + "</b><span>Needs a Tier 5 on: " + ["Top", "Middle", "Bottom"].filter((_, i) => !pi.has[i]).join(", ") + "</span></div>";
+    h += G.chimps ? '<button class="sell off" disabled>No selling in CHIMPS</button>' : '<button class="sell">Sell <b>$' + fmt(sellValue(t)) + "</b></button>";
     el.innerHTML = h;
     inspKey = inspSig();
     el.querySelector(".iclose").onclick = () => select(null);
@@ -4474,6 +5102,12 @@
       renderInspector();
     };
     el.querySelector(".sell").onclick = doSell;
+    const pb = el.querySelector(".pbtn.ok");
+    if (pb) pb.onclick = () => {
+      const np = makeParagon(t);
+      if (np) select(np);
+    };
+    el.querySelector(".itree").onclick = () => openTree(t.def.id, t);
     const hl = el.querySelector(".hlup");
     if (hl) hl.onclick = () => {
       heroLevelUp(t);
@@ -4546,7 +5180,7 @@
   }
   function buildTitle() {
     const el = $("#title");
-    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
     const mbox = el.querySelector(".maps");
     MAPS.forEach((m, i) => {
       const b = document.createElement("button");
@@ -4569,7 +5203,7 @@
     for (const k of Object.keys(DIFFS)) {
       const b = document.createElement("button");
       b.className = "dbtn " + k + (k === diffPick ? " on" : "");
-      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + (DIFFS[k].sandbox ? "Free build" : DIFFS[k].rounds + " rounds") + "</small>";
+      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + (DIFFS[k].sandbox ? "Free build" : DIFFS[k].chimps ? "1 life, no selling" : DIFFS[k].rounds + " rounds") + "</small>";
       b.onclick = () => {
         diffPick = k;
         sfx.click();
@@ -4600,6 +5234,7 @@
       startGame(mapPick, diffPick);
     };
     el.querySelector("#mastBtn").onclick = () => openMastery();
+    el.querySelector("#treeBtn").onclick = () => openTree(TOWERS[0].id);
     refreshTitle();
     el.querySelector("#contBtn").onclick = () => {
       const sv = readSave(mapPick, diffPick);
@@ -4615,7 +5250,13 @@
     const md = loadMedals();
     document.querySelectorAll(".medals").forEach((el) => {
       const m = md[el.dataset.m] || {};
-      el.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"]].map(([k, l]) => '<i class="md ' + k + (m[k] ? " got" : "") + '" title="' + DIFFS[k].name + (m[k] ? " cleared" : "") + '">' + l + "</i>").join("");
+      el.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"], ["chimps", "C"]].map(([k, l]) => '<i class="md ' + k + (m[k] ? " got" : "") + '" title="' + DIFFS[k].name + (m[k] ? " cleared" : "") + '">' + l + "</i>").join("");
+      const card = el.closest(".mcard");
+      const gold = ["easy", "medium", "hard", "elite"].every((k) => m[k]);
+      if (card) {
+        card.classList.toggle("gold", gold && !m.chimps);
+        card.classList.toggle("black", gold && !!m.chimps);
+      }
     });
     const p = document.querySelector("#mastPts");
     if (p) p.textContent = loadM().points + " pts";
@@ -4672,6 +5313,90 @@
     };
     el.querySelector("#sbCd").onclick = () => sandboxResetCds();
   }
+  var DTN = { sharp: "Sharp", blast: "Explosive", cold: "Cold", magic: "Energy", normal: "Normal", coldplus: "Cold" };
+  var treeT = null;
+  var treeWasPaused = false;
+  function openTree(id, t) {
+    const el = $("#tree");
+    if (!el.classList.contains("show")) {
+      treeT = t || null;
+      treeWasPaused = !!(G && G.paused);
+    }
+    const d = ALL.find((x) => x.id === id) || TOWERS[0];
+    t = treeT && treeT.def.id === d.id ? treeT : null;
+    const pr = (c) => "$" + fmt(G ? price(c) : c);
+    let list = "";
+    for (const x of ALL) list += '<button class="tl' + (x.id === d.id ? " on" : "") + (x.hero ? " hero" : "") + (x.paragon ? " par" : "") + '" data-id="' + x.id + '"><span class="por" style="background-image:url(assets/chars/' + x.sprite + '.png)"></span><b>' + x.name + "</b><small>" + x.role + "</small></button>";
+    const b = d.base || {};
+    const stat = (k, v) => "<div><small>" + k + "</small><b>" + v + "</b></div>";
+    let st = d.cost ? stat("Cost", pr(d.cost)) : "";
+    if (b.range) st += stat("Range", b.range >= 1e3 ? "Global" : b.range);
+    if (b.rate) st += stat("Attacks / s", (1 / b.rate).toFixed(b.rate < 0.5 ? 1 : 2));
+    if (b.dmg !== void 0 && b.kind !== "farm" && b.kind !== "support") st += stat("Damage", b.dmg);
+    if (b.pierce) st += stat("Pierce", b.pierce + ((b.count || 1) > 1 ? " x" + b.count : ""));
+    if (b.dtype) st += stat("Type", DTN[b.dtype] || b.dtype);
+    if (b.kind) st += stat("Camo", b.camo ? "Yes" : "No");
+    let body;
+    if (d.hero) body = '<ol class="tperks">' + d.perks.map((p, i) => '<li class="' + (t && i < t.lvl ? "own" : "") + '"><b>' + (i + 1) + "</b>" + p + "</li>").join("") + "</ol>";
+    else {
+      body = '<div class="tpaths">';
+      for (let p = 0; p < 3; p++) {
+        body += '<div class="tpath p' + p + '"><h4>' + PATHNAMES[p] + " path</h4>";
+        d.paths[p].forEach((u, i) => {
+          const k = i + 1;
+          let cls = "";
+          if (t) {
+            const others = [0, 1, 2].filter((q) => q !== p);
+            if (t.paragon || t.tiers[p] >= k) cls = "own";
+            else if (k > 2 && others.some((q) => t.tiers[q] > 2) || t.tiers[p] === 0 && others.every((q) => t.tiers[q] > 0)) cls = "lock";
+            else if (t.tiers[p] === i) cls = "next";
+          }
+          body += '<div class="tu ' + cls + '"><img src="assets/icons/' + u[2] + '.png" alt=""><div><small>Tier ' + k + (cls === "own" ? " / Owned" : cls === "lock" ? " / Locked" : cls === "next" ? " / Next" : "") + "</small><b>" + u[0] + "</b><span>" + u[3] + "</span></div><em>" + pr(u[1]) + "</em></div>";
+        });
+        body += "</div>";
+      }
+      body += "</div>";
+      if (d.paragon) {
+        const P = d.paragon, own = t && t.paragon;
+        body += '<div class="tpara' + (own ? " own" : "") + '"><img src="assets/icons/' + P.icon + '.png" alt=""><div><small>Paragon / Tier 6' + (own ? " / Owned / Degree " + t.degree : "") + "</small><b>" + P.name + "</b><span>" + P.desc + '</span><span class="req">Needs a Tier 5 on every path on the map at once. Fusing absorbs every ' + d.name + ". Degree 1 to 100 comes from their pops, extra tiers and cash invested.</span></div><em>" + pr(P.cost) + "</em></div>";
+      }
+    }
+    el.innerHTML = '<div class="tbox tree"><div class="tlist">' + list + '</div><div class="tmain"><div class="thead"><span class="tpor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div class="tinfo"><h2>' + d.name + '</h2><p class="trole">' + d.role + (d.hero ? " / Hero" : "") + (t ? " / Your tower: " + (t.paragon ? "Paragon, Degree " + t.degree : t.def.hero ? "Level " + t.lvl : t.tiers.join("-")) : "") + '</p><p class="tdesc">' + d.desc + '</p></div><button class="big tclose">Close</button></div><div class="tstats">' + st + "</div>" + body + "</div></div>";
+    el.classList.add("show");
+    if (G) G.paused = true;
+    el.querySelectorAll(".tl").forEach((x) => x.onclick = () => {
+      sfx.click();
+      openTree(x.dataset.id);
+    });
+    el.querySelector(".tclose").onclick = () => {
+      el.classList.remove("show");
+      if (G) G.paused = treeWasPaused;
+      treeT = null;
+    };
+  }
+  function showQtip(fresh) {
+    let q = $("#qtip");
+    if (q) q.remove();
+    let seen = false;
+    try {
+      seen = !!localStorage.getItem("pf-qtip");
+    } catch (e) {
+    }
+    if (!fresh || seen) return;
+    q = document.createElement("div");
+    q.id = "qtip";
+    q.innerHTML = '<span>Place a tower from the right panel, then press Space or Play</span><button aria-label="Dismiss tip">Got it</button>';
+    $("#wrap").appendChild(q);
+    q.querySelector("button").onclick = hideQtip;
+  }
+  function hideQtip() {
+    const q = $("#qtip");
+    if (q) q.remove();
+    try {
+      localStorage.setItem("pf-qtip", "1");
+    } catch (e) {
+    }
+  }
   function updateCont() {
     const b = document.querySelector("#contBtn");
     if (!b) return;
@@ -4700,6 +5425,7 @@
     updateGo();
     fit();
     sfx.start();
+    showQtip(!save);
   }
   function openMenu() {
     if (!G) return;
@@ -4798,6 +5524,7 @@
   }
   function hud() {
     $("#lives").textContent = fmt(G.lives);
+    if (G.round > 0 && G.towers.length && $("#qtip")) hideQtip();
     const sh = $("#shieldStat");
     sh.style.display = G.shieldMax ? "" : "none";
     if (G.shieldMax) $("#shield").textContent = G.shield;
@@ -4814,6 +5541,8 @@
       else {
         const p = $("#ipops");
         if (p) p.textContent = fmt(selected.pops);
+        const dp = $("#idps");
+        if (dp) dp.textContent = fmt(Math.round(selected.dps || 0));
       }
     }
   }
@@ -4832,6 +5561,7 @@
         g.stroke();
       }
     }
+    if (G.towers.some((t) => t.base.forest)) drawVines(g, G, tm);
     for (const f of G.fields) drawField(g, f);
     for (const t of G.towers) if (t.base.kind === "support") {
       g.fillStyle = "rgba(255,230,140,.07)";
@@ -4843,7 +5573,11 @@
     const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
     for (const b of bl) drawBloon(g, b);
     const tw = G.towers.slice().sort((a, b) => a.y - b.y);
-    for (const t of tw) drawTower(g, t, t === selected, tm);
+    for (const t of tw) {
+      if (t.paragon) drawParagonAura(g, t, tm);
+      drawTower(g, t, t === selected, tm);
+      if (t.paragon) drawParagon(g, t, tm, G.time);
+    }
     drawAmbient(g, G.map, tm);
     for (const c of G.coins) drawCoin(g, c, tm);
     for (const p of G.projs) drawProj(g, p);
@@ -4871,7 +5605,7 @@
   }
   window.__pf = { get G() {
     return G;
-  }, step, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+  }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
 
   // js/main.js
   var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]]);

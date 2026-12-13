@@ -249,6 +249,45 @@ export const TOWERS = [
      ['Dark Knight', 5500, 'grave-sigil', 'Pops Purple, +3 vs MOAB-class. Ability: Darkshift, teleports to the front of the wave.', s => { s.dtype = 'normal'; s.moab += 3; s.abil = { id: 'dshift', name: 'Darkshift', icon: 'grave-sigil', cd: 20, type: 'darkshift' }; }],
      ['Dark Champion', 60000, 'sunken-nave', '+2 damage, +6 vs MOAB-class. Darkshift every 8s.', s => { s.dmg += 2; s.moab += 6; s.abil = { id: 'dshift2', name: 'Dark Champion', icon: 'sunken-nave', cd: 8, type: 'darkshift' }; }],
      ['Legend of the Night', 240000, 'collapsing-firmament', 'A black hole swallows any balloon about to leak (30s recharge). +3 damage.', s => { s.dmg += 3; s.blackHole = 30; }]]] },
+
+{ id: 'vessa', fx: 'brew', name: 'Vessa', role: 'Mirebinder', cost: 275, sprite: 'vessa', key: 'b', foot: 18,
+  desc: 'Flings sticky mire that slows balloons. Later paths melt crowds and pin blimps in place.',
+  base: { kind: 'proj', proj: 'glob', range: 160, rate: 1.0, dmg: 0, pierce: 1, speed: 520, dtype: 'normal', slow: 0.5, slowDur: 6, glue: true, life: 0.8, hitCol: '#9be05a' },
+  paths: [
+    [['Soaking Mire', 200, 'myrrh-veil', 'Mire soaks through every layer, so popped children stay slowed.', s => { s.soak = true; }],
+     ['Corrosive Mire', 300, 'cinder-field', 'Mire eats through balloons, popping 1 layer every second.', s => { s.burn = 1; s.burnDur = 6; s.burnCol = 'acid'; }],
+     ['Dissolver', 2500, 'molten-well', 'Pops 3 layers per second and strips Regrow.', s => { s.burn = 3; s.stripRegrow = true; }],
+     ['Liquefier', 5000, 'banked-caldera', 'Pops 7 layers per second and attacks faster.', s => { s.burn = 7; s.rate *= 0.75; }],
+     ['Bloon Solver', 22000, 'collapsing-firmament', 'Pops 18 layers per second, melts Ceramics and leaves acid puddles on pops.', s => { s.burn = 18; s.cer += 8; s.moab += 4; s.popPuddle = 0.25; s.rate *= 0.6; s.pierce += 2; }]],
+    [['Bigger Globs', 100, 'heavy-hits', 'Globs hit 2 balloons.', s => { s.pierce += 1; }],
+     ['Mire Splatter', 970, 'tide-shards', 'Globs splatter, slowing 6 balloons in an area.', s => { s.splash = 30; s.pierce = 6; }],
+     ['Mire Hose', 1950, 'rapid-fire', 'Shoots mire 2.5x as fast.', s => { s.rate *= 0.4; }],
+     ['Mire Strike', 3200, 'ash-thurible', 'Ability: Mire Strike coats every balloon on screen. Mired balloons take +2 damage from every hit.', s => { s.abil = { id: 'mstrike', name: 'Mire Strike', icon: 'ash-thurible', cd: 30, type: 'mireAll', dur: 0, len: 10, bonus: 2 }; }],
+     ['Mire Storm', 15000, 'uncounted-coals', 'Coats the whole screen every 3s. Mired balloons turn brittle and take +3 damage. Ability lasts longer.', s => { s.alts.push({ id: 'mstormA', every: 3, kind: 'mireAll', len: 4, bonus: 3 }); s.abil = { id: 'mstorm', name: 'Mire Storm', icon: 'uncounted-coals', cd: 20, type: 'mireAll', dur: 0, len: 14, bonus: 3 }; }]],
+    [['Stickier Mire', 120, 'iron-bark', 'Slow lasts almost twice as long.', s => { s.slowDur = 11; }],
+     ['Stronger Slow', 400, 'undertow-covenant', 'Slows balloons by 65%.', s => { s.slow = 0.65; }],
+     ['MOAB Mire', 3400, 'cometfleet-harpoon', 'Mire slows MOAB, BFB, ZOMG and DDT blimps to 55% speed.', s => { s.moabSlow = 0.55; s.pierce += 1; }],
+     ['Relentless Mire', 3000, 'faultline', 'Each pop of a mired balloon stuns nearby balloons for a moment.', s => { s.popStun = 0.5; s.range += 15; }],
+     ['Super Mire', 28000, 'waxen-vow', 'Mire pins MOAB-class blimps in place for 1.6s, and they crawl at 30% speed after.', s => { s.moabSlow = 0.3; s.moabPin = 1.6; s.rate *= 0.8; s.camo = true; }]]] },
+{ id: 'orlan', fx: 'spark', name: 'Orlan', role: 'Stormcaller', cost: 425, sprite: 'orlan', key: 'n', foot: 19,
+  desc: 'Hurls a spread of 5 thorns. Commands lightning, tornadoes, living brambles and wrath.',
+  base: { kind: 'proj', proj: 'thorn', range: 160, rate: 1.1, dmg: 1, pierce: 1, speed: 620, count: 5, spread: 12, dtype: 'sharp', life: 0.42 },
+  paths: [
+    [['Hard Thorns', 250, 'thorn-pike', 'Thorns pop Lead and Frozen balloons. +1 pierce.', s => { s.dtype = 'normal'; s.popFrozen = true; s.pierce += 1; }],
+     ['Heart of Thunder', 1000, 'chain-spark', 'Calls chain lightning that arcs through 7 balloons.', s => { s.alts.push({ id: 'thunder', every: 2.2, kind: 'chain', dmg: 1, n: 7 }); }],
+     ['Druid of the Storm', 1650, 'tempest-diadem', 'Summons tornadoes that blow balloons back along the track.', s => { s.alts.push({ id: 'tornado', every: 2.6, proj: 'tornado', dmg: 0, pierce: 30, speed: 260, knock: 70, life: 1.6, size: 1.2, dtype: 'normal' }); }],
+     ['Ball Lightning', 4500, 'vital-spark', 'Hurls freezing ball lightning that seeks and shocks balloons.', s => { s.alts.push({ id: 'ball', every: 3.2, proj: 'orb', dmg: 2, pierce: 40, speed: 240, life: 3, seek: true, freeze: 0.6, dtype: 'normal', camo: true }); s.alts.find(a => a.id === 'thunder').dmg = 3; }],
+     ['Superstorm', 60000, 'collapsing-firmament', 'Giant tornadoes blow back MOABs and DDTs and shred everything inside.', s => { const t = s.alts.find(a => a.id === 'tornado'); Object.assign(t, { every: 1.4, dmg: 10, pierce: 120, knock: 150, moabKnock: 90, size: 2.6, life: 2.2, moab: 30 }); s.alts.find(a => a.id === 'thunder').n = 14; s.dmg += 3; }]],
+    [['Thorn Swarm', 250, 'needle-swarm', 'Throws 8 thorns per attack.', s => { s.count = 8; s.spread = 10; }],
+     ['Heart of Oak', 350, 'hearth-nail', 'Thorns strip Regrow from balloons.', s => { s.stripRegrow = true; }],
+     ['Druid of the Jungle', 950, 'litany-coil', 'Vines grab and instantly destroy the strongest non-blimp balloon, leaving briars behind.', s => { s.alts.push({ id: 'vine', every: 1.6, kind: 'vine', briar: 6, bp: 12 }); }],
+     ['Jungle\'s Bounty', 5000, 'field-medkit', 'Ability: Jungle\'s Bounty grants $350 and 10 lives.', s => { s.abil = { id: 'bounty', name: 'Jungle\'s Bounty', icon: 'field-medkit', cd: 45, type: 'bounty', amt: 350, lives: 10 }; const v = s.alts.find(a => a.id === 'vine'); v.every = 1.1; }],
+     ['Spirit of the Forest', 35000, 'endless-litany', 'Covers the entire track in permanent bramble vines that damage every balloon, strongest near Orlan.', s => { s.forest = { dmg: 2, near: 12 }; s.alts.find(a => a.id === 'vine').every = 0.6; }]],
+    [['Druidic Reach', 100, 'plumb-line', '+30 range and +1 pierce.', s => { s.range += 30; s.pierce += 1; }],
+     ['Heart of Vengeance', 300, 'ember-pull', 'Attacks faster for every life you have lost, up to double speed.', s => { s.vengeance = true; }],
+     ['Druid of Wrath', 600, 'brass-thunder', 'Attack speed builds up while balloons stay in range, up to 2x.', s => { s.wrath = true; s.camo = true; }],
+     ['Poplust', 2500, 'votive-charge', 'Each Poplust Stormcaller nearby (up to 5) boosts speed and pierce of all of them.', s => { s.poplust = true; s.dmg += 1; }],
+     ['Avatar of Wrath', 45000, 'open-eye-sermon', 'Massive damage that scales with the total balloon strength on screen.', s => { s.avatar = true; s.dmg += 4; s.moab += 6; }]]] },
 ];
 const P = (a) => a;
 export const HEROES = [
@@ -294,3 +333,12 @@ export const HERO = HEROES[0];
 export const HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
 export const heroLevelCost = (t) => Math.max(50, Math.round((HERO_XP(t.lvl) - t.xp) * 0.9 / 5) * 5);
 export const ALL = TOWERS.concat(HEROES);
+
+// ---------- Paragons (Tier 6 fusions) ----------
+export const PARAGONS = {
+  kaed: { name: 'Apex Javelineer', cost: 180000, icon: 'starfall', desc: 'Triple plasma-bolt volleys that bounce off the map edges and shred blimps. Ability: Apex Volley.', stats: s => Object.assign(s, { kind: 'proj', proj: 'plasma', range: 320, rate: 0.14, dmg: 14, pierce: 45, speed: 1150, count: 3, spread: 10, dtype: 'normal', camo: true, life: 1.6, edgeBounce: 3, bounce: 2, moab: 30, cer: 14, size: 1.6, abil: { id: 'apex', name: 'Apex Volley', icon: 'armory-banish', cd: 30, dur: 8, type: 'rate', mult: 0.3 } }) },
+  nessa: { name: 'Glaive Dominus', cost: 240000, icon: 'chain-spark', desc: 'A permanent storm of orbiting glaives, rapid ricochet bolts, and a heavy glaive that knocks blimps back.', stats: s => Object.assign(s, { kind: 'proj', proj: 'bolt', range: 270, rate: 0.07, dmg: 10, pierce: 30, speed: 900, dtype: 'normal', camo: true, bounce: 10, life: 1.3, cer: 10, moab: 12, size: 1.4, orbit: { n: 6, r: 80, dmg: 25 }, alts: [{ id: 'mglaive', every: 1.2, proj: 'blade', dmg: 120, pierce: 30, speed: 700, moabKnock: 10, knock: 14, life: 1, size: 3, moab: 300 }] }) },
+  syla: { name: 'Ascended Shadow', cost: 280000, icon: 'grave-sigil', desc: 'Permanent global Sabotage, a seeking shuriken storm, sticky blimp bombs, and Camo sight for every tower.', stats: s => Object.assign(s, { kind: 'proj', proj: 'shuriken', range: 250, rate: 0.05, dmg: 9, pierce: 10, speed: 900, count: 4, spread: 14, seek: true, camo: true, dtype: 'normal', life: 1, moab: 10, permSab: 0.65, support: { camo: true, global: true }, alts: [{ id: 'psticky', every: 0.7, kind: 'sticky', fuse: 1, dmg: 3000 }] }) },
+  kerrig: { name: 'Crucible of Blades', cost: 300000, icon: 'sunforged-requiem', desc: 'A blazing 360-degree inferno ring and a maelstrom of blades. Ability: Mega Meteor.', stats: s => Object.assign(s, { kind: 'ring', proj: 'blade', range: 200, rate: 0.09, dmg: 10, pierce: 18, speed: 620, count: 32, dtype: 'normal', camo: true, life: 0.45, burn: 20, burnDur: 3, moab: 15, cer: 8, size: 1.3, alts: [{ id: 'inferno', every: 0.3, kind: 'nova', r: 170, dmg: 30, pierce: 200 }], abil: { id: 'meteor', name: 'Mega Meteor', icon: 'prayer-knot', cd: 25, type: 'meteor', dmg: 25000, r: 180 } }) },
+};
+for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
