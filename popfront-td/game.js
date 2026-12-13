@@ -2055,6 +2055,93 @@
           }]
         ]
       ]
+    },
+    {
+      id: "mortar",
+      fx: "spark",
+      name: "Siegeborn",
+      role: "Mortar",
+      cost: 750,
+      sprite: "talvek",
+      key: "f",
+      foot: 20,
+      mortar: true,
+      modes: ["Target Reticle"],
+      desc: "Lobs high-arcing artillery shells anywhere on the map. Shells land at a target reticle: press Set Target (or Tab), then click any spot.",
+      base: { kind: "mortar", range: 2e3, rate: 1.6, dmg: 1, pierce: 14, splash: 42, dtype: "blast", acc: 34, camo: true },
+      paths: [
+        [
+          ["Bigger Blast", 300, "heavy-hits", "+14 blast radius and +4 pierce.", (s) => {
+            s.splash += 14;
+            s.pierce += 4;
+          }],
+          ["Bloon Buster", 500, "thorn-pike", "+2 damage per shell.", (s) => {
+            s.dmg += 2;
+          }],
+          ["Shell Shock", 900, "chain-spark", "Blasts stun regular balloons for 0.6 seconds.", (s) => {
+            s.stun = 0.6;
+          }],
+          ["The Big One", 11e3, "dread-barrage", "A massive blast radius and heavy Ceramic damage.", (s) => {
+            s.splash += 40;
+            s.pierce += 20;
+            s.dmg += 2;
+            s.cer += 6;
+            s.moab += 4;
+          }],
+          ["The Biggest One", 4e4, "sunforged-requiem", "A colossal shockwave crater that stuns Ceramics and MOAB-class blimps.", (s) => {
+            s.splash += 60;
+            s.pierce += 60;
+            s.dmg += 8;
+            s.cer += 10;
+            s.moab += 20;
+            s.stun = 1;
+            s.moabStun = 0.8;
+            s.nuke = true;
+          }]
+        ],
+        [
+          ["Faster Reload", 300, "rapid-fire", "Reloads 20% faster.", (s) => {
+            s.rate *= 0.8;
+          }],
+          ["Rapid Reload", 500, "rapid-fire", "Reloads 25% faster.", (s) => {
+            s.rate *= 0.75;
+          }],
+          ["Heavy Shells", 900, "iron-bark", "Shells pop Lead and Black and deal +2 to Ceramic, Fortified and stunned balloons.", (s) => {
+            s.dtype = "normal";
+            s.cer += 2;
+            s.vsStun = (s.vsStun || 0) + 2;
+            s.fortDmg = 2;
+          }],
+          ["Artillery Battery", 7e3, "brass-thunder", "Fires 3 times as fast.", (s) => {
+            s.rate /= 3;
+          }],
+          ["Pop and Awe", 28e3, "starfall", "Ability: Pop and Awe rains stunning shells across the whole map for 8 seconds. Passive: +4 damage to stunned balloons.", (s) => {
+            s.vsStun = (s.vsStun || 0) + 4;
+            s.abil = { id: "popawe", name: "Pop and Awe", icon: "pop-and-awe", cd: 50, type: "popawe", dur: 8, every: 0.06, dmg: 6, r: 60, stun: 0.8, moabStun: 0.3 };
+          }]
+        ],
+        [
+          ["Increased Accuracy", 200, "plumb-line", "Shells land much closer to the reticle.", (s) => {
+            s.acc = 10;
+          }],
+          ["Burny Stuff", 500, "orbit-cinders", "Shells set balloons on fire.", (s) => {
+            s.burn = 1;
+            s.burnDur = 3;
+          }],
+          ["Signal Flare", 550, "clarion-gaze", "Blasts strip Camo from every balloon they hit.", (s) => {
+            s.decamoHit = true;
+          }],
+          ["Shattering Shells", 11e3, "tide-shards", "Blasts strip Fortified armor from Ceramics, Lead and MOAB-class blimps, halving their remaining HP.", (s) => {
+            s.shatter = true;
+            s.moab += 2;
+          }],
+          ["Blooncineration", 32e3, "votive-charge", "Leaves a roaring Wall of Fire at the reticle that shreds blimps and strips Fortified.", (s) => {
+            s.burn = 4;
+            s.cin = true;
+            s.alts.push({ id: "cin", kind: "cinder", every: 1.2, r: 64, dur: 4, dps: 30, moab: 90 });
+          }]
+        ]
+      ]
     }
   ];
   var HEROES = [
@@ -2277,6 +2364,47 @@
         if (lvl >= 3) s.abils.push({ id: "leap", name: "Leaping Sword", icon: "leaping-sword", cd: 35, type: "leap", dmg: lvl >= 20 ? 1500 : 400, r: 90, storm: lvl >= 17 ? 6 : 4, sdmg: lvl >= 20 ? 40 : 10 });
         if (lvl >= 10) s.abils.push({ id: "charge", name: "Sword Charge", icon: "sword-charge", cd: 55, type: "charge", dmg: lvl >= 20 ? 6e3 : 1500, all: lvl >= 20 ? 60 : 20 });
       }
+    },
+    {
+      id: "solenne",
+      name: "Solenne",
+      role: "Solar / Lunar Hero",
+      cost: 800,
+      sprite: "thael",
+      key: "0",
+      foot: 19,
+      hero: true,
+      fx: "glaive",
+      stance: true,
+      modes: ["Solar Form", "Lunar Form"],
+      desc: "Switches between Solar Form (long-range piercing sun-lances that burn and pop Lead) and Lunar Form (rapid homing frost-moons that slow and strip Camo). Tab switches stance. Abilities: Eclipse Shift (Lv 3), Supernova Convergence (Lv 10).",
+      base: { kind: "proj", proj: "laser", range: 250, rate: 0.85, dmg: 2, pierce: 6, speed: 1e3, dtype: "normal", life: 0.6, burn: 1, burnDur: 2 },
+      perks: ["Solar and Lunar stances", "Attacks 10% faster", "Ability: Eclipse Shift", "+2 pierce", "+1 damage", "+15 range", "+3 vs MOAB-class", "Attacks 12% faster, stronger Lunar slow", "+1 damage", "Ability: Supernova Convergence", "+3 pierce", "+8 vs MOAB-class", "Attacks 15% faster", "+2 damage", "+20 range", "+15 vs MOAB-class", "Attacks 15% faster", "+3 damage", "+5 pierce", "Eclipse Shift 1500 damage, Supernova triples"],
+      lv(s, lvl, t) {
+        if (t && t.stance === 1) Object.assign(s, { proj: "ice", range: 175, rate: 0.28, dmg: 1, pierce: 3, speed: 760, dtype: "cold", seek: true, hom: 10, slow: 0.45, slowDur: 1.2, camo: true, decamoHit: true, burn: 0, burnDur: 0 });
+        if (lvl >= 2) s.rate *= 0.9;
+        if (lvl >= 4) s.pierce += 2;
+        if (lvl >= 5) s.dmg += 1;
+        if (lvl >= 6) s.range += 15;
+        if (lvl >= 7) s.moab += 3;
+        if (lvl >= 8) {
+          s.rate *= 0.88;
+          if (s.slow) s.slow = 0.6;
+        }
+        if (lvl >= 9) s.dmg += 1;
+        if (lvl >= 11) s.pierce += 3;
+        if (lvl >= 12) s.moab += 8;
+        if (lvl >= 13) s.rate *= 0.85;
+        if (lvl >= 14) s.dmg += 2;
+        if (lvl >= 15) s.range += 20;
+        if (lvl >= 16) s.moab += 15;
+        if (lvl >= 17) s.rate *= 0.85;
+        if (lvl >= 18) s.dmg += 3;
+        if (lvl >= 19) s.pierce += 5;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "eclipse", name: "Eclipse Shift", icon: "eclipse-shift", cd: 30, type: "eclipse", dmg: lvl >= 20 ? 1500 : lvl >= 10 ? 400 : 120, r: 170, dur: 8 });
+        if (lvl >= 10) s.abils.push({ id: "supernova", name: "Supernova Convergence", icon: "supernova", cd: 60, type: "supernova", dur: 10, dmg: lvl >= 20 ? 120 : 40, moab: lvl >= 20 ? 360 : 120 });
+      }
     }
   ];
   var HERO = HEROES[0];
@@ -2304,7 +2432,8 @@
     sky: { name: "Goliath Doomship", cost: 3e5, icon: "goliath-doomship", desc: "A massive winged dreadnought that sweeps the map with triple homing dart streams, radial volleys, bombs and anti-MOAB missiles. Ability: Carpet Bombing Run lays a line of super-bombs down the whole track.", stats: (s) => Object.assign(s, { kind: "ace", doom: true, proj: "bolt", range: 260, rate: 0.05, dmg: 16, pierce: 12, speed: 900, count: 3, spread: 14, seek: true, hom: 22, dtype: "normal", camo: true, life: 0.9, moab: 30, aceSpd: 0.8, ring: 0, alts: [{ id: "dring", kind: "acering", every: 0.6, n: 24, dmg: 10, pierce: 6 }, { id: "dmis", kind: "acemis", every: 0.4, n: 4, dmg: 250, moab: 400 }, { id: "dbomb", kind: "aceshot", every: 0.2, proj: "bomb", dmg: 30, splash: 60, pierce: 40, moab: 30, count: 3, speed: 650, life: 0.9 }], abil: { id: "crun", name: "Carpet Bombing Run", icon: "carpet-bombing", cd: 45, type: "bombrun", dmg: 5e3, all: 300, r: 60 } }) },
     iron: { name: "Omni-Obliterator", cost: 32e4, icon: "omni-obliterator", desc: "A permanent crimson Ray of Doom, M.A.D. mega-rockets and a 6-barrel auto-aiming hailstorm. Ability: Obliteration Beam sweeps a 360-degree plasma beam across the whole map.", stats: (s) => Object.assign(s, { kind: "gun", proj: "bolt", range: 2e3, rate: 0.05, dmg: 14, pierce: 8, speed: 1200, dtype: "normal", camo: true, life: 1, count: 2, spread: 6, swivel: 18, barrels: 6, autoAim: true, knock: 10, moab: 30, beam: { dmg: 40, w: 30, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 }, alts: [{ id: "mad", kind: "mad", every: 0.6, dmg: 80, moab: 2500, splash: 90, pierce: 60 }], abil: { id: "oblit", name: "Obliteration Beam", icon: "obliteration-beam", cd: 45, type: "oblit", dmg: 3e3, all: 200, dur: 2 } }) },
     forge: { name: "Master Builder", cost: 28e4, icon: "master-builder", desc: "Three colossal Mega-Sentries (Laser, Plasma-Bomb, Frost-Cannon), endless Plasma Sentries, XXXL traps and a +10% attack speed self-overclock every round, up to 10 stacks. Ability: Mega-Sentry Overdrive.", stats: (s) => Object.assign(s, { kind: "proj", proj: "jav", range: 260, rate: 0.06, dmg: 12, pierce: 20, speed: 900, count: 3, spread: 10, dtype: "normal", camo: true, life: 0.7, moab: 20, megas: true, selfOc: true, sentry: { every: 1.2, life: 8, kinds: ["plasma"], max: 8 }, alts: [{ id: "foam", kind: "foam", every: 1.5, dmg: 6, r: 44, dur: 6 }, { id: "trap", kind: "btrap", every: 1.5, cap: 4e4, cash: 1.5, big: true }], abil: { id: "megaod", name: "Mega-Sentry Overdrive", icon: "mega-overdrive", cd: 45, type: "megaod", dur: 8, dmg: 3e3, r: 340 } }) },
-    heli: { name: "Sky Sovereign", cost: 3e5, icon: "sky-sovereign", desc: "A heavy gunship with Apache Prime plasma-lasers, homing rockets, razor rotors, MOAB Shove and 4 permanent escort gunships. Ability: Air Superiority rains an orbital missile barrage along the whole track and boosts every flying tower.", stats: (s) => Object.assign(s, { kind: "heli", proj: "bolt", range: 260, rate: 0.05, dmg: 10, pierce: 10, speed: 1100, count: 6, spread: 10, dtype: "normal", camo: true, life: 0.6, moab: 20, hspd: 420, track: 1, rotor: { dmg: 30, r: 70, every: 0.15 }, shove: { r: 160, push: 60, slow: 0.3 }, minis: { n: 4, perm: true, big: true }, alts: [{ id: "pl", kind: "hshot", every: 0.08, proj: "laser", dmg: 80, pierce: 20, moab: 150, speed: 1400, life: 0.6, count: 2, laser: 1 }, { id: "rk", kind: "hshot", every: 0.25, proj: "missile", dmg: 60, pierce: 30, splash: 80, moab: 200, speed: 700, life: 1.4, count: 4, seek: 1 }], abil: { id: "airsup", name: "Air Superiority", icon: "air-superiority", cd: 40, type: "airsup", dur: 15, n: 48, dmg: 2500 } }) }
+    heli: { name: "Sky Sovereign", cost: 3e5, icon: "sky-sovereign", desc: "A heavy gunship with Apache Prime plasma-lasers, homing rockets, razor rotors, MOAB Shove and 4 permanent escort gunships. Ability: Air Superiority rains an orbital missile barrage along the whole track and boosts every flying tower.", stats: (s) => Object.assign(s, { kind: "heli", proj: "bolt", range: 260, rate: 0.05, dmg: 10, pierce: 10, speed: 1100, count: 6, spread: 10, dtype: "normal", camo: true, life: 0.6, moab: 20, hspd: 420, track: 1, rotor: { dmg: 30, r: 70, every: 0.15 }, shove: { r: 160, push: 60, slow: 0.3 }, minis: { n: 4, perm: true, big: true }, alts: [{ id: "pl", kind: "hshot", every: 0.08, proj: "laser", dmg: 80, pierce: 20, moab: 150, speed: 1400, life: 0.6, count: 2, laser: 1 }, { id: "rk", kind: "hshot", every: 0.25, proj: "missile", dmg: 60, pierce: 30, splash: 80, moab: 200, speed: 700, life: 1.4, count: 4, seek: 1 }], abil: { id: "airsup", name: "Air Superiority", icon: "air-superiority", cd: 40, type: "airsup", dur: 15, n: 48, dmg: 2500 } }) },
+    mortar: { name: "Cataclysm Battery", cost: 32e4, icon: "cataclysm-battery", desc: "A triple-barrel battery firing rapid Biggest One shells with permanent Blooncineration firestorms. Strips Camo and Fortified. Ability: Orbital Cataclysm turns the whole map into a 10-second artillery apocalypse.", stats: (s) => Object.assign(s, { kind: "mortar", range: 2e3, rate: 0.12, dmg: 40, pierce: 120, splash: 160, count: 3, acc: 26, dtype: "normal", camo: true, cer: 20, moab: 60, stun: 1, moabStun: 1, nuke: true, burn: 30, burnDur: 3, decamoHit: true, shatter: true, cin: true, vsStun: 8, fortDmg: 10, alts: [{ id: "cin", kind: "cinder", every: 0.6, r: 90, dur: 5, dps: 200, moab: 600 }], abil: { id: "cata", name: "Orbital Cataclysm", icon: "orbital-cataclysm", cd: 45, type: "popawe", dur: 10, every: 0.03, dmg: 900, r: 100, stun: 1.2, moabStun: 0.6 } }) }
   };
   for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
 
@@ -2822,7 +2951,7 @@
   var STEP = 1 / 60;
   var BASE_SPEED = 72;
   var MODES = ["First", "Last", "Close", "Strong"];
-  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 }, chimps: { name: "CHIMPS", rounds: 100, lives: 1, cost: 1.08, chimps: true }, boss: { name: "Boss", rounds: 120, lives: 150, cost: 1, boss: true, cash: 850 }, halfcash: { name: "Half Cash", rounds: 60, lives: 150, cost: 1, half: true }, dblhp: { name: "Double HP MOABs", rounds: 60, lives: 150, cost: 1, dbl: true }, sandbox: { name: "Sandbox", rounds: 1e9, lives: 99999, cost: 1, sandbox: true } };
+  var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 }, chimps: { name: "CHIMPS", rounds: 100, lives: 1, cost: 1.08, chimps: true }, boss: { name: "Boss", rounds: 120, lives: 150, cost: 1, boss: true, cash: 850 }, halfcash: { name: "Half Cash", rounds: 60, lives: 150, cost: 1, half: true }, dblhp: { name: "Double HP MOABs", rounds: 60, lives: 150, cost: 1, dbl: true }, apop: { name: "Apopalypse", rounds: 60, lives: 150, cost: 1, apop: true }, deflation: { name: "Deflation", rounds: 60, lives: 150, cost: 1, defl: true, cash: 2e4, start: 30 }, sandbox: { name: "Sandbox", rounds: 1e9, lives: 99999, cost: 1, sandbox: true } };
   var G = null;
   var uid = 1;
   var DEF = { range: 150, rate: 1, dmg: 1, pierce: 1, speed: 500, count: 1, spread: 0, dtype: "sharp", camo: false, seek: false, bounce: 0, splash: 0, moab: 0, cer: 0, slow: 0, slowDur: 0, burn: 0, burnDur: 0, stun: 0, moabStun: 0, knock: 0, moabKnock: 0, life: 1, size: 1, freeze: 0, frag: 0, cluster: 0, shards: 0, brittle: 0, critEvery: 0, critDmg: 0, cripple: 0 };
@@ -2834,6 +2963,10 @@
     if (M.cash) G.cash += 200;
     G.halfCash = !!d.half;
     G.dblHp = !!d.dbl;
+    G.apop = !!d.apop;
+    G.defl = !!d.defl;
+    if (d.defl) G.cash = d.cash;
+    if (d.start) G.round = d.start;
     if (d.sandbox) G.cash = 999999;
     return G;
   }
@@ -2844,6 +2977,10 @@
     return HEROES.find((h) => h.id === id) || TOWERS.find((t) => t.id === id);
   }
   function earn(n) {
+    if (G.defl) {
+      G.deflBlocked = (G.deflBlocked || 0) + n;
+      return;
+    }
     if (G.halfCash) n *= 0.5;
     G.cash += n;
     G.cashEarned += n;
@@ -2851,7 +2988,7 @@
   function baseStats(t) {
     const s = Object.assign({}, DEF, JSON.parse(JSON.stringify(t.def.base)), { alts: [] });
     if (t.def.hero) {
-      t.def.lv(s, t.lvl);
+      t.def.lv(s, t.lvl, t);
       return s;
     }
     if (t.paragon) {
@@ -3095,6 +3232,7 @@
       }
       for (const w of G.towers) for (const a of abilitiesOf(w)) if (a.type === "zoneRate" && w.aact[a.id] > 0 && Math.hypot(w.x - t.x, w.y - t.y) <= a.r) rate *= a.mult;
       if (globalRate) rate *= 0.5;
+      if (t.eclipseT > G.time) rate /= 1.6;
       if (G.airSup > G.time && (t.base.kind === "ace" || t.base.kind === "heli")) rate *= 0.6;
       if (G.overdrive > G.time) rate /= 1.6;
       if (G.boostT > G.time) rate *= 0.5;
@@ -3396,6 +3534,7 @@
     if (G.M.supply) bonus += 50;
     if (G.chimps) bonus = 0;
     if (G.halfCash) bonus = Math.round(bonus / 2);
+    if (G.defl || G.apop) bonus = 0;
     G.cash += bonus;
     G.cashEarned += bonus;
     G.roundsCleared = G.round;
@@ -3438,7 +3577,7 @@
       clearSave();
       if (!G.sandbox) {
         awardMedal(G.mapIdx, G.diff);
-        const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5, boss: 6, halfcash: 4, dblhp: 4 }[G.diff] || 0;
+        const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5, boss: 6, halfcash: 4, dblhp: 4, apop: 5, deflation: 4 }[G.diff] || 0;
         grant(pts);
         G.pointsEarned = (G.pointsEarned || 0) + pts;
       }
@@ -4052,7 +4191,25 @@
       G.fx.push({ k: "banner", txt: "Mega-Sentry Overdrive", life: 1.6, max: 1.6 });
       sfx.ability();
     } else if (a.type === "chinook") supplyDrop(t, a);
-    else if (a.type === "airsup") airSup(t, a);
+    else if (a.type === "popawe") {
+      t.awe = G.time + a.dur;
+      t.aweEvery = a.every;
+      t.aweT = 0;
+      t.aweSrc = { r: a.r, dmg: a.dmg, stun: a.stun, moabStun: a.moabStun, dtype: "normal", camo: true, big: a.id === "cata" };
+      G.aweCasts = (G.aweCasts || 0) + 1;
+      G.shake = 10;
+      sfx.horn();
+      G.fx.push({ k: "banner", txt: a.name, life: 1.8, max: 1.8 });
+    } else if (a.type === "eclipse") eclipse(t, a);
+    else if (a.type === "supernova") {
+      t.novaT = G.time + a.dur;
+      t.nova = a;
+      G.novas = (G.novas || 0) + 1;
+      sfx.horn();
+      G.fx.push({ k: "banner", txt: "Supernova Convergence", life: 1.8, max: 1.8 });
+      G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20, R: 220, life: 0.8, max: 0.8, col: "#ffd23a" });
+      G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 180, life: 0.9, max: 0.9, col: "#9fd8ff" });
+    } else if (a.type === "airsup") airSup(t, a);
     else if (a.type === "colossal") {
       hook(t, 1, () => true, 1);
     } else if (a.type === "transmute") {
@@ -4310,6 +4467,10 @@
         trapTick(f);
         continue;
       }
+      if (f.fk === "mfire") {
+        fireTick(f, dt);
+        continue;
+      }
       if (f.fk === "ctrap") {
         for (const b of G.bloons) if (f.n > 0 && !b.dead && b.camo && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
           b.camo = false;
@@ -4422,6 +4583,7 @@
       }
     }
     if (G.marines && G.marines.length) marineStep(dt);
+    if (G.shells && G.shells.length || G.craters && G.craters.length) shellStep(dt);
     for (const t of G.towers) {
       const e = t.eff;
       if (!e) continue;
@@ -4445,6 +4607,11 @@
         heliStep(t, e, dt);
         continue;
       }
+      if (e.kind === "mortar") {
+        mortarStep(t, e, dt);
+        continue;
+      }
+      if (t.novaT > G.time) novaStep(t, e, dt);
       if (e.sentry || e.megas) engExtras(t, e, dt);
       if (e.kind === "support") continue;
       if (e.kind === "spike") {
@@ -4615,6 +4782,7 @@
     for (const f of G.fx) f.life -= dt;
     G.fx = G.fx.filter((f) => f.life > 0);
     if (G.shake) G.shake = Math.max(0, G.shake - dt * 20);
+    if (G.apop && G.running && !G.spawns.length && !G.over && G.round < G.maxRound && G.bloons.length) apopNext();
     if (G.running && !G.spawns.length && !G.bloons.length && !G.over) endRound();
   }
   var SAVE = (m, d) => "pf-save-" + m + "-" + d;
@@ -5457,6 +5625,178 @@
       }
     }
   }
+  function apopNext() {
+    G.running = false;
+    G.apopAdvances = (G.apopAdvances || 0) + 1;
+    G.roundsCleared = G.round;
+    for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
+      t.xp += 120 + G.round * 25;
+      while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
+        t.lvl++;
+        refresh(t);
+        emit("heroLevel", { t });
+      }
+    }
+    G.fx.push({ k: "banner", txt: "Round " + (G.round + 1) + " incoming", life: 1.2, max: 1.2 });
+    startRound();
+  }
+  function setStance(t, v) {
+    if (!t || !t.def.stance) return;
+    t.stance = v ? 1 : 0;
+    refresh(t);
+    G.dirty = true;
+    G.stanceSwaps = (G.stanceSwaps || 0) + 1;
+  }
+  function heroSet(t, lvl) {
+    t.lvl = lvl;
+    refresh(t);
+  }
+  function eclipse(t, a) {
+    setStance(t, t.stance ? 0 : 1);
+    t.eclipseT = G.time + a.dur;
+    G.eclipses = (G.eclipses || 0) + 1;
+    G.dirty = true;
+    G.shake = 8;
+    sfx.boom();
+    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: a.r, life: 0.6, max: 0.6, col: "#ffffff" });
+    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20, R: a.r * 1.1, life: 0.8, max: 0.8, col: t.stance ? "#9fd8ff" : "#ffd23a" });
+    const s = srcOf(t, t.eff, { dtype: "normal", knock: 0 });
+    for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) {
+      hit(b, a.dmg, s, null);
+      G.eclipseHits = (G.eclipseHits || 0) + 1;
+    }
+  }
+  function novaStep(t, e, dt) {
+    t.nvT = (t.nvT || 0) - dt;
+    if (t.nvT > 0) return;
+    t.nvT = 0.07;
+    const a = t.nova || { dmg: 40, moab: 120 };
+    let b = null;
+    for (const x of G.bloons) if (!x.dead && Math.hypot(x.x - t.x, x.y - t.y) < e.range * 1.6 && (!b || BT[x.type].tier > BT[b.type].tier)) b = x;
+    if (!b) return;
+    const ang = Math.atan2(b.y - t.y + 20, b.x - t.x);
+    spawnProj(srcOf(t, e, { proj: "laser", dmg: a.dmg, moab: a.moab, pierce: 10, dtype: "normal", speed: 1400, life: 0.7, burn: 3, burnDur: 2, seek: false, knock: 0, camo: true }), t.x - 8, t.y - 30, ang, b);
+    spawnProj(srcOf(t, e, { proj: "ice", dmg: Math.round(a.dmg * 0.6), moab: Math.round(a.moab * 0.6), pierce: 6, seek: true, hom: 14, slow: 0.5, slowDur: 1, camo: true, decamoHit: true, dtype: "normal", speed: 900, life: 0.9, knock: 0 }), t.x + 8, t.y - 30, ang, b);
+    G.fx.push({ k: "beam2", x: t.x - 8, y: t.y - 30, x2: b.x, y2: b.y, col: "#ffd23a", w: 4, life: 0.1, max: 0.1 });
+    G.fx.push({ k: "beam2", x: t.x + 8, y: t.y - 30, x2: b.x + 4, y2: b.y - 4, col: "#9fd8ff", w: 3, life: 0.1, max: 0.1 });
+    G.novaShots = (G.novaShots || 0) + 2;
+  }
+  function mortarAim(t) {
+    if (t.lockX === void 0) {
+      let best = null, bd = 1e9;
+      for (const p of G.map.built) for (let i = 0; i <= 80; i++) {
+        const q = posAt(p, p.length * i / 80), dd = Math.hypot(q[0] - t.x, q[1] - t.y);
+        if (dd < bd) {
+          bd = dd;
+          best = q;
+        }
+      }
+      t.lockX = best[0];
+      t.lockY = best[1];
+    }
+    return [t.lockX, t.lockY];
+  }
+  function mortarStep(t, e, dt) {
+    const aim = mortarAim(t);
+    t.gang = Math.atan2(aim[1] - (t.y - 20), aim[0] - t.x);
+    t.cd -= dt;
+    if (t.cd <= 0 && G.bloons.length) {
+      t.cd = e.rate;
+      t.anim = 1;
+      t.shots++;
+      for (let i = 0; i < (e.count || 1); i++) fireShell(t, e, aim, i);
+    }
+    for (const a of e.alts || []) if (a.kind === "cinder") {
+      t.altT[a.id] = (t.altT[a.id] ?? 0.4) - dt;
+      if (t.altT[a.id] <= 0 && G.bloons.length) {
+        t.altT[a.id] = a.every;
+        G.fields.push({ fk: "mfire", x: aim[0] + (Math.random() - 0.5) * 30, y: aim[1] + (Math.random() - 0.5) * 20, r: a.r, life: a.dur, max: a.dur, dps: a.dps, moab: a.moab, tick: 0, src: srcOf(t, e, { dtype: "normal", knock: 0, stun: 0, moabStun: 0, burn: 0, decamoHit: false }), shatter: !!e.shatter });
+        G.firePools = (G.firePools || 0) + 1;
+      }
+    }
+    if (t.awe > G.time) {
+      t.aweT = (t.aweT || 0) - dt;
+      while (t.aweT <= 0) {
+        t.aweT += t.aweEvery;
+        const p = G.map.built[Math.floor(Math.random() * G.map.built.length)], q = posAt(p, p.length * (0.04 + Math.random() * 0.92));
+        blast(t, e, q[0], q[1], t.aweSrc);
+        G.aweShells = (G.aweShells || 0) + 1;
+      }
+    }
+  }
+  function fireShell(t, e, aim, i) {
+    const a = Math.random() * 6.283, r = Math.random() * (e.acc ?? 34), x = aim[0] + Math.cos(a) * r, y = aim[1] + Math.sin(a) * r * 0.7;
+    const x0 = t.x + Math.cos(t.gang) * 20 + (i - ((e.count || 1) - 1) / 2) * 12, y0 = t.y - 26;
+    G.shells = G.shells || [];
+    G.shells.push({ t, x0, y0, x, y, p: -i * 0.08, dur: 0.45 + Math.hypot(x - x0, y - y0) / 1800, big: !!e.nuke });
+    G.shellsFired = (G.shellsFired || 0) + 1;
+  }
+  function shellStep(dt) {
+    for (const s of G.shells || []) {
+      s.p += dt / s.dur;
+      if (s.p >= 1) {
+        s.done = true;
+        if (G.towers.includes(s.t) && s.t.eff) blast(s.t, s.t.eff, s.x, s.y);
+      }
+    }
+    if (G.shells) G.shells = G.shells.filter((s) => !s.done);
+    for (const c of G.craters || []) c.life -= dt;
+    if (G.craters) G.craters = G.craters.filter((c) => c.life > 0);
+  }
+  function blast(t, e, x, y, over) {
+    const R2 = over && over.r || e.splash || 40, src = srcOf(t, e, Object.assign({ knock: 0, splash: 0 }, over || {}));
+    let n = over ? 999 : e.pierce;
+    G.fx.push({ k: "boom", x, y, r: R2, life: 0.45, max: 0.45, col: e.cin || over && over.big ? "#ff6a2a" : void 0 });
+    G.craters = G.craters || [];
+    if (G.craters.length > 60) G.craters.shift();
+    G.craters.push({ x, y, r: R2 * 0.6, life: 4 });
+    if (e.nuke && !over || over && over.big) {
+      G.fx.push({ k: "ring", x, y, r: 10, R: R2 * 1.5, life: 0.6, max: 0.6, col: "#ffd27a" });
+      G.shake = Math.max(G.shake || 0, 7);
+      G.nukes = (G.nukes || 0) + 1;
+    }
+    sfx.boom();
+    for (const b of G.bloons.slice()) {
+      if (n <= 0) break;
+      if (b.dead || Math.hypot(b.x - x, b.y - y) > R2 + BT[b.type].r * 0.5) continue;
+      if (src.decamoHit && b.camo && b.type !== "ddt") {
+        b.camo = false;
+        G.flared = (G.flared || 0) + 1;
+      }
+      let bonus = 0;
+      if (b.fort) bonus += e.fortDmg || 0;
+      if (e.shatter && b.fort && !BT[b.type].bad && b.type !== "boss") {
+        b.fort = false;
+        b.hp = Math.ceil(b.hp / 2);
+        b.maxhp = Math.ceil(b.maxhp / 2);
+        G.shattered = (G.shattered || 0) + 1;
+      }
+      hit(b, (src.dmg || 1) + bonus, src, null);
+      n--;
+      G.blastHits = (G.blastHits || 0) + 1;
+      if (!b.dead && b.stun > 0) {
+        G.shellStuns = (G.shellStuns || 0) + 1;
+        if (BT[b.type].moab) G.moabStuns = (G.moabStuns || 0) + 1;
+      }
+    }
+  }
+  function fireTick(f, dt) {
+    f.life -= dt;
+    f.tick -= dt;
+    if (f.tick > 0) return;
+    f.tick = 0.2;
+    for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.4) {
+      if (f.shatter && b.fort && !BT[b.type].bad && b.type !== "boss") {
+        b.fort = false;
+        b.hp = Math.ceil(b.hp / 2);
+        b.maxhp = Math.ceil(b.maxhp / 2);
+        G.shattered = (G.shattered || 0) + 1;
+        G.fireShatter = (G.fireShatter || 0) + 1;
+      }
+      hit(b, Math.max(1, Math.round(f.dps * 0.2)) + (BT[b.type].moab ? Math.round(f.moab * 0.2) : 0), f.src, null, true);
+      G.fireTicks = (G.fireTicks || 0) + 1;
+    }
+  }
 
   // js/render.js
   var IMG = {};
@@ -6288,6 +6628,7 @@
   }
   function drawFx(g, f) {
     if (f.k === "crate") return drawCrate(g, f);
+    if (f.k === "beam2") return drawBeam2(g, f);
     const k = f.life / f.max;
     if (f.k === "pop" && COS.neon) {
       const kk = f.life / f.max, rr = f.r * (2.2 - kk * 1.2);
@@ -6621,6 +6962,10 @@
   function drawField(g, f) {
     if (f.fk === "ctrap") {
       drawTrap(g, f);
+      return;
+    }
+    if (f.fk === "mfire") {
+      drawFirePool(g, f);
       return;
     }
     const k = Math.min(1, f.life / Math.min(1, f.max || 1));
@@ -8436,6 +8781,230 @@
     g.restore();
     SYM.drawn++;
   }
+  function drawBeam2(g, f) {
+    g.save();
+    g.globalAlpha = Math.max(0, f.life / f.max);
+    g.strokeStyle = f.col;
+    g.lineWidth = f.w || 4;
+    g.shadowColor = f.col;
+    g.shadowBlur = 10;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(f.x, f.y);
+    g.lineTo(f.x2, f.y2);
+    g.stroke();
+    g.restore();
+  }
+  function drawCrater(g, c) {
+    g.save();
+    g.globalAlpha = Math.min(1, c.life / 1.5) * 0.55;
+    g.translate(c.x, c.y);
+    const gr = g.createRadialGradient(0, 0, 2, 0, 0, c.r);
+    gr.addColorStop(0, "rgba(20,12,8,.95)");
+    gr.addColorStop(0.6, "rgba(55,32,18,.6)");
+    gr.addColorStop(1, "rgba(60,40,20,0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.ellipse(0, 0, c.r, c.r * 0.7, 0, 0, 7);
+    g.fill();
+    g.restore();
+  }
+  function drawFirePool(g, f) {
+    const tm = performance.now() / 1e3, k = Math.min(1, f.life / 0.8);
+    g.save();
+    g.translate(f.x, f.y);
+    g.globalAlpha = 0.88 * k;
+    const gr = g.createRadialGradient(0, 0, 4, 0, 0, f.r);
+    gr.addColorStop(0, "rgba(255,240,150,.95)");
+    gr.addColorStop(0.35, "rgba(255,140,30,.85)");
+    gr.addColorStop(0.8, "rgba(200,40,10,.55)");
+    gr.addColorStop(1, "rgba(120,20,0,0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.ellipse(0, 0, f.r, f.r * 0.72, 0, 0, 7);
+    g.fill();
+    for (let i = 0; i < 11; i++) {
+      const a = i * 0.571 + tm * 0.6, rr = f.r * 0.6 * (0.35 + 0.65 * (i * 37 % 10) / 10), x = Math.cos(a) * rr, y = Math.sin(a) * rr * 0.7, h = 10 + 8 * Math.sin(tm * 9 + i * 1.7);
+      g.fillStyle = i % 2 ? "rgba(255,205,70,.92)" : "rgba(255,110,20,.88)";
+      g.beginPath();
+      g.moveTo(x - 5, y);
+      g.quadraticCurveTo(x, y - h * 1.7, x + 5, y);
+      g.fill();
+    }
+    g.restore();
+  }
+  function drawCarriage(g, t, tm) {
+    const ang = t.gang ?? -1.2, sc = t.paragon ? 1.3 : 1;
+    g.save();
+    g.translate(t.x, t.y + 6);
+    g.scale(sc, sc);
+    g.fillStyle = "rgba(0,0,0,.3)";
+    g.beginPath();
+    g.ellipse(2, 8, 40, 13, 0, 0, 7);
+    g.fill();
+    const bar = t.paragon ? 3 : 1, rec = (t.anim || 0) * 6;
+    for (let i = 0; i < bar; i++) {
+      g.save();
+      g.translate((i - (bar - 1) / 2) * 13, -6);
+      g.rotate(Math.cos(ang) < 0 ? -2.25 : -0.9);
+      g.fillStyle = t.paragon ? "#5a4a8a" : "#3a3f48";
+      g.strokeStyle = "#14161c";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.roundRect(-6 - rec, -7, 36, 14, 5);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#c9a04a";
+      g.fillRect(12 - rec, -7, 4, 14);
+      g.fillStyle = "#111";
+      g.beginPath();
+      g.ellipse(30 - rec, 0, 3, 7, 0, 0, 7);
+      g.fill();
+      g.restore();
+    }
+    g.fillStyle = "#5a4430";
+    g.strokeStyle = "#1a120a";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(-30, -4, 60, 13, 4);
+    g.fill();
+    g.stroke();
+    for (const sx of [-22, 22]) {
+      g.fillStyle = "#2a2622";
+      g.beginPath();
+      g.arc(sx, 10, 9, 0, 7);
+      g.fill();
+      g.stroke();
+      g.strokeStyle = "#6a5a3a";
+      g.lineWidth = 1.5;
+      for (let k = 0; k < 4; k++) {
+        const a = k * 0.785;
+        g.beginPath();
+        g.moveTo(sx + Math.cos(a) * 7, 10 + Math.sin(a) * 7);
+        g.lineTo(sx - Math.cos(a) * 7, 10 - Math.sin(a) * 7);
+        g.stroke();
+      }
+      g.strokeStyle = "#1a120a";
+      g.lineWidth = 2;
+      g.fillStyle = "#c9a04a";
+      g.beginPath();
+      g.arc(sx, 10, 2.5, 0, 7);
+      g.fill();
+    }
+    g.restore();
+  }
+  function drawShells(g, G2, tm, sel) {
+    for (const t of G2.towers) if (t.def.mortar && t.lockX !== void 0) {
+      const p = 0.5 + 0.5 * Math.sin(tm * 5), on = t === sel, R2 = Math.min(170, t.eff && t.eff.splash || 40);
+      g.save();
+      g.translate(t.lockX, t.lockY);
+      g.strokeStyle = "rgba(255,170,40," + (on ? 0.95 : 0.6) + ")";
+      g.lineWidth = on ? 3 : 2;
+      g.setLineDash([8, 6]);
+      g.lineDashOffset = -tm * 30;
+      g.beginPath();
+      g.arc(0, 0, R2 * (0.92 + 0.08 * p), 0, 7);
+      g.stroke();
+      g.setLineDash([]);
+      g.beginPath();
+      g.arc(0, 0, 10 + 4 * p, 0, 7);
+      g.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.5708 + tm * 0.8;
+        g.beginPath();
+        g.moveTo(Math.cos(a) * 15, Math.sin(a) * 15);
+        g.lineTo(Math.cos(a) * 26, Math.sin(a) * 26);
+        g.stroke();
+      }
+      g.fillStyle = "rgba(255,150,30," + (0.18 + 0.18 * p) + ")";
+      g.beginPath();
+      g.arc(0, 0, 8, 0, 7);
+      g.fill();
+      g.restore();
+    }
+    for (const s of G2.shells || []) {
+      if (s.p < 0) continue;
+      const p = Math.min(1, s.p), x = s.x0 + (s.x - s.x0) * p, y = s.y0 + (s.y - s.y0) * p, h = Math.sin(Math.PI * p) * (80 + Math.hypot(s.x - s.x0, s.y - s.y0) * 0.25);
+      g.fillStyle = "rgba(0,0,0,.25)";
+      g.beginPath();
+      g.ellipse(x, y, 6, 3, 0, 0, 7);
+      g.fill();
+      g.fillStyle = s.big ? "#ffb02e" : "#2a2a2e";
+      g.strokeStyle = "#ffd27a";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(x, y - h, s.big ? 8 : 6, 0, 7);
+      g.fill();
+      g.stroke();
+    }
+  }
+  function drawStance(g, t, tm, gt) {
+    const nova = t.novaT > gt, lunar = t.stance === 1, cols = nova ? ["#ffd23a", "#9fd8ff"] : lunar ? ["#9fd8ff", "#e6f6ff"] : ["#ffd23a", "#ff8a2a"];
+    g.save();
+    g.translate(t.x, t.y + 4);
+    if (!lunar || nova) {
+      g.fillStyle = "rgba(255,210,60,.22)";
+      g.beginPath();
+      g.ellipse(0, 0, 32, 13, 0, 0, 7);
+      g.fill();
+    }
+    if (lunar || nova) {
+      g.fillStyle = "rgba(160,210,255,.24)";
+      g.beginPath();
+      g.ellipse(0, 0, 27, 11, 0, 0, 7);
+      g.fill();
+    }
+    for (let i = 0; i < (nova ? 2 : 1); i++) {
+      g.save();
+      g.strokeStyle = cols[i];
+      g.globalAlpha = 0.85;
+      g.lineWidth = 3;
+      g.setLineDash(lunar && !nova ? [14, 8] : [4, 6]);
+      g.lineDashOffset = tm * (i ? -40 : 40);
+      g.beginPath();
+      g.ellipse(0, 0, 36 + i * 9, 15 + i * 4, 0, 0, 7);
+      g.stroke();
+      g.restore();
+    }
+    if (t.eclipseT > gt) {
+      g.strokeStyle = "rgba(255,255,255,.75)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(0, 0, 48 + 4 * Math.sin(tm * 8), 19, 0, 0, 7);
+      g.stroke();
+    }
+    g.restore();
+    g.save();
+    g.translate(t.x + 24, t.y - 56);
+    if (!lunar || nova) {
+      g.fillStyle = "#ffd23a";
+      g.shadowColor = "#ffb02e";
+      g.shadowBlur = 8;
+      g.beginPath();
+      g.arc(0, 0, 6, 0, 7);
+      g.fill();
+      g.strokeStyle = "#ffd23a";
+      g.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        const a = i * 0.785 + tm;
+        g.beginPath();
+        g.moveTo(Math.cos(a) * 8.5, Math.sin(a) * 8.5);
+        g.lineTo(Math.cos(a) * 12, Math.sin(a) * 12);
+        g.stroke();
+      }
+    }
+    if (lunar || nova) {
+      g.translate(nova ? -30 : 0, 0);
+      g.shadowColor = "#9fd8ff";
+      g.shadowBlur = 8;
+      g.fillStyle = "#e6f3ff";
+      g.beginPath();
+      g.arc(0, 0, 7.5, 0, 7);
+      g.arc(3.5, -2.5, 6.2, 0, 7, true);
+      g.fill("evenodd");
+    }
+    g.restore();
+  }
 
   // js/ui.js
   var $ = (s) => document.querySelector(s);
@@ -8611,7 +9180,8 @@
     if (lockPick && G.towers.includes(lockPick)) {
       lockPick.lockX = x;
       lockPick.lockY = y;
-      lockPick.mode = lockPick.def.heli ? 2 : 1;
+      if (lockPick.def.mortar) G.retargets = (G.retargets || 0) + 1;
+      else lockPick.mode = lockPick.def.heli ? 2 : 1;
       lockPick = null;
       sfx.click();
       renderInspector();
@@ -8729,6 +9299,18 @@
     }
   }
   function cycleMode(d) {
+    if (selected.def.mortar) {
+      lockPick = lockPick === selected ? null : selected;
+      sfx.click();
+      renderInspector();
+      return;
+    }
+    if (selected.def.stance) {
+      setStance(selected, selected.stance ? 0 : 1);
+      sfx.click();
+      renderInspector();
+      return;
+    }
     const n = selected.def.gun && !(selected.eff && selected.eff.autoAim) ? 2 : (selected.def.modes || MODES).length;
     selected.mode = (selected.mode + d + n) % n;
     sfx.click();
@@ -8756,8 +9338,8 @@
     const t = selected, d = t.def;
     el.className = "insp show " + (t.x > W / 2 ? "left" : "right");
     let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="itree" title="Upgrade tree">Tree</button><button class="iclose" aria-label="Close">' + ICON.close + "</button></div>";
-    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad || d.heli ? "Flight: " : "") + (d.modes || MODES)[t.mode % (d.modes || MODES).length] + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
-    if (d.gun || d.heli) h += '<div class="glock"><button class="setlock' + (lockPick === t ? " on" : "") + '">' + (lockPick === t ? "Click the map to lock" : "Set Lock") + "</button></div>";
+    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad || d.heli ? "Flight: " : d.stance ? "Stance: " : d.mortar ? "Aim: " : "") + (d.stance ? d.modes[t.stance || 0] : (d.modes || MODES)[t.mode % (d.modes || MODES).length]) + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
+    if (d.gun || d.heli || d.mortar) h += '<div class="glock"><button class="setlock' + (lockPick === t ? " on" : "") + '">' + (lockPick === t ? d.mortar ? "Click the map to aim" : "Click the map to lock" : d.mortar ? "Set Target" : "Set Lock") + "</button></div>";
     if (d.hero) {
       const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
       let lv = "";
@@ -8902,7 +9484,7 @@
     for (const k of Object.keys(DIFFS)) {
       const b = document.createElement("button");
       b.className = "dbtn " + k + (k === diffPick ? " on" : "");
-      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + (DIFFS[k].half ? "Half pop and round cash" : DIFFS[k].dbl ? "2x blimp HP" : DIFFS[k].sandbox ? "Free build" : DIFFS[k].chimps ? "1 life, no selling" : DIFFS[k].boss ? "120 rounds, 5 bosses" : DIFFS[k].rounds + " rounds") + "</small>";
+      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + (DIFFS[k].apop ? "Nonstop rounds" : DIFFS[k].defl ? "R31, $20k, no income" : DIFFS[k].half ? "Half pop and round cash" : DIFFS[k].dbl ? "2x blimp HP" : DIFFS[k].sandbox ? "Free build" : DIFFS[k].chimps ? "1 life, no selling" : DIFFS[k].boss ? "120 rounds, 5 bosses" : DIFFS[k].rounds + " rounds") + "</small>";
       b.onclick = () => {
         diffPick = k;
         sfx.click();
@@ -8968,7 +9550,7 @@
     const md = loadMedals();
     document.querySelectorAll(".medals").forEach((el) => {
       const m = md[el.dataset.m] || {};
-      el.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"], ["chimps", "C"], ["boss", "B"], ["halfcash", "$"], ["dblhp", "2x"]].map(([k, l]) => '<i class="md ' + k + (m[k] ? " got" : "") + '" title="' + DIFFS[k].name + (m[k] ? " cleared" : "") + '">' + l + "</i>").join("");
+      el.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"], ["chimps", "C"], ["boss", "B"], ["halfcash", "$"], ["dblhp", "2x"], ["apop", "A"], ["deflation", "D"]].map(([k, l]) => '<i class="md ' + k + (m[k] ? " got" : "") + '" title="' + DIFFS[k].name + (m[k] ? " cleared" : "") + '">' + l + "</i>").join("");
       const card = el.closest(".mcard");
       const gold = ["easy", "medium", "hard", "elite"].every((k) => m[k]);
       if (card) {
@@ -9331,6 +9913,7 @@
       }
     }
     if (G.towers.some((t) => t.base.forest)) drawVines(g, G, tm);
+    for (const c of G.craters || []) drawCrater(g, c);
     for (const f of G.fields) drawField(g, f);
     for (const t of G.towers) if (t.base.kind === "support") {
       g.fillStyle = "rgba(255,230,140,.07)";
@@ -9365,6 +9948,8 @@
       if (t.def.waterOnly) drawHull(g, t, tm);
       if (t.def.pad) drawPad(g, t, tm);
       if (t.def.heli) drawHelipad(g, t, tm);
+      if (t.def.stance) drawStance(g, t, tm, G.time);
+      if (t.def.mortar) drawCarriage(g, t, tm);
       if (t.paragon) drawParagonAura(g, t, tm);
       drawTower(g, t, t === selected, tm);
       if (t.def.gun) drawGun(g, t, tm);
@@ -9378,6 +9963,7 @@
     for (const t of G.towers) if (t.eff && t.eff.kind === "ace" && t.ax !== void 0) drawAce(g, t, tm);
     for (const t of G.towers) if (t.eff && t.eff.kind === "heli") drawHeli(g, t, tm, t === selected);
     drawMarines(g, G, tm);
+    drawShells(g, G, tm, selected);
     drawBeams(g, G, tm, selected);
     drawSentries(g, G, tm);
     if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r);
@@ -9660,6 +10246,23 @@
     const dp = G.pops - (G._ap || 0);
     if (dp > 0 && !G.sandbox) st.pops += dp;
     G._ap = G.pops;
+    st.tp = st.tp || {};
+    for (const t of G.towers) {
+      if (t._cp === void 0) t._cp = t.paragon ? t.pops : 0;
+      const d = (t.pops || 0) - t._cp;
+      if (d > 0) st.tp[t.def.id] = (st.tp[t.def.id] || 0) + d;
+      t._cp = t.pops || 0;
+    }
+    if (G.won && !G._wc) {
+      G._wc = 1;
+      st.wins = (st.wins || 0) + 1;
+    }
+    const bk = (G.bossKills || 0) - (G._bk || 0);
+    if (bk > 0) st.bosses = (st.bosses || 0) + bk;
+    G._bk = G.bossKills || 0;
+    const pcn = (G.paragons || 0) - (G._pc || 0);
+    if (pcn > 0) st.paras = (st.paras || 0) + pcn;
+    G._pc = G.paragons || 0;
     G.placedTypes = G.placedTypes || [];
     for (const t of G.towers) if (!t.def.hero && !G.placedTypes.includes(t.def.id)) G.placedTypes.push(t.def.id);
     let ody2 = false;
@@ -9687,10 +10290,11 @@
     }
     return fresh;
   }
-  function openAch() {
+  function openAch(tab) {
+    if (tab === "career") return openCareer();
     const el = $("#mastery"), A = achState(), n = Object.keys(A.got).length;
     const prog = { explorer: Math.min(3, A.st.maps.length) + "/3 maps", million: fmt(Math.min(1e6, Math.floor(A.st.pops))) + " / 1,000,000", roster: G && G.placedTypes ? Math.min(10, G.placedTypes.length) + "/10 this game" : "" };
-    let h = '<div class="tbox mast ach"><h2>Achievements</h2><p class="pts"><b>' + n + '</b> of 12 unlocked</p><div class="achg">';
+    let h = '<div class="tbox mast ach"><h2>Achievements</h2>' + achTabs("ach") + '<p class="pts"><b>' + n + '</b> of 12 unlocked</p><div class="achg">';
     ACH.forEach(([id, name, desc], i) => {
       const g = !!A.got[id];
       h += '<div class="achb' + (g ? " got" : "") + '" data-id="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + GLY[i % 4] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><b>' + name + "</b><span>" + desc + "</span>" + (g ? "<em>Unlocked</em>" : prog[id] ? '<em class="pr">' + prog[id] + "</em>" : "") + "</div></div>";
@@ -9701,8 +10305,10 @@
       h += '<div class="cosr' + (un ? "" : " lock") + '"><div><b>' + name + "</b><span>" + desc + "</span><em>" + (un ? req ? "Unlocked" : "Unlocked by default" : "Unlock: " + ACH.find((a) => a[0] === req)[1] + " / free in Sandbox") + '</em></div><button class="tog' + (on ? " on" : "") + '" data-c="' + id + '" role="switch" aria-checked="' + on + '"><i></i></button></div>';
     }
     h += '</div><div class="playrow"><button class="big" id="aClose">Done</button></div></div>';
+    el.classList.remove("lite");
     el.innerHTML = h;
     el.classList.add("show");
+    wireAchTabs(el);
     el.querySelectorAll(".tog").forEach((b) => b.onclick = () => {
       const st = achState().cos;
       st[b.dataset.c] = !st[b.dataset.c];
@@ -9819,6 +10425,54 @@
   }
   applySet();
   Object.assign(window.__pf, { SET, SYM, openSettings, openGuide, applySet, getMusicVolume, musicLevel, getVolume, DIFFS, BOSS_HP, heliTarget, posAt });
+  var ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function dailyStreak() {
+    let n = 0;
+    const d = /* @__PURE__ */ new Date();
+    try {
+      if (!localStorage.getItem("pf-daily-" + ymd(d))) d.setDate(d.getDate() - 1);
+      while (n < 999 && localStorage.getItem("pf-daily-" + ymd(d))) {
+        n++;
+        d.setDate(d.getDate() - 1);
+      }
+    } catch (e) {
+    }
+    return n;
+  }
+  function achTabs(cur) {
+    return '<div class="gtabs atabs"><button data-t="ach"' + (cur === "ach" ? ' class="on"' : "") + '>Achievements</button><button data-t="career"' + (cur === "career" ? ' class="on"' : "") + ">Career Stats</button></div>";
+  }
+  function wireAchTabs(el) {
+    el.querySelectorAll(".atabs button").forEach((b) => b.onclick = () => {
+      sfx.click();
+      if (b.dataset.t === "career") openCareer();
+      else openAch();
+    });
+  }
+  var CGLY = ["M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z", "M4 4h16v4a8 8 0 0 1-16 0zM9 16h6v2h3v3H6v-3h3z", "M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z", "M12 2c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z", "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", "M3 8l4 4 5-7 5 7 4-4-2 11H5z"];
+  function openCareer() {
+    const el = $("#mastery"), st = achState().st, md = loadMedals();
+    let medals = 0;
+    for (const k in md) for (const x in md[k]) if (md[k][x]) medals++;
+    const ds = dailyStreak();
+    const cards = [["Lifetime Pops", fmt(Math.floor(st.pops || 0))], ["Runs Won", fmt(st.wins || 0)], ["Bosses Defeated", fmt(st.bosses || 0)], ["Daily Streak", ds + (ds === 1 ? " day" : " days")], ["Map Medals", medals + " / " + MAPS.length * 10], ["Paragons Fused", fmt(st.paras || 0)]];
+    const top = Object.entries(st.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
+    let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs("career") + '<div class="cstat">' + cards.map(([k, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k + "</small><b>" + v + "</b></div></div>").join("") + "</div>";
+    h += '<h3 class="sect">Top 5 Towers by Lifetime Pops</h3><div class="ctop">' + (top.length ? top.map(([id, p], i) => {
+      const d = TOWERS.find((x) => x.id === id) || HEROES.find((x) => x.id === id);
+      return '<div class="cbar"><span class="rk">' + (i + 1) + '</span><i class="cpor" style="background-image:url(assets/chars/' + (d ? d.sprite : "kaed") + '.png)"></i><div class="cb"><div class="cbl"><b>' + (d ? d.name : id) + "</b><em>" + fmt(Math.floor(p)) + '</em></div><div class="cbt"><span style="width:' + Math.max(3, p / mx * 100).toFixed(1) + '%"></span></div></div></div>';
+    }).join("") : '<p class="cempty">Finish a game to start your tower leaderboard.</p>') + "</div>";
+    h += '<p class="gfoot">Career stats count every non-Sandbox game on this device.</p><div class="playrow"><button class="big" id="aClose">Done</button></div></div>';
+    el.classList.remove("lite");
+    el.innerHTML = h;
+    el.classList.add("show");
+    wireAchTabs(el);
+    el.querySelector("#aClose").onclick = () => {
+      el.classList.remove("show");
+      renderOdy();
+    };
+  }
+  Object.assign(window.__pf, { setStance, heroSet, mortarAim, openCareer, dailyStreak, place, upgrade });
 
   // js/main.js
   var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]]);

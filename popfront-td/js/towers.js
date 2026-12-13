@@ -402,6 +402,25 @@ export const TOWERS = [
      ['MOAB Shove', 3000, 'heavy-hits', 'Pushes MOAB, BFB and ZOMG blimps back along the track and slows them.', s => { s.shove = { r: 110, push: 50, slow: 0.3 }; }],
      ['Comanche Defense', 8500, 'needle-swarm', 'Calls in 3 mini-helis for 15 seconds whenever balloons pass halfway down the track.', s => { s.minis = { n: 3, dur: 15, cd: 25 }; }],
      ['Comanche Commander', 35000, 'unending-vigil', 'Three permanent mini-helis escort the main chopper.', s => { s.minis = { n: 3, perm: true }; s.rate *= 0.8; s.dmg += 1; }]]] },
+{ id: 'mortar', fx: 'spark', name: 'Siegeborn', role: 'Mortar', cost: 750, sprite: 'talvek', key: 'f', foot: 20, mortar: true, modes: ['Target Reticle'],
+  desc: 'Lobs high-arcing artillery shells anywhere on the map. Shells land at a target reticle: press Set Target (or Tab), then click any spot.',
+  base: { kind: 'mortar', range: 2000, rate: 1.6, dmg: 1, pierce: 14, splash: 42, dtype: 'blast', acc: 34, camo: true },
+  paths: [
+    [['Bigger Blast', 300, 'heavy-hits', '+14 blast radius and +4 pierce.', s => { s.splash += 14; s.pierce += 4; }],
+     ['Bloon Buster', 500, 'thorn-pike', '+2 damage per shell.', s => { s.dmg += 2; }],
+     ['Shell Shock', 900, 'chain-spark', 'Blasts stun regular balloons for 0.6 seconds.', s => { s.stun = 0.6; }],
+     ['The Big One', 11000, 'dread-barrage', 'A massive blast radius and heavy Ceramic damage.', s => { s.splash += 40; s.pierce += 20; s.dmg += 2; s.cer += 6; s.moab += 4; }],
+     ['The Biggest One', 40000, 'sunforged-requiem', 'A colossal shockwave crater that stuns Ceramics and MOAB-class blimps.', s => { s.splash += 60; s.pierce += 60; s.dmg += 8; s.cer += 10; s.moab += 20; s.stun = 1; s.moabStun = 0.8; s.nuke = true; }]],
+    [['Faster Reload', 300, 'rapid-fire', 'Reloads 20% faster.', s => { s.rate *= 0.8; }],
+     ['Rapid Reload', 500, 'rapid-fire', 'Reloads 25% faster.', s => { s.rate *= 0.75; }],
+     ['Heavy Shells', 900, 'iron-bark', 'Shells pop Lead and Black and deal +2 to Ceramic, Fortified and stunned balloons.', s => { s.dtype = 'normal'; s.cer += 2; s.vsStun = (s.vsStun || 0) + 2; s.fortDmg = 2; }],
+     ['Artillery Battery', 7000, 'brass-thunder', 'Fires 3 times as fast.', s => { s.rate /= 3; }],
+     ['Pop and Awe', 28000, 'starfall', 'Ability: Pop and Awe rains stunning shells across the whole map for 8 seconds. Passive: +4 damage to stunned balloons.', s => { s.vsStun = (s.vsStun || 0) + 4; s.abil = { id: 'popawe', name: 'Pop and Awe', icon: 'pop-and-awe', cd: 50, type: 'popawe', dur: 8, every: 0.06, dmg: 6, r: 60, stun: 0.8, moabStun: 0.3 }; }]],
+    [['Increased Accuracy', 200, 'plumb-line', 'Shells land much closer to the reticle.', s => { s.acc = 10; }],
+     ['Burny Stuff', 500, 'orbit-cinders', 'Shells set balloons on fire.', s => { s.burn = 1; s.burnDur = 3; }],
+     ['Signal Flare', 550, 'clarion-gaze', 'Blasts strip Camo from every balloon they hit.', s => { s.decamoHit = true; }],
+     ['Shattering Shells', 11000, 'tide-shards', 'Blasts strip Fortified armor from Ceramics, Lead and MOAB-class blimps, halving their remaining HP.', s => { s.shatter = true; s.moab += 2; }],
+     ['Blooncineration', 32000, 'votive-charge', 'Leaves a roaring Wall of Fire at the reticle that shreds blimps and strips Fortified.', s => { s.burn = 4; s.cin = true; s.alts.push({ id: 'cin', kind: 'cinder', every: 1.2, r: 64, dur: 4, dps: 30, moab: 90 }); }]]] },
 ];
 const P = (a) => a;
 export const HEROES = [
@@ -479,6 +498,18 @@ export const HEROES = [
     if (lvl >= 3) s.abils.push({ id: 'leap', name: 'Leaping Sword', icon: 'leaping-sword', cd: 35, type: 'leap', dmg: lvl >= 20 ? 1500 : 400, r: 90, storm: lvl >= 17 ? 6 : 4, sdmg: lvl >= 20 ? 40 : 10 });
     if (lvl >= 10) s.abils.push({ id: 'charge', name: 'Sword Charge', icon: 'sword-charge', cd: 55, type: 'charge', dmg: lvl >= 20 ? 6000 : 1500, all: lvl >= 20 ? 60 : 20 });
   } },
+{ id: 'solenne', name: 'Solenne', role: 'Solar / Lunar Hero', cost: 800, sprite: 'thael', key: '0', foot: 19, hero: true, fx: 'glaive', stance: true, modes: ['Solar Form', 'Lunar Form'],
+  desc: 'Switches between Solar Form (long-range piercing sun-lances that burn and pop Lead) and Lunar Form (rapid homing frost-moons that slow and strip Camo). Tab switches stance. Abilities: Eclipse Shift (Lv 3), Supernova Convergence (Lv 10).',
+  base: { kind: 'proj', proj: 'laser', range: 250, rate: 0.85, dmg: 2, pierce: 6, speed: 1000, dtype: 'normal', life: 0.6, burn: 1, burnDur: 2 },
+  perks: ['Solar and Lunar stances', 'Attacks 10% faster', 'Ability: Eclipse Shift', '+2 pierce', '+1 damage', '+15 range', '+3 vs MOAB-class', 'Attacks 12% faster, stronger Lunar slow', '+1 damage', 'Ability: Supernova Convergence', '+3 pierce', '+8 vs MOAB-class', 'Attacks 15% faster', '+2 damage', '+20 range', '+15 vs MOAB-class', 'Attacks 15% faster', '+3 damage', '+5 pierce', 'Eclipse Shift 1500 damage, Supernova triples'],
+  lv(s, lvl, t) {
+    if (t && t.stance === 1) Object.assign(s, { proj: 'ice', range: 175, rate: 0.28, dmg: 1, pierce: 3, speed: 760, dtype: 'cold', seek: true, hom: 10, slow: 0.45, slowDur: 1.2, camo: true, decamoHit: true, burn: 0, burnDur: 0 });
+    if (lvl >= 2) s.rate *= 0.9; if (lvl >= 4) s.pierce += 2; if (lvl >= 5) s.dmg += 1; if (lvl >= 6) s.range += 15; if (lvl >= 7) s.moab += 3; if (lvl >= 8) { s.rate *= 0.88; if (s.slow) s.slow = 0.6; } if (lvl >= 9) s.dmg += 1;
+    if (lvl >= 11) s.pierce += 3; if (lvl >= 12) s.moab += 8; if (lvl >= 13) s.rate *= 0.85; if (lvl >= 14) s.dmg += 2; if (lvl >= 15) s.range += 20; if (lvl >= 16) s.moab += 15; if (lvl >= 17) s.rate *= 0.85; if (lvl >= 18) s.dmg += 3; if (lvl >= 19) s.pierce += 5;
+    s.abils = [];
+    if (lvl >= 3) s.abils.push({ id: 'eclipse', name: 'Eclipse Shift', icon: 'eclipse-shift', cd: 30, type: 'eclipse', dmg: lvl >= 20 ? 1500 : lvl >= 10 ? 400 : 120, r: 170, dur: 8 });
+    if (lvl >= 10) s.abils.push({ id: 'supernova', name: 'Supernova Convergence', icon: 'supernova', cd: 60, type: 'supernova', dur: 10, dmg: lvl >= 20 ? 120 : 40, moab: lvl >= 20 ? 360 : 120 });
+  } },
 ];
 export const HERO = HEROES[0];
 export const HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
@@ -508,5 +539,6 @@ export const PARAGONS = {
   iron: { name: 'Omni-Obliterator', cost: 320000, icon: 'omni-obliterator', desc: 'A permanent crimson Ray of Doom, M.A.D. mega-rockets and a 6-barrel auto-aiming hailstorm. Ability: Obliteration Beam sweeps a 360-degree plasma beam across the whole map.', stats: s => Object.assign(s, { kind: 'gun', proj: 'bolt', range: 2000, rate: 0.05, dmg: 14, pierce: 8, speed: 1200, dtype: 'normal', camo: true, life: 1, count: 2, spread: 6, swivel: 18, barrels: 6, autoAim: true, knock: 10, moab: 30, beam: { dmg: 40, w: 30, len: 2000, col: '#ff2a3a', proj: 'ray', pierce: 9999 }, alts: [{ id: 'mad', kind: 'mad', every: 0.6, dmg: 80, moab: 2500, splash: 90, pierce: 60 }], abil: { id: 'oblit', name: 'Obliteration Beam', icon: 'obliteration-beam', cd: 45, type: 'oblit', dmg: 3000, all: 200, dur: 2 } }) },
   forge: { name: 'Master Builder', cost: 280000, icon: 'master-builder', desc: 'Three colossal Mega-Sentries (Laser, Plasma-Bomb, Frost-Cannon), endless Plasma Sentries, XXXL traps and a +10% attack speed self-overclock every round, up to 10 stacks. Ability: Mega-Sentry Overdrive.', stats: s => Object.assign(s, { kind: 'proj', proj: 'jav', range: 260, rate: 0.06, dmg: 12, pierce: 20, speed: 900, count: 3, spread: 10, dtype: 'normal', camo: true, life: 0.7, moab: 20, megas: true, selfOc: true, sentry: { every: 1.2, life: 8, kinds: ['plasma'], max: 8 }, alts: [{ id: 'foam', kind: 'foam', every: 1.5, dmg: 6, r: 44, dur: 6 }, { id: 'trap', kind: 'btrap', every: 1.5, cap: 40000, cash: 1.5, big: true }], abil: { id: 'megaod', name: 'Mega-Sentry Overdrive', icon: 'mega-overdrive', cd: 45, type: 'megaod', dur: 8, dmg: 3000, r: 340 } }) },
   heli: { name: 'Sky Sovereign', cost: 300000, icon: 'sky-sovereign', desc: 'A heavy gunship with Apache Prime plasma-lasers, homing rockets, razor rotors, MOAB Shove and 4 permanent escort gunships. Ability: Air Superiority rains an orbital missile barrage along the whole track and boosts every flying tower.', stats: s => Object.assign(s, { kind: 'heli', proj: 'bolt', range: 260, rate: 0.05, dmg: 10, pierce: 10, speed: 1100, count: 6, spread: 10, dtype: 'normal', camo: true, life: 0.6, moab: 20, hspd: 420, track: 1, rotor: { dmg: 30, r: 70, every: 0.15 }, shove: { r: 160, push: 60, slow: 0.3 }, minis: { n: 4, perm: true, big: true }, alts: [{ id: 'pl', kind: 'hshot', every: 0.08, proj: 'laser', dmg: 80, pierce: 20, moab: 150, speed: 1400, life: 0.6, count: 2, laser: 1 }, { id: 'rk', kind: 'hshot', every: 0.25, proj: 'missile', dmg: 60, pierce: 30, splash: 80, moab: 200, speed: 700, life: 1.4, count: 4, seek: 1 }], abil: { id: 'airsup', name: 'Air Superiority', icon: 'air-superiority', cd: 40, type: 'airsup', dur: 15, n: 48, dmg: 2500 } }) },
+  mortar: { name: 'Cataclysm Battery', cost: 320000, icon: 'cataclysm-battery', desc: 'A triple-barrel battery firing rapid Biggest One shells with permanent Blooncineration firestorms. Strips Camo and Fortified. Ability: Orbital Cataclysm turns the whole map into a 10-second artillery apocalypse.', stats: s => Object.assign(s, { kind: 'mortar', range: 2000, rate: 0.12, dmg: 40, pierce: 120, splash: 160, count: 3, acc: 26, dtype: 'normal', camo: true, cer: 20, moab: 60, stun: 1, moabStun: 1, nuke: true, burn: 30, burnDur: 3, decamoHit: true, shatter: true, cin: true, vsStun: 8, fortDmg: 10, alts: [{ id: 'cin', kind: 'cinder', every: 0.6, r: 90, dur: 5, dps: 200, moab: 600 }], abil: { id: 'cata', name: 'Orbital Cataclysm', icon: 'orbital-cataclysm', cd: 45, type: 'popawe', dur: 10, every: 0.03, dmg: 900, r: 100, stun: 1.2, moabStun: 0.6 } }) },
 };
 for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];

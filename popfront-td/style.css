@@ -352,3 +352,22 @@ kbd{font:700 10px/1 system-ui;padding:2px 4px;border-radius:4px;background:rgba(
 @media (min-width:861px) and (min-aspect-ratio:1/1){#title .diffs{flex-wrap:nowrap;gap:8px}#title .dbtn{min-width:0;padding:7px 12px}#title .dbtn b{font-size:15.5px}#title .dbtn small{font-size:10.5px;white-space:nowrap}}
 #mastery.lite{background:rgba(4,10,24,.28)!important;backdrop-filter:none!important}
 @media (min-width:861px) and (min-aspect-ratio:1/1){#mastery.lite{justify-content:flex-end;padding-right:24px}#mastery.lite .setm{max-width:540px}}
+
+/* M12: career stats, 7 heroes, 11 modes */
+.atabs{margin:2px 0 10px}.career{max-width:820px;width:min(820px,96vw)}
+.cstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left}
+.cs{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.08)}
+.cs svg{width:30px;height:30px;color:#ffd23a;flex:none}.cs small{display:block;font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.05em}.cs b{font-size:21px;font-weight:900}
+.ctop{display:grid;gap:7px;text-align:left}.cbar{display:grid;grid-template-columns:26px 44px 1fr;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.cbar .rk{font-weight:900;font-size:18px;color:#ffd23a;text-align:center}.cpor{width:44px;height:44px;border-radius:9px;background-size:160% auto;background-position:50% 4%;background-repeat:no-repeat;background-color:rgba(0,0,0,.3);image-rendering:pixelated;display:block}
+.cbl{display:flex;justify-content:space-between;gap:8px}.cbl b{font-size:14px}.cbl em{font-style:normal;font-weight:800;color:#ffe27a;font-size:13px}
+.cbt{height:12px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:4px}.cbt span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb02e,#ffe27a)}
+.cbar:first-child .cbt span{background:linear-gradient(90deg,#3aa0ff,#7df1ff)}.cempty{opacity:.7;font-size:13px}
+@media (max-width:860px),(max-aspect-ratio:1/1){.cstat{grid-template-columns:1fr 1fr}.cs b{font-size:17px}}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .heroes{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}#title .hcard small{font-size:10px}
+#title .diffs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:1000px;margin:10px auto 8px}#title .dbtn{padding:4px 8px}#title .dbtn b{font-size:14px}#title .dbtn small{font-size:10px}
+#title .maps .md{width:15px;height:15px;font-size:8px}}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .heroes{max-width:1240px;margin-left:auto;margin-right:auto}#title .hcard{padding:6px 7px;column-gap:7px}#title .hcard .por{width:46px;height:54px}#title .hcard b{font-size:15px;white-space:nowrap}}
+
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .hcard{column-gap:7px}#title .hcard b{font-size:14px;overflow:hidden;text-overflow:ellipsis}#title .hcard small{font-size:10px}}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .heroes .hcard{grid-template-columns:40px 1fr;padding:6px}#title .heroes .hcard .por{width:40px;height:52px}#title .heroes .hcard b{font-size:13.5px}}

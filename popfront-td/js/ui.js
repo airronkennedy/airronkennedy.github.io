@@ -11,6 +11,8 @@ import { drawHelipad, drawHeli, drawMarines, drawSym, SYM, drawBoss } from './re
 import { getMusicVolume, setMusicVolume, musicLevel } from './audio.js';
 import { BOSS_HP, heliTarget } from './engine.js';
 import { posAt } from './maps.js';
+import { drawCrater, drawCarriage, drawShells, drawStance } from './render.js';
+import { setStance, heroSet, mortarAim } from './engine.js';
 import { rbe } from './bloons.js';
 const $ = (s) => document.querySelector(s);
 export const ICON = {
@@ -91,7 +93,7 @@ function onDown(e) {
   const [x, y] = toWorld(e); hover = [x, y];
   if (!G) return;
   G.hover = hover; G.hoverT = G.time;
-  if (lockPick && G.towers.includes(lockPick)) { lockPick.lockX = x; lockPick.lockY = y; lockPick.mode = lockPick.def.heli ? 2 : 1; lockPick = null; sfx.click(); renderInspector(); return; }
+  if (lockPick && G.towers.includes(lockPick)) { lockPick.lockX = x; lockPick.lockY = y; if (lockPick.def.mortar) G.retargets = (G.retargets || 0) + 1; else lockPick.mode = lockPick.def.heli ? 2 : 1; lockPick = null; sfx.click(); renderInspector(); return; }
   if (!placing && G.coins.some(c => Math.hypot(c.x - x, c.y - y) < 40)) return;
   if (powerPick) { if (usePower(powerPick, x, y)) { powerPick = null; renderPowers(); } else sfx.deny(); return; }
   if (placing) {
@@ -125,7 +127,7 @@ function updateGo() { const b = $('#go'); b.innerHTML = !G.running ? ICON.play :
 // ---------- inspector ----------
 function select(t) { selected = t; renderInspector(); }
 function buy(p) { if (!selected) return; if (selected.def.hero) { if (p === 1) { heroLevelUp(selected); renderInspector(); } return; } if (upgrade(selected, p)) renderInspector(); else { const i = upgradeInfo(selected, p); if (i.state === 'poor') flashCash(); } }
-function cycleMode(d) { const n = selected.def.gun && !(selected.eff && selected.eff.autoAim) ? 2 : (selected.def.modes || MODES).length; selected.mode = (selected.mode + d + n) % n; sfx.click(); renderInspector(); }
+function cycleMode(d) { if (selected.def.mortar) { lockPick = lockPick === selected ? null : selected; sfx.click(); renderInspector(); return; } if (selected.def.stance) { setStance(selected, selected.stance ? 0 : 1); sfx.click(); renderInspector(); return; } const n = selected.def.gun && !(selected.eff && selected.eff.autoAim) ? 2 : (selected.def.modes || MODES).length; selected.mode = (selected.mode + d + n) % n; sfx.click(); renderInspector(); }
 function doSell() { if (!selected) return; sell(selected); select(null); }
 let inspKey = '';
 function inspSig() { if (!selected) return ''; const t = selected; return [t.id, t.tiers.join(), !!t.paragon, JSON.stringify(paragonInfo(t) && [paragonInfo(t).ok, paragonInfo(t).has, paragonInfo(t).degree]), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
@@ -135,8 +137,8 @@ function renderInspector() {
   const t = selected, d = t.def;
   el.className = 'insp show ' + (t.x > W / 2 ? 'left' : 'right');
   let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="itree" title="Upgrade tree">Tree</button><button class="iclose" aria-label="Close">' + ICON.close + '</button></div>';
-  h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + (d.pad || d.heli ? 'Flight: ' : '') + (d.modes || MODES)[t.mode % (d.modes || MODES).length] + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
-  if (d.gun || d.heli) h += '<div class="glock"><button class="setlock' + (lockPick === t ? ' on' : '') + '">' + (lockPick === t ? 'Click the map to lock' : 'Set Lock') + '</button></div>';
+  h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + (d.pad || d.heli ? 'Flight: ' : d.stance ? 'Stance: ' : d.mortar ? 'Aim: ' : '') + (d.stance ? d.modes[t.stance || 0] : (d.modes || MODES)[t.mode % (d.modes || MODES).length]) + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
+  if (d.gun || d.heli || d.mortar) h += '<div class="glock"><button class="setlock' + (lockPick === t ? ' on' : '') + '">' + (lockPick === t ? (d.mortar ? 'Click the map to aim' : 'Click the map to lock') : (d.mortar ? 'Set Target' : 'Set Lock')) + '</button></div>';
   if (d.hero) {
     const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
     let lv = ''; for (let i = 0; i < 20; i++) lv += '<li class="' + (i < t.lvl ? 'got' : i === t.lvl ? 'next' : '') + '"><b>' + (i + 1) + '</b>' + d.perks[i] + '</li>';
@@ -198,7 +200,7 @@ function buildTitle() {
     requestAnimationFrame(() => c.getContext('2d').drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
   });
   const dbox = el.querySelector('.diffs');
-  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + (DIFFS[k].half ? 'Half pop and round cash' : DIFFS[k].dbl ? '2x blimp HP' : DIFFS[k].sandbox ? 'Free build' : DIFFS[k].chimps ? '1 life, no selling' : DIFFS[k].boss ? '120 rounds, 5 bosses' : DIFFS[k].rounds + ' rounds') + '</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
+  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + (DIFFS[k].apop ? 'Nonstop rounds' : DIFFS[k].defl ? 'R31, $20k, no income' : DIFFS[k].half ? 'Half pop and round cash' : DIFFS[k].dbl ? '2x blimp HP' : DIFFS[k].sandbox ? 'Free build' : DIFFS[k].chimps ? '1 life, no selling' : DIFFS[k].boss ? '120 rounds, 5 bosses' : DIFFS[k].rounds + ' rounds') + '</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
   const hbox = el.querySelector('.heroes');
   for (const h of HEROES) { const b = document.createElement('button'); b.className = 'hcard' + (h.id === heroPick ? ' on' : ''); b.dataset.id = h.id; b.title = h.desc; b.dataset.tip = h.desc; b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + '</b><small>' + h.role + '</small><em>' + h.desc + '</em>'; b.onclick = () => { heroPick = h.id; try { localStorage.setItem('pf-hero', h.id); } catch (e) {} sfx.click(); hbox.querySelectorAll('.hcard').forEach(x => x.classList.toggle('on', x === b)); }; hbox.appendChild(b); }
   el.querySelectorAll('#bossPick button').forEach(b => { b.classList.toggle('on', b.dataset.b === bossPick); b.onclick = () => { bossPick = b.dataset.b; try { localStorage.setItem('pf-boss', bossPick); } catch (e) {} sfx.click(); el.querySelectorAll('#bossPick button').forEach(x => x.classList.toggle('on', x === b)); }; });
@@ -214,7 +216,7 @@ function buildTitle() {
 }
 export function refreshTitle() {
   const md = loadMedals();
-  document.querySelectorAll('.medals').forEach(el => { const m = md[el.dataset.m] || {}; el.innerHTML = [['easy', 'E'], ['medium', 'M'], ['hard', 'H'], ['elite', 'X'], ['chimps', 'C'], ['boss', 'B'], ['halfcash', '$'], ['dblhp', '2x']].map(([k, l]) => '<i class="md ' + k + (m[k] ? ' got' : '') + '" title="' + DIFFS[k].name + (m[k] ? ' cleared' : '') + '">' + l + '</i>').join(''); const card = el.closest('.mcard'); const gold = ['easy', 'medium', 'hard', 'elite'].every(k => m[k]); if (card) { card.classList.toggle('gold', gold && !m.chimps); card.classList.toggle('black', gold && !!m.chimps); } });
+  document.querySelectorAll('.medals').forEach(el => { const m = md[el.dataset.m] || {}; el.innerHTML = [['easy', 'E'], ['medium', 'M'], ['hard', 'H'], ['elite', 'X'], ['chimps', 'C'], ['boss', 'B'], ['halfcash', '$'], ['dblhp', '2x'], ['apop', 'A'], ['deflation', 'D']].map(([k, l]) => '<i class="md ' + k + (m[k] ? ' got' : '') + '" title="' + DIFFS[k].name + (m[k] ? ' cleared' : '') + '">' + l + '</i>').join(''); const card = el.closest('.mcard'); const gold = ['easy', 'medium', 'hard', 'elite'].every(k => m[k]); if (card) { card.classList.toggle('gold', gold && !m.chimps); card.classList.toggle('black', gold && !!m.chimps); } });
   const p = document.querySelector('#mastPts'); if (p) p.textContent = loadM().points + ' pts';
 }
 function openMastery() {
@@ -348,6 +350,7 @@ function draw() {
   const tm = performance.now() / 1000;
   for (const o of G.map.obstacles) if (o.k === 'water') { g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(o.c[0], o.c[1], (o.c[2] * 0.3 + ((tm * 14 + i * o.c[2] * 0.35) % (o.c[2] * 0.65))), 0, 7); g.stroke(); } }
   if (G.towers.some(t => t.base.forest)) drawVines(g, G, tm);
+  for (const c of G.craters || []) drawCrater(g, c);
   for (const f of G.fields) drawField(g, f);
   // support light
   for (const t of G.towers) if (t.base.kind === 'support') { g.fillStyle = 'rgba(255,230,140,.07)'; g.beginPath(); g.arc(t.x, t.y, t.base.range, 0, 7); g.fill(); }
@@ -356,9 +359,9 @@ function draw() {
   const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
   for (const b of bl) { drawBloon(g, b); if (SYM.on) drawSym(g, b); }
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
-  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.def.heli) drawHelipad(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.def.gun) drawGun(g, t, tm); if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g, t, tm, G.time); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
+  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.def.heli) drawHelipad(g, t, tm); if (t.def.stance) drawStance(g, t, tm, G.time); if (t.def.mortar) drawCarriage(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.def.gun) drawGun(g, t, tm); if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g, t, tm, G.time); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
   drawAmbient(g, G.map, tm);
-  for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); for (const t of G.towers) if (t.eff && t.eff.kind === 'heli') drawHeli(g, t, tm, t === selected); drawMarines(g, G, tm); drawBeams(g, G, tm, selected); drawSentries(g, G, tm); if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
+  for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); for (const t of G.towers) if (t.eff && t.eff.kind === 'heli') drawHeli(g, t, tm, t === selected); drawMarines(g, G, tm); drawShells(g, G, tm, selected); drawBeams(g, G, tm, selected); drawSentries(g, G, tm); if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
   if (G.boostT > G.time || G.overdrive > G.time) { const a = 0.35 + 0.2 * Math.sin(tm * 8); g.strokeStyle = 'rgba(255,210,60,' + a + ')'; g.lineWidth = 12; g.strokeRect(6, 6, 1268, 708); }
   if (G.timeStop > G.time) { g.fillStyle = 'rgba(90,160,255,' + (0.13 + 0.04 * Math.sin(tm * 6)) + ')'; g.fillRect(0, 0, 1280, 720); }
   for (const c of G.coins) drawCoin(g, c, tm);
@@ -434,6 +437,10 @@ export function checkAch() {
   if (!G || G.sandbox) return []; const A = achState(), got = A.got, st = A.st, fresh = [];
   const add = id => { if (!got[id]) { got[id] = Date.now(); fresh.push(id); G.fx.push({ k: 'banner', txt: 'Achievement: ' + ACH.find(a => a[0] === id)[1], life: 2.2, max: 2.2 }); } };
   const dp = G.pops - (G._ap || 0); if (dp > 0 && !G.sandbox) st.pops += dp; G._ap = G.pops;
+  st.tp = st.tp || {}; for (const t of G.towers) { if (t._cp === undefined) t._cp = t.paragon ? t.pops : 0; const d = (t.pops || 0) - t._cp; if (d > 0) st.tp[t.def.id] = (st.tp[t.def.id] || 0) + d; t._cp = t.pops || 0; }
+  if (G.won && !G._wc) { G._wc = 1; st.wins = (st.wins || 0) + 1; }
+  const bk = (G.bossKills || 0) - (G._bk || 0); if (bk > 0) st.bosses = (st.bosses || 0) + bk; G._bk = G.bossKills || 0;
+  const pcn = (G.paragons || 0) - (G._pc || 0); if (pcn > 0) st.paras = (st.paras || 0) + pcn; G._pc = G.paragons || 0;
   G.placedTypes = G.placedTypes || []; for (const t of G.towers) if (!t.def.hero && !G.placedTypes.includes(t.def.id)) G.placedTypes.push(t.def.id);
   let ody = false; try { ody = !!localStorage.getItem('pf-odyssey'); } catch (e) {}
   if (G.won && !G.sandbox) add('first'); if (st.maps.length >= 3) add('explorer'); if (G.paragons > 0) add('paragon'); if (G.bossKills > 0) add('boss'); if (G.killedVortex) add('storm'); if (G.killedPhantom) add('shadow');
@@ -442,15 +449,16 @@ export function checkAch() {
   sj('pf-stats', st); if (fresh.length) { sj('pf-ach', got); sfx.cash(); applyCos(); }
   return fresh;
 }
-export function openAch() {
+export function openAch(tab) {
+  if (tab === 'career') return openCareer();
   const el = $('#mastery'), A = achState(), n = Object.keys(A.got).length;
   const prog = { explorer: Math.min(3, A.st.maps.length) + '/3 maps', million: fmt(Math.min(1e6, Math.floor(A.st.pops))) + ' / 1,000,000', roster: G && G.placedTypes ? Math.min(10, G.placedTypes.length) + '/10 this game' : '' };
-  let h = '<div class="tbox mast ach"><h2>Achievements</h2><p class="pts"><b>' + n + '</b> of 12 unlocked</p><div class="achg">';
+  let h = '<div class="tbox mast ach"><h2>Achievements</h2>' + achTabs('ach') + '<p class="pts"><b>' + n + '</b> of 12 unlocked</p><div class="achg">';
   ACH.forEach(([id, name, desc], i) => { const g = !!A.got[id]; h += '<div class="achb' + (g ? ' got' : '') + '" data-id="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + GLY[i % 4] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><b>' + name + '</b><span>' + desc + '</span>' + (g ? '<em>Unlocked</em>' : prog[id] ? '<em class="pr">' + prog[id] + '</em>' : '') + '</div></div>'; });
   h += '</div><h3 class="sect">Cosmetics</h3><div class="cosg">';
   for (const [id, name, desc, req] of COSM) { const un = !req || !!A.got[req], on = !!A.cos[id]; h += '<div class="cosr' + (un ? '' : ' lock') + '"><div><b>' + name + '</b><span>' + desc + '</span><em>' + (un ? (req ? 'Unlocked' : 'Unlocked by default') : 'Unlock: ' + ACH.find(a => a[0] === req)[1] + ' / free in Sandbox') + '</em></div><button class="tog' + (on ? ' on' : '') + '" data-c="' + id + '" role="switch" aria-checked="' + on + '"><i></i></button></div>'; }
   h += '</div><div class="playrow"><button class="big" id="aClose">Done</button></div></div>';
-  el.innerHTML = h; el.classList.add('show');
+  el.classList.remove('lite'); el.innerHTML = h; el.classList.add('show'); wireAchTabs(el);
   el.querySelectorAll('.tog').forEach(b => b.onclick = () => { const st = achState().cos; st[b.dataset.c] = !st[b.dataset.c]; sj('pf-cos', st); applyCos(); sfx.click(); openAch(); });
   el.querySelector('#aClose').onclick = () => { el.classList.remove('show'); renderOdy(); };
 }
@@ -505,3 +513,22 @@ export function openGuide(tab) {
 }
 applySet();
 Object.assign(window.__pf, { SET, SYM, openSettings, openGuide, applySet, getMusicVolume, musicLevel, getVolume, DIFFS, BOSS_HP, heliTarget, posAt });
+
+// ---------- M12: Career Stats ----------
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+export function dailyStreak() { let n = 0; const d = new Date(); try { if (!localStorage.getItem('pf-daily-' + ymd(d))) d.setDate(d.getDate() - 1); while (n < 999 && localStorage.getItem('pf-daily-' + ymd(d))) { n++; d.setDate(d.getDate() - 1); } } catch (e) {} return n; }
+function achTabs(cur) { return '<div class="gtabs atabs"><button data-t="ach"' + (cur === 'ach' ? ' class="on"' : '') + '>Achievements</button><button data-t="career"' + (cur === 'career' ? ' class="on"' : '') + '>Career Stats</button></div>'; }
+function wireAchTabs(el) { el.querySelectorAll('.atabs button').forEach(b => b.onclick = () => { sfx.click(); if (b.dataset.t === 'career') openCareer(); else openAch(); }); }
+const CGLY = ['M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z', 'M4 4h16v4a8 8 0 0 1-16 0zM9 16h6v2h3v3H6v-3h3z', 'M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z', 'M12 2c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z', 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z', 'M3 8l4 4 5-7 5 7 4-4-2 11H5z'];
+export function openCareer() {
+  const el = $('#mastery'), st = achState().st, md = loadMedals(); let medals = 0; for (const k in md) for (const x in md[k]) if (md[k][x]) medals++;
+  const ds = dailyStreak();
+  const cards = [['Lifetime Pops', fmt(Math.floor(st.pops || 0))], ['Runs Won', fmt(st.wins || 0)], ['Bosses Defeated', fmt(st.bosses || 0)], ['Daily Streak', ds + (ds === 1 ? ' day' : ' days')], ['Map Medals', medals + ' / ' + MAPS.length * 10], ['Paragons Fused', fmt(st.paras || 0)]];
+  const top = Object.entries(st.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
+  let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs('career') + '<div class="cstat">' + cards.map(([k, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k + '</small><b>' + v + '</b></div></div>').join('') + '</div>';
+  h += '<h3 class="sect">Top 5 Towers by Lifetime Pops</h3><div class="ctop">' + (top.length ? top.map(([id, p], i) => { const d = TOWERS.find(x => x.id === id) || HEROES.find(x => x.id === id); return '<div class="cbar"><span class="rk">' + (i + 1) + '</span><i class="cpor" style="background-image:url(assets/chars/' + (d ? d.sprite : 'kaed') + '.png)"></i><div class="cb"><div class="cbl"><b>' + (d ? d.name : id) + '</b><em>' + fmt(Math.floor(p)) + '</em></div><div class="cbt"><span style="width:' + Math.max(3, p / mx * 100).toFixed(1) + '%"></span></div></div></div>'; }).join('') : '<p class="cempty">Finish a game to start your tower leaderboard.</p>') + '</div>';
+  h += '<p class="gfoot">Career stats count every non-Sandbox game on this device.</p><div class="playrow"><button class="big" id="aClose">Done</button></div></div>';
+  el.classList.remove('lite'); el.innerHTML = h; el.classList.add('show'); wireAchTabs(el);
+  el.querySelector('#aClose').onclick = () => { el.classList.remove('show'); renderOdy(); };
+}
+Object.assign(window.__pf, { setStance, heroSet, mortarAim, openCareer, dailyStreak, place, upgrade });
