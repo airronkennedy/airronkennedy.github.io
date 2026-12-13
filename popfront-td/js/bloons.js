@@ -15,6 +15,7 @@ export const BT = {
   moab:   { speed: 1.0, col: '#3d7fd6', r: 34, kids: ['ceramic', 'ceramic', 'ceramic', 'ceramic'], hp: 200, fhp: 400, tier: 11, moab: 1, len: 78 },
   bfb:    { speed: 0.25, col: '#d23a32', r: 44, kids: ['moab', 'moab', 'moab', 'moab'], hp: 700, fhp: 1400, tier: 12, moab: 1, len: 100 },
   zomg:   { speed: 0.18, col: '#2c3b2a', r: 52, kids: ['bfb', 'bfb', 'bfb', 'bfb'], hp: 4000, fhp: 8000, tier: 13, moab: 1, len: 124 },
+  boss:   { speed: 0.13, col: '#2c2e3a', r: 78, kids: [], hp: 20000, fhp: 20000, tier: 15, moab: 1, bad: 1, boss: 1, len: 210 },
   bad:    { speed: 0.18, col: '#4b2a6e', r: 60, kids: ['zomg', 'zomg', 'ddt', 'ddt', 'ddt'], hp: 20000, fhp: 40000, tier: 14, moab: 1, bad: 1, len: 150 },
   ddt:    { speed: 2.75, col: '#3b3f46', r: 30, kids: ['ceramic', 'ceramic', 'ceramic', 'ceramic'], hp: 400, fhp: 800, tier: 12, moab: 1, len: 70, imm: ['sharp', 'blast'], camo: 1 },
 };
