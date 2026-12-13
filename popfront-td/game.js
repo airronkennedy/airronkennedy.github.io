@@ -142,7 +142,7 @@
     pink: { speed: 3.5, col: "#ff7fb6", r: 13, kids: ["yellow"], tier: 5 },
     black: { speed: 1.8, col: "#24252b", r: 9, kids: ["pink", "pink"], imm: ["blast"], tier: 6 },
     white: { speed: 2, col: "#f1f3f6", r: 9, kids: ["pink", "pink"], imm: ["cold"], tier: 6 },
-    purple: { speed: 3, col: "#8b3fd9", r: 12.5, kids: ["pink", "pink"], imm: ["magic"], tier: 6 },
+    purple: { speed: 3, col: "#8b3fd9", r: 12.5, kids: ["pink", "pink"], imm: ["magic", "energy", "fire", "plasma"], tier: 6, sheen: "#ff5ce1" },
     lead: { speed: 1, col: "#8c96a3", r: 13.5, kids: ["black", "black"], imm: ["sharp", "cold"], hp: 1, fhp: 4, tier: 7 },
     zebra: { speed: 1.8, col: "#f1f3f6", r: 13, kids: ["black", "white"], imm: ["blast", "cold"], tier: 8 },
     rainbow: { speed: 2.2, col: "#ff9933", r: 14, kids: ["zebra", "zebra"], tier: 9 },
@@ -197,6 +197,22 @@
     g.beginPath();
     g.ellipse(0, 0, r * 0.88, r, 0, 0, Math.PI * 2);
     g.fill();
+    if (d.sheen) {
+      g.save();
+      g.strokeStyle = d.sheen;
+      g.globalAlpha = 0.85;
+      g.lineWidth = r * 0.2;
+      g.lineCap = "round";
+      g.beginPath();
+      g.arc(-r * 0.05, 0, r * 0.62, 3.5, 4.8);
+      g.stroke();
+      g.globalAlpha = 0.5;
+      g.lineWidth = r * 0.1;
+      g.beginPath();
+      g.arc(0, 0, r * 0.7, 0.3, 1.2);
+      g.stroke();
+      g.restore();
+    }
     if (t === "zebra") {
       g.save();
       g.clip();
@@ -1171,6 +1187,22 @@
       g.beginPath();
       g.arc(f.x, f.y, r, 0, 7);
       g.fill();
+    } else if (f.k === "dash") {
+      g.save();
+      g.globalAlpha = k;
+      g.strokeStyle = "#ff9af0";
+      g.shadowColor = "#ff5ce1";
+      g.shadowBlur = 16;
+      g.lineCap = "round";
+      g.lineWidth = 12 * k + 2;
+      g.beginPath();
+      g.moveTo(f.x, f.y);
+      g.lineTo(f.x2, f.y2);
+      g.stroke();
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 3 * k + 1;
+      g.stroke();
+      g.restore();
     } else if (f.k === "nova") {
       g.strokeStyle = f.col;
       g.globalAlpha = k;
@@ -1471,6 +1503,49 @@
         g.arc(f.x, f.y, 2.5, 0, 7);
         g.fill();
       }
+    } else if (f.fk === "fallout") {
+      const tm = performance.now() / 1e3;
+      const rg = g.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r);
+      rg.addColorStop(0, "rgba(210,255,120," + 0.55 * k + ")");
+      rg.addColorStop(0.7, "rgba(120,230,60," + 0.3 * k + ")");
+      rg.addColorStop(1, "rgba(60,160,20,0)");
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(f.x, f.y, f.r, 0, 7);
+      g.fill();
+      g.strokeStyle = "rgba(220,255,140," + 0.7 * k + ")";
+      g.lineWidth = 2;
+      g.setLineDash([8, 8]);
+      g.beginPath();
+      g.arc(f.x, f.y, f.r * (0.85 + 0.05 * Math.sin(tm * 4)), tm, tm + 6.2);
+      g.stroke();
+      g.setLineDash([]);
+    } else if (f.fk === "blades") {
+      const tm = performance.now() / 1e3;
+      g.save();
+      g.translate(f.x, f.y);
+      g.globalAlpha = k;
+      for (let i = 0; i < 6; i++) {
+        const a = tm * 9 + i * 1.047;
+        g.save();
+        g.rotate(a);
+        g.fillStyle = i % 2 ? "#ffd0ff" : "#ffffff";
+        g.shadowColor = "#ff7ae6";
+        g.shadowBlur = 8;
+        g.beginPath();
+        g.moveTo(f.r * 0.25, -3);
+        g.lineTo(f.r * 0.95, 0);
+        g.lineTo(f.r * 0.25, 3);
+        g.closePath();
+        g.fill();
+        g.restore();
+      }
+      g.strokeStyle = "rgba(255,150,240,.5)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(0, 0, f.r, 0, 7);
+      g.stroke();
+      g.restore();
     } else if (f.fk === "briar") {
       g.strokeStyle = "#4a7a22";
       g.lineWidth = 2;
@@ -1965,7 +2040,19 @@
   }
   function drawBoss(g, b) {
     const tm = performance.now() / 1e3, L = 210, Hh = 92, tier = b.bossTier || 1;
-    const tc = ["#ffd23a", "#ff8a2a", "#ff3a3a", "#c58cff", "#7df1ff"][tier - 1];
+    const tc = b.vortex ? "#7df1ff" : ["#ffd23a", "#ff8a2a", "#ff3a3a", "#c58cff", "#7df1ff"][tier - 1];
+    if (b.vortex) {
+      g.save();
+      g.translate(b.x, b.y);
+      for (let i = 0; i < 3; i++) {
+        g.strokeStyle = ["rgba(125,241,255,.55)", "rgba(230,246,255,.4)", "rgba(58,160,255,.5)"][i];
+        g.lineWidth = 3;
+        g.beginPath();
+        g.arc(0, 0, 120 + i * 18, tm * (2 + i) + i, tm * (2 + i) + i + 2.2);
+        g.stroke();
+      }
+      g.restore();
+    }
     g.save();
     g.translate(b.x, b.y);
     g.rotate(b.ang);
@@ -1990,9 +2077,15 @@
       g.fillStyle = "#1b1b24";
     }
     const hg = g.createLinearGradient(0, -Hh / 2, 0, Hh / 2);
-    hg.addColorStop(0, "#62667a");
-    hg.addColorStop(0.45, "#2c2e3a");
-    hg.addColorStop(1, "#121319");
+    if (b.vortex) {
+      hg.addColorStop(0, "#8fdcf0");
+      hg.addColorStop(0.45, "#2f6f8e");
+      hg.addColorStop(1, "#0d2230");
+    } else {
+      hg.addColorStop(0, "#62667a");
+      hg.addColorStop(0.45, "#2c2e3a");
+      hg.addColorStop(1, "#121319");
+    }
     g.fillStyle = hg;
     g.beginPath();
     g.ellipse(0, 0, L / 2, Hh / 2, 0, 0, 7);
@@ -2350,6 +2443,189 @@
         g.fill();
       }
     }
+  }
+  function drawPad(g, t, tm) {
+    g.save();
+    g.translate(t.x, t.y + 6);
+    g.fillStyle = "rgba(0,0,0,.3)";
+    g.beginPath();
+    g.roundRect(-40, -12, 82, 30, 8);
+    g.fill();
+    g.fillStyle = "#3c4049";
+    g.strokeStyle = "#1d2027";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(-42, -15, 84, 28, 8);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = "#f2f2e6";
+    g.lineWidth = 2;
+    g.setLineDash([7, 6]);
+    g.beginPath();
+    g.moveTo(-34, -1);
+    g.lineTo(34, -1);
+    g.stroke();
+    g.setLineDash([]);
+    for (let i = 0; i < 6; i++) {
+      const on = Math.floor(tm * 3 + i) % 6 === 0;
+      g.fillStyle = on ? "#ffe27a" : "#6a5a2a";
+      g.beginPath();
+      g.arc(-35 + i * 14, -12, 1.8, 0, 7);
+      g.fill();
+      g.beginPath();
+      g.arc(-35 + i * 14, 10, 1.8, 0, 7);
+      g.fill();
+    }
+    g.restore();
+  }
+  function drawAce(g, t, tm) {
+    const e = t.eff || t.base, x = t.ax, y = t.ay, ang = t.aang || 0;
+    if (e.doom) {
+      g.save();
+      g.translate(x + 10, y + 34);
+      g.globalAlpha = 0.28;
+      g.fillStyle = "#000";
+      g.beginPath();
+      g.ellipse(0, 0, 70, 22, 0, 0, 7);
+      g.fill();
+      g.restore();
+      g.save();
+      g.translate(x, y);
+      g.rotate(ang);
+      const gl = 0.6 + 0.4 * Math.sin(tm * 8);
+      for (const s of [-1, 1]) {
+        g.fillStyle = "rgba(255,140,40," + gl * 0.6 + ")";
+        g.beginPath();
+        g.ellipse(-62, s * 18, 16, 6, 0, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = "#2b2f3d";
+      g.strokeStyle = "#0b0c12";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(66, 0);
+      g.lineTo(10, -16);
+      g.lineTo(-20, -74);
+      g.lineTo(-44, -76);
+      g.lineTo(-38, -18);
+      g.lineTo(-58, -14);
+      g.lineTo(-58, 14);
+      g.lineTo(-38, 18);
+      g.lineTo(-44, 76);
+      g.lineTo(-20, 74);
+      g.lineTo(10, 16);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.strokeStyle = "#ffd23a";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(-6, -22);
+      g.lineTo(-28, -66);
+      g.moveTo(-6, 22);
+      g.lineTo(-28, 66);
+      g.stroke();
+      g.fillStyle = "#4a5066";
+      g.beginPath();
+      g.ellipse(4, 0, 44, 13, 0, 0, 7);
+      g.fill();
+      g.stroke();
+      for (const yy of [-34, 0, 34]) {
+        g.fillStyle = "#ff5a2a";
+        g.shadowColor = "#ff8a2a";
+        g.shadowBlur = 10;
+        g.beginPath();
+        g.arc(-10, yy, 5, 0, 7);
+        g.fill();
+        g.shadowBlur = 0;
+      }
+      g.fillStyle = "#7df1ff";
+      g.beginPath();
+      g.ellipse(30, 0, 9, 5, 0, 0, 7);
+      g.fill();
+      g.restore();
+      return;
+    }
+    const mp = t.tiers ? t.tiers.indexOf(Math.max(...t.tiers)) : 0, mx = t.tiers ? Math.max(...t.tiers) : 0;
+    const body = mx < 3 ? "#d8e2ee" : ["#ffd23a", "#e04a3a", "#9fb4c8"][mp], sc = 1.25 + mx * 0.08;
+    g.save();
+    g.translate(x + 4, y + 22);
+    g.globalAlpha = 0.25;
+    g.fillStyle = "#000";
+    g.beginPath();
+    g.ellipse(0, 0, 16 * sc, 6 * sc, 0, 0, 7);
+    g.fill();
+    g.restore();
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    g.scale(sc, sc);
+    g.strokeStyle = "rgba(255,255,255,.4)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(-8, -15);
+    g.lineTo(-34, -15);
+    g.moveTo(-8, 15);
+    g.lineTo(-34, 15);
+    g.stroke();
+    g.fillStyle = body;
+    g.strokeStyle = "#1a2233";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(18, 0);
+    g.lineTo(-12, -4);
+    g.lineTo(-12, 4);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.moveTo(6, 0);
+    g.lineTo(-6, -17);
+    g.lineTo(-11, -17);
+    g.lineTo(-7, 0);
+    g.lineTo(-11, 17);
+    g.lineTo(-6, 17);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.moveTo(-10, 0);
+    g.lineTo(-16, -6);
+    g.lineTo(-17, 6);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    if (mx >= 5) {
+      g.fillStyle = "#ffffff";
+      g.shadowColor = body;
+      g.shadowBlur = 12;
+      g.beginPath();
+      g.arc(-12, 0, 3, 0, 7);
+      g.fill();
+      g.shadowBlur = 0;
+    }
+    g.fillStyle = "#3a7bd5";
+    g.beginPath();
+    g.arc(6, 0, 2.6, 0, 7);
+    g.fill();
+    g.restore();
+  }
+  function drawShock(g, t, tm) {
+    g.save();
+    g.strokeStyle = "#7df1ff";
+    g.shadowColor = "#3aa0ff";
+    g.shadowBlur = 10;
+    g.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const a0 = tm * 6 + i * 2.1;
+      g.beginPath();
+      for (let j = 0; j <= 6; j++) {
+        const a = a0 + j * 0.25, r = 26 + (j % 2 ? 6 : -4);
+        g.lineTo(t.x + Math.cos(a) * r, t.y - 20 + Math.sin(a) * r * 0.8);
+      }
+      g.stroke();
+    }
+    g.restore();
   }
 
   // js/towers.js
@@ -3706,6 +3982,95 @@
           }]
         ]
       ]
+    },
+    {
+      id: "sky",
+      fx: "spark",
+      name: "Skywing",
+      role: "Aircraft",
+      cost: 800,
+      sprite: "rhedan",
+      key: "k",
+      foot: 20,
+      pad: true,
+      modes: ["Circle", "Figure-8", "Wing-Chase"],
+      desc: "Launches an aircraft from its airfield that flies over the map firing darts. Pick a flight path in the inspector: Circle, Figure-8 or Wing-Chase.",
+      base: { kind: "ace", proj: "jav", range: 170, rate: 0.55, dmg: 1, pierce: 5, speed: 720, dtype: "sharp", life: 0.5, count: 1, ring: 0 },
+      paths: [
+        [
+          ["Rapid Fire", 650, "rapid-fire", "Shoots 30% faster.", (s) => {
+            s.rate *= 0.7;
+          }],
+          ["Lots More Darts", 650, "armory-projectiles", "Fires a radial ring of 12 darts.", (s) => {
+            s.ring = 12;
+          }],
+          ["Fighter Plane", 4200, "cometfleet-harpoon", "Adds seeking anti-MOAB missiles.", (s) => {
+            s.alts.push({ id: "fmis", kind: "acemis", every: 1, n: 2, dmg: 18, moab: 20 });
+          }],
+          ["Operation: Dart Storm", 18e3, "needle-swarm", "A 16-dart radial volley, twice as often.", (s) => {
+            s.ring = 16;
+            s.rate *= 0.5;
+            s.dtype = "normal";
+          }],
+          ["Sky Shredder", 3e4, "starfall", "A rapid 32-dart storm and heavy anti-MOAB missiles.", (s) => {
+            s.ring = 32;
+            s.rate *= 0.6;
+            s.dmg += 2;
+            const m = s.alts.find((a) => a.id === "fmis");
+            Object.assign(m, { every: 0.5, n: 4, dmg: 60, moab: 60 });
+          }]
+        ],
+        [
+          ["Exploding Pineapple", 200, "molten-well", "Drops an exploding pineapple every 2 seconds.", (s) => {
+            s.alts.push({ id: "pine", kind: "pine", every: 2, dmg: 3, splash: 60, pierce: 30 });
+          }],
+          ["Spy Plane", 350, "clarion-gaze", "Detects Camo balloons.", (s) => {
+            s.camo = true;
+          }],
+          ["Bomber Ace", 1100, "heavy-hits", "Drops bomb salvos whenever it flies over the track.", (s) => {
+            s.alts.push({ id: "bomber", kind: "bombrun", every: 1.1, n: 3, dmg: 4, splash: 55, pierce: 30, moab: 4 });
+          }],
+          ["Ground Zero", 14e3, "ground-zero", "Ability: Ground Zero drops a 1,200 damage bomb on the whole screen.", (s) => {
+            s.abil = { id: "gz", name: "Ground Zero", icon: "ground-zero", cd: 60, type: "gz", dmg: 1200 };
+            s.alts.find((a) => a.id === "bomber").dmg = 10;
+          }],
+          ["Tsar Bomba", 35e3, "tsar-bomba", "Ability: Tsar Bomba deals 4,000 damage to the whole screen and stuns surviving blimps for 8 seconds.", (s) => {
+            s.abil = { id: "tsar", name: "Tsar Bomba", icon: "tsar-bomba", cd: 60, type: "gz", dmg: 4e3, stun: 8 };
+            s.alts.find((a) => a.id === "bomber").dmg = 30;
+          }]
+        ],
+        [
+          ["Sharper Darts", 450, "thorn-pike", "+3 pierce.", (s) => {
+            s.pierce += 3;
+          }],
+          ["Centered Path", 300, "plumb-line", "Flies 25% faster with +20 range.", (s) => {
+            s.aceSpd = 1.25;
+            s.range += 20;
+          }],
+          ["Neva-Miss Targeting", 2200, "clarion-gaze", "Darts strongly home in on balloons and never miss.", (s) => {
+            s.seek = true;
+            s.hom = 22;
+            s.range += 40;
+            s.life = 0.9;
+          }],
+          ["Spectre", 24e3, "brass-thunder", "Rapid alternating homing darts and explosive bombs.", (s) => {
+            s.rate *= 0.35;
+            s.count = 2;
+            s.spread = 8;
+            s.dtype = "normal";
+            s.dmg += 1;
+            s.alts.push({ id: "spbomb", kind: "aceshot", every: 0.25, proj: "bomb", dmg: 4, splash: 45, pierce: 20, moab: 4, count: 1, speed: 600, life: 0.9 });
+          }],
+          ["Flying Fortress", 9e4, "unending-vigil", "Triple streams of homing darts and triple streams of bombs.", (s) => {
+            s.count = 3;
+            s.spread = 12;
+            s.dmg += 3;
+            s.rate *= 0.8;
+            s.moab += 4;
+            Object.assign(s.alts.find((a) => a.id === "spbomb"), { count: 3, dmg: 10, every: 0.2 });
+          }]
+        ]
+      ]
     }
   ];
   var HEROES = [
@@ -3893,6 +4258,41 @@
         if (lvl >= 3) s.abils.push({ id: "naval", name: "Naval Tactics", icon: "naval-tactics", cd: 40, type: "naval", dur: 10, r: 260 });
         if (lvl >= 10) s.abils.push({ id: "mmine", name: "Mega Mine", icon: "mega-mine", cd: 50, type: "megamine", dmg: lvl >= 20 ? 3e4 : 8e3, r: 220, stun: 2.5 });
       }
+    },
+    {
+      id: "vyrra",
+      name: "Vyrra",
+      role: "Twin-Blade Hero",
+      cost: 650,
+      sprite: "maera",
+      key: "0",
+      foot: 19,
+      hero: true,
+      fx: "glaive",
+      desc: "Short range, blistering twin-blade slashes and built-in Camo sight. Deals extra damage to stunned, slowed and MOAB-class balloons as she levels. Abilities: Leaping Sword (Lv 3), Sword Charge (Lv 10).",
+      base: { kind: "nova", fx: "slash", range: 62, rate: 0.2, dmg: 1, pierce: 4, dtype: "normal", camo: true },
+      perks: ["Twin blades and Camo sight", "Attacks 10% faster", "Ability: Leaping Sword", "+1 damage to stunned, slowed or frozen", "+2 pierce", "+2 vs MOAB-class", "+10 range", "+1 damage", "+3 damage to stunned, slowed or frozen", "Ability: Sword Charge", "Attacks 15% faster", "+6 vs MOAB-class", "+3 pierce", "+1 damage", "Attacks 15% faster", "+6 damage to stunned, slowed or frozen", "Blade storm lasts 6s", "+15 vs MOAB-class", "Attacks 20% faster", "Sword Charge deals 6000, +3 damage"],
+      lv(s, lvl) {
+        if (lvl >= 2) s.rate *= 0.9;
+        if (lvl >= 4) s.vsStun = 1;
+        if (lvl >= 5) s.pierce += 2;
+        if (lvl >= 6) s.moab += 2;
+        if (lvl >= 7) s.range += 10;
+        if (lvl >= 8) s.dmg += 1;
+        if (lvl >= 9) s.vsStun = 3;
+        if (lvl >= 11) s.rate *= 0.85;
+        if (lvl >= 12) s.moab += 6;
+        if (lvl >= 13) s.pierce += 3;
+        if (lvl >= 14) s.dmg += 1;
+        if (lvl >= 15) s.rate *= 0.85;
+        if (lvl >= 16) s.vsStun = 6;
+        if (lvl >= 18) s.moab += 15;
+        if (lvl >= 19) s.rate *= 0.8;
+        if (lvl >= 20) s.dmg += 3;
+        s.abils = [];
+        if (lvl >= 3) s.abils.push({ id: "leap", name: "Leaping Sword", icon: "leaping-sword", cd: 35, type: "leap", dmg: lvl >= 20 ? 1500 : 400, r: 90, storm: lvl >= 17 ? 6 : 4, sdmg: lvl >= 20 ? 40 : 10 });
+        if (lvl >= 10) s.abils.push({ id: "charge", name: "Sword Charge", icon: "sword-charge", cd: 55, type: "charge", dmg: lvl >= 20 ? 6e3 : 1500, all: lvl >= 20 ? 60 : 20 });
+      }
     }
   ];
   var HERO = HEROES[0];
@@ -3915,7 +4315,9 @@
     taren: { name: "Grand Alchemist", cost: 22e4, icon: "grand-alchemist", desc: "A permanent map-wide God-Brew: every tower gets +3 damage, +4 pierce, 25% faster attacks and pops Lead and Frozen. Rapid acid-gold flasks. Ability: Transmute Beam shrinks every non-Boss blimp to a Red.", stats: (s) => Object.assign(s, { kind: "proj", proj: "potion", range: 280, rate: 0.08, dmg: 20, pierce: 30, speed: 700, count: 3, spread: 14, dtype: "normal", camo: true, splash: 50, burn: 40, burnDur: 3, burnCol: "acid", life: 1, moab: 30, cer: 20, support: { global: true, dmg: 3, pierce: 4, rate: 0.8, lead: true, popFrozen: true }, alts: [], abil: { id: "tbeam", name: "Transmute Beam", icon: "transmute-beam", cd: 50, type: "transmute" } }) },
     wenna: { name: "Citadel Beacon", cost: 25e4, icon: "citadel-beacon", desc: "A global beacon: every tower attacks 30% faster with 25% more range and Camo sight, and every ability recharges 20% faster. Fires radiant pulse waves. Ability: Beacon Overdrive.", stats: (s) => Object.assign(s, { kind: "nova", fx: "rune", range: 260, rate: 0.6, dmg: 25, pierce: 300, dtype: "normal", camo: true, moab: 40, cer: 20, support: { global: true, rate: 0.77, range: 1.25, camo: true }, alts: [], abil: { id: "bover", name: "Beacon Overdrive", icon: "beacon-overdrive", cd: 45, type: "overdrive", dur: 10 } }) },
     twen: { name: "Gilded Sovereign", cost: 23e4, icon: "gilded-sovereign", desc: "Collects every coin on screen, drops golden cash crates all round, pays $5,000 at the end of each round and fires golden coin volleys. Ability: Golden Bailout.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bullet", range: 260, rate: 0.07, dmg: 15, pierce: 6, speed: 900, count: 5, spread: 24, life: 0.6, dtype: "normal", camo: true, moab: 30, magnetAll: true, bonus: 5e3, alts: [{ id: "gcrate", every: 3.5, kind: "gcrate", val: 1500 }], abil: { id: "bail", name: "Golden Bailout", icon: "golden-bailout", cd: 60, type: "bailout", cash: 15e3, lives: 50 } }) },
-    halven: { name: "Navarch of the Seas", cost: 26e4, icon: "navarch", desc: "6 flagship jets with darts and missiles, automatic grappling hooks that reel in MOABs, BFBs and ZOMGs, and a buff for every water tower. Ability: Colossal Hook can even reel in a BAD.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 300, rate: 0.05, dmg: 12, pierce: 10, speed: 900, count: 4, spread: 12, life: 0.6, dtype: "normal", camo: true, moab: 40, planes: { n: 6, rate: 0.06, dmg: 20, pierce: 8, missile: { every: 0.6, dmg: 150, moab: 300 } }, support: { rate: 0.7, water: true, global: true, dmg: 2 }, alts: [{ id: "ahook", every: 4, kind: "autohook", n: 1 }], abil: { id: "chook", name: "Colossal Hook", icon: "colossal-hook", cd: 45, type: "colossal" } }) }
+    halven: { name: "Navarch of the Seas", cost: 26e4, icon: "navarch", desc: "6 flagship jets with darts and missiles, automatic grappling hooks that reel in MOABs, BFBs and ZOMGs, and a buff for every water tower. Ability: Colossal Hook can even reel in a BAD.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 300, rate: 0.05, dmg: 12, pierce: 10, speed: 900, count: 4, spread: 12, life: 0.6, dtype: "normal", camo: true, moab: 40, planes: { n: 6, rate: 0.06, dmg: 20, pierce: 8, missile: { every: 0.6, dmg: 150, moab: 300 } }, support: { rate: 0.7, water: true, global: true, dmg: 2 }, alts: [{ id: "ahook", every: 3, start: 0.6, kind: "autohook", n: 1 }], abil: { id: "chook", name: "Colossal Hook", icon: "colossal-hook", cd: 45, type: "colossal" } }) },
+    depth: { name: "Abyssal Leviathan", cost: 27e4, icon: "abyssal-leviathan", desc: "Every ability on the map recharges 30% faster and heroes gain 75% more XP. Rapid armor-piercing homing torpedoes and a Pre-Emptive barrage on every MOAB-class blimp that spawns. Ability: Final Strike.", stats: (s) => Object.assign(s, { kind: "proj", proj: "missile", range: 320, rate: 0.06, dmg: 18, pierce: 6, speed: 760, count: 3, spread: 12, seek: true, hom: 14, splash: 30, dtype: "normal", camo: true, life: 1.6, moab: 40, intel: true, preempt: 4e3, preBarrage: 3, leviathan: true, alts: [{ id: "torp", every: 0.8, kind: "gmissile", proj: "missile", dmg: 60, pierce: 30, splash: 60, speed: 640, life: 3.5, seek: true, dtype: "normal", moab: 200, camo: true }], abil: { id: "final", name: "Final Strike", icon: "final-strike", cd: 50, type: "finalstrike", dmg: 18e3, r: 160, fall: 8, fdmg: 120 } }) },
+    sky: { name: "Goliath Doomship", cost: 3e5, icon: "goliath-doomship", desc: "A massive winged dreadnought that sweeps the map with triple homing dart streams, radial volleys, bombs and anti-MOAB missiles. Ability: Carpet Bombing Run lays a line of super-bombs down the whole track.", stats: (s) => Object.assign(s, { kind: "ace", doom: true, proj: "bolt", range: 260, rate: 0.05, dmg: 16, pierce: 12, speed: 900, count: 3, spread: 14, seek: true, hom: 22, dtype: "normal", camo: true, life: 0.9, moab: 30, aceSpd: 0.8, ring: 0, alts: [{ id: "dring", kind: "acering", every: 0.6, n: 24, dmg: 10, pierce: 6 }, { id: "dmis", kind: "acemis", every: 0.4, n: 4, dmg: 250, moab: 400 }, { id: "dbomb", kind: "aceshot", every: 0.2, proj: "bomb", dmg: 30, splash: 60, pierce: 40, moab: 30, count: 3, speed: 650, life: 0.9 }], abil: { id: "crun", name: "Carpet Bombing Run", icon: "carpet-bombing", cd: 45, type: "bombrun", dmg: 5e3, all: 300, r: 60 } }) }
   };
   for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
 
@@ -3966,9 +4368,9 @@
     "6 n+ .8 0|6 c 1 4",
     "10 n .5 0|7 c .9 3",
     "50 z .2 0",
-    "200 p .06 0|8 c 1 6",
+    "200 p .06 0|8 c 1 6|14 u .3 3",
     "2 M 1.6 0|20 n~ .3 4",
-    "70 p~ .15 0|12 c+ .7 6",
+    "70 p~ .15 0|12 c+ .7 6|20 u .25 2",
     "120 p .08 0|50 c .35 4",
     "343 g .03 0|20 z .3 6|20 n .3 9|10 c+ 1 12",
     "20 l .5 0|8 c# .9 4|2 M 2 9",
@@ -3983,7 +4385,7 @@
     "50 l# .25 0|35 c .3 5",
     "28 n~+ .2 0|8 M .7 4",
     "20 c+ .3 0|5 M .6 4",
-    "3 B 1.6 0|30 c .2 3",
+    "3 B 1.6 0|30 c .2 3|30 u .15 1",
     "76 l .12 0|25 c# .3 6",
     "9 M .5 0",
     "3 B 1 0|60 c .15 3",
@@ -3997,7 +4399,7 @@
     "1 Z 1 0|8 D .6 4",
     "10 M .5 0|4 B .8 3|2 Z 2 6",
     "5 D .6 0|30 c# .2 3|3 B 1 6",
-    "50 c~+ .1 0|8 B .6 4",
+    "50 c~+ .1 0|8 B .6 4|40 u .1 2",
     "3 Z 1.5 0|8 D .5 4",
     "6 B# .6 0|1 Z 1 4|12 D .4 6",
     "2 Z# 2 0|6 D .4 4|10 B .5 6",
@@ -4019,7 +4421,7 @@
     "60 D .08 0|4 B# .5 4",
     "14 Z# .5 0|20 B# .2 4",
     "25 Z .35 0|40 D .1 6",
-    "40 B# .15 0|16 Z# .4 4",
+    "40 B# .15 0|16 Z# .4 4|60 u .08 2",
     "80 D .06 0|10 Z# .5 4",
     "1 X 1 0|20 D .3 8|6 Z# 1 12"
   ];
@@ -4625,7 +5027,7 @@
     G.fx.push({ k: "text", x: t.x, y: t.y - 30, txt: "+$" + sellValue(t), col: "#ffe066", life: 1, max: 1 });
   }
   function computeEff() {
-    G.cdMul = 1 + (G.towers.some((w) => w.paragon && w.def.id === "wenna") ? 0.25 : 0) + (G.towers.some((w) => w.base.energizer) ? 0.25 : 0);
+    G.cdMul = 1 + (G.towers.some((w) => w.paragon && w.def.id === "wenna") ? 0.25 : 0) + (G.towers.some((w) => w.base.energizer) ? 0.25 : 0) + (G.towers.some((w) => w.base.leviathan) ? 0.43 : 0);
     G.reactor = G.towers.some((w) => w.base.reactor);
     const globalRate = G.towers.some((w) => abilitiesOf(w).some((a) => a.type === "globalRate" && w.aact[a.id] > 0));
     for (const t of G.towers) {
@@ -4643,7 +5045,10 @@
         if (sp.camo) e.camo = true;
         if (sp.lead) e.lead = true;
         if (sp.popFrozen) e.popFrozen = true;
-        if (sp.allTypes) e.dtype = "normal";
+        if (sp.allTypes) {
+          e.dtype = "normal";
+          e.allTypes = true;
+        }
         disc = Math.max(disc, sp.discount || 0);
         pc = Math.max(pc, sp.popCash || 0);
         for (const a of abilitiesOf(w)) if (a.type === "auraRate" && w.aact[a.id] > 0) rate *= a.mult;
@@ -4742,6 +5147,7 @@
       b.bossTier = o.bossTier || 1;
       b.hp = b.maxhp = BOSS_HP[b.bossTier - 1];
       b.skulls = 0;
+      b.vortex = !!o.vortex;
       G.boss = b;
     }
     const p = posAt(G.map.built[path], d);
@@ -4751,7 +5157,17 @@
     return b;
   }
   var popCash = () => G.round <= 50 ? 1 : G.round <= 60 ? 0.5 : G.round <= 85 ? 0.2 : G.round <= 100 ? 0.1 : 0.05;
+  var ENERGY = ["fireball", "plasma", "laser", "arc", "sunbeam", "flame", "orb"];
   function immune(b, src) {
+    if (b.type === "purple") {
+      if (src.boss || src.allTypes) return false;
+      if (["magic", "energy", "fire", "plasma"].includes(src.dtype) || ENERGY.includes(src.proj)) {
+        G.purpleBlocks = (G.purpleBlocks || 0) + 1;
+        if (G.fx.length < 400) G.fx.push({ k: "spark", x: b.x, y: b.y - 6, vx: (Math.random() - 0.5) * 80, vy: -90, col: "#ff5ce1", life: 0.3, max: 0.3 });
+        return true;
+      }
+      return false;
+    }
     const dt = src.dtype;
     if (dt === "normal") return false;
     const imm = BT[b.type].imm;
@@ -4792,6 +5208,7 @@
       total += b.cripple;
       if (def.moab && src.moabMul) total *= src.moabMul;
       if (dmg > 0 && b.mired > G.time) total += b.miredAmt || 2;
+      if (src.vsStun && (b.stun > 0 || b.slowT > 0 || b.frozen > 0)) total += src.vsStun;
     }
     if (def.bad && src.boss) total *= src.boss;
     if (b.frozen > 0 && src.shatter) {
@@ -4923,9 +5340,9 @@
     G.spawns.sort((a, b) => a.t - b.t);
     if (G.bossMode && BOSS_ROUNDS.includes(G.round)) {
       const tier = BOSS_ROUNDS.indexOf(G.round) + 1;
-      G.spawns.unshift({ t: 2.5, type: "boss", path: 0, bossTier: tier });
+      G.spawns.unshift({ t: 2.5, type: "boss", path: 0, bossTier: tier, vortex: G.bossKind === "vortex" });
       G.spawns.sort((a, b) => a.t - b.t);
-      G.fx.push({ k: "banner", txt: "Dreadblimp Tier " + ROMAN[tier - 1] + " approaches", life: 2.6, max: 2.6 });
+      G.fx.push({ k: "banner", txt: BN() + " Tier " + ROMAN[tier - 1] + " approaches", life: 2.6, max: 2.6 });
     }
     for (const t of G.towers) if (t.base.kind === "farm") {
       t.coinQ = [];
@@ -4959,7 +5376,7 @@
     for (const c of G.coins) earn(c.val);
     G.coins = [];
     for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
-      t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1) * (G.towers.some((w) => w.base.energizer) ? 1.5 : 1);
+      t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1) * (G.towers.some((w) => w.base.leviathan) ? 1.75 : G.towers.some((w) => w.base.energizer) ? 1.5 : 1);
       while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
         t.lvl++;
         refresh(t);
@@ -5079,13 +5496,13 @@
   }
   function updateProj(p, dt) {
     if (p.seek) {
-      if (!p.target || p.target.dead) p.target = nearestBloon(p.x, p.y, 260, p.hitSet, p.src.camo);
+      if (!p.target || p.target.dead) p.target = nearestBloon(p.x, p.y, p.src.hom ? 520 : 260, p.hitSet, p.src.camo);
       if (p.target) {
         const want = Math.atan2(p.target.y - p.y, p.target.x - p.x), cur = Math.atan2(p.vy, p.vx);
         let d = want - cur;
         while (d > Math.PI) d -= 6.283;
         while (d < -Math.PI) d += 6.283;
-        const a = cur + Math.max(-8 * dt, Math.min(8 * dt, d));
+        const a = cur + Math.max(-(p.src.hom || 8) * dt, Math.min((p.src.hom || 8) * dt, d));
         p.vx = Math.cos(a) * p.sp;
         p.vy = Math.sin(a) * p.sp;
       }
@@ -5228,7 +5645,11 @@
     }
   }
   function altAttack(t, e, a) {
-    if (a.kind === "autohook") return hook(t, a.n, (b2) => b2.type === "moab" || b2.type === "bfb" || b2.type === "zomg", 1);
+    if (a.kind === "autohook") {
+      const ok = hook(t, a.n, (b2) => b2.type === "moab" || b2.type === "bfb" || b2.type === "zomg", 1);
+      if (ok) G.autoHooks = (G.autoHooks || 0) + 1;
+      return ok;
+    }
     if (a.kind === "gmissile") {
       const b2 = pickTarget(t, e, t.x, t.y, 2e3);
       if (!b2) return false;
@@ -5474,6 +5895,63 @@
       G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#c58cff" });
       G.fx.push({ k: "flash", col: "rgba(120,60,200,.35)", life: 0.5, max: 0.5 });
       for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
+    } else if (a.type === "gz") {
+      G.fx.push({ k: "flash", col: a.stun ? "rgba(255,250,230,.85)" : "rgba(255,240,200,.7)", life: 0.9, max: 0.9 });
+      for (let i = 0; i < 4; i++) G.fx.push({ k: "ring", x: 640, y: 360, r: 20 + i * 40, R: 700 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffffff", "#ffe27a", "#ff8a2a", "#ff3a3a"][i] });
+      G.fx.push({ k: "boom", x: 640, y: 360, r: 520, life: 0.9, max: 0.9 });
+      G.fx.push({ k: "banner", txt: a.name, life: 1.6, max: 1.6 });
+      G.shake = a.stun ? 26 : 18;
+      for (const b of G.bloons.slice()) if (!b.dead) hit(b, a.dmg, src, null, true);
+      if (a.stun) {
+        for (const b of G.bloons) if (!b.dead && BT[b.type].moab && b.type !== "boss") {
+          b.stun = Math.max(b.stun, a.stun);
+          G.tsarStunned = (G.tsarStunned || 0) + 1;
+        }
+      }
+      G.groundZeros = (G.groundZeros || 0) + 1;
+      sfx.boom();
+    } else if (a.type === "finalstrike") {
+      const m = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0] || strongest();
+      if (m) {
+        const fx0 = m.x, fy0 = m.y;
+        G.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.7, max: 0.7 });
+        G.fx.push({ k: "boom", x: fx0, y: fy0, r: 220, life: 1, max: 1, col: "#c6ff6a" });
+        G.fx.push({ k: "flash", col: "rgba(200,255,120,.5)", life: 0.8, max: 0.8 });
+        G.shake = 22;
+        hit(m, a.dmg, src, null, true);
+        G.fields.push({ fk: "fallout", x: fx0, y: fy0, r: a.r, dmg: a.fdmg, life: a.fall, max: a.fall, tick: 0, tickRate: 0.25, src: Object.assign({}, src, { dtype: "normal", moab: 0, proj: null }) });
+        G.finalStrikes = (G.finalStrikes || 0) + 1;
+        G.fx.push({ k: "banner", txt: "Final Strike", life: 1.6, max: 1.6 });
+        sfx.boom();
+      }
+    } else if (a.type === "leap") {
+      const m = strongest();
+      if (m) {
+        G.fx.push({ k: "dash", x: t.x, y: t.y - 30, x2: m.x, y2: m.y, life: 0.45, max: 0.45 });
+        G.fx.push({ k: "ring", x: m.x, y: m.y, r: 10, R: a.r + 30, life: 0.5, max: 0.5, col: "#ffd0ff" });
+        const mx = m.x, my = m.y;
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - mx, b.y - my) < a.r + BT[b.type].r * 0.5) hit(b, a.dmg, src, null, true);
+        G.fields.push({ fk: "blades", x: mx, y: my, r: 70, dmg: a.sdmg, life: a.storm, max: a.storm, tick: 0, tickRate: 0.1, src: Object.assign({}, src, { dtype: "normal", proj: null }) });
+        G.leaps = (G.leaps || 0) + 1;
+        G.shake = 8;
+        sfx.ability();
+      }
+    } else if (a.type === "charge") {
+      G.dashes = G.map.built.map((p, i) => ({ path: i, d: 0, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }), hit: /* @__PURE__ */ new Set() }));
+      G.charges = (G.charges || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Sword Charge", life: 1.6, max: 1.6 });
+      sfx.ability();
+    } else if (a.type === "bombrun") {
+      let k = 0;
+      for (const p of G.map.built) for (let d = 20; d < p.length; d += 46) {
+        const q = posAt(p, d);
+        if (k++ % 2 === 0) G.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + d / p.length * 0.6, max: 1.1 });
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
+      }
+      G.shake = 18;
+      G.bombRuns = (G.bombRuns || 0) + 1;
+      G.fx.push({ k: "banner", txt: "Carpet Bombing Run", life: 1.6, max: 1.6 });
+      sfx.boom();
     } else if (a.type === "colossal") {
       hook(t, 1, () => true, 1);
     } else if (a.type === "transmute") {
@@ -5652,6 +6130,8 @@
       }
       let v = BT[b.type].speed * BASE_SPEED * sc * (BT[b.type].bad ? 1 : b.slowM * (G.sabotage > 0 ? G.sabMult : 1));
       if (BT[b.type].bad && b.chill > G.time) v *= 0.85;
+      if (b.vortex) v *= 1.7;
+      if (b.wind > G.time) v *= 1.5;
       if (G.timeStop > G.time) v *= 0.3;
       if ((b.frozen > 0 || b.stun > 0) && !BT[b.type].bad) v = 0;
       b.d += v * dt;
@@ -5750,6 +6230,24 @@
       }
     }
     G.fields = G.fields.filter((f) => f.life > 0);
+    if (G.dashes && G.dashes.length) {
+      for (const ds of G.dashes) {
+        const p = G.map.built[ds.path];
+        const d0 = ds.d;
+        ds.d += 1400 * dt;
+        const q = posAt(p, Math.min(ds.d, p.length - 1));
+        G.fx.push({ k: "dash", x: ds.px ?? q[0], y: ds.py ?? q[1], x2: q[0], y2: q[1], life: 0.6, max: 0.6 });
+        ds.px = q[0];
+        ds.py = q[1];
+        G.dashPos = q;
+        for (const b of G.bloons) if (!b.dead && !ds.hit.has(b.id) && b.path === ds.path && b.d >= d0 - 70 && b.d <= ds.d + 70) {
+          ds.hit.add(b.id);
+          hit(b, BT[b.type].moab ? ds.dmg : ds.all, ds.src, null, true);
+          G.chargeHits = (G.chargeHits || 0) + 1;
+        }
+      }
+      G.dashes = G.dashes.filter((ds) => ds.d < G.map.built[ds.path].length);
+    }
     for (const b of G.bloons) if (b.sticky && !b.dead) {
       b.sticky.t -= dt;
       if (b.sticky.t <= 0) {
@@ -5805,6 +6303,15 @@
       for (const id in t.acd) if (t.acd[id] > 0) t.acd[id] -= dt * (G.cdMul || 1) * (G.reactor && t.def.waterOnly ? 1.15 : 1);
       for (const id in t.aact) if (t.aact[id] > 0) t.aact[id] -= dt;
       t.anim = Math.max(0, t.anim - dt * 6);
+      if (t.stunT > G.time) {
+        t.stunned = true;
+        continue;
+      }
+      t.stunned = false;
+      if (e.kind === "ace") {
+        aceStep(t, e, dt);
+        continue;
+      }
       if (e.kind === "support") continue;
       if (e.kind === "spike") {
         t.cd -= dt;
@@ -5944,7 +6451,7 @@
         }
       }
       for (const a of e.alts || []) {
-        t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+        t.altT[a.id] = (t.altT[a.id] ?? (a.start ?? a.every)) - dt;
         if (t.altT[a.id] <= 0) {
           if (altAttack(t, e, a)) t.altT[a.id] = a.every;
           else t.altT[a.id] = 0.1;
@@ -6102,7 +6609,7 @@
     return true;
   }
   function sandboxSpawn(type, n, mods) {
-    for (let i = 0; i < n; i++) G.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, bossTier: mods.bossTier || 1, path: i % G.map.built.length });
+    for (let i = 0; i < n; i++) G.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, bossTier: mods.bossTier || 1, vortex: !!mods.vortex, path: i % G.map.built.length });
   }
   function sandboxClear() {
     G.bloons = [];
@@ -6128,6 +6635,7 @@
     while (b.skulls < 3 && b.hp <= b.maxhp * (0.75 - 0.25 * b.skulls)) {
       b.skulls++;
       bossSurge(b);
+      if (b.vortex) shockwave(b);
     }
   }
   function bossSurge(b) {
@@ -6156,7 +6664,7 @@
       const a = i / 40 * 6.283;
       G.fx.push({ k: "spark", x: b.x, y: b.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340 - 80, col: i % 2 ? "#ffd23a" : "#ff5a5a", life: 1, max: 1 });
     }
-    G.fx.push({ k: "banner", txt: "Dreadblimp Tier " + ROMAN[b.bossTier - 1] + " defeated  +$" + bounty, life: 3, max: 3 });
+    G.fx.push({ k: "banner", txt: BN(b) + " Tier " + ROMAN[b.bossTier - 1] + " defeated  +$" + bounty, life: 3, max: 3 });
     G.shake = 18;
     sfx.horn();
     emit("bossDown", { tier: b.bossTier, bounty });
@@ -6237,11 +6745,141 @@
   function onSpawn(b) {
     if (!BT[b.type].moab) return;
     for (const t of G.towers) if (t.eff && t.eff.preempt) {
-      G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.4, max: 0.4 });
+      for (let i = 0; i < (t.eff.preBarrage || 1); i++) G.fx.push({ k: "bolt", x: t.x + (i - 1) * 14, y: t.y - 20, x2: b.x + (i - 1) * 10, y2: b.y, life: 0.4 + i * 0.1, max: 0.5 });
+      if (t.eff.preBarrage) G.barrages = (G.barrages || 0) + 1;
       G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5, col: "#ff8a2a" });
       G.preempts = (G.preempts || 0) + 1;
       hit(b, t.eff.preempt, srcOf(t, t.eff, { dtype: "normal", knock: 0 }), null, true);
     }
+  }
+  var BN = (b) => (b ? b.vortex : G.bossKind === "vortex") ? "Vortex" : "Dreadblimp";
+  function acePos(t, ahead = 0) {
+    const e = t.eff || t.base, sp = (e.aceSpd || 1) * (e.doom ? 0.6 : 1), m = (t.mode || 0) % 3;
+    const cx = m === 2 ? t.chx ?? t.x : t.x, cy = m === 2 ? t.chy ?? t.y : t.y;
+    const a = (G.time + ahead) * 1.6 * sp + t.id % 5;
+    let x, y;
+    if (m === 1) {
+      const R2 = e.doom ? 300 : 210;
+      x = cx + Math.sin(a * 0.7) * R2;
+      y = cy - 10 + Math.sin(a * 1.4) * R2 * 0.45;
+    } else {
+      const R2 = m === 2 ? e.doom ? 120 : 85 : e.doom ? 230 : 150;
+      x = cx + Math.cos(a) * R2;
+      y = cy - 10 + Math.sin(a) * R2 * 0.62;
+    }
+    return [Math.max(16, Math.min(W - 16, x)), Math.max(16, Math.min(H - 16, y))];
+  }
+  function dropBomb(s, x, y) {
+    spawnProj(s, x, y, Math.PI / 2, null);
+    const p = G.projs[G.projs.length - 1];
+    p.fuse = true;
+  }
+  function aceStep(t, e, dt) {
+    if (t.chx === void 0) {
+      t.chx = t.x;
+      t.chy = t.y;
+    }
+    if ((t.mode || 0) % 3 === 2) {
+      let lead = null;
+      for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
+      const tx = lead ? lead.x : t.x, ty = lead ? lead.y : t.y, k = Math.min(1, dt * 2.2);
+      t.chx += (tx - t.chx) * k;
+      t.chy += (ty - t.chy) * k;
+    }
+    const q = acePos(t), q2 = acePos(t, 0.04);
+    t.ax = q[0];
+    t.ay = q[1];
+    t.aang = Math.atan2(q2[1] - q[1], q2[0] - q[0]);
+    t.cd -= dt;
+    if (t.cd <= 0) {
+      const b = nearestBloon(q[0], q[1], e.range, null, e.camo);
+      if (b) {
+        t.cd = e.rate;
+        t.shots++;
+        t.anim = 1;
+        t.face = b.x < t.x ? -1 : 1;
+        const s = srcOf(t, e);
+        if (e.ring) {
+          const off = G.time * 2;
+          for (let i = 0; i < e.ring; i++) spawnProj(s, q[0], q[1], off + i / e.ring * 6.283, null);
+          G.aceRings = (G.aceRings || 0) + 1;
+        } else {
+          const n = e.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
+          for (let i = 0; i < n; i++) spawnProj(s, q[0], q[1], ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread || 8) * Math.PI / 180 : 0), b);
+        }
+        G.aceShots = (G.aceShots || 0) + 1;
+      }
+    }
+    for (const a of e.alts || []) {
+      t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
+      if (t.altT[a.id] <= 0) t.altT[a.id] = aceAlt(t, e, a, q) ? a.every : 0.1;
+    }
+  }
+  function aceAlt(t, e, a, q) {
+    if (!G.bloons.length) return false;
+    if (a.kind === "pine") {
+      if (!nearestBloon(q[0], q[1], 260, null, true)) return false;
+      dropBomb(srcOf(t, e, { proj: "bomb", dmg: a.dmg, splash: a.splash, pierce: a.pierce, speed: 40, life: 0.7, dtype: "normal", seek: false, ring: 0, knock: 0 }), q[0], q[1]);
+      G.pineapples = (G.pineapples || 0) + 1;
+      return true;
+    }
+    if (a.kind === "bombrun") {
+      if (!G.map.built.some((p) => distToPath(p, q[0], q[1]) < 70)) return false;
+      const s = srcOf(t, e, { proj: "bomb", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: 30, life: 0.45, dtype: "normal", seek: false, knock: 0 });
+      for (let i = 0; i < a.n; i++) dropBomb(s, q[0] + (i - (a.n - 1) / 2) * 22, q[1]);
+      G.bomberDrops = (G.bomberDrops || 0) + 1;
+      return true;
+    }
+    if (a.kind === "acemis") {
+      let pool = G.bloons.filter((b) => !b.dead && BT[b.type].moab && Math.hypot(b.x - q[0], b.y - q[1]) < 650).sort((p, r) => r.hp - p.hp);
+      if (!pool.length) {
+        const b = nearestBloon(q[0], q[1], e.range * 1.4, null, true);
+        if (!b) return false;
+        pool = [b];
+      }
+      const s = srcOf(t, e, { proj: "missile", dmg: a.dmg, moab: a.moab, pierce: 8, splash: 40, speed: 620, life: 1.6, seek: true, hom: 12, dtype: "normal", camo: true, knock: 0 });
+      for (let i = 0; i < a.n; i++) {
+        const b = pool[i % pool.length];
+        spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]) + (i - (a.n - 1) / 2) * 0.3, b);
+      }
+      G.aceMissiles = (G.aceMissiles || 0) + a.n;
+      return true;
+    }
+    if (a.kind === "aceshot") {
+      const b = nearestBloon(q[0], q[1], e.range * 1.2, null, e.camo);
+      if (!b) return false;
+      const s = srcOf(t, e, { proj: a.proj, dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: a.speed, life: a.life, seek: true, hom: e.hom || 14, dtype: "normal", knock: 0 });
+      const n = a.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
+      for (let i = 0; i < n; i++) spawnProj(s, q[0], q[1], ang + (i - (n - 1) / 2) * 0.22, b);
+      G.spectreBombs = (G.spectreBombs || 0) + n;
+      return true;
+    }
+    if (a.kind === "acering") {
+      if (!nearestBloon(q[0], q[1], e.range, null, true)) return false;
+      const s = srcOf(t, e, { dmg: a.dmg, pierce: a.pierce, seek: false });
+      for (let i = 0; i < a.n; i++) spawnProj(s, q[0], q[1], i / a.n * 6.283, null);
+      G.doomRings = (G.doomRings || 0) + 1;
+      return true;
+    }
+    return false;
+  }
+  function shockwave(b) {
+    const R2 = 330;
+    G.shockwaves = (G.shockwaves || 0) + 1;
+    G.shake = 18;
+    sfx.horn();
+    G.fx.push({ k: "flash", col: "rgba(110,220,255,.4)", life: 0.6, max: 0.6 });
+    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 25, R: R2 + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#7df1ff", "#e6f6ff", "#3aa0ff"][i] });
+    for (let i = 0; i < 10; i++) {
+      const an = i / 10 * 6.283;
+      G.fx.push({ k: "bolt", x: b.x, y: b.y, x2: b.x + Math.cos(an) * R2 * 0.9, y2: b.y + Math.sin(an) * R2 * 0.9, life: 0.4, max: 0.4 });
+    }
+    for (const t of G.towers) if (Math.hypot(t.x - b.x, t.y - b.y) < R2) {
+      t.stunT = G.time + 3.5;
+      G.towersShocked = (G.towersShocked || 0) + 1;
+    }
+    for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < 260) o.wind = G.time + 3;
+    G.fx.push({ k: "banner", txt: "Vortex Shockwave", life: 1.6, max: 1.6 });
   }
 
   // js/ui.js
@@ -6276,9 +6914,11 @@
   var mapPick = 0;
   var diffPick = "medium";
   var heroPick = "corvin";
+  var bossPick = "dread";
   var showNums = true;
   try {
     heroPick = localStorage.getItem("pf-hero") || "corvin";
+    bossPick = localStorage.getItem("pf-boss") || "dread";
     showNums = localStorage.getItem("pf-nums") !== "0";
   } catch (e) {
   }
@@ -6510,7 +7150,8 @@
     }
   }
   function cycleMode(d) {
-    selected.mode = (selected.mode + d + 4) % 4;
+    const n = (selected.def.modes || MODES).length;
+    selected.mode = (selected.mode + d + n) % n;
     sfx.click();
     renderInspector();
   }
@@ -6536,7 +7177,7 @@
     const t = selected, d = t.def;
     el.className = "insp show " + (t.x > W / 2 ? "left" : "right");
     let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="itree" title="Upgrade tree">Tree</button><button class="iclose" aria-label="Close">' + ICON.close + "</button></div>";
-    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.modes || MODES)[t.mode] + '</span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
+    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad ? "Flight: " : "") + (d.modes || MODES)[t.mode % (d.modes || MODES).length] + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
     if (d.hero) {
       const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
       let lv = "";
@@ -6558,7 +7199,7 @@
     }
     const pi = paragonInfo(t);
     if (pi) h += pi.ready ? '<button class="pbtn' + (pi.ok ? " ok" : " poor") + '"><b>Paragon Upgrade</b><span>' + pi.P.name + " / Degree " + pi.degree + "</span><em>" + (pi.cost ? "$" + fmt(pi.cost) : "Free in Sandbox") + "</em></button>" : '<div class="pbtn wait"><b>Paragon: ' + pi.P.name + "</b><span>Needs a Tier 5 on: " + ["Top", "Middle", "Bottom"].filter((_, i) => !pi.has[i]).join(", ") + "</span></div>";
-    h += G.chimps ? '<button class="sell off" disabled>No selling in CHIMPS</button>' : '<button class="sell">Sell <b>$' + fmt(sellValue(t)) + "</b></button>";
+    h += G.chimps ? '<button class="sell off" disabled>No selling in CHIMPS</button>' : '<button class="sell">Sell <b>$' + fmt(sellValue(t)) + "</b><kbd>Del</kbd></button>";
     el.innerHTML = h;
     inspKey = inspSig();
     el.querySelector(".iclose").onclick = () => select(null);
@@ -6648,7 +7289,7 @@
   }
   function buildTitle() {
     const el = $("#title");
-    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
     const mbox = el.querySelector(".maps");
     MAPS.forEach((m, i) => {
       const b = document.createElement("button");
@@ -6697,6 +7338,18 @@
       };
       hbox.appendChild(b);
     }
+    el.querySelectorAll("#bossPick button").forEach((b) => {
+      b.classList.toggle("on", b.dataset.b === bossPick);
+      b.onclick = () => {
+        bossPick = b.dataset.b;
+        try {
+          localStorage.setItem("pf-boss", bossPick);
+        } catch (e) {
+        }
+        sfx.click();
+        el.querySelectorAll("#bossPick button").forEach((x) => x.classList.toggle("on", x === b));
+      };
+    });
     el.querySelector("#playBtn").onclick = () => {
       initAudio();
       startGame(mapPick, diffPick);
@@ -6768,12 +7421,16 @@
     }
     const types = Object.keys(BT);
     el.className = "show";
-    el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map((t) => '<option value="' + t + '"' + (t === "moab" ? " selected" : "") + ">" + t.toUpperCase() + "</option>").join("") + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map((n) => '<button class="sbn" data-n="' + n + '">+' + n + "</button>").join("") + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
+    el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map((t) => '<option value="' + t + '"' + (t === "moab" ? " selected" : "") + ">" + t.toUpperCase() + "</option>").join("") + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map((n) => '<button class="sbn" data-n="' + n + '">+' + n + "</button>").join("") + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Vortex Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
     el.querySelector("#sbTog").onclick = () => el.classList.toggle("min");
     el.querySelectorAll(".sbn").forEach((b) => b.onclick = () => {
       initAudio();
       sandboxSpawn(el.querySelector("#sbType").value, +b.dataset.n, { camo: el.querySelector("#sbCamo").checked, regrow: el.querySelector("#sbRegrow").checked, fort: el.querySelector("#sbFort").checked });
     });
+    el.querySelector("#sbVortex").onclick = () => {
+      initAudio();
+      sandboxSpawn("boss", 1, { bossTier: 1, vortex: true });
+    };
     el.querySelector("#sbClear").onclick = () => sandboxClear();
     el.querySelector("#sbBoss").onclick = () => {
       initAudio();
@@ -6857,6 +7514,8 @@
     }
     el.classList.toggle("show", !!b);
     if (!b) return;
+    el.querySelector(".bbn b").textContent = b.vortex ? "Vortex" : "Dreadblimp";
+    el.classList.toggle("vortex", !!b.vortex);
     el.querySelector(".bbt").textContent = "Tier " + ROMAN[b.bossTier - 1];
     el.querySelector(".bbhp").textContent = fmt(Math.max(0, Math.ceil(b.hp))) + " / " + fmt(b.maxhp);
     el.querySelector("i").style.width = Math.max(0, b.hp / b.maxhp * 100) + "%";
@@ -6886,6 +7545,8 @@
     }
   }
   function updateCont() {
+    const bp = document.querySelector("#bossPick");
+    if (bp) bp.style.display = diffPick === "boss" ? "" : "none";
     const b = document.querySelector("#contBtn");
     if (!b) return;
     const sv = readSave(mapPick, diffPick);
@@ -6898,6 +7559,7 @@
   function startGame(mi, diff, save) {
     if (save) loadGame(save);
     else newGame(mi, diff, heroPick);
+    G.bossKind = bossPick;
     G.showNums = showNums;
     buildShop();
     buildSandbox();
@@ -7070,12 +7732,15 @@
     const tw = G.towers.slice().sort((a, b) => a.y - b.y);
     for (const t of tw) {
       if (t.def.waterOnly) drawHull(g, t, tm);
+      if (t.def.pad) drawPad(g, t, tm);
       if (t.paragon) drawParagonAura(g, t, tm);
       drawTower(g, t, t === selected, tm);
+      if (t.stunT > G.time) drawShock(g, t, tm);
       if (t.paragon) drawParagon(g, t, tm, G.time);
       if (t.eff && t.eff.drones) drawDrones(g, t, G.time);
     }
     drawAmbient(g, G.map, tm);
+    for (const t of G.towers) if (t.eff && t.eff.kind === "ace" && t.ax !== void 0) drawAce(g, t, tm);
     for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) {
       const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05);
       drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile);
@@ -7129,7 +7794,11 @@
       g.arc(hover[0], hover[1], 22, 0, 7);
       g.stroke();
     }
-    for (const f of G.fx) drawOverlayFx(g, f);
+    {
+      let lb = null;
+      for (const f of G.fx) if (f.k === "banner") lb = f;
+      for (const f of G.fx) if (f.k !== "banner" || f === lb) drawOverlayFx(g, f);
+    }
   }
   function rangeCircle(g, x, y, r, ok) {
     g.fillStyle = ok ? "rgba(255,255,255,.16)" : "rgba(255,40,40,.22)";
@@ -7195,7 +7864,9 @@
       renderPowers();
     });
   }
-  window.__pf = { usePower, onTrack, canPlace, planePos, renderPowers, get G() {
+  window.__pf = { setBoss: (k) => {
+    bossPick = k;
+  }, usePower, onTrack, canPlace, planePos, renderPowers, get G() {
     return G;
   }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
 

@@ -7,7 +7,7 @@ export const BT = {
   pink:   { speed: 3.5, col: '#ff7fb6', r: 13, kids: ['yellow'], tier: 5 },
   black:  { speed: 1.8, col: '#24252b', r: 9, kids: ['pink', 'pink'], imm: ['blast'], tier: 6 },
   white:  { speed: 2.0, col: '#f1f3f6', r: 9, kids: ['pink', 'pink'], imm: ['cold'], tier: 6 },
-  purple: { speed: 3.0, col: '#8b3fd9', r: 12.5, kids: ['pink', 'pink'], imm: ['magic'], tier: 6 },
+  purple: { speed: 3.0, col: '#8b3fd9', r: 12.5, kids: ['pink', 'pink'], imm: ['magic', 'energy', 'fire', 'plasma'], tier: 6, sheen: '#ff5ce1' },
   lead:   { speed: 1.0, col: '#8c96a3', r: 13.5, kids: ['black', 'black'], imm: ['sharp', 'cold'], hp: 1, fhp: 4, tier: 7 },
   zebra:  { speed: 1.8, col: '#f1f3f6', r: 13, kids: ['black', 'white'], imm: ['blast', 'cold'], tier: 8 },
   rainbow:{ speed: 2.2, col: '#ff9933', r: 14, kids: ['zebra', 'zebra'], tier: 9 },
@@ -55,6 +55,7 @@ function balloonBody(g, t, r, d) {
     g.fillStyle = grd;
   }
   g.beginPath(); g.ellipse(0, 0, r * 0.88, r, 0, 0, Math.PI * 2); g.fill();
+  if (d.sheen) { g.save(); g.strokeStyle = d.sheen; g.globalAlpha = 0.85; g.lineWidth = r * 0.2; g.lineCap = 'round'; g.beginPath(); g.arc(-r * 0.05, 0, r * 0.62, 3.5, 4.8); g.stroke(); g.globalAlpha = 0.5; g.lineWidth = r * 0.1; g.beginPath(); g.arc(0, 0, r * 0.7, 0.3, 1.2); g.stroke(); g.restore(); }
   if (t === 'zebra') {
     g.save(); g.clip(); g.fillStyle = '#1d1e22';
     for (let i = -3; i <= 3; i++) { g.beginPath(); g.ellipse(i * r * 0.34, 0, r * 0.08, r * 1.2, 0.35, 0, 7); g.fill(); }
