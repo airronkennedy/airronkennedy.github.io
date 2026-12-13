@@ -742,6 +742,25 @@
         g.fill();
       }
     }
+    if (COS.gold && maxT >= 4) {
+      const gg = g.createLinearGradient(-f, 0, f, 0);
+      gg.addColorStop(0, "#8a5a00");
+      gg.addColorStop(0.5, "#fff0a0");
+      gg.addColorStop(1, "#8a5a00");
+      g.strokeStyle = gg;
+      g.lineWidth = 4;
+      g.beginPath();
+      g.ellipse(0, 8, f + 10, f * 0.5 + 6, 0, 0, 7);
+      g.stroke();
+      g.fillStyle = "#ffd23a";
+      for (let i = 0; i < 8; i++) {
+        const a = i * 0.785 + time * 0.5;
+        g.beginPath();
+        g.arc(Math.cos(a) * (f + 10), 8 + Math.sin(a) * (f * 0.5 + 6), 2.2, 0, 7);
+        g.fill();
+      }
+      COS.drawn++;
+    }
     if (t.def.hero) {
       g.strokeStyle = "#c58cff";
       g.lineWidth = 2;
@@ -813,6 +832,29 @@
     else g.translate(0, Math.sin(b.id + b.d * 0.05) * 1.2);
     if (b.frozen > 0) g.filter = "none";
     g.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
+    if (COS.royal && d.moab) {
+      g.strokeStyle = "#ffd23a";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.ellipse(0, 0, (d.len || 80) * 0.42, d.r * 0.55, 0, 0, 7);
+      g.stroke();
+      g.fillStyle = "#ffd23a";
+      g.strokeStyle = "#5a3a00";
+      g.lineWidth = 1.5;
+      const cy = -d.r * 0.2;
+      g.beginPath();
+      g.moveTo(-9, cy + 6);
+      g.lineTo(-9, cy - 2);
+      g.lineTo(-4, cy + 2);
+      g.lineTo(0, cy - 6);
+      g.lineTo(4, cy + 2);
+      g.lineTo(9, cy - 2);
+      g.lineTo(9, cy + 6);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      COS.drawn++;
+    }
     if (d.moab && b.hp < b.maxhp) {
       const k = 1 - b.hp / b.maxhp;
       g.strokeStyle = "rgba(0,0,0,.6)";
@@ -1161,6 +1203,20 @@
   }
   function drawFx(g, f) {
     const k = f.life / f.max;
+    if (f.k === "pop" && COS.neon) {
+      const kk = f.life / f.max, rr = f.r * (2.2 - kk * 1.2);
+      g.save();
+      g.globalAlpha = kk;
+      g.lineWidth = 2.5;
+      ["#22f0ff", "#ff3ad8", "#ffd23a"].forEach((c, i) => {
+        g.strokeStyle = c;
+        g.beginPath();
+        g.arc(f.x, f.y, rr * (0.6 + i * 0.25), 0, 7);
+        g.stroke();
+      });
+      g.restore();
+      COS.drawn++;
+    }
     if (f.k === "pop") {
       g.strokeStyle = "#fff";
       g.lineWidth = 2;
@@ -1567,6 +1623,41 @@
       g.beginPath();
       g.arc(0, 0, f.r, 0, 7);
       g.stroke();
+      g.restore();
+    } else if (f.fk === "foam") {
+      g.save();
+      g.globalAlpha = Math.min(1, k * 1.5);
+      for (let i = 0; i < 9; i++) {
+        const a = i * 2.4 + f.x, r = i % 3 * f.r * 0.3;
+        g.fillStyle = i % 2 ? "rgba(255,255,255,.85)" : "rgba(200,240,255,.8)";
+        g.beginPath();
+        g.arc(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * 0.7, 5 + i % 3 * 2, 0, 7);
+        g.fill();
+      }
+      g.restore();
+    } else if (f.fk === "btrap") {
+      const w = f.big ? 46 : 30, h = f.big ? 34 : 22;
+      g.save();
+      g.translate(f.x, f.y);
+      g.fillStyle = "rgba(0,0,0,.3)";
+      g.fillRect(-w / 2 + 3, -h / 2 + 4, w, h);
+      g.fillStyle = f.big ? "#3a3226" : "#4a4f5a";
+      g.strokeStyle = f.big ? "#ffd23a" : "#1d2027";
+      g.lineWidth = 2;
+      g.fillRect(-w / 2, -h / 2, w, h);
+      g.strokeRect(-w / 2, -h / 2, w, h);
+      g.fillStyle = "#1d2027";
+      for (let i = 0; i < 5; i++) {
+        g.beginPath();
+        g.moveTo(-w / 2 + 3 + i * (w - 6) / 4 - 3, -h / 2);
+        g.lineTo(-w / 2 + 3 + i * (w - 6) / 4, -h / 2 + 6);
+        g.lineTo(-w / 2 + 3 + i * (w - 6) / 4 + 3, -h / 2);
+        g.fill();
+      }
+      g.fillStyle = "#0b0d12";
+      g.fillRect(-w / 2 + 3, h / 2 - 7, w - 6, 4);
+      g.fillStyle = "#ffd23a";
+      g.fillRect(-w / 2 + 3, h / 2 - 7, (w - 6) * Math.min(1, f.fill / f.cap), 4);
       g.restore();
     } else if (f.fk === "briar") {
       g.strokeStyle = "#4a7a22";
@@ -2832,6 +2923,106 @@
     g.arc(t.x, t.y, Math.min(r, 1500), 0, 7);
     g.stroke();
     g.restore();
+  }
+  var COS = { neon: false, gold: false, star: false, royal: false, drawn: 0 };
+  function drawStar(g, p, tm) {
+    if (!["jav", "bolt", "shard", "bullet", "shuriken", "thorn"].includes(p.kind)) return;
+    const s = 3 + Math.sin(tm * 20 + p.x) * 1.2;
+    g.save();
+    g.translate(p.x - p.vx * 0.012, p.y - p.vy * 0.012);
+    g.rotate(tm * 6);
+    g.fillStyle = "#fffbe0";
+    g.shadowColor = "#ffe27a";
+    g.shadowBlur = 8;
+    g.beginPath();
+    for (let j = 0; j < 8; j++) {
+      const r = j % 2 ? s * 0.35 : s * 1.5, a = j * 0.785;
+      g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    g.closePath();
+    g.fill();
+    g.restore();
+    COS.drawn++;
+  }
+  function drawSentries(g, G2, tm) {
+    for (const s of G2.sentries || []) {
+      const sc = s.mega ? 1.9 : 1, blink = s.boom && s.life < 1.5 && Math.sin(tm * 24) > 0;
+      g.save();
+      g.translate(s.x, s.y);
+      g.scale(sc, sc);
+      g.fillStyle = "rgba(0,0,0,.3)";
+      g.beginPath();
+      g.ellipse(0, 4, 12, 4, 0, 0, 7);
+      g.fill();
+      g.strokeStyle = "#2a2e36";
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(0, -6);
+      g.lineTo(-9, 4);
+      g.moveTo(0, -6);
+      g.lineTo(9, 4);
+      g.moveTo(0, -6);
+      g.lineTo(0, 5);
+      g.stroke();
+      if (s.mega) {
+        g.shadowColor = s.col;
+        g.shadowBlur = 12;
+      }
+      g.fillStyle = blink ? "#ffffff" : s.col;
+      g.strokeStyle = "#11141a";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(0, -10, 6.5, 0, 7);
+      g.fill();
+      g.stroke();
+      g.shadowBlur = 0;
+      g.save();
+      g.translate(0, -10);
+      g.rotate(s.ang || 0);
+      g.fillStyle = "#3c424e";
+      g.fillRect(3, -2, 10, 4);
+      g.restore();
+      g.restore();
+    }
+  }
+  function drawBoost(g, t, tm, gt) {
+    if (t.overclock > gt) {
+      g.save();
+      g.translate(t.x, t.y - 26);
+      g.rotate(tm * 1.5);
+      g.strokeStyle = "#ffd23a";
+      g.lineWidth = 3;
+      g.shadowColor = "#ffd23a";
+      g.shadowBlur = 10;
+      g.beginPath();
+      g.arc(0, 0, 30, 0, 7);
+      g.stroke();
+      g.fillStyle = "#ffd23a";
+      for (let i = 0; i < 12; i++) {
+        g.save();
+        g.rotate(i * 0.5236);
+        g.fillRect(28, -3, 7, 6);
+        g.restore();
+      }
+      g.restore();
+    }
+    const n = t.ubStacks || t.selfStacks;
+    if (n) {
+      const lab = (t.ubStacks ? "UB " : "OC ") + n;
+      g.save();
+      g.font = "800 11px system-ui, sans-serif";
+      const w = g.measureText(lab).width + 10;
+      g.fillStyle = t.ubStacks >= 10 || t.selfStacks >= 10 ? "#ffd23a" : "#1d2d50";
+      g.strokeStyle = "#ffd23a";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.roundRect(t.x + 12, t.y - 70, w, 16, 6);
+      g.fill();
+      g.stroke();
+      g.fillStyle = t.ubStacks >= 10 || t.selfStacks >= 10 ? "#1a1200" : "#ffe27a";
+      g.fillText(lab, t.x + 17, t.y - 58);
+      g.restore();
+    }
   }
 
   // js/towers.js
@@ -4366,6 +4557,77 @@
           }]
         ]
       ]
+    },
+    {
+      id: "forge",
+      fx: "spark",
+      name: "Forgehand",
+      role: "Engineer",
+      cost: 400,
+      sprite: "tovik",
+      key: "h",
+      foot: 20,
+      desc: "Fires nails and builds gadgets: sentry turrets, cleansing foam, tower overclocks and bloon traps.",
+      base: { kind: "proj", proj: "jav", range: 150, rate: 0.7, dmg: 1, pierce: 3, speed: 700, dtype: "sharp", life: 0.5 },
+      paths: [
+        [
+          ["Sentry Gun", 500, "armory-projectiles", "Builds small sentry turrets nearby that shoot balloons.", (s) => {
+            s.sentry = { every: 7, life: 20, kinds: ["basic"], max: 3 };
+          }],
+          ["Faster Engineering", 400, "rapid-fire", "Builds sentries much more often.", (s) => {
+            s.sentry.every = 4.5;
+          }],
+          ["Sprockets", 600, "overclock-core", "Forgehand and his sentries attack faster.", (s) => {
+            s.rate *= 0.8;
+            s.sentry.fast = 0.65;
+          }],
+          ["Sentry Expert", 2500, "riven-anvil", "Builds Elemental Sentries: Crushing, Boom, Cold and Energy.", (s) => {
+            s.sentry.kinds = ["crush", "boom", "cold", "energy"];
+            s.sentry.max = 4;
+          }],
+          ["Sentry Champion", 3e4, "votive-charge", "Rapid Plasma Sentries that explode for heavy damage when they expire.", (s) => {
+            Object.assign(s.sentry, { kinds: ["plasma"], every: 1.5, life: 10, max: 6 });
+          }]
+        ],
+        [
+          ["Larger Service Area", 250, "plumb-line", "+40 range.", (s) => {
+            s.range += 40;
+          }],
+          ["Deconstruction", 350, "heavy-hits", "+2 damage to MOAB-class and +1 to Ceramics and Fortified.", (s) => {
+            s.moab += 2;
+            s.cer += 1;
+          }],
+          ["Cleansing Foam", 800, "tide-shards", "Sprays foam onto the track that strips Camo and Regrow and pops Lead.", (s) => {
+            s.alts.push({ id: "foam", kind: "foam", every: 2.2, dmg: 1, r: 34, dur: 6 });
+          }],
+          ["Overclock", 13e3, "overclock-core", "Ability: Overclock makes the strongest friendly tower attack 66% faster for 30 seconds.", (s) => {
+            s.abil = { id: "eoc", name: "Overclock", icon: "overclock-core", cd: 45, type: "eoc", dur: 30, mult: 1.66 };
+          }],
+          ["Ultraboost", 6e4, "ultraboost", "Each Overclock also gives a permanent +4% attack speed stack, up to 10.", (s) => {
+            Object.assign(s.abil, { name: "Ultraboost", icon: "ultraboost", ultra: true, cd: 35 });
+          }]
+        ],
+        [
+          ["Oversize Nails", 450, "thorn-pike", "+1 damage and +5 pierce.", (s) => {
+            s.dmg += 1;
+            s.pierce += 5;
+          }],
+          ["Pin", 300, "iron-bark", "Nails briefly pin regular balloons in place.", (s) => {
+            s.stun = 0.5;
+          }],
+          ["Double Gun", 1e3, "rapid-fire", "Fires 2 nails, 20% faster.", (s) => {
+            s.count = 2;
+            s.spread = 8;
+            s.rate *= 0.8;
+          }],
+          ["Bloon Trap", 3200, "chest", "Drops a trap on the track that swallows up to 500 RBE of balloons, then bursts into cash.", (s) => {
+            s.alts.push({ id: "trap", kind: "btrap", every: 3, cap: 500, cash: 1, big: false });
+          }],
+          ["XXXL Trap", 48e3, "xxxl-trap", "A colossal trap that swallows MOABs, BFBs, ZOMGs and DDTs whole for big cash.", (s) => {
+            Object.assign(s.alts.find((a) => a.id === "trap"), { cap: 12e3, cash: 1.5, big: true, every: 2 });
+          }]
+        ]
+      ]
     }
   ];
   var HEROES = [
@@ -4613,7 +4875,8 @@
     halven: { name: "Navarch of the Seas", cost: 26e4, icon: "navarch", desc: "6 flagship jets with darts and missiles, automatic grappling hooks that reel in MOABs, BFBs and ZOMGs, and a buff for every water tower. Ability: Colossal Hook can even reel in a BAD.", stats: (s) => Object.assign(s, { kind: "proj", proj: "bolt", range: 300, rate: 0.05, dmg: 12, pierce: 10, speed: 900, count: 4, spread: 12, life: 0.6, dtype: "normal", camo: true, moab: 40, planes: { n: 6, rate: 0.06, dmg: 20, pierce: 8, missile: { every: 0.6, dmg: 150, moab: 300 } }, support: { rate: 0.7, water: true, global: true, dmg: 2 }, alts: [{ id: "ahook", every: 3, start: 0.6, kind: "autohook", n: 1 }], abil: { id: "chook", name: "Colossal Hook", icon: "colossal-hook", cd: 45, type: "colossal" } }) },
     depth: { name: "Abyssal Leviathan", cost: 27e4, icon: "abyssal-leviathan", desc: "Every ability on the map recharges 30% faster and heroes gain 75% more XP. Rapid armor-piercing homing torpedoes and a Pre-Emptive barrage on every MOAB-class blimp that spawns. Ability: Final Strike.", stats: (s) => Object.assign(s, { kind: "proj", proj: "missile", range: 320, rate: 0.06, dmg: 18, pierce: 6, speed: 760, count: 3, spread: 12, seek: true, hom: 14, splash: 30, dtype: "normal", camo: true, life: 1.6, moab: 40, intel: true, preempt: 4e3, preBarrage: 3, leviathan: true, alts: [{ id: "torp", every: 0.8, kind: "gmissile", proj: "missile", dmg: 60, pierce: 30, splash: 60, speed: 640, life: 3.5, seek: true, dtype: "normal", moab: 200, camo: true }], abil: { id: "final", name: "Final Strike", icon: "final-strike", cd: 50, type: "finalstrike", dmg: 18e3, r: 160, fall: 8, fdmg: 120 } }) },
     sky: { name: "Goliath Doomship", cost: 3e5, icon: "goliath-doomship", desc: "A massive winged dreadnought that sweeps the map with triple homing dart streams, radial volleys, bombs and anti-MOAB missiles. Ability: Carpet Bombing Run lays a line of super-bombs down the whole track.", stats: (s) => Object.assign(s, { kind: "ace", doom: true, proj: "bolt", range: 260, rate: 0.05, dmg: 16, pierce: 12, speed: 900, count: 3, spread: 14, seek: true, hom: 22, dtype: "normal", camo: true, life: 0.9, moab: 30, aceSpd: 0.8, ring: 0, alts: [{ id: "dring", kind: "acering", every: 0.6, n: 24, dmg: 10, pierce: 6 }, { id: "dmis", kind: "acemis", every: 0.4, n: 4, dmg: 250, moab: 400 }, { id: "dbomb", kind: "aceshot", every: 0.2, proj: "bomb", dmg: 30, splash: 60, pierce: 40, moab: 30, count: 3, speed: 650, life: 0.9 }], abil: { id: "crun", name: "Carpet Bombing Run", icon: "carpet-bombing", cd: 45, type: "bombrun", dmg: 5e3, all: 300, r: 60 } }) },
-    iron: { name: "Omni-Obliterator", cost: 32e4, icon: "omni-obliterator", desc: "A permanent crimson Ray of Doom, M.A.D. mega-rockets and a 6-barrel auto-aiming hailstorm. Ability: Obliteration Beam sweeps a 360-degree plasma beam across the whole map.", stats: (s) => Object.assign(s, { kind: "gun", proj: "bolt", range: 2e3, rate: 0.05, dmg: 14, pierce: 8, speed: 1200, dtype: "normal", camo: true, life: 1, count: 2, spread: 6, swivel: 18, barrels: 6, autoAim: true, knock: 10, moab: 30, beam: { dmg: 40, w: 30, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 }, alts: [{ id: "mad", kind: "mad", every: 0.6, dmg: 80, moab: 2500, splash: 90, pierce: 60 }], abil: { id: "oblit", name: "Obliteration Beam", icon: "obliteration-beam", cd: 45, type: "oblit", dmg: 3e3, all: 200, dur: 2 } }) }
+    iron: { name: "Omni-Obliterator", cost: 32e4, icon: "omni-obliterator", desc: "A permanent crimson Ray of Doom, M.A.D. mega-rockets and a 6-barrel auto-aiming hailstorm. Ability: Obliteration Beam sweeps a 360-degree plasma beam across the whole map.", stats: (s) => Object.assign(s, { kind: "gun", proj: "bolt", range: 2e3, rate: 0.05, dmg: 14, pierce: 8, speed: 1200, dtype: "normal", camo: true, life: 1, count: 2, spread: 6, swivel: 18, barrels: 6, autoAim: true, knock: 10, moab: 30, beam: { dmg: 40, w: 30, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 }, alts: [{ id: "mad", kind: "mad", every: 0.6, dmg: 80, moab: 2500, splash: 90, pierce: 60 }], abil: { id: "oblit", name: "Obliteration Beam", icon: "obliteration-beam", cd: 45, type: "oblit", dmg: 3e3, all: 200, dur: 2 } }) },
+    forge: { name: "Master Builder", cost: 28e4, icon: "master-builder", desc: "Three colossal Mega-Sentries (Laser, Plasma-Bomb, Frost-Cannon), endless Plasma Sentries, XXXL traps and a +10% attack speed self-overclock every round, up to 10 stacks. Ability: Mega-Sentry Overdrive.", stats: (s) => Object.assign(s, { kind: "proj", proj: "jav", range: 260, rate: 0.06, dmg: 12, pierce: 20, speed: 900, count: 3, spread: 10, dtype: "normal", camo: true, life: 0.7, moab: 20, megas: true, selfOc: true, sentry: { every: 1.2, life: 8, kinds: ["plasma"], max: 8 }, alts: [{ id: "foam", kind: "foam", every: 1.5, dmg: 6, r: 44, dur: 6 }, { id: "trap", kind: "btrap", every: 1.5, cap: 4e4, cash: 1.5, big: true }], abil: { id: "megaod", name: "Mega-Sentry Overdrive", icon: "mega-overdrive", cd: 45, type: "megaod", dur: 8, dmg: 3e3, r: 340 } }) }
   };
   for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
 
@@ -5362,7 +5625,9 @@
         if (b.lead) e.lead = true;
         e.moab = (e.moab || 0) + (b.moab || 0);
       }
-      if (t.overclock > G.time) rate /= 1.8;
+      if (t.overclock > G.time) rate /= t.ocMul || 1.8;
+      if (t.ubStacks) rate /= 1 + 0.04 * t.ubStacks;
+      if (t.selfStacks) rate /= 1 + 0.1 * t.selfStacks;
       if (t.transform && t.transform.until > G.time) {
         rate *= t.transform.mult;
         dmg += t.transform.dmg;
@@ -5653,6 +5918,10 @@
     return true;
   }
   function endRound() {
+    for (const t of G.towers) if (t.base && t.base.selfOc) {
+      t.selfStacks = Math.min(10, (t.selfStacks || 0) + 1);
+      G.dirty = true;
+    }
     G.running = false;
     let bonus = 100 + G.round;
     const te = G.towers.some((t) => t.base.tradeEmpire);
@@ -5689,6 +5958,13 @@
     if (!G.freeplay && G.round >= G.maxRound) {
       G.won = true;
       G.over = true;
+      if (G.odyssey && G.odyssey.stage === 2) {
+        G.odysseyDone = true;
+        try {
+          localStorage.setItem("pf-odyssey", "1");
+        } catch (e) {
+        }
+      }
       if (G.daily) {
         G.dailyCleared = true;
         try {
@@ -5952,6 +6228,23 @@
     }
   }
   function altAttack(t, e, a) {
+    if (a.kind === "foam") {
+      const pts = trackPts(t, e.range);
+      if (!pts.length || !G.bloons.length) return false;
+      const p = pts[Math.floor(Math.random() * pts.length)];
+      G.fields.push({ fk: "foam", x: p.x, y: p.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, tickRate: 0.25, src: srcOf(t, e, { dtype: "normal", decamoHit: true, stripRegrow: true, burn: 0, splash: 0, knock: 0, stun: 0, slow: 0 }) });
+      G.foams = (G.foams || 0) + 1;
+      return true;
+    }
+    if (a.kind === "btrap") {
+      if (G.fields.some((f) => f.fk === "btrap" && f.owner === t)) return false;
+      const pts = trackPts(t, e.range);
+      if (!pts.length) return false;
+      const p = pts[Math.floor(Math.random() * pts.length)];
+      G.fields.push({ fk: "btrap", owner: t, x: p.x, y: p.y, r: a.big ? 40 : 28, fill: 0, cap: a.cap, cash: a.cash, big: a.big, life: 1e9, max: 1e9, tick: 0 });
+      G.trapsLaid = (G.trapsLaid || 0) + 1;
+      return true;
+    }
     if (a.kind === "autohook") {
       const ok = hook(t, a.n, (b2) => b2.type === "moab" || b2.type === "bfb" || b2.type === "zomg", 1);
       if (ok) G.autoHooks = (G.autoHooks || 0) + 1;
@@ -6272,6 +6565,29 @@
       G.fx.push({ k: "flash", col: "rgba(255,80,90,.35)", life: 0.6, max: 0.6 });
       G.shake = 14;
       sfx.ability();
+    } else if (a.type === "eoc") {
+      const pool = G.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm");
+      const c = pool.sort((p, q) => q.spent - p.spent || Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y))[0];
+      if (c) {
+        c.overclock = G.time + a.dur;
+        c.ocMul = a.mult;
+        if (a.ultra) {
+          c.ubStacks = Math.min(10, (c.ubStacks || 0) + 1);
+          G.ultraMax = Math.max(G.ultraMax || 0, c.ubStacks);
+        }
+        G.dirty = true;
+        burst2(c, "#ffd23a", a.ultra ? "Ultraboost " + c.ubStacks : "Overclock");
+        G.eocs = (G.eocs || 0) + 1;
+        G.lastOc = c;
+      }
+    } else if (a.type === "megaod") {
+      t.megaOd = G.time + a.dur;
+      for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20 + i * 20, R: a.r + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#ffd23a", "#7df1ff", "#ffffff"][i] });
+      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
+      G.megaOds = (G.megaOds || 0) + 1;
+      G.shake = 14;
+      G.fx.push({ k: "banner", txt: "Mega-Sentry Overdrive", life: 1.6, max: 1.6 });
+      sfx.ability();
     } else if (a.type === "colossal") {
       hook(t, 1, () => true, 1);
     } else if (a.type === "transmute") {
@@ -6525,6 +6841,10 @@
     }
     buildGrid();
     for (const f of G.fields) {
+      if (f.fk === "btrap") {
+        trapTick(f);
+        continue;
+      }
       if (f.fk === "ctrap") {
         for (const b of G.bloons) if (f.n > 0 && !b.dead && b.camo && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
           b.camo = false;
@@ -6655,6 +6975,7 @@
         gunStep(t, e, dt);
         continue;
       }
+      if (e.sentry || e.megas) engExtras(t, e, dt);
       if (e.kind === "support") continue;
       if (e.kind === "spike") {
         t.cd -= dt;
@@ -6801,6 +7122,7 @@
         }
       }
     }
+    if (G.sentries && G.sentries.length) sentryStep(dt);
     for (const ph of G.phoenixes) {
       ph.life -= dt;
       ph.ang += dt * 1.4;
@@ -6827,7 +7149,7 @@
   }
   var SAVE = (m, d) => "pf-save-" + m + "-" + d;
   function saveGame() {
-    if (G && G.daily) return;
+    if (G && (G.daily || G.odyssey)) return;
     if (G.sandbox || G.chimps) return;
     try {
       const data = {
@@ -7002,6 +7324,8 @@
     const bounty = [5e3, 15e3, 4e4, 9e4, 2e5][b.bossTier - 1];
     G.bossKills++;
     G.boss = null;
+    if (b.vortex) G.killedVortex = true;
+    if (b.phantom) G.killedPhantom = true;
     if (!G.chimps) earn(bounty);
     G.fx.push({ k: "flash", col: "rgba(255,240,180,.7)", life: 0.9, max: 0.9 });
     for (let i = 0; i < 4; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20, R: 200 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffd23a", "#ff7ad9", "#7df1ff", "#ffffff"][i] });
@@ -7387,6 +7711,98 @@
     const er = t.eff ? t.eff.range : s0.range, nr = s1.range > s0.range && s0.range < 1e3 ? er * s1.range / s0.range : 0;
     return { list: out.length ? out : ["Special"], range: nr ? Math.round(nr) : 0 };
   }
+  var SENTRY = {
+    basic: { rate: 0.5, dmg: 1, pierce: 2, proj: "jav", dtype: "sharp", col: "#c9ccd4" },
+    crush: { rate: 0.6, dmg: 3, pierce: 3, proj: "bullet", dtype: "normal", moab: 3, col: "#b98a5a" },
+    boom: { rate: 0.9, dmg: 2, pierce: 12, proj: "bomb", dtype: "normal", splash: 40, col: "#ff8a2a" },
+    cold: { rate: 0.7, dmg: 1, pierce: 6, proj: "ice", dtype: "normal", slow: 0.5, slowDur: 1.5, col: "#9fefff" },
+    energy: { rate: 0.4, dmg: 2, pierce: 8, proj: "laser", dtype: "energy", col: "#ff4d6d" },
+    plasma: { rate: 0.15, dmg: 4, pierce: 5, proj: "plasma", dtype: "normal", boom: { r: 90, dmg: 30 }, col: "#7df1ff" },
+    mlaser: { rate: 0.05, dmg: 20, pierce: 6, proj: "laser", dtype: "normal", mega: 1, col: "#ff4d6d" },
+    mplasma: { rate: 0.25, dmg: 60, pierce: 40, proj: "bomb", dtype: "normal", splash: 70, moab: 100, mega: 1, col: "#7df1ff" },
+    mfrost: { rate: 0.3, dmg: 30, pierce: 30, proj: "ice", dtype: "normal", slow: 0.6, slowDur: 2, moab: 40, mega: 1, col: "#cff3ff" }
+  };
+  function spawnSentry(t, e, kind, life, i) {
+    const d = SENTRY[kind], mega = !!d.mega, k = t.paragon ? 1 + (t.degree || 1) / 100 : 1;
+    const a = mega ? i * 2.094 - 1.57 : Math.random() * 6.283, r = mega ? 62 : 38 + Math.random() * 34;
+    const x = Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * r)), y = Math.max(30, Math.min(H - 20, t.y + Math.sin(a) * r * 0.75));
+    const fast = e.sentry && e.sentry.fast || 1;
+    G.sentries.push({ t, kind, x, y, life, max: life, cd: 0.3, rate: d.rate * fast, range: mega ? 320 : 170, mega, col: d.col, boom: d.boom, ang: 0, src: { dtype: d.dtype, dmg: Math.round(d.dmg * k), pierce: d.pierce, proj: d.proj, speed: 720, life: 0.6, splash: d.splash || 0, moab: Math.round((d.moab || 0) * k), slow: d.slow || 0, slowDur: d.slowDur || 0, camo: true, knock: 0 } });
+    G.sentriesBuilt = (G.sentriesBuilt || 0) + 1;
+    if (mega) G.megaBuilt = (G.megaBuilt || 0) + 1;
+  }
+  function engExtras(t, e, dt) {
+    if (!G.sentries) G.sentries = [];
+    if (e.sentry) {
+      t.senT = (t.senT ?? 1) - dt;
+      if (t.senT <= 0 && (G.running || G.bloons.length)) {
+        t.senT = e.sentry.every;
+        const mine = G.sentries.filter((s) => s.t === t && !s.mega && s.life > 0);
+        if (mine.length >= e.sentry.max) mine[0].life = 1e-3;
+        const ks = e.sentry.kinds;
+        spawnSentry(t, e, ks[Math.floor(Math.random() * ks.length)], e.sentry.life);
+      }
+    }
+    if (e.megas && !G.sentries.some((s) => s.t === t && s.mega)) ["mlaser", "mplasma", "mfrost"].forEach((k, i) => spawnSentry(t, e, k, 1e9, i));
+  }
+  function sentryStep(dt) {
+    for (const s of G.sentries) {
+      const od = s.mega && s.t.megaOd > G.time ? 3 : 1;
+      s.life -= dt;
+      s.cd -= dt * od;
+      if (s.cd <= 0 && s.life > 0) {
+        const b = nearestBloon(s.x, s.y, s.range, null, true);
+        if (b) {
+          s.cd = s.rate;
+          s.ang = Math.atan2(b.y - (s.y - 10), b.x - s.x);
+          spawnProj(Object.assign({ tower: s.t }, s.src), s.x, s.y - 10, s.ang, b);
+          G.sentryShots = (G.sentryShots || 0) + 1;
+        }
+      }
+      if (s.life <= 0 && s.boom && !s.boomed) {
+        s.boomed = true;
+        G.fx.push({ k: "boom", x: s.x, y: s.y, r: s.boom.r, life: 0.5, max: 0.5, col: "#7df1ff" });
+        const src = { tower: s.t, dtype: "normal", knock: 0 };
+        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - s.x, b.y - s.y) < s.boom.r) hit(b, s.boom.dmg, src, null, true);
+        G.sentryBooms = (G.sentryBooms || 0) + 1;
+        sfx.boom();
+      }
+    }
+    G.sentries = G.sentries.filter((s) => s.life > 0 && G.towers.includes(s.t));
+  }
+  function trapTick(f) {
+    if (!G.towers.includes(f.owner)) {
+      f.life = 0;
+      return;
+    }
+    let full = false;
+    for (const b of G.bloons) {
+      if (b.dead || b.type === "boss" || BT[b.type].bad || Math.hypot(b.x - f.x, b.y - f.y) > f.r + BT[b.type].r * 0.5) continue;
+      if (BT[b.type].moab && !f.big) continue;
+      const v = Math.ceil(rbe(b.type, b.fort));
+      if (f.fill + v > f.cap) {
+        if (f.fill > 0) full = true;
+        continue;
+      }
+      b.dead = true;
+      f.fill += v;
+      G.pops += v;
+      f.owner.pops += v;
+      G.trapSwallowed = (G.trapSwallowed || 0) + 1;
+      if (BT[b.type].moab) G.trapBlimps = (G.trapBlimps || 0) + 1;
+      G.fx.push({ k: "ring", x: f.x, y: f.y, r: 4, R: f.r + 10, life: 0.3, max: 0.3, col: "#ffd23a" });
+    }
+    if (full || f.fill >= f.cap * 0.98) {
+      const v = Math.round(f.fill * f.cash);
+      if (!G.chimps) earn(v);
+      G.trapCash = (G.trapCash || 0) + (G.chimps ? 0 : v);
+      G.trapsFull = (G.trapsFull || 0) + 1;
+      f.life = 0;
+      G.fx.push({ k: "boom", x: f.x, y: f.y, r: f.r + 30, life: 0.5, max: 0.5, col: "#ffd23a" });
+      G.fx.push({ k: "text", x: f.x, y: f.y - 30, txt: G.chimps ? "Trap full" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
+      sfx.cash();
+    }
+  }
 
   // js/ui.js
   var $ = (s) => document.querySelector(s);
@@ -7414,6 +7830,8 @@
   var dpr = 1;
   var scale = 1;
   var wrap;
+  var achT = 1;
+  var ody = null;
   var placing = null;
   var hover = null;
   var selected = null;
@@ -7824,7 +8242,7 @@
   }
   function buildTitle() {
     const el = $("#title");
-    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="daily" id="daily"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
     const mbox = el.querySelector(".maps");
     MAPS.forEach((m, i) => {
       const b = document.createElement("button");
@@ -7861,6 +8279,8 @@
       const b = document.createElement("button");
       b.className = "hcard" + (h.id === heroPick ? " on" : "");
       b.dataset.id = h.id;
+      b.title = h.desc;
+      b.dataset.tip = h.desc;
       b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + "</b><small>" + h.role + "</small><em>" + h.desc + "</em>";
       b.onclick = () => {
         heroPick = h.id;
@@ -7891,6 +8311,8 @@
       startGame(mapPick, diffPick);
     };
     el.querySelector("#mastBtn").onclick = () => openMastery();
+    el.querySelector("#achBtn").onclick = () => openAch();
+    renderOdy();
     el.querySelector("#treeBtn").onclick = () => openTree(TOWERS[0].id);
     refreshTitle();
     el.querySelector("#contBtn").onclick = () => {
@@ -8101,6 +8523,8 @@
     if (save) loadGame(save);
     else newGame(mi, diff, heroPick);
     G.bossKind = bossPick;
+    applyCos();
+    noteMap(mi);
     G.showNums = showNums;
     buildShop();
     buildSandbox();
@@ -8167,8 +8591,11 @@
     const dl = G.towers.slice().sort((a, b) => b.pops - a.pops);
     const tot = dl.reduce((n, t) => n + t.pops, 0) || 1, top = dl.length ? Math.max(1, dl[0].pops) : 1;
     const chart = dl.length ? '<div class="dchart"><h3>Damage Breakdown</h3>' + dl.map((t) => '<div class="dbr"><span class="por" style="background-image:url(assets/chars/' + t.def.sprite + '.png)"></span><div class="dbm"><div class="dbt"><b>' + t.def.name + '</b><em class="' + (t.paragon ? "pg" : t.def.hero ? "hr" : "") + '">' + (t.paragon ? "Paragon D" + t.degree : t.def.hero ? "Lv " + t.lvl : t.tiers.join("-")) + "</em><span>" + fmt(t.pops) + " <small>" + Math.round(t.pops / tot * 1e3) / 10 + '%</small></span></div><div class="dbb"><i style="width:' + Math.max(1.5, t.pops / top * 100).toFixed(1) + '%"></i></div></div></div>').join("") + "</div>" : "";
-    e.innerHTML = '<div class="tbox small ' + (G.won ? "win" : "lose") + '"><h2>' + (G.won ? "Victory" : "Defeat") + "</h2><p>" + G.map.name + " / " + DIFFS[G.diff].name + "</p>" + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + " Mastery point" + (G.pointsEarned > 1 ? "s" : "") + "</p>" : "") + mv + chart + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
+    e.innerHTML = '<div class="tbox small ' + (G.won ? "win" : "lose") + '"><h2>' + (G.won ? "Victory" : "Defeat") + "</h2><p>" + G.map.name + " / " + DIFFS[G.diff].name + "</p>" + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + " Mastery point" + (G.pointsEarned > 1 ? "s" : "") + "</p>" : "") + mv + chart + (G.odysseyDone ? '<p class="earned">Odyssey Trophy earned</p>' : "") + (G.won && G.odyssey && G.odyssey.stage < 2 ? '<button class="big" id="eNext">Next Stage</button>' : G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
     e.classList.add("show");
+    checkAch();
+    const nx = e.querySelector("#eNext");
+    if (nx) nx.onclick = () => nextStage();
     const f = e.querySelector("#eFree");
     if (f) f.onclick = () => {
       G.over = false;
@@ -8214,6 +8641,11 @@
       if (hudT <= 0) {
         hud();
         hudT = 0.1;
+      }
+      achT -= dt;
+      if (achT <= 0) {
+        achT = 1;
+        checkAch();
       }
       renderAbilities();
       if (G.over) showEnd();
@@ -8277,6 +8709,7 @@
       if (t.paragon) drawParagonAura(g, t, tm);
       drawTower(g, t, t === selected, tm);
       if (t.def.gun) drawGun(g, t, tm);
+      if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g, t, tm, G.time);
       if (t.stunT > G.time) drawShock(g, t, tm);
       if (t.jamT > G.time) drawShock(g, t, tm, "#c58cff");
       if (t.paragon) drawParagon(g, t, tm, G.time);
@@ -8285,6 +8718,7 @@
     drawAmbient(g, G.map, tm);
     for (const t of G.towers) if (t.eff && t.eff.kind === "ace" && t.ax !== void 0) drawAce(g, t, tm);
     drawBeams(g, G, tm, selected);
+    drawSentries(g, G, tm);
     if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r);
     for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) {
       const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05);
@@ -8301,7 +8735,10 @@
       g.fillRect(0, 0, 1280, 720);
     }
     for (const c of G.coins) drawCoin(g, c, tm);
-    for (const p of G.projs) drawProj(g, p);
+    for (const p of G.projs) {
+      drawProj(g, p);
+      if (COS.star) drawStar(g, p, tm);
+    }
     for (const p of G.phoenixes) drawPhoenix(g, p, tm);
     for (const f of G.fx) if (G.showNums || f.k !== "text" && f.k !== "callout") drawFx(g, f);
     if (placing && hover) {
@@ -8409,7 +8846,7 @@
       renderPowers();
     });
   }
-  window.__pf = { deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: (t) => {
+  window.__pf = { checkAch, achState, openAch, startOdyssey, nextStage, COS, applyCos, deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: (t) => {
     lockPick = t;
   }, setBoss: (k) => {
     bossPick = k;
@@ -8474,6 +8911,143 @@
     el.querySelector("#dailyBtn").onclick = () => {
       initAudio();
       startDaily(sp);
+    };
+  }
+  var ODY = [["meadow", 30], ["harbor", 40], ["obsidian", 50]];
+  function startOdyssey() {
+    ody = { stage: 0, lives: null };
+    launchOdy();
+  }
+  function launchOdy() {
+    const [id, tr] = ODY[ody.stage];
+    const mi = MAPS.findIndex((m) => m.id === id);
+    startGame(mi, "medium");
+    G.odyssey = { stage: ody.stage };
+    G.maxRound = tr;
+    if (ody.lives != null) G.lives = ody.lives;
+    G.fx.push({ k: "banner", txt: "Odyssey Stage " + (ody.stage + 1) + " of 3: " + G.map.name, life: 2.4, max: 2.4 });
+  }
+  function nextStage() {
+    if (!ody || !G || !G.won || !G.odyssey || G.odyssey.stage >= 2) return false;
+    ody.lives = G.lives;
+    ody.stage++;
+    $("#end").classList.remove("show");
+    launchOdy();
+    return true;
+  }
+  function renderOdy() {
+    const el = document.querySelector("#odyssey");
+    if (!el) return;
+    let done = false;
+    try {
+      done = !!localStorage.getItem("pf-odyssey");
+    } catch (e) {
+    }
+    el.innerHTML = '<div class="olead"><b>Odyssey</b><small>3 stages, shared lives</small>' + (done ? '<span class="dclear">Odyssey Trophy</span>' : "") + '</div><div class="ostages">' + ODY.map(([id, r], i) => "<span>" + (i + 1) + ". " + MAPS.find((m) => m.id === id).name + " <em>R" + r + "</em></span>").join("") + '</div><button class="dplay" id="odyBtn">Play Odyssey</button>';
+    el.querySelector("#odyBtn").onclick = () => {
+      initAudio();
+      startOdyssey();
+    };
+    const n = document.querySelector("#achN");
+    if (n) n.textContent = Object.keys(achState().got).length + "/12";
+  }
+  var ACH = [["first", "First Victory", "Win any game."], ["explorer", "Map Explorer", "Play 3 different maps."], ["paragon", "Paragon Architect", "Fuse any Paragon."], ["boss", "Boss Slayer", "Defeat any Boss."], ["storm", "Storm Tamer", "Defeat the Vortex."], ["shadow", "Shadow Hunter", "Defeat the Phantom."], ["chimps", "CHIMPS Champion", "Win a CHIMPS game."], ["daily", "Daily Streaker", "Clear a Daily Challenge."], ["odyssey", "Odyssey Conqueror", "Clear all 3 Odyssey stages."], ["million", "Pop Millionaire", "Pop 1,000,000 balloons in total."], ["engineer", "Master Engineer", "Reach 10 Ultraboost stacks or fuse the Master Builder."], ["roster", "Full Roster", "Place 10 different tower types in one game."]];
+  var COSM = [["neon", "Neon Pop Bursts", "Cyan, magenta and gold ring bursts on pops.", null], ["gold", "Golden Pedestals", "Gilded rings under Tier 4 and Tier 5 towers.", "first"], ["star", "Starlight Projectiles", "Shimmering star trails on darts and bolts.", "paragon"], ["royal", "Royal Blimps", "Gold trim and crowns on MOAB-class blimps.", "boss"]];
+  var GLY = ["M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z", "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", "M3 8l4 4 5-7 5 7 4-4-2 11H5z", "M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z"];
+  function lsj(k, d) {
+    try {
+      return JSON.parse(localStorage.getItem(k)) || d;
+    } catch (e) {
+      return d;
+    }
+  }
+  function sj(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {
+    }
+  }
+  function achState() {
+    return { got: lsj("pf-ach", {}), st: lsj("pf-stats", { pops: 0, maps: [] }), cos: lsj("pf-cos", { neon: true }) };
+  }
+  function noteMap(mi) {
+    const st = lsj("pf-stats", { pops: 0, maps: [] });
+    if (!st.maps.includes(mi)) {
+      st.maps.push(mi);
+      sj("pf-stats", st);
+    }
+  }
+  function applyCos() {
+    const A = achState();
+    for (const c of COSM) COS[c[0]] = !!A.cos[c[0]] && (!c[3] || !!A.got[c[3]] || !!(G && G.sandbox));
+  }
+  function checkAch() {
+    if (!G || G.sandbox) return [];
+    const A = achState(), got = A.got, st = A.st, fresh = [];
+    const add = (id) => {
+      if (!got[id]) {
+        got[id] = Date.now();
+        fresh.push(id);
+        G.fx.push({ k: "banner", txt: "Achievement: " + ACH.find((a) => a[0] === id)[1], life: 2.2, max: 2.2 });
+      }
+    };
+    const dp = G.pops - (G._ap || 0);
+    if (dp > 0 && !G.sandbox) st.pops += dp;
+    G._ap = G.pops;
+    G.placedTypes = G.placedTypes || [];
+    for (const t of G.towers) if (!t.def.hero && !G.placedTypes.includes(t.def.id)) G.placedTypes.push(t.def.id);
+    let ody2 = false;
+    try {
+      ody2 = !!localStorage.getItem("pf-odyssey");
+    } catch (e) {
+    }
+    if (G.won && !G.sandbox) add("first");
+    if (st.maps.length >= 3) add("explorer");
+    if (G.paragons > 0) add("paragon");
+    if (G.bossKills > 0) add("boss");
+    if (G.killedVortex) add("storm");
+    if (G.killedPhantom) add("shadow");
+    if (G.won && G.chimps) add("chimps");
+    if (G.dailyCleared) add("daily");
+    if (ody2) add("odyssey");
+    if (st.pops >= 1e6) add("million");
+    if (G.towers.some((t) => (t.ubStacks || 0) >= 10 || t.paragon && t.def.id === "forge")) add("engineer");
+    if (G.placedTypes.length >= 10) add("roster");
+    sj("pf-stats", st);
+    if (fresh.length) {
+      sj("pf-ach", got);
+      sfx.cash();
+      applyCos();
+    }
+    return fresh;
+  }
+  function openAch() {
+    const el = $("#mastery"), A = achState(), n = Object.keys(A.got).length;
+    const prog = { explorer: Math.min(3, A.st.maps.length) + "/3 maps", million: fmt(Math.min(1e6, Math.floor(A.st.pops))) + " / 1,000,000", roster: G && G.placedTypes ? Math.min(10, G.placedTypes.length) + "/10 this game" : "" };
+    let h = '<div class="tbox mast ach"><h2>Achievements</h2><p class="pts"><b>' + n + '</b> of 12 unlocked</p><div class="achg">';
+    ACH.forEach(([id, name, desc], i) => {
+      const g = !!A.got[id];
+      h += '<div class="achb' + (g ? " got" : "") + '" data-id="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + GLY[i % 4] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><b>' + name + "</b><span>" + desc + "</span>" + (g ? "<em>Unlocked</em>" : prog[id] ? '<em class="pr">' + prog[id] + "</em>" : "") + "</div></div>";
+    });
+    h += '</div><h3 class="sect">Cosmetics</h3><div class="cosg">';
+    for (const [id, name, desc, req] of COSM) {
+      const un = !req || !!A.got[req], on = !!A.cos[id];
+      h += '<div class="cosr' + (un ? "" : " lock") + '"><div><b>' + name + "</b><span>" + desc + "</span><em>" + (un ? req ? "Unlocked" : "Unlocked by default" : "Unlock: " + ACH.find((a) => a[0] === req)[1] + " / free in Sandbox") + '</em></div><button class="tog' + (on ? " on" : "") + '" data-c="' + id + '" role="switch" aria-checked="' + on + '"><i></i></button></div>';
+    }
+    h += '</div><div class="playrow"><button class="big" id="aClose">Done</button></div></div>';
+    el.innerHTML = h;
+    el.classList.add("show");
+    el.querySelectorAll(".tog").forEach((b) => b.onclick = () => {
+      const st = achState().cos;
+      st[b.dataset.c] = !st[b.dataset.c];
+      sj("pf-cos", st);
+      applyCos();
+      sfx.click();
+      openAch();
+    });
+    el.querySelector("#aClose").onclick = () => {
+      el.classList.remove("show");
+      renderOdy();
     };
   }
 

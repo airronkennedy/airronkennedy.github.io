@@ -90,6 +90,7 @@ export function drawTower(g, t, sel, time, alpha = 1) {
     g.strokeStyle = pc; g.lineWidth = maxT >= 5 ? 3.5 : 2.5; g.globalAlpha = alpha * (0.75 + 0.25 * Math.sin(time * 4)); g.beginPath(); g.ellipse(0, 5, f + 4, f * 0.5 + 2, 0, 0, 7); g.stroke(); g.globalAlpha = alpha;
     for (let i = 0; i < maxT; i++) { const a = -Math.PI / 2 + (i - (maxT - 1) / 2) * 0.35; g.fillStyle = pc; g.beginPath(); g.arc(Math.cos(a) * (f + 4), 5 + Math.sin(a) * (f * 0.5 + 2) + f + 6, 1.8, 0, 7); g.fill(); }
   }
+  if (COS.gold && maxT >= 4) { const gg = g.createLinearGradient(-f, 0, f, 0); gg.addColorStop(0, '#8a5a00'); gg.addColorStop(0.5, '#fff0a0'); gg.addColorStop(1, '#8a5a00'); g.strokeStyle = gg; g.lineWidth = 4; g.beginPath(); g.ellipse(0, 8, f + 10, f * 0.5 + 6, 0, 0, 7); g.stroke(); g.fillStyle = '#ffd23a'; for (let i = 0; i < 8; i++) { const a = i * 0.785 + time * 0.5; g.beginPath(); g.arc(Math.cos(a) * (f + 10), 8 + Math.sin(a) * (f * 0.5 + 6), 2.2, 0, 7); g.fill(); } COS.drawn++; }
   if (t.def.hero) { g.strokeStyle = '#c58cff'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 6, f + 2, f * 0.48, 0, 0, 7); g.stroke(); heroEvo(g, t, f, time, alpha); }
   const back = [], front = [];
   if (maxT >= 4) { const n = maxT >= 5 ? 6 : 3; for (let i = 0; i < n; i++) { const a = time * 1.8 + i * 6.283 / n; const o = { x: Math.cos(a) * (f + 12), y: -16 + Math.sin(a) * (f * 0.45 + 6), a }; (Math.sin(a) < 0 ? back : front).push(o); } }
@@ -118,6 +119,7 @@ export function drawBloon(g, b) {
   if (d.moab) g.rotate(b.ang); else g.translate(0, Math.sin((b.id + b.d * 0.05)) * 1.2);
   if (b.frozen > 0) g.filter = 'none';
   g.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
+  if (COS.royal && d.moab) { g.strokeStyle = '#ffd23a'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, (d.len || 80) * 0.42, d.r * 0.55, 0, 0, 7); g.stroke(); g.fillStyle = '#ffd23a'; g.strokeStyle = '#5a3a00'; g.lineWidth = 1.5; const cy = -d.r * 0.2; g.beginPath(); g.moveTo(-9, cy + 6); g.lineTo(-9, cy - 2); g.lineTo(-4, cy + 2); g.lineTo(0, cy - 6); g.lineTo(4, cy + 2); g.lineTo(9, cy - 2); g.lineTo(9, cy + 6); g.closePath(); g.fill(); g.stroke(); COS.drawn++; }
   if (d.moab && b.hp < b.maxhp) { // damage cracks
     const k = 1 - b.hp / b.maxhp; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2;
     for (let i = 0; i < Math.floor(k * 5); i++) { g.beginPath(); g.moveTo(-d.len * 0.3 + i * 12, -d.r * 0.5); g.lineTo(-d.len * 0.25 + i * 12, 0); g.lineTo(-d.len * 0.3 + i * 12 + 6, d.r * 0.4); g.stroke(); }
@@ -164,6 +166,7 @@ export function drawProj(g, p) {
 }
 export function drawFx(g, f) {
   const k = f.life / f.max;
+  if (f.k === 'pop' && COS.neon) { const kk = f.life / f.max, rr = f.r * (2.2 - kk * 1.2); g.save(); g.globalAlpha = kk; g.lineWidth = 2.5; ['#22f0ff', '#ff3ad8', '#ffd23a'].forEach((c, i) => { g.strokeStyle = c; g.beginPath(); g.arc(f.x, f.y, rr * (0.6 + i * 0.25), 0, 7); g.stroke(); }); g.restore(); COS.drawn++; }
   if (f.k === 'pop') { g.strokeStyle = '#fff'; g.lineWidth = 2; const r = f.r * (1.6 - k * 0.8); for (let i = 0; i < 8; i++) { const a = i * 0.785; g.beginPath(); g.moveTo(f.x + Math.cos(a) * r * 0.5, f.y + Math.sin(a) * r * 0.5); g.lineTo(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r); g.stroke(); } g.fillStyle = f.col; g.globalAlpha = k; g.beginPath(); g.arc(f.x, f.y, f.r * 0.5 * k, 0, 7); g.fill(); g.globalAlpha = 1; }
   else if (f.k === 'boom') { const r = f.r * (1.2 - k * 0.6); const rg = g.createRadialGradient(f.x, f.y, 1, f.x, f.y, r); rg.addColorStop(0, f.col || 'rgba(255,250,200,' + k + ')'); rg.addColorStop(0.5, f.col ? 'rgba(160,230,255,' + k * 0.6 + ')' : 'rgba(255,140,40,' + k * 0.8 + ')'); rg.addColorStop(1, 'rgba(120,40,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(f.x, f.y, r, 0, 7); g.fill(); }
   else if (f.k === 'dash') { g.save(); g.globalAlpha = k; g.strokeStyle = '#ff9af0'; g.shadowColor = '#ff5ce1'; g.shadowBlur = 16; g.lineCap = 'round'; g.lineWidth = 12 * k + 2; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x2, f.y2); g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 3 * k + 1; g.stroke(); g.restore(); }
@@ -213,6 +216,8 @@ export function drawField(g, f) {
   else if (f.fk === 'pile') { const n = Math.max(1, Math.min(9, Math.ceil(f.pierce / Math.max(1, f.maxp) * 9))); const tier = f.tier || 0; const col = tier >= 5 ? '#9fe8ff' : f.mine ? '#ff8a5a' : tier >= 3 ? '#ffd27a' : '#c9ccd4'; for (let i = 0; i < n; i++) { const a = i * 2.4 + f.x * 0.1, r = (i % 3) * 4; const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r; g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x + 1, y + 2, 3, 0, 7); g.fill(); g.fillStyle = col; g.strokeStyle = '#3a3f4a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 3.5, y + 2); g.lineTo(x - 3.5, y + 2); g.closePath(); g.fill(); g.stroke(); } if (f.mine) { g.fillStyle = Math.sin(performance.now() / 120) > 0 ? '#ff3030' : '#601010'; g.beginPath(); g.arc(f.x, f.y, 2.5, 0, 7); g.fill(); } }
   else if (f.fk === 'fallout') { const tm = performance.now() / 1000; const rg = g.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r); rg.addColorStop(0, 'rgba(210,255,120,' + 0.55 * k + ')'); rg.addColorStop(0.7, 'rgba(120,230,60,' + 0.3 * k + ')'); rg.addColorStop(1, 'rgba(60,160,20,0)'); g.fillStyle = rg; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); g.strokeStyle = 'rgba(220,255,140,' + 0.7 * k + ')'; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.arc(f.x, f.y, f.r * (0.85 + 0.05 * Math.sin(tm * 4)), tm, tm + 6.2); g.stroke(); g.setLineDash([]); }
   else if (f.fk === 'blades') { const tm = performance.now() / 1000; g.save(); g.translate(f.x, f.y); g.globalAlpha = k; for (let i = 0; i < 6; i++) { const a = tm * 9 + i * 1.047; g.save(); g.rotate(a); g.fillStyle = i % 2 ? '#ffd0ff' : '#ffffff'; g.shadowColor = '#ff7ae6'; g.shadowBlur = 8; g.beginPath(); g.moveTo(f.r * 0.25, -3); g.lineTo(f.r * 0.95, 0); g.lineTo(f.r * 0.25, 3); g.closePath(); g.fill(); g.restore(); } g.strokeStyle = 'rgba(255,150,240,.5)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, f.r, 0, 7); g.stroke(); g.restore(); }
+  else if (f.fk === 'foam') { g.save(); g.globalAlpha = Math.min(1, k * 1.5); for (let i = 0; i < 9; i++) { const a = i * 2.4 + f.x, r = (i % 3) * f.r * 0.3; g.fillStyle = i % 2 ? 'rgba(255,255,255,.85)' : 'rgba(200,240,255,.8)'; g.beginPath(); g.arc(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r * 0.7, 5 + (i % 3) * 2, 0, 7); g.fill(); } g.restore(); }
+  else if (f.fk === 'btrap') { const w = f.big ? 46 : 30, h = f.big ? 34 : 22; g.save(); g.translate(f.x, f.y); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-w / 2 + 3, -h / 2 + 4, w, h); g.fillStyle = f.big ? '#3a3226' : '#4a4f5a'; g.strokeStyle = f.big ? '#ffd23a' : '#1d2027'; g.lineWidth = 2; g.fillRect(-w / 2, -h / 2, w, h); g.strokeRect(-w / 2, -h / 2, w, h); g.fillStyle = '#1d2027'; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-w / 2 + 3 + i * (w - 6) / 4 - 3, -h / 2); g.lineTo(-w / 2 + 3 + i * (w - 6) / 4, -h / 2 + 6); g.lineTo(-w / 2 + 3 + i * (w - 6) / 4 + 3, -h / 2); g.fill(); } g.fillStyle = '#0b0d12'; g.fillRect(-w / 2 + 3, h / 2 - 7, w - 6, 4); g.fillStyle = '#ffd23a'; g.fillRect(-w / 2 + 3, h / 2 - 7, (w - 6) * Math.min(1, f.fill / f.cap), 4); g.restore(); }
   else if (f.fk === 'briar') { g.strokeStyle = '#4a7a22'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i * 1.05 + f.x; g.beginPath(); g.moveTo(f.x, f.y); g.quadraticCurveTo(f.x + Math.cos(a + 0.6) * 10, f.y + Math.sin(a + 0.6) * 10, f.x + Math.cos(a) * f.r, f.y + Math.sin(a) * f.r); g.stroke(); } g.fillStyle = '#7a4a22'; for (let i = 0; i < 6; i++) { const a = i * 1.05 + f.x; g.beginPath(); g.arc(f.x + Math.cos(a) * f.r * 0.6, f.y + Math.sin(a) * f.r * 0.6, 1.8, 0, 7); g.fill(); } }
   else if (f.fk === 'spikes') { g.fillStyle = 'rgba(60,60,70,' + k + ')'; for (let i = 0; i < 6; i++) { const a = i * 1.047 + f.x; const x = f.x + Math.cos(a) * f.r * 0.6, y = f.y + Math.sin(a) * f.r * 0.6; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + 3.5, y + 2.5); g.lineTo(x - 3.5, y + 2.5); g.closePath(); g.fill(); } }
   else { const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r); rg.addColorStop(0, 'rgba(255,220,90,.75)'); rg.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(f.x, f.y, f.r * (0.9 + Math.random() * 0.15), 0, 7); g.fill(); }
@@ -457,3 +462,23 @@ export function drawBeams(g, G, tm, sel) {
   }
 }
 export function previewRing(g, t, r) { g.save(); g.setLineDash([10, 7]); g.lineDashOffset = -performance.now() / 40; g.strokeStyle = '#5ff0ff'; g.lineWidth = 3; g.shadowColor = '#5ff0ff'; g.shadowBlur = 8; g.beginPath(); g.arc(t.x, t.y, Math.min(r, 1500), 0, 7); g.stroke(); g.restore(); }
+
+// ---------- M10: cosmetics, sentries, overclock badges ----------
+export const COS = { neon: false, gold: false, star: false, royal: false, drawn: 0 };
+export function drawStar(g, p, tm) { if (!['jav', 'bolt', 'shard', 'bullet', 'shuriken', 'thorn'].includes(p.kind)) return; const s = 3 + Math.sin(tm * 20 + p.x) * 1.2; g.save(); g.translate(p.x - p.vx * 0.012, p.y - p.vy * 0.012); g.rotate(tm * 6); g.fillStyle = '#fffbe0'; g.shadowColor = '#ffe27a'; g.shadowBlur = 8; g.beginPath(); for (let j = 0; j < 8; j++) { const r = j % 2 ? s * 0.35 : s * 1.5, a = j * 0.785; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.restore(); COS.drawn++; }
+export function drawSentries(g, G, tm) {
+  for (const s of G.sentries || []) {
+    const sc = s.mega ? 1.9 : 1, blink = s.boom && s.life < 1.5 && Math.sin(tm * 24) > 0;
+    g.save(); g.translate(s.x, s.y); g.scale(sc, sc);
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 4, 12, 4, 0, 0, 7); g.fill();
+    g.strokeStyle = '#2a2e36'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -6); g.lineTo(-9, 4); g.moveTo(0, -6); g.lineTo(9, 4); g.moveTo(0, -6); g.lineTo(0, 5); g.stroke();
+    if (s.mega) { g.shadowColor = s.col; g.shadowBlur = 12; }
+    g.fillStyle = blink ? '#ffffff' : s.col; g.strokeStyle = '#11141a'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, -10, 6.5, 0, 7); g.fill(); g.stroke(); g.shadowBlur = 0;
+    g.save(); g.translate(0, -10); g.rotate(s.ang || 0); g.fillStyle = '#3c424e'; g.fillRect(3, -2, 10, 4); g.restore();
+    g.restore();
+  }
+}
+export function drawBoost(g, t, tm, gt) {
+  if (t.overclock > gt) { g.save(); g.translate(t.x, t.y - 26); g.rotate(tm * 1.5); g.strokeStyle = '#ffd23a'; g.lineWidth = 3; g.shadowColor = '#ffd23a'; g.shadowBlur = 10; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.stroke(); g.fillStyle = '#ffd23a'; for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * 0.5236); g.fillRect(28, -3, 7, 6); g.restore(); } g.restore(); }
+  const n = t.ubStacks || t.selfStacks; if (n) { const lab = (t.ubStacks ? 'UB ' : 'OC ') + n; g.save(); g.font = '800 11px system-ui, sans-serif'; const w = g.measureText(lab).width + 10; g.fillStyle = t.ubStacks >= 10 || t.selfStacks >= 10 ? '#ffd23a' : '#1d2d50'; g.strokeStyle = '#ffd23a'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(t.x + 12, t.y - 70, w, 16, 6); g.fill(); g.stroke(); g.fillStyle = t.ubStacks >= 10 || t.selfStacks >= 10 ? '#1a1200' : '#ffe27a'; g.fillText(lab, t.x + 17, t.y - 58); g.restore(); }
+}

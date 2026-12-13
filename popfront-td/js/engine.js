@@ -150,7 +150,7 @@ function computeEff() {
     }
     for (const a of abilitiesOf(t)) if (a.type === 'rate' && t.aact[a.id] > 0) { rate *= a.mult; dmg += a.dmg || 0; }
     if (t.brew && t.brew.until > G.time) { const b = t.brew; dmg += b.dmg; pierce += b.pierce; rMul *= b.range; rate *= b.rate; if (b.lead) e.lead = true; e.moab = (e.moab || 0) + (b.moab || 0); }
-    if (t.overclock > G.time) rate /= 1.8;
+    if (t.overclock > G.time) rate /= (t.ocMul || 1.8); if (t.ubStacks) rate /= 1 + 0.04 * t.ubStacks; if (t.selfStacks) rate /= 1 + 0.1 * t.selfStacks;
     if (t.transform && t.transform.until > G.time) { rate *= t.transform.mult; dmg += t.transform.dmg; }
     if (t.def.id === 'syla') { let n = 0; for (const w of G.towers) if (w.base.shinobi && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) n++; rate *= Math.pow(0.9, Math.min(20, n)); }
     for (const w of G.towers) for (const a of abilitiesOf(w)) if (a.type === 'zoneRate' && w.aact[a.id] > 0 && Math.hypot(w.x - t.x, w.y - t.y) <= a.r) rate *= a.mult;
@@ -271,6 +271,7 @@ export function startRound() {
   return true;
 }
 function endRound() {
+  for (const t of G.towers) if (t.base && t.base.selfOc) { t.selfStacks = Math.min(10, (t.selfStacks || 0) + 1); G.dirty = true; }
   G.running = false;
   let bonus = 100 + G.round; const te = G.towers.some(t => t.base.tradeEmpire);
   for (const t of G.towers) { bonus += Math.round((t.base.bonus || 0) * (te && t.base.merchant && !t.base.tradeEmpire ? 1.25 : 1)); bonus += t.base.income || 0; if (t.base.kind === 'farm') for (const _ of t.coinQ) bonus += t.base.coinVal; t.coinQ = []; }
@@ -285,7 +286,7 @@ function endRound() {
   for (const t of G.towers) if (t.def.hero && t.lvl < 20) { t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1) * (G.towers.some(w => w.base.leviathan) ? 1.75 : G.towers.some(w => w.base.energizer) ? 1.5 : 1); while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) { t.lvl++; refresh(t); emit('heroLevel', { t }); } }
   G.fx.push({ k: 'banner', txt: 'Round ' + G.round + ' clear  +$' + bonus, life: 1.6, max: 1.6 });
   sfx.roundClear(); emit('roundEnd', { bonus });
-  if (!G.freeplay && G.round >= G.maxRound) { G.won = true; G.over = true; if (G.daily) { G.dailyCleared = true; try { localStorage.setItem('pf-daily-' + G.daily.date, '1'); } catch (e) {} } clearSave(); if (!G.sandbox) { awardMedal(G.mapIdx, G.diff); const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5, boss: 6 }[G.diff] || 0; grant(pts); G.pointsEarned = (G.pointsEarned || 0) + pts; } emit('win', {}); return; }
+  if (!G.freeplay && G.round >= G.maxRound) { G.won = true; G.over = true; if (G.odyssey && G.odyssey.stage === 2) { G.odysseyDone = true; try { localStorage.setItem('pf-odyssey', '1'); } catch (e) {} } if (G.daily) { G.dailyCleared = true; try { localStorage.setItem('pf-daily-' + G.daily.date, '1'); } catch (e) {} } clearSave(); if (!G.sandbox) { awardMedal(G.mapIdx, G.diff); const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5, boss: 6 }[G.diff] || 0; grant(pts); G.pointsEarned = (G.pointsEarned || 0) + pts; } emit('win', {}); return; }
   saveGame();
   if (G.auto) setTimeout(() => G && !G.over && startRound(), 400);
 }
@@ -401,6 +402,8 @@ function attack(t, e, b) {
   }
 }
 function altAttack(t, e, a) {
+  if (a.kind === 'foam') { const pts = trackPts(t, e.range); if (!pts.length || !G.bloons.length) return false; const p = pts[Math.floor(Math.random() * pts.length)]; G.fields.push({ fk: 'foam', x: p.x, y: p.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, tickRate: 0.25, src: srcOf(t, e, { dtype: 'normal', decamoHit: true, stripRegrow: true, burn: 0, splash: 0, knock: 0, stun: 0, slow: 0 }) }); G.foams = (G.foams || 0) + 1; return true; }
+  if (a.kind === 'btrap') { if (G.fields.some(f => f.fk === 'btrap' && f.owner === t)) return false; const pts = trackPts(t, e.range); if (!pts.length) return false; const p = pts[Math.floor(Math.random() * pts.length)]; G.fields.push({ fk: 'btrap', owner: t, x: p.x, y: p.y, r: a.big ? 40 : 28, fill: 0, cap: a.cap, cash: a.cash, big: a.big, life: 1e9, max: 1e9, tick: 0 }); G.trapsLaid = (G.trapsLaid || 0) + 1; return true; }
   if (a.kind === 'autohook') { const ok = hook(t, a.n, b => b.type === 'moab' || b.type === 'bfb' || b.type === 'zomg', 1); if (ok) G.autoHooks = (G.autoHooks || 0) + 1; return ok; }
   if (a.kind === 'gmissile') { const b = pickTarget(t, e, t.x, t.y, 2000); if (!b) return false; spawnProj(srcOf(t, e, a), t.x, t.y - 14, Math.atan2(b.y - t.y, b.x - t.x), b); G.gmissiles = (G.gmissiles || 0) + 1; return true; }
   if (a.kind === 'nmine') { if (!G.running && !G.bloons.length) return false; if (G.fields.filter(f => f.owner === t).length >= a.max) return false; const pts = trackPts(t, e.range); if (!pts.length) return false; const p = pts[Math.floor(Math.random() * pts.length)]; makePile(t, Object.assign({}, e, { mine: a.mine, dmg: 1, longLife: false }), p.x, p.y, 1, 20); G.navalMines = (G.navalMines || 0) + 1; return true; }
@@ -451,6 +454,8 @@ export function useAbility(t, a) {
   else if (a.type === 'bombrun') { let k = 0; for (const p of G.map.built) for (let d = 20; d < p.length; d += 46) { const q = posAt(p, d); if (k++ % 2 === 0) G.fx.push({ k: 'boom', x: q[0], y: q[1], r: a.r, life: 0.5 + (d / p.length) * 0.6, max: 1.1 }); for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true); } G.shake = 18; G.bombRuns = (G.bombRuns || 0) + 1; G.fx.push({ k: 'banner', txt: 'Carpet Bombing Run', life: 1.6, max: 1.6 }); sfx.boom(); }
   else if (a.type === 'rstorm') { const base = t.gang ?? -Math.PI / 2, s = srcOf(t, t.eff, { proj: 'missile', dmg: a.dmg, splash: 40, pierce: 15, speed: 700, life: 1.4, dtype: 'normal', seek: false, knock: 0, moab: 4 }); for (let i = 0; i < a.n; i++) spawnProj(s, t.x, t.y - 22, base + (Math.random() - 0.5) * 0.9, null); G.rstorms = (G.rstorms || 0) + 1; G.fx.push({ k: 'banner', txt: 'Rocket Storm', life: 1.4, max: 1.4 }); sfx.boom(); }
   else if (a.type === 'oblit') { (G.sweeps || (G.sweeps = [])).push({ t, ang: t.gang ?? 0, left: a.dur, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }) }); G.oblits = (G.oblits || 0) + 1; G.fx.push({ k: 'banner', txt: 'Obliteration Beam', life: 1.6, max: 1.6 }); G.fx.push({ k: 'flash', col: 'rgba(255,80,90,.35)', life: 0.6, max: 0.6 }); G.shake = 14; sfx.ability(); }
+  else if (a.type === 'eoc') { const pool = G.towers.filter(o => o !== t && !o.def.hero && o.base.kind !== 'support' && o.base.kind !== 'farm'); const c = pool.sort((p, q) => q.spent - p.spent || Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y))[0]; if (c) { c.overclock = G.time + a.dur; c.ocMul = a.mult; if (a.ultra) { c.ubStacks = Math.min(10, (c.ubStacks || 0) + 1); G.ultraMax = Math.max(G.ultraMax || 0, c.ubStacks); } G.dirty = true; burst(c, '#ffd23a', a.ultra ? 'Ultraboost ' + c.ubStacks : 'Overclock'); G.eocs = (G.eocs || 0) + 1; G.lastOc = c; } }
+  else if (a.type === 'megaod') { t.megaOd = G.time + a.dur; for (let i = 0; i < 3; i++) G.fx.push({ k: 'ring', x: t.x, y: t.y, r: 20 + i * 20, R: a.r + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ['#ffd23a', '#7df1ff', '#ffffff'][i] }); for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true); G.megaOds = (G.megaOds || 0) + 1; G.shake = 14; G.fx.push({ k: 'banner', txt: 'Mega-Sentry Overdrive', life: 1.6, max: 1.6 }); sfx.ability(); }
   else if (a.type === 'colossal') { hook(t, 1, () => true, 1); }
   else if (a.type === 'transmute') { let n = 0; for (const b of G.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad) { G.fx.push({ k: 'bolt', x: t.x, y: t.y - 30, x2: b.x, y2: b.y, life: 0.5, max: 0.5 }); G.fx.push({ k: 'ring', x: b.x, y: b.y, r: 10, R: 70, life: 0.5, max: 0.5, col: '#ffd23a' }); b.type = 'red'; b.hp = b.maxhp = 1; b.fort = false; b.regrow = false; b.sticky = null; n++; } G.transmuted = (G.transmuted || 0) + n; G.fx.push({ k: 'flash', col: 'rgba(255,220,80,.45)', life: 0.7, max: 0.7 }); G.fx.push({ k: 'banner', txt: 'Transmute Beam', life: 1.6, max: 1.6 }); sfx.ability(); }
   else if (a.type === 'overdrive') { G.overdrive = G.time + a.dur; G.dirty = true; G.fx.push({ k: 'flash', col: 'rgba(255,240,170,.5)', life: 0.7, max: 0.7 }); G.fx.push({ k: 'banner', txt: 'Beacon Overdrive', life: 1.6, max: 1.6 }); }
@@ -503,7 +508,7 @@ export function step(dt) {
   }
   buildGrid();
   // fields (fire walls)
-  for (const f of G.fields) { if (f.fk === 'ctrap') { for (const b of G.bloons) if (f.n > 0 && !b.dead && b.camo && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) { b.camo = false; f.n--; G.decamoed = (G.decamoed || 0) + 1; G.fx.push({ k: 'ring', x: b.x, y: b.y, r: 6, R: 30, life: 0.4, max: 0.4, col: '#7df1ff' }); } if (f.n <= 0) f.life = 0; continue; } f.life -= dt; f.tick -= dt; if (f.tick <= 0) { f.tick = f.tickRate || 0.15; for (const b of near(f.x, f.y, f.x, f.y, f.r)) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) { hit(b, f.dmg, f.src, null); if (f.pierce !== undefined && --f.pierce <= 0) { f.life = 0; if (f.mine) mineBoom(f); break; } } } }
+  for (const f of G.fields) { if (f.fk === 'btrap') { trapTick(f); continue; } if (f.fk === 'ctrap') { for (const b of G.bloons) if (f.n > 0 && !b.dead && b.camo && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) { b.camo = false; f.n--; G.decamoed = (G.decamoed || 0) + 1; G.fx.push({ k: 'ring', x: b.x, y: b.y, r: 6, R: 30, life: 0.4, max: 0.4, col: '#7df1ff' }); } if (f.n <= 0) f.life = 0; continue; } f.life -= dt; f.tick -= dt; if (f.tick <= 0) { f.tick = f.tickRate || 0.15; for (const b of near(f.x, f.y, f.x, f.y, f.r)) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) { hit(b, f.dmg, f.src, null); if (f.pierce !== undefined && --f.pierce <= 0) { f.life = 0; if (f.mine) mineBoom(f); break; } } } }
   G.fields = G.fields.filter(f => f.life > 0);
   if (G.dashes && G.dashes.length) { for (const ds of G.dashes) { const p = G.map.built[ds.path]; const d0 = ds.d; ds.d += 1400 * dt; const q = posAt(p, Math.min(ds.d, p.length - 1)); G.fx.push({ k: 'dash', x: ds.px ?? q[0], y: ds.py ?? q[1], x2: q[0], y2: q[1], life: 0.6, max: 0.6 }); ds.px = q[0]; ds.py = q[1]; G.dashPos = q; for (const b of G.bloons) if (!b.dead && !ds.hit.has(b.id) && b.path === ds.path && b.d >= d0 - 70 && b.d <= ds.d + 70) { ds.hit.add(b.id); hit(b, BT[b.type].moab ? ds.dmg : ds.all, ds.src, null, true); G.chargeHits = (G.chargeHits || 0) + 1; } } G.dashes = G.dashes.filter(ds => ds.d < G.map.built[ds.path].length); }
   if (G.sweeps && G.sweeps.length) { for (const sw of G.sweeps) { const a0 = sw.ang; sw.ang += 3.4 * dt; sw.left -= dt; const ox = sw.t.x, oy = sw.t.y - 22; sw.t.beamVis = { x0: ox, y0: oy, x1: ox + Math.cos(sw.ang) * 1600, y1: oy + Math.sin(sw.ang) * 1600, w: 34, col: '#ff3a5a', until: G.time + 0.06 }; for (const b of G.bloons.slice()) { if (b.dead) continue; let d = Math.atan2(b.y - oy, b.x - ox) - a0; d = ((d % 6.2832) + 6.2832) % 6.2832; if (d <= 3.4 * dt + 0.04) { hit(b, BT[b.type].moab ? sw.dmg : sw.all, sw.src, null, true); G.oblitHits = (G.oblitHits || 0) + 1; } } } G.sweeps = G.sweeps.filter(s => s.left > 0); }
@@ -526,6 +531,7 @@ export function step(dt) {
     if (t.stunT > G.time) { t.stunned = true; continue; } t.stunned = false;
     if (e.kind === 'ace') { aceStep(t, e, dt); continue; }
     if (e.kind === 'gun') { gunStep(t, e, dt); continue; }
+    if (e.sentry || e.megas) engExtras(t, e, dt);
     if (e.kind === 'support') continue;
     if (e.kind === 'spike') { t.cd -= dt; if (t.cd <= 0 && (G.running || G.bloons.length)) { layPile(t, e); t.cd = e.rate; } for (const a of e.alts || []) { t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt; if (t.altT[a.id] <= 0 && G.running) { spikeStorm(t, a.n); t.altT[a.id] = a.every; } } continue; }
     if (e.kind === 'farm') { if (G.running && !G.chimps) { for (let i = t.coinQ.length - 1; i >= 0; i--) if (G.rtime >= t.coinQ[i]) { t.coinQ.splice(i, 1); t.anim = 1; const a = Math.random() * 6.283, d = 30 + Math.random() * 40; G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * d)), ty: Math.max(20, Math.min(H - 20, t.y + Math.sin(a) * d * 0.7)), val: Math.round(e.coinVal * (G.M.market ? 1.15 : 1)), age: 0, auto: !!e.autoCollect, magnet: !!e.magnet, t }); } } continue; }
@@ -545,6 +551,7 @@ export function step(dt) {
     if (t.cd <= 0) { let b = pickTarget(t, e); if (!b && e.intel) b = intelTarget(t, e); if (b) { attack(t, e, b); t.cd = e.rate; if (e.dual) { const m0 = t.mode; t.mode = (m0 + 1) % 4; const b2 = pickTarget(t, e); t.mode = m0; if (b2) { const f = t.face, an = t.ang; attack(t, e, b2); t.face = f; t.ang = an; } } } }
     for (const a of e.alts || []) { t.altT[a.id] = (t.altT[a.id] ?? (a.start ?? a.every)) - dt; if (t.altT[a.id] <= 0) { if (altAttack(t, e, a)) t.altT[a.id] = a.every; else t.altT[a.id] = 0.1; } }
   }
+  if (G.sentries && G.sentries.length) sentryStep(dt);
   // phoenixes
   for (const ph of G.phoenixes) {
     ph.life -= dt; ph.ang += dt * 1.4; ph.x = 640 + Math.cos(ph.ang) * 300; ph.y = 360 + Math.sin(ph.ang) * 190; ph.cd -= dt;
@@ -563,7 +570,7 @@ export function step(dt) {
 // ---------- save / resume ----------
 const SAVE = (m, d) => 'pf-save-' + m + '-' + d;
 export function saveGame() {
-  if (G && G.daily) return;
+  if (G && (G.daily || G.odyssey)) return;
   if (G.sandbox || G.chimps) return;
   try {
     const data = { v: 2, mapIdx: G.mapIdx, diff: G.diff, heroId: G.heroId, round: G.round, cash: G.cash, lives: G.lives, pops: G.pops, cashEarned: G.cashEarned, freeplay: G.freeplay, ts: Date.now(),
@@ -652,7 +659,7 @@ function bossSurge(b) {
 }
 function bossDown(b) {
   const bounty = [5000, 15000, 40000, 90000, 200000][b.bossTier - 1];
-  G.bossKills++; G.boss = null;
+  G.bossKills++; G.boss = null; if (b.vortex) G.killedVortex = true; if (b.phantom) G.killedPhantom = true;
   if (!G.chimps) earn(bounty);
   G.fx.push({ k: 'flash', col: 'rgba(255,240,180,.7)', life: 0.9, max: 0.9 });
   for (let i = 0; i < 4; i++) G.fx.push({ k: 'ring', x: b.x, y: b.y, r: 20, R: 200 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ['#ffd23a', '#ff7ad9', '#7df1ff', '#ffffff'][i] });
@@ -789,4 +796,53 @@ export function deltaOf(t, p) {
   if ((s1.alts || []).length > (s0.alts || []).length) out.push('New attack'); if ((s1.spread || 0) < (s0.spread || 0)) out.push('Accuracy'); if ((s1.knock || 0) > (s0.knock || 0)) out.push('Knockback'); if ((s1.barrels || 1) > (s0.barrels || 1)) out.push('+' + (s1.barrels - (s0.barrels || 1)) + ' Barrels'); if (s1.beam && !s0.beam) out.push('Beam'); if (s1.shock && !s0.shock) out.push('Shock'); if ((s1.swivel || 0) > (s0.swivel || 0)) out.push('Faster swivel');
   const er = t.eff ? t.eff.range : s0.range, nr = s1.range > s0.range && s0.range < 1000 ? er * s1.range / s0.range : 0;
   return { list: out.length ? out : ['Special'], range: nr ? Math.round(nr) : 0 };
+}
+
+// ---------- M10: Forgehand sentries and traps ----------
+const SENTRY = {
+  basic: { rate: 0.5, dmg: 1, pierce: 2, proj: 'jav', dtype: 'sharp', col: '#c9ccd4' },
+  crush: { rate: 0.6, dmg: 3, pierce: 3, proj: 'bullet', dtype: 'normal', moab: 3, col: '#b98a5a' },
+  boom: { rate: 0.9, dmg: 2, pierce: 12, proj: 'bomb', dtype: 'normal', splash: 40, col: '#ff8a2a' },
+  cold: { rate: 0.7, dmg: 1, pierce: 6, proj: 'ice', dtype: 'normal', slow: 0.5, slowDur: 1.5, col: '#9fefff' },
+  energy: { rate: 0.4, dmg: 2, pierce: 8, proj: 'laser', dtype: 'energy', col: '#ff4d6d' },
+  plasma: { rate: 0.15, dmg: 4, pierce: 5, proj: 'plasma', dtype: 'normal', boom: { r: 90, dmg: 30 }, col: '#7df1ff' },
+  mlaser: { rate: 0.05, dmg: 20, pierce: 6, proj: 'laser', dtype: 'normal', mega: 1, col: '#ff4d6d' },
+  mplasma: { rate: 0.25, dmg: 60, pierce: 40, proj: 'bomb', dtype: 'normal', splash: 70, moab: 100, mega: 1, col: '#7df1ff' },
+  mfrost: { rate: 0.3, dmg: 30, pierce: 30, proj: 'ice', dtype: 'normal', slow: 0.6, slowDur: 2, moab: 40, mega: 1, col: '#cff3ff' },
+};
+export { SENTRY };
+function spawnSentry(t, e, kind, life, i) {
+  const d = SENTRY[kind], mega = !!d.mega, k = t.paragon ? 1 + (t.degree || 1) / 100 : 1;
+  const a = mega ? i * 2.094 - 1.57 : Math.random() * 6.283, r = mega ? 62 : 38 + Math.random() * 34;
+  const x = Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * r)), y = Math.max(30, Math.min(H - 20, t.y + Math.sin(a) * r * 0.75));
+  const fast = (e.sentry && e.sentry.fast) || 1;
+  G.sentries.push({ t, kind, x, y, life, max: life, cd: 0.3, rate: d.rate * fast, range: mega ? 320 : 170, mega, col: d.col, boom: d.boom, ang: 0, src: { dtype: d.dtype, dmg: Math.round(d.dmg * k), pierce: d.pierce, proj: d.proj, speed: 720, life: 0.6, splash: d.splash || 0, moab: Math.round((d.moab || 0) * k), slow: d.slow || 0, slowDur: d.slowDur || 0, camo: true, knock: 0 } });
+  G.sentriesBuilt = (G.sentriesBuilt || 0) + 1; if (mega) G.megaBuilt = (G.megaBuilt || 0) + 1;
+}
+function engExtras(t, e, dt) {
+  if (!G.sentries) G.sentries = [];
+  if (e.sentry) { t.senT = (t.senT ?? 1) - dt; if (t.senT <= 0 && (G.running || G.bloons.length)) { t.senT = e.sentry.every; const mine = G.sentries.filter(s => s.t === t && !s.mega && s.life > 0); if (mine.length >= e.sentry.max) mine[0].life = 0.001; const ks = e.sentry.kinds; spawnSentry(t, e, ks[Math.floor(Math.random() * ks.length)], e.sentry.life); } }
+  if (e.megas && !G.sentries.some(s => s.t === t && s.mega)) ['mlaser', 'mplasma', 'mfrost'].forEach((k, i) => spawnSentry(t, e, k, 1e9, i));
+}
+function sentryStep(dt) {
+  for (const s of G.sentries) {
+    const od = s.mega && s.t.megaOd > G.time ? 3 : 1;
+    s.life -= dt; s.cd -= dt * od;
+    if (s.cd <= 0 && s.life > 0) { const b = nearestBloon(s.x, s.y, s.range, null, true); if (b) { s.cd = s.rate; s.ang = Math.atan2(b.y - (s.y - 10), b.x - s.x); spawnProj(Object.assign({ tower: s.t }, s.src), s.x, s.y - 10, s.ang, b); G.sentryShots = (G.sentryShots || 0) + 1; } }
+    if (s.life <= 0 && s.boom && !s.boomed) { s.boomed = true; G.fx.push({ k: 'boom', x: s.x, y: s.y, r: s.boom.r, life: 0.5, max: 0.5, col: '#7df1ff' }); const src = { tower: s.t, dtype: 'normal', knock: 0 }; for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - s.x, b.y - s.y) < s.boom.r) hit(b, s.boom.dmg, src, null, true); G.sentryBooms = (G.sentryBooms || 0) + 1; sfx.boom(); }
+  }
+  G.sentries = G.sentries.filter(s => s.life > 0 && G.towers.includes(s.t));
+}
+function trapTick(f) {
+  if (!G.towers.includes(f.owner)) { f.life = 0; return; }
+  let full = false;
+  for (const b of G.bloons) {
+    if (b.dead || b.type === 'boss' || BT[b.type].bad || Math.hypot(b.x - f.x, b.y - f.y) > f.r + BT[b.type].r * 0.5) continue;
+    if (BT[b.type].moab && !f.big) continue;
+    const v = Math.ceil(rbe(b.type, b.fort));
+    if (f.fill + v > f.cap) { if (f.fill > 0) full = true; continue; }
+    b.dead = true; f.fill += v; G.pops += v; f.owner.pops += v; G.trapSwallowed = (G.trapSwallowed || 0) + 1; if (BT[b.type].moab) G.trapBlimps = (G.trapBlimps || 0) + 1;
+    G.fx.push({ k: 'ring', x: f.x, y: f.y, r: 4, R: f.r + 10, life: 0.3, max: 0.3, col: '#ffd23a' });
+  }
+  if (full || f.fill >= f.cap * 0.98) { const v = Math.round(f.fill * f.cash); if (!G.chimps) earn(v); G.trapCash = (G.trapCash || 0) + (G.chimps ? 0 : v); G.trapsFull = (G.trapsFull || 0) + 1; f.life = 0; G.fx.push({ k: 'boom', x: f.x, y: f.y, r: f.r + 30, life: 0.5, max: 0.5, col: '#ffd23a' }); G.fx.push({ k: 'text', x: f.x, y: f.y - 30, txt: G.chimps ? 'Trap full' : '+$' + v, col: '#ffe066', life: 1.4, max: 1.4 }); sfx.cash(); }
 }

@@ -2,7 +2,7 @@
 import { MAPS, W, H } from './maps.js';
 import { TOWERS, HEROES, ALL, HERO_XP } from './towers.js';
 import { deltaOf, ROMAN, paragonInfo, makeParagon, G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, sandboxSpawn, sandboxClear, sandboxResetCds, spikeStorm, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame, planePos, usePower, onTrack } from './engine.js';
-import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawDrones, drawVines, drawParagon, drawParagonAura, drawAmbient, drawHull, drawPlane, drawPad, drawAce, drawShock, drawGun, drawBeams, previewRing, HEROFX } from './render.js';
+import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawDrones, drawVines, drawParagon, drawParagonAura, drawAmbient, drawHull, drawPlane, drawPad, drawAce, drawShock, drawGun, drawBeams, previewRing, HEROFX, COS, drawStar, drawSentries, drawBoost } from './render.js';
 import { initAudio, sfx, setMuted, isMuted, setVolume, getVolume, startMusic, setMusic, isMusicOn } from './audio.js';
 import { PERKS, COLS, loadM, buyPerk, resetM, grant, loadMedals, ABIL_ICON } from './mastery.js';
 import { BT } from './bloons.js';
@@ -28,7 +28,7 @@ export const ICON = {
 };
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 let cv, ctx, dpr = 1, scale = 1, wrap;
-let placing = null, hover = null, selected = null, mapPick = 0, diffPick = 'medium', heroPick = 'corvin', bossPick = 'dread', lockPick = null, showNums = true;
+let achT = 1, ody = null, placing = null, hover = null, selected = null, mapPick = 0, diffPick = 'medium', heroPick = 'corvin', bossPick = 'dread', lockPick = null, showNums = true;
 try { heroPick = localStorage.getItem('pf-hero') || 'corvin'; bossPick = localStorage.getItem('pf-boss') || 'dread'; showNums = localStorage.getItem('pf-nums') !== '0'; } catch (e) {}
 const shopDefs = () => TOWERS.concat([HEROES.find(h => h.id === (G ? G.heroId : heroPick)) || HEROES[0]]);
 const PATHNAMES = ['Top', 'Middle', 'Bottom'], PKEYS = [',', '.', '/'];
@@ -181,7 +181,7 @@ function renderAbilities(force) {
 // ---------- title / menus ----------
 function buildTitle() {
   const el = $('#title');
-  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="daily" id="daily"></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
   const mbox = el.querySelector('.maps');
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'mcard' + (i === mapPick ? ' on' : '');
@@ -194,11 +194,12 @@ function buildTitle() {
   const dbox = el.querySelector('.diffs');
   for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + (DIFFS[k].sandbox ? 'Free build' : DIFFS[k].chimps ? '1 life, no selling' : DIFFS[k].boss ? '120 rounds, 5 bosses' : DIFFS[k].rounds + ' rounds') + '</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
   const hbox = el.querySelector('.heroes');
-  for (const h of HEROES) { const b = document.createElement('button'); b.className = 'hcard' + (h.id === heroPick ? ' on' : ''); b.dataset.id = h.id; b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + '</b><small>' + h.role + '</small><em>' + h.desc + '</em>'; b.onclick = () => { heroPick = h.id; try { localStorage.setItem('pf-hero', h.id); } catch (e) {} sfx.click(); hbox.querySelectorAll('.hcard').forEach(x => x.classList.toggle('on', x === b)); }; hbox.appendChild(b); }
+  for (const h of HEROES) { const b = document.createElement('button'); b.className = 'hcard' + (h.id === heroPick ? ' on' : ''); b.dataset.id = h.id; b.title = h.desc; b.dataset.tip = h.desc; b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + '</b><small>' + h.role + '</small><em>' + h.desc + '</em>'; b.onclick = () => { heroPick = h.id; try { localStorage.setItem('pf-hero', h.id); } catch (e) {} sfx.click(); hbox.querySelectorAll('.hcard').forEach(x => x.classList.toggle('on', x === b)); }; hbox.appendChild(b); }
   el.querySelectorAll('#bossPick button').forEach(b => { b.classList.toggle('on', b.dataset.b === bossPick); b.onclick = () => { bossPick = b.dataset.b; try { localStorage.setItem('pf-boss', bossPick); } catch (e) {} sfx.click(); el.querySelectorAll('#bossPick button').forEach(x => x.classList.toggle('on', x === b)); }; });
   renderDaily();
   el.querySelector('#playBtn').onclick = () => { initAudio(); startGame(mapPick, diffPick); };
   el.querySelector('#mastBtn').onclick = () => openMastery();
+  el.querySelector('#achBtn').onclick = () => openAch(); renderOdy();
   el.querySelector('#treeBtn').onclick = () => openTree(TOWERS[0].id);
   refreshTitle();
   el.querySelector('#contBtn').onclick = () => { const sv = readSave(mapPick, diffPick); if (sv) { initAudio(); startGame(mapPick, diffPick, sv); } };
@@ -286,7 +287,7 @@ function showQtip(fresh) { let q = $('#qtip'); if (q) q.remove(); let seen = fal
 function hideQtip() { const q = $('#qtip'); if (q) q.remove(); try { localStorage.setItem('pf-qtip', '1'); } catch (e) {} }
 function updateCont() { const bp = document.querySelector('#bossPick'); if (bp) bp.style.display = diffPick === 'boss' ? '' : 'none'; const b = document.querySelector('#contBtn'); if (!b) return; const sv = readSave(mapPick, diffPick); b.style.display = sv ? '' : 'none'; if (sv) { const h = HEROES.find(x => x.id === sv.heroId); b.innerHTML = 'Continue saved run <small>Round ' + sv.round + ' / ' + (h ? h.name : '') + '</small>'; } }
 export function startGame(mi, diff, save) {
-  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.bossKind = bossPick; G.showNums = showNums; buildShop(); buildSandbox(); startMusic(); placing = null; selected = null; abKey = '-'; $('#abil').innerHTML = ''; buildPowers(); renderInspector(); abKey = '';
+  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.bossKind = bossPick; applyCos(); noteMap(mi); G.showNums = showNums; buildShop(); buildSandbox(); startMusic(); placing = null; selected = null; abKey = '-'; $('#abil').innerHTML = ''; buildPowers(); renderInspector(); abKey = '';
   $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#menu').classList.remove('show');
   $('#auto').classList.remove('on'); updateGo(); fit(); sfx.start(); showQtip(!save);
 }
@@ -309,8 +310,9 @@ function showEnd() {
   const stats = '<div class="sum"><div><small>Total pops</small><b>' + fmt(G.pops) + '</b></div><div><small>Rounds cleared</small><b>' + fmt(G.roundsCleared || 0) + '</b></div><div><small>Cash earned</small><b>$' + fmt(G.cashEarned) + '</b></div></div>';
   const dl = G.towers.slice().sort((a, b) => b.pops - a.pops); const tot = dl.reduce((n, t) => n + t.pops, 0) || 1, top = dl.length ? Math.max(1, dl[0].pops) : 1;
   const chart = dl.length ? '<div class="dchart"><h3>Damage Breakdown</h3>' + dl.map(t => '<div class="dbr"><span class="por" style="background-image:url(assets/chars/' + t.def.sprite + '.png)"></span><div class="dbm"><div class="dbt"><b>' + t.def.name + '</b><em class="' + (t.paragon ? 'pg' : t.def.hero ? 'hr' : '') + '">' + (t.paragon ? 'Paragon D' + t.degree : t.def.hero ? 'Lv ' + t.lvl : t.tiers.join('-')) + '</em><span>' + fmt(t.pops) + ' <small>' + (Math.round(t.pops / tot * 1000) / 10) + '%</small></span></div><div class="dbb"><i style="width:' + Math.max(1.5, t.pops / top * 100).toFixed(1) + '%"></i></div></div></div>').join('') + '</div>' : '';
-  e.innerHTML = '<div class="tbox small ' + (G.won ? 'win' : 'lose') + '"><h2>' + (G.won ? 'Victory' : 'Defeat') + '</h2><p>' + G.map.name + ' / ' + DIFFS[G.diff].name + '</p>' + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + ' Mastery point' + (G.pointsEarned > 1 ? 's' : '') + '</p>' : '') + mv + chart + (G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
+  e.innerHTML = '<div class="tbox small ' + (G.won ? 'win' : 'lose') + '"><h2>' + (G.won ? 'Victory' : 'Defeat') + '</h2><p>' + G.map.name + ' / ' + DIFFS[G.diff].name + '</p>' + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + ' Mastery point' + (G.pointsEarned > 1 ? 's' : '') + '</p>' : '') + mv + chart + (G.odysseyDone ? '<p class="earned">Odyssey Trophy earned</p>' : '') + (G.won && G.odyssey && G.odyssey.stage < 2 ? '<button class="big" id="eNext">Next Stage</button>' : G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
   e.classList.add('show');
+  checkAch(); const nx = e.querySelector('#eNext'); if (nx) nx.onclick = () => nextStage();
   const f = e.querySelector('#eFree'); if (f) f.onclick = () => { G.over = false; G.won = false; G.freeplay = true; e.classList.remove('show'); saveGame(); updateGo(); };
   const r = e.querySelector('#eRetry'); if (r) r.onclick = () => startGame(G.mapIdx, G.diff);
   e.querySelector('#eHome').onclick = () => { e.classList.remove('show'); updateCont(); refreshTitle(); $('#title').classList.add('show'); };
@@ -321,7 +323,7 @@ function loop(ts) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.1, (ts - lastT) / 1000 || 0); lastT = ts;
   if (G && !G.paused && !G.over) { acc += dt * (G.running ? G.speed : 1); let n = 0; while (acc >= STEP && n < 12) { step(STEP); acc -= STEP; n++; } if (n >= 12) acc = 0; }
-  if (G) { draw(); if (G.events.length) { for (const ev of G.events) if (ev.type === 'roundEnd' || ev.type === 'roundStart') updateGo(); G.events.length = 0; } hudT -= dt; if (hudT <= 0) { hud(); hudT = 0.1; } renderAbilities(); if (G.over) showEnd(); }
+  if (G) { draw(); if (G.events.length) { for (const ev of G.events) if (ev.type === 'roundEnd' || ev.type === 'roundStart') updateGo(); G.events.length = 0; } hudT -= dt; if (hudT <= 0) { hud(); hudT = 0.1; } achT -= dt; if (achT <= 0) { achT = 1; checkAch(); } renderAbilities(); if (G.over) showEnd(); }
 }
 function hud() {
   $('#lives').textContent = fmt(G.lives);
@@ -347,13 +349,13 @@ function draw() {
   const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
   for (const b of bl) drawBloon(g, b);
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
-  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.def.gun) drawGun(g, t, tm); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
+  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); drawTower(g, t, t === selected, tm); if (t.def.gun) drawGun(g, t, tm); if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g, t, tm, G.time); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
   drawAmbient(g, G.map, tm);
-  for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); drawBeams(g, G, tm, selected); if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
+  for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); drawBeams(g, G, tm, selected); drawSentries(g, G, tm); if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
   if (G.boostT > G.time || G.overdrive > G.time) { const a = 0.35 + 0.2 * Math.sin(tm * 8); g.strokeStyle = 'rgba(255,210,60,' + a + ')'; g.lineWidth = 12; g.strokeRect(6, 6, 1268, 708); }
   if (G.timeStop > G.time) { g.fillStyle = 'rgba(90,160,255,' + (0.13 + 0.04 * Math.sin(tm * 6)) + ')'; g.fillRect(0, 0, 1280, 720); }
   for (const c of G.coins) drawCoin(g, c, tm);
-  for (const p of G.projs) drawProj(g, p);
+  for (const p of G.projs) { drawProj(g, p); if (COS.star) drawStar(g, p, tm); }
   for (const p of G.phoenixes) drawPhoenix(g, p, tm);
   for (const f of G.fx) if (G.showNums || (f.k !== 'text' && f.k !== 'callout')) drawFx(g, f);
   if (placing && hover) {
@@ -381,7 +383,7 @@ function renderPowers() {
   tr.querySelectorAll('.pw').forEach(x => x.onclick = () => { const k = x.dataset.k; if (x.classList.contains('off')) { sfx.deny(); return; } initAudio(); if (k === 'time' || k === 'boost' || k === 'cash') { if (usePower(k)) sfx.ability(); powerPick = null; } else { powerPick = powerPick === k ? null : k; placing = null; } renderPowers(); });
 }
 // test hooks
-window.__pf = { deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: t => { lockPick = t; }, setBoss: k => { bossPick = k; }, usePower, onTrack, canPlace, planePos, renderPowers, get G() { return G; }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+window.__pf = { checkAch, achState, openAch, startOdyssey, nextStage, COS, applyCos, deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: t => { lockPick = t; }, setBoss: k => { bossPick = k; }, usePower, onTrack, canPlace, planePos, renderPowers, get G() { return G; }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
 
 // ---------- M9: daily seeded challenge ----------
 export function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -399,4 +401,48 @@ function renderDaily() {
   const hero = HEROES.find(h => h.id === sp.hero);
   el.innerHTML = '<div class="dlead"><b>Daily Challenge</b><small>' + sp.date + '</small>' + (done ? '<span class="dclear">Daily Clear</span>' : '') + '</div><div class="dinfo"><span>' + MAPS[sp.mi].name + '</span><span>Hero: ' + hero.name + '</span><span>$' + sp.cash + ' start</span><span>Reach round ' + sp.target + '</span></div><div class="droster">' + sp.allowed.map(id => { const d = TOWERS.find(t => t.id === id); return '<i title="' + d.name + '" style="background-image:url(assets/chars/' + d.sprite + '.png)"></i>'; }).join('') + '</div><button class="dplay" id="dailyBtn">Play Daily</button>';
   el.querySelector('#dailyBtn').onclick = () => { initAudio(); startDaily(sp); };
+}
+
+// ---------- M10: Odyssey, achievements, cosmetics ----------
+const ODY = [['meadow', 30], ['harbor', 40], ['obsidian', 50]];
+export function startOdyssey() { ody = { stage: 0, lives: null }; launchOdy(); }
+function launchOdy() { const [id, tr] = ODY[ody.stage]; const mi = MAPS.findIndex(m => m.id === id); startGame(mi, 'medium'); G.odyssey = { stage: ody.stage }; G.maxRound = tr; if (ody.lives != null) G.lives = ody.lives; G.fx.push({ k: 'banner', txt: 'Odyssey Stage ' + (ody.stage + 1) + ' of 3: ' + G.map.name, life: 2.4, max: 2.4 }); }
+export function nextStage() { if (!ody || !G || !G.won || !G.odyssey || G.odyssey.stage >= 2) return false; ody.lives = G.lives; ody.stage++; $('#end').classList.remove('show'); launchOdy(); return true; }
+function renderOdy() {
+  const el = document.querySelector('#odyssey'); if (!el) return; let done = false; try { done = !!localStorage.getItem('pf-odyssey'); } catch (e) {}
+  el.innerHTML = '<div class="olead"><b>Odyssey</b><small>3 stages, shared lives</small>' + (done ? '<span class="dclear">Odyssey Trophy</span>' : '') + '</div><div class="ostages">' + ODY.map(([id, r], i) => '<span>' + (i + 1) + '. ' + MAPS.find(m => m.id === id).name + ' <em>R' + r + '</em></span>').join('') + '</div><button class="dplay" id="odyBtn">Play Odyssey</button>';
+  el.querySelector('#odyBtn').onclick = () => { initAudio(); startOdyssey(); };
+  const n = document.querySelector('#achN'); if (n) n.textContent = Object.keys(achState().got).length + '/12';
+}
+const ACH = [['first', 'First Victory', 'Win any game.'], ['explorer', 'Map Explorer', 'Play 3 different maps.'], ['paragon', 'Paragon Architect', 'Fuse any Paragon.'], ['boss', 'Boss Slayer', 'Defeat any Boss.'], ['storm', 'Storm Tamer', 'Defeat the Vortex.'], ['shadow', 'Shadow Hunter', 'Defeat the Phantom.'], ['chimps', 'CHIMPS Champion', 'Win a CHIMPS game.'], ['daily', 'Daily Streaker', 'Clear a Daily Challenge.'], ['odyssey', 'Odyssey Conqueror', 'Clear all 3 Odyssey stages.'], ['million', 'Pop Millionaire', 'Pop 1,000,000 balloons in total.'], ['engineer', 'Master Engineer', 'Reach 10 Ultraboost stacks or fuse the Master Builder.'], ['roster', 'Full Roster', 'Place 10 different tower types in one game.']];
+const COSM = [['neon', 'Neon Pop Bursts', 'Cyan, magenta and gold ring bursts on pops.', null], ['gold', 'Golden Pedestals', 'Gilded rings under Tier 4 and Tier 5 towers.', 'first'], ['star', 'Starlight Projectiles', 'Shimmering star trails on darts and bolts.', 'paragon'], ['royal', 'Royal Blimps', 'Gold trim and crowns on MOAB-class blimps.', 'boss']];
+const GLY = ['M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z', 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z', 'M3 8l4 4 5-7 5 7 4-4-2 11H5z', 'M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z'];
+function lsj(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+function sj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+export function achState() { return { got: lsj('pf-ach', {}), st: lsj('pf-stats', { pops: 0, maps: [] }), cos: lsj('pf-cos', { neon: true }) }; }
+function noteMap(mi) { const st = lsj('pf-stats', { pops: 0, maps: [] }); if (!st.maps.includes(mi)) { st.maps.push(mi); sj('pf-stats', st); } }
+export function applyCos() { const A = achState(); for (const c of COSM) COS[c[0]] = !!A.cos[c[0]] && (!c[3] || !!A.got[c[3]] || !!(G && G.sandbox)); }
+export function checkAch() {
+  if (!G || G.sandbox) return []; const A = achState(), got = A.got, st = A.st, fresh = [];
+  const add = id => { if (!got[id]) { got[id] = Date.now(); fresh.push(id); G.fx.push({ k: 'banner', txt: 'Achievement: ' + ACH.find(a => a[0] === id)[1], life: 2.2, max: 2.2 }); } };
+  const dp = G.pops - (G._ap || 0); if (dp > 0 && !G.sandbox) st.pops += dp; G._ap = G.pops;
+  G.placedTypes = G.placedTypes || []; for (const t of G.towers) if (!t.def.hero && !G.placedTypes.includes(t.def.id)) G.placedTypes.push(t.def.id);
+  let ody = false; try { ody = !!localStorage.getItem('pf-odyssey'); } catch (e) {}
+  if (G.won && !G.sandbox) add('first'); if (st.maps.length >= 3) add('explorer'); if (G.paragons > 0) add('paragon'); if (G.bossKills > 0) add('boss'); if (G.killedVortex) add('storm'); if (G.killedPhantom) add('shadow');
+  if (G.won && G.chimps) add('chimps'); if (G.dailyCleared) add('daily'); if (ody) add('odyssey'); if (st.pops >= 1e6) add('million');
+  if (G.towers.some(t => (t.ubStacks || 0) >= 10 || (t.paragon && t.def.id === 'forge'))) add('engineer'); if (G.placedTypes.length >= 10) add('roster');
+  sj('pf-stats', st); if (fresh.length) { sj('pf-ach', got); sfx.cash(); applyCos(); }
+  return fresh;
+}
+export function openAch() {
+  const el = $('#mastery'), A = achState(), n = Object.keys(A.got).length;
+  const prog = { explorer: Math.min(3, A.st.maps.length) + '/3 maps', million: fmt(Math.min(1e6, Math.floor(A.st.pops))) + ' / 1,000,000', roster: G && G.placedTypes ? Math.min(10, G.placedTypes.length) + '/10 this game' : '' };
+  let h = '<div class="tbox mast ach"><h2>Achievements</h2><p class="pts"><b>' + n + '</b> of 12 unlocked</p><div class="achg">';
+  ACH.forEach(([id, name, desc], i) => { const g = !!A.got[id]; h += '<div class="achb' + (g ? ' got' : '') + '" data-id="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + GLY[i % 4] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><b>' + name + '</b><span>' + desc + '</span>' + (g ? '<em>Unlocked</em>' : prog[id] ? '<em class="pr">' + prog[id] + '</em>' : '') + '</div></div>'; });
+  h += '</div><h3 class="sect">Cosmetics</h3><div class="cosg">';
+  for (const [id, name, desc, req] of COSM) { const un = !req || !!A.got[req], on = !!A.cos[id]; h += '<div class="cosr' + (un ? '' : ' lock') + '"><div><b>' + name + '</b><span>' + desc + '</span><em>' + (un ? (req ? 'Unlocked' : 'Unlocked by default') : 'Unlock: ' + ACH.find(a => a[0] === req)[1] + ' / free in Sandbox') + '</em></div><button class="tog' + (on ? ' on' : '') + '" data-c="' + id + '" role="switch" aria-checked="' + on + '"><i></i></button></div>'; }
+  h += '</div><div class="playrow"><button class="big" id="aClose">Done</button></div></div>';
+  el.innerHTML = h; el.classList.add('show');
+  el.querySelectorAll('.tog').forEach(b => b.onclick = () => { const st = achState().cos; st[b.dataset.c] = !st[b.dataset.c]; sj('pf-cos', st); applyCos(); sfx.click(); openAch(); });
+  el.querySelector('#aClose').onclick = () => { el.classList.remove('show'); renderOdy(); };
 }

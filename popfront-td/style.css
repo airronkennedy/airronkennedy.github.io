@@ -304,3 +304,30 @@ kbd{font:700 10px/1 system-ui;padding:2px 4px;border-radius:4px;background:rgba(
 @media (min-width:861px) and (min-aspect-ratio:1/1){#title .maps{max-width:580px}#title .daily{padding:5px 10px;margin-top:8px}}
 @media (min-width:861px) and (min-aspect-ratio:1/1){#title .maps{max-width:550px}}
 @media (min-width:861px) and (min-aspect-ratio:1/1){#title .maps{max-width:680px}#title .hcard em{display:none}#title .hcard .por{height:58px}}
+
+/* M10: modes row, odyssey, achievements, hero tooltips, tighter title */
+#title .modes{display:grid;grid-template-columns:1fr auto;gap:10px;max-width:900px;margin:8px auto 0}
+#title .modes .daily{margin:0;max-width:none}
+.odyssey{display:flex;flex-direction:column;gap:5px;padding:7px 12px;border-radius:14px;border:3px solid #0b1a33;background:linear-gradient(90deg,#2a1d50,#4a2a1a);box-shadow:0 4px 0 #0b1a33;text-align:left}
+.odyssey .olead{display:flex;align-items:center;gap:8px}.odyssey .olead b{color:#ffd23a;font-size:15px}.odyssey .olead small{opacity:.75;font-size:11px}
+.odyssey .ostages{display:flex;gap:6px;font-size:11px}.odyssey .ostages span{background:rgba(255,255,255,.08);border-radius:6px;padding:2px 6px}.odyssey .ostages em{font-style:normal;color:#ffd23a}
+.odyssey .dplay{border:none;border-radius:10px;padding:6px 12px;font-weight:800;color:#1a1200;background:linear-gradient(#ffe27a,#ffb02e);box-shadow:0 3px 0 #8a5a00;cursor:pointer}
+.odyssey .dclear{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:#c08a10;border-radius:6px;padding:1px 6px}
+.achbtn{background:linear-gradient(#7df1ff,#2a9ac8)!important}
+.ach .achg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left}
+.achb{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(10,18,36,.6);border:2px solid rgba(255,255,255,.12);opacity:.6}
+.achb svg{width:34px;height:34px;flex:none;color:#5a6a86}.achb b{display:block;font-size:14px}.achb span{display:block;font-size:11px;opacity:.8}.achb em{display:block;font-style:normal;font-size:10px;font-weight:800;color:#9dff6a;margin-top:2px}.achb em.pr{color:#7df1ff}
+.achb.got{opacity:1;border-color:#ffd23a;background:linear-gradient(135deg,rgba(80,60,10,.7),rgba(20,24,40,.7));box-shadow:0 0 14px rgba(255,210,58,.25)}.achb.got svg{color:#ffd23a}
+.ach .cosg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:left;margin-bottom:12px}
+.cosr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(10,18,36,.6);border:2px solid rgba(125,241,255,.25)}.cosr b{display:block}.cosr span{display:block;font-size:11px;opacity:.8}.cosr em{font-style:normal;font-size:10px;font-weight:800;color:#7df1ff}.cosr.lock em{color:#ff9a7a}
+.tog{width:46px;height:26px;border-radius:999px;border:2px solid #0b1a33;background:#3a4256;position:relative;cursor:pointer;flex:none}.tog i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#cfd6e4;transition:left .15s}.tog.on{background:#2fae5a}.tog.on i{left:22px;background:#fff}
+.hcard{position:relative}
+@media (min-width:861px) and (min-aspect-ratio:1/1){
+ #title .hcard[data-tip]:hover::after,#title .hcard[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:230px;padding:8px 10px;border-radius:10px;background:#0b1424;border:2px solid #c58cff;color:#eef;font-size:12px;font-weight:500;line-height:1.35;text-align:left;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
+ #title .sub{margin-bottom:8px}#title .sect{margin:8px 0 6px}#title .tbtns{margin-bottom:6px}#title .foot{margin-top:6px}#title .logo h1{font-size:72px}#title .maps{max-width:660px}
+}
+@media (max-width:860px),(max-aspect-ratio:1/1){#title .modes{grid-template-columns:1fr}.ach .achg{grid-template-columns:1fr}.ach .cosg{grid-template-columns:1fr}.odyssey .ostages{flex-wrap:wrap}}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .modes{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);max-width:1180px}#title .modes .daily{padding:5px 10px}#title .odyssey{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;padding:5px 10px}#title .odyssey .olead{flex-direction:column;align-items:flex-start;gap:1px}#title .odyssey .ostages{flex-wrap:wrap;gap:4px}#title .maps{max-width:600px}#title .logo h1{font-size:64px}}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .modes{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#title .daily .dinfo span{white-space:nowrap}#title .daily .droster i{width:22px;height:25px}#title .daily .dplay{padding:7px 12px}}
+@media (min-width:861px) and (min-aspect-ratio:1/1){#title .odyssey .ostages{flex-direction:column;flex-wrap:nowrap;gap:2px;font-size:10.5px}#title .odyssey .ostages span{white-space:nowrap;padding:1px 6px}#title .maps{max-width:570px}#title .logo h1{font-size:60px}}
+#title .odyssey .dclear{white-space:nowrap}
