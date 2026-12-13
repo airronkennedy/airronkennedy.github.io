@@ -1125,7 +1125,7 @@
           ["Staggering Blows", 500, "heavy-hits", "+2 pierce, +2 vs Ceramic, knocks balloons back.", (s) => {
             s.pierce += 2;
             s.cer += 2;
-            s.knock += 10;
+            s.knock += 6;
           }],
           ["Concussive Edges", 2800, "bellstroke", "Hits stun balloons for 0.5s. +2 damage.", (s) => {
             s.stun = 0.5;
@@ -1210,7 +1210,7 @@
             s.camo = true;
           }],
           ["Kinetic Ram", 1600, "cathedral-breaker", "Knocks balloons back and +3 vs MOAB-class.", (s) => {
-            s.knock += 22;
+            s.knock += 8;
             s.moab += 3;
           }],
           ["MOAB Breaker", 3400, "faultline", "+10 vs MOAB-class and briefly stuns them.", (s) => {
@@ -3222,7 +3222,7 @@
       g.arc(t.x, t.y, t.base.range, 0, 7);
       g.fill();
     }
-    if (selected) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
+    if (selected && selected.base.range < 1e3) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
     const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }));
     for (const b of bl) drawBloon(g, b);
     const tw = G.towers.slice().sort((a, b) => a.y - b.y);

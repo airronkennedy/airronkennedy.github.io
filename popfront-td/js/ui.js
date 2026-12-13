@@ -225,7 +225,7 @@ function draw() {
   for (const f of G.fields) { const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r); rg.addColorStop(0, 'rgba(255,220,90,.75)'); rg.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(f.x, f.y, f.r * (0.9 + Math.random() * 0.15), 0, 7); g.fill(); }
   // support light
   for (const t of G.towers) if (t.base.kind === 'support') { g.fillStyle = 'rgba(255,230,140,.07)'; g.beginPath(); g.arc(t.x, t.y, t.base.range, 0, 7); g.fill(); }
-  if (selected   if (selected) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);  if (selected) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true); selected.base.range < 1000) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
+  if (selected && selected.base.range < 1000) rangeCircle(g, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
   const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1 }));
   for (const b of bl) drawBloon(g, b);
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
