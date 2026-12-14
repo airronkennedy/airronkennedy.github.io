@@ -1,5 +1,6 @@
 // Tower roster: 9 character towers x 3 paths x 5 tiers (135 upgrades) + 1 hero.
 // Each upgrade: [name, cost, icon, description, apply(stats)]
+import { schemaDefs } from '../src/core/registry.js';
 const mul = (s, k, v) => { s[k] *= v; };
 export const TOWERS = [
 { id: 'kaed', fx: 'glaive', name: 'Kaed', role: 'Javelineer', cost: 200, sprite: 'kaed', key: '1', foot: 19,
@@ -441,6 +442,14 @@ export const TOWERS = [
      ['Giganotosaurus', 38000, 'ground-zero', 'Huge rapid area crushes. Ability upgrades to a screen-shaking Mega Stomp.', s => { s.land = 4; s.abil = { id: 'stomp', name: 'Mega Stomp', icon: 'primal-stomp', cd: 35, type: 'stomp', r: 420, dmg: 300, moab: 4000, stun: 3, moabStun: 1.6, big: true }; }],
      ['Primal Titan', 60000, 'riven-anvil', 'The Giganotosaurus reaches apex size with even bigger crushes.', s => { s.land = 5; s.abil = { id: 'stomp', name: 'Mega Stomp', icon: 'primal-stomp', cd: 30, type: 'stomp', r: 460, dmg: 500, moab: 7000, stun: 3, moabStun: 1.8, big: true }; }]]] },
 ];
+// Airron's Stand schema towers (src/data/towers/*.json + src/kits/) replace the old slot they rebuild
+// (same id, or status "existing:<old id>") and keep its hotkey; new towers are appended.
+for (const d of schemaDefs()) {
+  const st = d.data && d.data.status && String(d.data.status).startsWith('existing:') ? String(d.data.status).slice(9) : d.id;
+  const i = TOWERS.findIndex(x => x.id === d.id || x.id === st);
+  if (i >= 0) { const o = TOWERS[i]; d.key = o.key; d.foot = d.data.foot || o.foot; if (!d.data.fx) d.fx = o.fx; if (o.id !== d.id) d.legacyId = o.id; TOWERS[i] = d; }
+  else TOWERS.push(d);
+}
 const P = (a) => a;
 export const HEROES = [
  { id: 'corvin', name: 'Corvin', role: 'Gunslinger Hero', cost: 600, sprite: 'corvin', key: '0', foot: 20, hero: true, fx: 'spark',
