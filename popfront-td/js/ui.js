@@ -18,6 +18,7 @@ import { setStance, heroSet, mortarAim } from './engine.js';
 import { rbe } from './bloons.js';
 import { initCamp } from './camp.js';
 import { playIdx } from './playmaps.js';
+import { view, fitView, clientToWorld, worldToScreen, bgWidth, autoFullscreen, enterFullscreen, toggleFullscreen, isFullscreen, fsSupported, isTouchDevice, portraitBlocked } from './layout.js';
 const $ = (s) => document.querySelector(s);
 export const ICON = {
   coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23a" stroke="#9a6a00" stroke-width="2"/><path d="M12 6v12M15 8.5c-1-1-5-1.5-5 1s5 1.5 5 4-4 2-5 1" fill="none" stroke="#9a6a00" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -31,6 +32,7 @@ export const ICON = {
   mute: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
   menu: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   left: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   right: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   pop: '<svg viewBox="0 0 24 24"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></g><circle cx="12" cy="12" r="3.5" fill="#ff5a5a"/></svg>',
@@ -38,58 +40,125 @@ export const ICON = {
   eye: '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>',
 };
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
-let cv, ctx, dpr = 1, scale = 1, wrap;
+let cv, ctx, wrap;
 let achT = 1, ody = null, placing = null, hover = null, selected = null, mapPick = 0, diffPick = 'medium', heroPick = 'corvin', bossPick = 'dread', lockPick = null, showNums = true;
 try { heroPick = localStorage.getItem('pf-hero') || 'corvin'; bossPick = localStorage.getItem('pf-boss') || 'dread'; showNums = localStorage.getItem('pf-nums') !== '0'; } catch (e) {}
 const shopDefs = () => TOWERS.concat([HEROES.find(h => h.id === (G ? G.heroId : heroPick)) || HEROES[0]]);
 const PATHNAMES = ['Top', 'Middle', 'Bottom'], PKEYS = [',', '.', '/'];
 export function boot() {
   cv = $('#cv'); ctx = cv.getContext('2d'); wrap = $('#wrap');
-  buildShop(); buildTitle();
-  window.addEventListener('resize', fit); fit();
+  buildShop(); buildTitle(); buildHud();
+  window.addEventListener('resize', fit); window.addEventListener('orientationchange', () => setTimeout(fit, 250));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', () => { fit(); syncFsBtn(); }); document.addEventListener('webkitfullscreenchange', () => { fit(); syncFsBtn(); });
+  fit();
   cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointerleave', () => { hover = null; });
   window.addEventListener('keydown', onKey);
   document.addEventListener('pointerdown', () => initAudio(), { once: false, capture: true });
-  $('#go').onclick = goPressed; $('#auto').onclick = () => { G.auto = !G.auto; $('#auto').classList.toggle('on', G.auto); sfx.click(); if (G.auto && !G.running) startRound(); };
+  document.addEventListener('click', () => { if (G && !$('#title').classList.contains('show')) autoFullscreen(); });
+  $('#go').onclick = goPressed; $('#auto').onclick = () => { G.auto = !G.auto; syncAuto(); sfx.click(); if (G.auto && !G.running) startRound(); };
   $('#mute').onclick = () => { setMuted(!isMuted()); $('#mute').innerHTML = isMuted() ? ICON.mute : ICON.sound; };
   $('#mute').innerHTML = isMuted() ? ICON.mute : ICON.sound;
-  $('#musicBtn').onclick = () => { initAudio(); startMusic(); setMusic(!isMusicOn()); musicIcon(); }; musicIcon(); $('#menuBtn').innerHTML = ICON.menu;
+  if ($('#musicBtn')) { $('#musicBtn').onclick = () => { initAudio(); startMusic(); setMusic(!isMusicOn()); musicIcon(); }; musicIcon(); }
+  $('#menuBtn').innerHTML = ICON.menu;
   $('#menuBtn').onclick = () => openMenu();
   if ($('#setBtn')) { $('#setBtn').innerHTML = GEAR; $('#setBtn').onclick = () => openSettings(); }
   requestAnimationFrame(loop);
 }
 function musicIcon() { const b = $('#musicBtn'); if (!b) return; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/>' + (isMusicOn() ? '' : '<path d="M3 3l18 18" stroke="#ff6b6b" stroke-width="2.6"/>') + '</svg>'; b.classList.toggle('off', !isMusicOn()); }
-function fit() {
-  const st = $('#stage'); const r = st.getBoundingClientRect();
-  scale = Math.min(r.width / W, r.height / H); if (!isFinite(scale) || scale <= 0) scale = 0.5;
-  const cw = Math.floor(W * scale), ch = Math.floor(H * scale);
-  wrap.style.width = cw + 'px'; wrap.style.height = ch + 'px';
-  dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.floor(cw * dpr); cv.height = Math.floor(ch * dpr); cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
-  wrap.style.setProperty('--ui', Math.max(0.62, Math.min(1, cw / 1100)));
-}
-function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
-// ---------- shop ----------
+function fit() { if (!cv) return; fitView(cv, wrap); layoutTick(); }
+function toWorld(e) { return clientToWorld(e.clientX, e.clientY); }
+// ---------- shop (slide-out tray with drag-and-drop placement) ----------
+let pending = null, dragState = null, suppressClick = false, hintT = 0, trayOpen = true, trayRestore = false, panelOpen = false, sellArm = null, rotPaused = false;
+const bigScreen = () => view.vw >= 1000 && view.vh >= 560;
 function buildShop() {
   const box = $('#shopList'); box.innerHTML = '';
   for (const d of shopDefs()) {
     const b = document.createElement('button'); b.className = 'tcard' + (d.hero ? ' hero' : '') + (G && G.daily && !d.hero && !G.daily.allowed.includes(d.id) ? ' locked' : ''); b.dataset.id = d.id;
     b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><span class="tn">' + d.name + '</span><span class="tr">' + d.role + '</span><span class="tc" data-cost="' + d.cost + '"></span><kbd>' + d.key + '</kbd>';
-    b.onclick = () => startPlacing(d);
-    b.onmouseenter = () => showTip(b, '<b>' + d.name + ' <i>' + d.role + '</i></b>' + d.desc);
+    b.onclick = () => { if (suppressClick) { suppressClick = false; return; } startPlacing(d); if (isTouchDevice()) showHint('Tap the map to place ' + d.name); };
+    b.onmouseenter = () => { if (!dragState) showTip(b, '<b>' + d.name + ' <i>' + d.role + '</i></b>' + d.desc); };
     b.onmouseleave = hideTip;
+    b.addEventListener('pointerdown', (e) => trayDown(e, b, d));
     box.appendChild(b);
   }
 }
-function startPlacing(d) {
-  if (!G || G.over) return;
-  if (d.hero && G.towers.some(t => t.def.hero)) { sfx.deny(); return; }
-  if (G.daily && !d.hero && !G.daily.allowed.includes(d.id)) { sfx.deny(); return; }
-  if (G.cash < price(d.cost)) { sfx.deny(); flashCash(); return; }
-  placing = d; select(null); sfx.click(); document.querySelectorAll('.tcard').forEach(c => c.classList.toggle('active', c.dataset.id === d.id));
+function setTray(open) {
+  trayOpen = !!open; const t = $('#tray'); t.classList.toggle('open', trayOpen); $('#app').classList.toggle('tray-open', trayOpen);
+  const tab = $('#trayTab'); if (tab) tab.setAttribute('aria-expanded', trayOpen ? 'true' : 'false');
 }
-function stopPlacing() { placing = null; document.querySelectorAll('.tcard.active').forEach(c => c.classList.remove('active')); }
+function trayAuto() {
+  if (selected && panelOpen) { if (trayOpen) { trayRestore = true; setTray(false); } }
+  else if (trayRestore) { trayRestore = false; setTray(true); }
+}
+function showHint(msg, ms = 2200) { const h = $('#hint'); if (!h) return; h.textContent = msg; h.classList.add('show'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('show'), ms); }
+function startPlacing(d) {
+  if (!G || G.over) return false;
+  if (d.hero && G.towers.some(t => t.def.hero)) { sfx.deny(); return false; }
+  if (G.daily && !d.hero && !G.daily.allowed.includes(d.id)) { sfx.deny(); return false; }
+  if (G.cash < price(d.cost)) { sfx.deny(); flashCash(); return false; }
+  placing = d; pending = null; hideConfirm(); select(null); sfx.click(); document.querySelectorAll('.tcard').forEach(c => c.classList.toggle('active', c.dataset.id === d.id));
+  return true;
+}
+function stopPlacing() { placing = null; pending = null; dragState = null; hideConfirm(); $('#app').classList.remove('dragging'); $('#tray').classList.remove('cancel'); document.querySelectorAll('.tcard.active').forEach(c => c.classList.remove('active')); }
 function flashCash() { const c = $('#cash'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+// Pointer events cover mouse, touch and pen. A mostly horizontal pull from a card starts a drag
+// (vertical pulls scroll the tray); a mouse starts dragging after a few pixels.
+function trayDown(e, card, d) {
+  if (e.button > 0 || !G || G.over || dragState) return;
+  dragState = { id: e.pointerId, card, d, sx: e.clientX, sy: e.clientY, type: e.pointerType, on: false, cx: e.clientX, cy: e.clientY };
+  try { card.setPointerCapture(e.pointerId); } catch (er) {}
+  card.addEventListener('pointermove', trayMove); card.addEventListener('pointerup', trayUp); card.addEventListener('pointercancel', trayCancel);
+}
+function trayEnd() { const ds = dragState; if (!ds) return; ds.card.removeEventListener('pointermove', trayMove); ds.card.removeEventListener('pointerup', trayUp); ds.card.removeEventListener('pointercancel', trayCancel); try { ds.card.releasePointerCapture(ds.id); } catch (er) {} }
+function trayMove(e) {
+  const ds = dragState; if (!ds || e.pointerId !== ds.id) return;
+  ds.cx = e.clientX; ds.cy = e.clientY;
+  if (!ds.on) {
+    const dx = e.clientX - ds.sx, dy = e.clientY - ds.sy, dist = Math.hypot(dx, dy);
+    const go = ds.type === 'mouse' ? dist > 6 : (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.1);
+    if (!go) return;
+    if (!startPlacing(ds.d)) { trayEnd(); dragState = null; suppressClick = true; return; }
+    ds.on = true; suppressClick = true; $('#app').classList.add('dragging'); hideTip();
+    try { ds.card.setPointerCapture(ds.id); } catch (er) {}
+  }
+  e.preventDefault(); dragAim(ds);
+}
+function dragAim(ds) {
+  const lift = ds.type === 'mouse' ? 0 : 64;
+  const w = clientToWorld(ds.cx, ds.cy - lift); ds.wx = w[0]; ds.wy = w[1]; hover = w; G.hover = w; G.hoverT = G.time;
+  const r = $('#tray').getBoundingClientRect(); ds.overTray = trayOpen && ds.cx >= r.left && ds.cy >= r.top;
+  $('#tray').classList.toggle('cancel', !!ds.overTray);
+}
+function trayUp(e) {
+  const ds = dragState; if (!ds || e.pointerId !== ds.id) return;
+  trayEnd();
+  if (!ds.on) { dragState = null; return; }
+  ds.cx = e.clientX; ds.cy = e.clientY; dragAim(ds);
+  const ok = !ds.overTray && canPlace(ds.d, ds.wx, ds.wy) && G.cash >= buyCost(ds.d, ds.wx, ds.wy);
+  dragState = null; $('#app').classList.remove('dragging'); $('#tray').classList.remove('cancel');
+  if (!ok) { if (!ds.overTray) sfx.deny(); stopPlacing(); hover = null; return; }
+  setPending(ds.d, Math.round(ds.wx), Math.round(ds.wy));
+}
+function trayCancel(e) { const ds = dragState; if (!ds || e.pointerId !== ds.id) return; trayEnd(); const was = ds.on; dragState = null; $('#app').classList.remove('dragging'); $('#tray').classList.remove('cancel'); if (was) stopPlacing(); }
+document.addEventListener('touchmove', (e) => { if (dragState && dragState.on && e.cancelable) e.preventDefault(); }, { passive: false });
+// Snap the dropped tower to its spot and ask for a confirm before any cash is spent.
+function setPending(d, x, y) {
+  placing = d; pending = { x, y }; hover = [x, y]; sfx.click(); renderConfirm();
+}
+function confirmPending() {
+  if (!pending || !placing) return;
+  const t = place(placing, pending.x, pending.y);
+  if (t) { stopPlacing(); select(t); } else { sfx.deny(); flashCash(); }
+}
+function renderConfirm() {
+  const el = $('#pconf'); if (!pending || !placing) { hideConfirm(); return; }
+  const cost = buyCost(placing, pending.x, pending.y), ok = G.cash >= cost && canPlace(placing, pending.x, pending.y);
+  el.innerHTML = '<button class="pc ok' + (ok ? '' : ' poor') + '" aria-label="Place ' + placing.name + '"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Place</span><b>$' + fmt(cost) + '</b></button><button class="pc no" aria-label="Cancel placement">' + ICON.close + '</button>';
+  el.classList.add('show');
+  el.querySelector('.ok').onclick = confirmPending; el.querySelector('.no').onclick = () => { sfx.click(); stopPlacing(); };
+}
+function hideConfirm() { const el = $('#pconf'); if (el) { el.classList.remove('show'); el.innerHTML = ''; } }
 // ---------- input ----------
 function onMove(e) { hover = toWorld(e); if (G) { G.hover = hover; G.hoverT = G.time; } }
 function onDown(e) {
@@ -102,11 +171,14 @@ function onDown(e) {
   if (powerPick) { if (usePower(powerPick, x, y)) { powerPick = null; renderPowers(); } else sfx.deny(); return; }
   { const ob = obstacleAt(x, y); if (ob) { clearObstacle(ob); return; } }
   if (placing) {
-    if (place(placing, x, y)) { const t = G.towers[G.towers.length - 1]; if (!e.shiftKey) { stopPlacing(); } select(t); }
-    else { sfx.deny(); if (e.pointerType !== 'mouse') {} }
+    const ok = canPlace(placing, x, y) && G.cash >= buyCost(placing, x, y);
+    if (!ok) { sfx.deny(); if (G.cash < buyCost(placing, x, y)) flashCash(); return; }
+    if (e.pointerType === 'mouse' && !pending) { const t = place(placing, x, y); if (t) { if (!e.shiftKey) stopPlacing(); select(t); } else sfx.deny(); }
+    else setPending(placing, Math.round(x), Math.round(y));
     return;
   }
-  let best = null, bd = 1e9; for (const t of G.towers) { const d = Math.hypot(t.x - x, t.y - 10 - y); if (d < Math.max(28, t.def.foot + 10) && d < bd) { bd = d; best = t; } }
+  const reach = e.pointerType === 'mouse' ? 0 : 14;
+  let best = null, bd = 1e9; for (const t of G.towers) { const d = Math.hypot(t.x - x, t.y - 10 - y); if (d < Math.max(28, t.def.foot + 10) + reach && d < bd) { bd = d; best = t; } }
   select(best);
 }
 function onKey(e) {
@@ -115,6 +187,7 @@ function onKey(e) {
   const k = e.key;
   if (k === ' ') { e.preventDefault(); goPressed(); return; }
   if (k === 'Escape') { stopPlacing(); select(null); return; }
+  if (k === 'Enter' && pending) { e.preventDefault(); confirmPending(); return; }
   if (selected && PKEYS.includes(k)) { e.preventDefault(); buy(PKEYS.indexOf(k)); return; }
   if (selected && k === 'Tab') { e.preventDefault(); cycleMode(e.shiftKey ? -1 : 1); return; }
   if (selected && (k === 'Backspace' || k === 'Delete')) { e.preventDefault(); doSell(); return; }
@@ -128,20 +201,25 @@ function goPressed() {
   else { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; sfx.click(); }
   updateGo();
 }
-function updateGo() { const b = $('#go'); b.innerHTML = !G.running ? ICON.play : G.speed === 1 ? ICON.play : G.speed === 2 ? ICON.ff : ICON.ff3; b.className = 'go' + (G.running ? ' s' + G.speed : ' ready'); b.title = G.running ? 'Speed ' + G.speed + 'x (Space)' : 'Start round (Space)'; }
+function updateGo() { const b = $('#go'); const ic = !G.running ? ICON.play : G.speed === 1 ? ICON.play : G.speed === 2 ? ICON.ff : ICON.ff3; b.innerHTML = ic + '<span class="gl">' + (!G.running ? 'Start' : G.speed + 'x') + '</span>'; b.className = 'go' + (G.running ? ' s' + G.speed : ' ready'); b.title = G.running ? 'Speed ' + G.speed + 'x (Space)' : 'Start round (Space)'; b.setAttribute('aria-label', G.running ? 'Game speed ' + G.speed + 'x. Tap to change' : 'Start round'); }
+function syncAuto() { const a = $('#auto'); if (!a) return; a.classList.toggle('on', !!(G && G.auto)); a.setAttribute('aria-pressed', G && G.auto ? 'true' : 'false'); }
 // ---------- inspector ----------
-function select(t) { selected = t; renderInspector(); }
+function select(t) { if (t !== selected) { sellArm = null; panelOpen = !!t && bigScreen(); } selected = t; trayAuto(); renderInspector(); }
 function buy(p) { if (!selected) return; if (selected.def.hero) { if (p === 1) { heroLevelUp(selected); renderInspector(); } return; } if (upgrade(selected, p)) renderInspector(); else { const i = upgradeInfo(selected, p); if (i.state === 'poor') flashCash(); } }
 function cycleMode(d) { if (selected.def.mortar) { lockPick = lockPick === selected ? null : selected; sfx.click(); renderInspector(); return; } if (selected.def.stance) { setStance(selected, selected.stance ? 0 : 1); sfx.click(); renderInspector(); return; } const n = selected.def.gun && !(selected.eff && selected.eff.autoAim) ? 2 : (selected.def.modes || MODES).length; selected.mode = (selected.mode + d + n) % n; sfx.click(); renderInspector(); }
-function doSell() { if (!selected) return; sell(selected); select(null); }
+function doSell() { if (!selected) return; sellArm = null; sell(selected); select(null); }
+// On touch a first tap arms Sell and a second tap within 3 seconds confirms it.
+function trySell() { if (!selected) return; if (!isTouchDevice() || (sellArm && sellArm.t === selected && Date.now() < sellArm.until)) { doSell(); return; } sellArm = { t: selected, until: Date.now() + 3000 }; sfx.click(); renderInspector(); setTimeout(() => { if (sellArm && Date.now() >= sellArm.until) { sellArm = null; renderInspector(); } }, 3100); }
 let inspKey = '';
-function inspSig() { if (!selected) return ''; const t = selected; return [t.id, t.tiers.join(), !!t.paragon, JSON.stringify(paragonInfo(t) && [paragonInfo(t).ok, paragonInfo(t).has, paragonInfo(t).degree]), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
+function inspSig() { if (!selected) return ''; const t = selected; return [panelOpen ? 1 : 0, sellArm && sellArm.t === t && Date.now() < sellArm.until ? 1 : 0, t.id, t.tiers.join(), !!t.paragon, JSON.stringify(paragonInfo(t) && [paragonInfo(t).ok, paragonInfo(t).has, paragonInfo(t).degree]), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
 function renderInspector() {
-  const el = $('#insp');
-  if (!selected || !G.towers.includes(selected)) { selected = null; el.className = 'insp'; inspKey = ''; return; }
+  const el = $('#insp'), qb = $('#qbar');
+  if (!selected || !G.towers.includes(selected)) { selected = null; el.className = 'insp'; qb.className = ''; qb.innerHTML = ''; inspKey = ''; trayAuto(); return; }
   const t = selected, d = t.def;
+  if (!panelOpen) { el.className = 'insp'; el.innerHTML = ''; inspKey = inspSig(); renderQuick(t); return; }
+  qb.className = ''; qb.innerHTML = '';
   el.className = 'insp show ' + (t.x > W / 2 ? 'left' : 'right');
-  let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="itree" title="Upgrade tree">Tree</button><button class="iclose" aria-label="Close">' + ICON.close + '</button></div>';
+  let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="icol" aria-label="Collapse panel">' + ICON.down + '</button><button class="iclose" aria-label="Deselect tower">' + ICON.close + '</button></div>';
   h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + (d.pad || d.heli ? 'Flight: ' : d.stance ? 'Stance: ' : d.mortar ? 'Aim: ' : '') + (d.stance ? d.modes[t.stance || 0] : (d.modes || MODES)[t.mode % (d.modes || MODES).length]) + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
   if (d.gun || d.heli || d.mortar) h += '<div class="glock"><button class="setlock' + (lockPick === t ? ' on' : '') + '">' + (lockPick === t ? (d.mortar ? 'Click the map to aim' : 'Click the map to lock') : (d.mortar ? 'Set Target' : 'Set Lock')) + '</button></div>';
   if (d.hero) {
@@ -160,12 +238,13 @@ function renderInspector() {
     h += '<div class="upath p' + p + '"><div class="pips">' + pips + '</div>' + btn + '</div>';
   }
   const pi = paragonInfo(t); if (pi) h += pi.ready ? '<button class="pbtn' + (pi.ok ? ' ok' : ' poor') + '"><b>Paragon Upgrade</b><span>' + pi.P.name + ' / Degree ' + pi.degree + '</span><em>' + (pi.cost ? '$' + fmt(pi.cost) : 'Free in Sandbox') + '</em></button>' : '<div class="pbtn wait"><b>Paragon: ' + pi.P.name + '</b><span>Needs a Tier 5 on: ' + ['Top', 'Middle', 'Bottom'].filter((_, i) => !pi.has[i]).join(', ') + '</span></div>';
-  h += G.chimps ? '<button class="sell off" disabled>No selling in CHIMPS</button>' : '<button class="sell">Sell <b>$' + fmt(sellValue(t)) + '</b><kbd>Del</kbd></button>';
+  const armed = !!(sellArm && sellArm.t === t && Date.now() < sellArm.until);
+  h += '<div class="ifoot">' + (G.chimps ? '<button class="sell off" disabled>No selling in CHIMPS</button>' : '<button class="sell' + (armed ? ' arm' : '') + '"><span>' + (armed ? 'Tap again to sell' : 'Sell') + '</span><b>$' + fmt(sellValue(t)) + '</b><kbd>Del</kbd></button>') + '<button class="itree" title="Upgrade tree">Tree</button></div>';
   el.innerHTML = h; inspKey = inspSig();
   el.querySelector('.iclose').onclick = () => select(null);
   el.querySelector('.tprev').onclick = () => cycleMode(-1); el.querySelector('.tnext').onclick = () => cycleMode(1);
   const cp = el.querySelector('.camop'); if (cp) cp.onclick = () => { t.camoPri = !t.camoPri; renderInspector(); };
-  el.querySelector('.sell').onclick = doSell;
+  el.querySelector('.sell').onclick = trySell; el.querySelector('.icol').onclick = () => { panelOpen = false; trayAuto(); renderInspector(); };
   const pb = el.querySelector('.pbtn.ok'); if (pb) pb.onclick = () => { const np = makeParagon(t); if (np) select(np); };
   const sl = el.querySelector('.setlock'); if (sl) sl.onclick = () => { lockPick = t; renderInspector(); };
   el.querySelector('.itree').onclick = () => openTree(t.def.id, t);
@@ -174,6 +253,34 @@ function renderInspector() {
     const p = +b.dataset.p; b.onclick = () => buy(p);
     b.onmouseenter = () => { const inf = upgradeInfo(t, p); if (!inf.u) return; const dl = deltaOf(t, p); G.previewRange = dl && dl.range ? { t, r: dl.range } : null; showTip(b, '<b>' + PATHNAMES[p] + ' Tier ' + inf.tier + ': ' + inf.u[0] + '</b>' + (dl ? '<div class="dstrip">' + dl.list.map(x => '<i>' + x + '</i>').join('') + '</div>' : '') + inf.u[3] + (inf.state === 'locked' ? '<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>' : '')); };
     b.onmouseleave = () => { hideTip(); if (G) G.previewRange = null; };
+  });
+}
+const PATHS_ICON = '<svg viewBox="0 0 24 24"><path d="M12 21v-9M12 12L5 5M12 12l7-7M12 12V4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// The best next upgrade for the quick button: Paragon when ready, else the path already furthest along (cheapest on ties).
+function quickUp(t) {
+  const d = t.def;
+  if (d.hero) { if (t.lvl >= 20) return null; const c = heroLevelCost(t); return { name: 'Level ' + (t.lvl + 1), cost: c, ok: G.cash >= c, act: () => { heroLevelUp(t); renderInspector(); } }; }
+  const pi = paragonInfo(t);
+  if (pi && pi.ready) return { tag: 'Paragon', name: pi.P.name, cost: pi.cost || 0, ok: pi.ok, act: () => { const np = makeParagon(t); if (np) select(np); } };
+  if (t.paragon) return null;
+  let best = null;
+  for (let p = 0; p < 3; p++) { const i = upgradeInfo(t, p); if (i.state === 'max' || i.state === 'locked' || !i.u) continue; const c = { p, name: i.u[0], cost: i.cost, ok: i.state === 'ok', tier: t.tiers[p] }; if (!best || c.tier > best.tier || (c.tier === best.tier && c.cost < best.cost)) best = c; }
+  if (best) { const p = best.p; best.act = () => { if (!upgrade(t, p)) flashCash(); else renderInspector(); }; }
+  return best;
+}
+function renderQuick(t) {
+  const qb = $('#qbar'), u = quickUp(t), armed = !!(sellArm && sellArm.t === t && Date.now() < sellArm.until);
+  let h = '';
+  if (u) h += '<button class="qb up ' + (u.ok ? 'ok' : 'poor') + '" data-a="up"><span class="ql">' + (u.tag || 'Upgrade') + '</span><span class="qn">' + u.name + '</span><b class="qc">' + (u.cost ? '$' + fmt(u.cost) : 'Free') + '</b></button>';
+  else h += '<div class="qb max"><span class="ql">Fully upgraded</span></div>';
+  if (!G.chimps) h += '<button class="qb sell' + (armed ? ' arm' : '') + '" data-a="sell"><span class="ql">' + (armed ? 'Tap again' : 'Sell') + '</span><b class="qc">$' + fmt(sellValue(t)) + '</b></button>';
+  h += '<button class="qb more" data-a="more" aria-label="Upgrade paths and targeting">' + PATHS_ICON + '</button>';
+  qb.innerHTML = h; qb.className = 'show'; qb._u = u;
+  qb.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === 'up') { if (qb._u && qb._u.ok) qb._u.act(); else { sfx.deny(); flashCash(); } }
+    else if (a === 'sell') trySell();
+    else if (a === 'more') { panelOpen = true; sfx.click(); trayAuto(); renderInspector(); }
   });
 }
 function showTip(anchor, html) { const tp = $('#tip'); tp.innerHTML = html; tp.classList.add('show'); const r = anchor.getBoundingClientRect(); const tw = tp.offsetWidth; let x = r.left - tw - 10; if (x < 8) x = r.right + 10; if (x + tw > innerWidth - 8) x = Math.max(8, innerWidth - tw - 8); tp.style.left = x + 'px'; tp.style.top = Math.max(8, Math.min(innerHeight - tp.offsetHeight - 8, r.top)) + 'px'; }
@@ -297,13 +404,13 @@ function bossBar() {
   el.querySelector('.bbn b').textContent = b.vortex ? 'Vortex' : b.phantom ? 'Phantom' : 'Dreadblimp'; el.classList.toggle('vortex', !!b.vortex); el.classList.toggle('phantom', !!b.phantom); el.querySelector('.bbt').textContent = 'Tier ' + ROMAN[b.bossTier - 1]; el.querySelector('.bbhp').textContent = fmt(Math.max(0, Math.ceil(b.hp))) + ' / ' + fmt(b.maxhp);
   el.querySelector('i').style.width = Math.max(0, b.hp / b.maxhp * 100) + '%'; el.querySelectorAll('em').forEach((e, i) => e.classList.toggle('hit', b.skulls > i));
 }
-function showQtip(fresh) { let q = $('#qtip'); if (q) q.remove(); let seen = false; try { seen = !!localStorage.getItem('pf-qtip'); } catch (e) {} if (!fresh || seen) return; q = document.createElement('div'); q.id = 'qtip'; q.innerHTML = '<span>Place a tower from the right panel, then press Space or Play</span><button aria-label="Dismiss tip">Got it</button>'; $('#wrap').appendChild(q); q.querySelector('button').onclick = hideQtip; }
+function showQtip(fresh) { let q = $('#qtip'); if (q) q.remove(); let seen = false; try { seen = !!localStorage.getItem('pf-qtip'); } catch (e) {} if (!fresh || seen) return; q = document.createElement('div'); q.id = 'qtip'; q.innerHTML = '<span>Drag a tower from the tray onto the map, then press Start</span><button aria-label="Dismiss tip">Got it</button>'; $('#wrap').appendChild(q); q.querySelector('button').onclick = hideQtip; }
 function hideQtip() { const q = $('#qtip'); if (q) q.remove(); try { localStorage.setItem('pf-qtip', '1'); } catch (e) {} }
 function updateCont() { const bp = document.querySelector('#bossPick'); if (bp) bp.style.display = diffPick === 'boss' ? '' : 'none'; const b = document.querySelector('#contBtn'); if (!b) return; const sv = readSave(mapPick, diffPick); b.style.display = sv ? '' : 'none'; if (sv) { const h = HEROES.find(x => x.id === sv.heroId); b.innerHTML = 'Continue saved run <small>Round ' + sv.round + ' / ' + (h ? h.name : '') + '</small>'; } }
 export function startGame(mi, diff, save) {
-  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.bossKind = bossPick; applyCos(); noteMap(mi); G.showNums = showNums; buildShop(); buildSandbox(); startMusic(); placing = null; selected = null; abKey = '-'; $('#abil').innerHTML = ''; buildPowers(); renderInspector(); abKey = '';
+  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.bossKind = bossPick; applyCos(); noteMap(mi); G.showNums = showNums; buildShop(); buildSandbox(); startMusic(); placing = null; selected = null; pending = null; dragState = null; sellArm = null; panelOpen = false; trayRestore = false; hideConfirm(); setTray(true); abKey = '-'; $('#abil').innerHTML = ''; buildPowers(); renderInspector(); abKey = '';
   $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#menu').classList.remove('show');
-  $('#auto').classList.remove('on'); updateGo(); fit(); sfx.start(); showQtip(!save);
+  syncAuto(); updateGo(); fit(); sfx.start(); showQtip(!save); autoFullscreen();
 }
 function openMenu() {
   if (!G) return; G.paused = true; const m = $('#menu');
@@ -311,7 +418,7 @@ function openMenu() {
   m.classList.add('show');
   m.querySelector('#sVol').oninput = (e) => setVolume(+e.target.value);
   m.querySelector('#sMusic').onchange = (e) => { setMusic(e.target.checked); musicIcon(); };
-  m.querySelector('#sAuto').onchange = (e) => { G.auto = e.target.checked; document.querySelector('#auto').classList.toggle('on', G.auto); };
+  m.querySelector('#sAuto').onchange = (e) => { G.auto = e.target.checked; syncAuto(); };
   m.querySelector('#sNums').onchange = (e) => { showNums = e.target.checked; G.showNums = showNums; try { localStorage.setItem('pf-nums', showNums ? '1' : '0'); } catch (er) {} };
   m.querySelector('#mResume').onclick = () => { G.paused = false; m.classList.remove('show'); };
   m.querySelector('#mRestart').onclick = () => startGame(G.mapIdx, G.diff);
@@ -340,6 +447,7 @@ function loop(ts) {
   if (G) { draw(); if (G.events.length) { for (const ev of G.events) if (ev.type === 'roundEnd' || ev.type === 'roundStart') updateGo(); G.events.length = 0; } hudT -= dt; if (hudT <= 0) { hud(); hudT = 0.1; } achT -= dt; if (achT <= 0) { achT = 1; checkAch(); } renderAbilities(); if (G.over) showEnd(); }
 }
 function hud() {
+  layoutTick(); refreshConfirm();
   $('#lives').textContent = fmt(G.lives);
   bossBar();
   if (G.round > 0 && G.towers.length && $('#qtip')) hideQtip();
@@ -350,9 +458,9 @@ function hud() {
   if (selected) { if (inspSig() !== inspKey) renderInspector(); else { const p = $('#ipops'); if (p) p.textContent = fmt(selected.pops); const dp = $('#idps'); if (dp) dp.textContent = fmt(Math.round(selected.dps || 0)); } }
 }
 function draw() {
-  const g = ctx; g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  const g = ctx, K = view.dpr; g.setTransform(K, 0, 0, K, 0, 0); paintMargins(g); g.save(); g.setTransform(K * view.scale, 0, 0, K * view.scale, K * view.ox, K * view.oy); g.beginPath(); g.rect(0, 0, W, H); g.clip();
   G.lowFx = SET.fx === 'reduced'; if (G.shake) { const sk = Math.min(G.shake, 9) * (G.lowFx ? 0.5 : 1); g.translate((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk); }
-  g.drawImage(drawMapBg(G.map), 0, 0, W, H);
+  { const bw = bgWidth(); g.drawImage(drawMapBg(G.map, bw, Math.round(bw * H / W)), 0, 0, W, H); }
   drawPortals14(g, G, performance.now() / 1000);
   // water shimmer
   const tm = performance.now() / 1000;
@@ -379,15 +487,10 @@ function draw() {
   for (const p of G.phoenixes) drawPhoenix(g, p, tm);
   if (SET.fx === 'reduced') { const n0 = G.fx.length; G.fx = G.fx.filter(f => !LOWFX.has(f.k)); G.fxTrimmed = (G.fxTrimmed || 0) + n0 - G.fx.length; }
   for (const f of G.fx) if (G.showNums || (f.k !== 'text' && f.k !== 'callout')) drawFx(g, f);
-  if (placing && hover) {
-    const ok = canPlace(placing, hover[0], hover[1]) && G.cash >= buyCost(placing, hover[0], hover[1]);
-    if (placing.waterOnly) { g.save(); g.setLineDash([8, 6]); g.lineWidth = 3; g.strokeStyle = 'rgba(110,235,255,' + (0.6 + 0.3 * Math.sin(tm * 5)) + ')'; for (const o of G.map.obstacles) if (o.k === 'water' || o.k === 'canal') { g.beginPath(); if (o.c) g.arc(o.c[0], o.c[1], o.c[2] - 4, 0, 7); else g.rect(o.r[0] + 3, o.r[1] + 3, o.r[2] - 6, o.r[3] - 6); g.stroke(); } g.restore(); g.strokeStyle = ok ? '#7df1ff' : '#ff5a5a'; g.lineWidth = 3; g.beginPath(); g.arc(hover[0], hover[1], placing.foot + 8, 0, 7); g.stroke(); }
-    rangeCircle(g, hover[0], hover[1], placing.base.range > 1000 ? 60 : placing.base.range, ok);
-    g.fillStyle = ok ? 'rgba(255,255,255,.35)' : 'rgba(255,40,40,.5)'; g.beginPath(); g.arc(hover[0], hover[1], placing.foot, 0, 7); g.fill();
-    drawTower(g, { def: placing, x: hover[0], y: hover[1], tiers: [0, 0, 0], face: 1, anim: 0 }, false, tm, 0.75);
-  }
+  drawGhost(g, tm);
   if (powerPick && powerPick !== 'time' && hover) { const ok = onTrack(hover[0], hover[1]); g.strokeStyle = ok ? '#7df1ff' : '#ff5a5a'; g.lineWidth = 3; g.beginPath(); g.arc(hover[0], hover[1], 22, 0, 7); g.stroke(); }
   { let lb = null; for (const f of G.fx) if (f.k === 'banner') lb = f; for (const f of G.fx) if (f.k !== 'banner' || f === lb) drawOverlayFx(g, f); }
+  g.restore(); updateOverlays();
 }
 function rangeCircle(g, x, y, r, ok) { g.fillStyle = ok ? 'rgba(255,255,255,.16)' : 'rgba(255,40,40,.22)'; g.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,60,60,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.min(r, 1500), 0, 7); g.fill(); g.stroke(); }
 // ---------- powers ----------
@@ -544,3 +647,75 @@ export function openCareer() {
 Object.assign(window.__pf, { setStance, heroSet, mortarAim, openCareer, dailyStreak, place, upgrade });
 
 Object.assign(window.__pf, { obstacleAt, clearObstacle, MAPS, canPlace, buyCost, upgradeInfo });
+
+// ---------- gameplay layout and controls ----------
+// Margins: on screens wider or taller than the 16:9 map, a soft enlarged copy of the map fills the rest.
+function paintMargins(g) {
+  if (!G || (view.ox < 1 && view.oy < 1)) return;
+  const small = drawMapBg(G.map, 320, 180), cs = Math.max(view.vw / W, view.vh / H), dw = W * cs, dh = H * cs;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(small, (view.vw - dw) / 2, (view.vh - dh) / 2, dw, dh);
+  g.fillStyle = 'rgba(6,18,36,.45)'; g.fillRect(0, 0, view.vw, view.vh);
+  g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 1; g.strokeRect(view.ox + 0.5, view.oy + 0.5, W * view.scale - 1, H * view.scale - 1);
+}
+let tintCv = null;
+function drawTinted(g, d, x, y, tm) {
+  const R = 120, px = Math.max(64, Math.ceil(2 * R * view.scale * view.dpr)), k = px / (2 * R);
+  if (!tintCv) tintCv = document.createElement('canvas'); tintCv.width = px; tintCv.height = px;
+  const tg = tintCv.getContext('2d'); tg.setTransform(k, 0, 0, k, px / 2 - x * k, px / 2 - y * k);
+  drawTower(tg, { def: d, x, y, tiers: [0, 0, 0], face: 1, anim: 0 }, false, tm, 0.85);
+  tg.setTransform(1, 0, 0, 1, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(255,45,45,.62)'; tg.fillRect(0, 0, px, px); tg.globalCompositeOperation = 'source-over';
+  g.drawImage(tintCv, x - R, y - R, 2 * R, 2 * R);
+}
+// The tower being placed: live range ring, red tint over invalid spots, locked in place once dropped.
+function drawGhost(g, tm) {
+  if (!placing) return;
+  const ds = dragState && dragState.on ? dragState : null;
+  const pos = pending ? [pending.x, pending.y] : ds ? [ds.wx, ds.wy] : hover;
+  if (!pos || pos[0] === undefined) return;
+  const [x, y] = pos, d = placing;
+  const ok = !(ds && ds.overTray) && canPlace(d, x, y) && G.cash >= buyCost(d, x, y);
+  if (d.waterOnly) { g.save(); g.setLineDash([8, 6]); g.lineWidth = 3; g.strokeStyle = 'rgba(110,235,255,' + (0.6 + 0.3 * Math.sin(tm * 5)) + ')'; for (const o of G.map.obstacles) if (o.k === 'water' || o.k === 'canal') { g.beginPath(); if (o.c) g.arc(o.c[0], o.c[1], o.c[2] - 4, 0, 7); else g.rect(o.r[0] + 3, o.r[1] + 3, o.r[2] - 6, o.r[3] - 6); g.stroke(); } g.restore(); g.strokeStyle = ok ? '#7df1ff' : '#ff5a5a'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, d.foot + 8, 0, 7); g.stroke(); }
+  rangeCircle(g, x, y, d.base.range > 1000 ? 60 : d.base.range, ok);
+  g.fillStyle = ok ? 'rgba(255,255,255,.35)' : 'rgba(255,40,40,.5)'; g.beginPath(); g.arc(x, y, d.foot, 0, 7); g.fill();
+  if (ok) drawTower(g, { def: d, x, y, tiers: [0, 0, 0], face: 1, anim: 0 }, false, tm, 0.85); else drawTinted(g, d, x, y, tm);
+  if (pending) { g.strokeStyle = 'rgba(125,241,255,' + (0.55 + 0.35 * Math.sin(tm * 6)) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, d.foot + 6, 0, 7); g.stroke(); }
+}
+// Floating buttons that follow a tower or a pending placement (screen space, updated each frame).
+function placeFloat(el, wx, wy, below) {
+  const [sx, sy] = worldToScreen(wx, wy), w = el.offsetWidth, h = el.offsetHeight, ins = view.inset;
+  let x = sx - w / 2, y = below ? sy + 34 * view.scale + 10 : sy - 34 * view.scale - h - 10;
+  if (y < 56 + ins.t) y = sy + 34 * view.scale + 10; if (y + h > view.vh - 8) y = sy - 34 * view.scale - h - 10;
+  const tr = trayOpen ? $('#tray').getBoundingClientRect().left : view.vw;
+  x = Math.max(8 + ins.l, Math.min(Math.min(view.vw - ins.r, tr) - w - 8, x));
+  el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+}
+function updateOverlays() {
+  if (pending && placing) { const el = $('#pconf'); if (el.classList.contains('show')) placeFloat(el, pending.x, pending.y, false); }
+  const qb = $('#qbar'); if (selected && !panelOpen && qb.classList.contains('show')) placeFloat(qb, selected.x, selected.y, true);
+}
+function refreshConfirm() {
+  if (!pending || !placing) return; const b = $('#pconf .ok'); if (!b) return;
+  const cost = buyCost(placing, pending.x, pending.y), ok = G.cash >= cost && canPlace(placing, pending.x, pending.y);
+  b.classList.toggle('poor', !ok); const c = b.querySelector('b'); if (c) c.textContent = '$' + fmt(cost);
+}
+// Phones in portrait get a rotate prompt and the game pauses until they turn the device.
+function layoutTick() {
+  const r = $('#rotate'); if (!r) return;
+  const blocked = !!G && !$('#title').classList.contains('show') && portraitBlocked();
+  r.classList.toggle('show', blocked);
+  if (blocked && !rotPaused && !G.paused && !G.over) { G.paused = true; rotPaused = true; }
+  else if (!blocked && rotPaused) { rotPaused = false; if (!$('#menu').classList.contains('show')) G.paused = false; }
+}
+function syncFsBtn() {
+  const b = $('#fsBtn'); if (!b) return; const on = isFullscreen();
+  b.innerHTML = on ? '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
+}
+function buildHud() {
+  $('#auto').innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Auto</span>';
+  const fs = $('#fsBtn'); if (fs && fsSupported()) { fs.hidden = false; fs.onclick = () => { sfx.click(); toggleFullscreen(); }; syncFsBtn(); }
+  const rf = $('#rotFs'); if (rf && fsSupported()) { rf.hidden = false; rf.onclick = () => enterFullscreen(); }
+  $('#trayTab').onclick = () => { sfx.click(); trayRestore = false; setTray(!trayOpen); };
+  setTray(true);
+}
