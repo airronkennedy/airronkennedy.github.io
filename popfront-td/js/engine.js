@@ -212,6 +212,7 @@ function immune(b, src) {
 export function hit(b, dmg, src, proj, raw) {
   if (dmg >= 1500 && b.type !== undefined && G.fx.length < 430 && (G.critT || 0) < G.time) { G.critT = G.time + 0.3; G.fx.push({ k: 'crit', x: b.x, y: b.y - (BT[b.type].r || 12) - 10, txt: (dmg >= 1e6 ? (dmg / 1e6).toFixed(1) + 'M' : dmg >= 1e4 ? Math.round(dmg / 1000) + 'K' : String(Math.round(dmg))) + (b.type === 'boss' ? ' BOSS HIT' : ' CRIT'), big: dmg >= 5000, col: b.type === 'boss' ? '#ff5a5a' : '#ff9a2a', life: 0.9, max: 0.9 }); G.crits = (G.crits || 0) + 1; }
   if (b.dead) return;
+  if (G.kitOn.preHit && !raw) for (const fn of G.kitOn.preHit) src = fn(b, src, kctx) || src; // contract gap: hit modifiers from any tower (Package B)
   if (immune(b, src)) { if (b.type === 'lead' || b.type === 'ddt') sfx.clang(); return; }
   if (b.frozen > 0 && src.dtype === 'sharp' && !src.popFrozen) { sfx.clink(); G.fx.push({ k: 'spark', x: b.x, y: b.y, vx: 0, vy: -60, col: '#dff8ff', life: 0.25, max: 0.25 }); G.frozenBounces = (G.frozenBounces || 0) + 1; return 'frozen'; }
   if (src.decamoHit && b.type !== 'ddt') b.camo = false;
@@ -225,6 +226,7 @@ export function hit(b, dmg, src, proj, raw) {
   if (def.moab && src.carrierPct) total *= 1 + src.carrierPct;
   const kt = src.tower && src.tower.def && src.tower.def.schema && !src.noHook ? src.tower : null, kk = kt && kt.eff ? kindFor(kt) : null;
   if (kk && kk.modDmg) total = kk.modDmg(kt, b, total, kctx, src);
+  if (G.kitOn.hitAny && !raw) for (const fn of G.kitOn.hitAny) total = fn(b, total, src, kctx); // contract gap (Package B): Mark, Salt, Rust, Debt
   if (def.bad && src.boss) total *= src.boss; if (b.frozen > 0 && src.shatter) { total *= src.shatter; G.shatters = (G.shatters || 0) + 1; }
   if (total <= 0) { status(b, src); return; }
   if (src.tower) src.tower.dmgDone = (src.tower.dmgDone || 0) + total;

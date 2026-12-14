@@ -1,0 +1,249 @@
+{
+ "id": "corvin",
+ "name": "Corvin Brass",
+ "role": "Hero",
+ "group": "hero",
+ "hero": true,
+ "cost": 600,
+ "sprite": "assets/chars/corvin.png",
+ "source": "Airron's Fall heroes.ts:418",
+ "original": "Automaton duelist; brass-thunder hand cannon; Loaded Dice: +0.8% crit chance per level.",
+ "mechanic": "Loaded Dice: hand-cannon shots that hit every type. Crit chance +1.5% per level (max 30%). Lv3 Quickdraw: 6 shots in 1s at the strongest. Lv10 Bone Dice: roll 2d6, every tower crits on that roll for 10s. Lv20: crits pay $1.",
+ "base": {
+  "kind": "handcannon",
+  "range": 170,
+  "rate": 0.75,
+  "dmg": 2,
+  "pierce": 2,
+  "speed": 900,
+  "dtype": "true",
+  "critPer": 0.015,
+  "critMax": 0.3,
+  "critMult": 3
+ },
+ "abilities": [
+  {
+   "id": "quickdraw",
+   "name": "Quickdraw",
+   "lvl": 3,
+   "cd": 35,
+   "icon": "brass-thunder",
+   "text": "6 shots in 1s at the strongest enemy."
+  },
+  {
+   "id": "bonedice",
+   "name": "Bone Dice",
+   "lvl": 10,
+   "cd": 60,
+   "icon": "lucky-star",
+   "text": "Roll 2d6. For 10s every tower crits on that roll (roll in 12 chance, 2x damage)."
+  }
+ ],
+ "counters": {
+  "RP": "base",
+  "BP": "base",
+  "RI": "base",
+  "NV": "base",
+  "CA": "L10"
+ },
+ "levels": [
+  {
+   "lvl": 1,
+   "text": "Loaded Dice: crits deal 3x. +1.5% crit chance per level.",
+   "stats": {}
+  },
+  {
+   "lvl": 2,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 3,
+   "text": "Quickdraw unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 4,
+   "text": "+20 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 20
+    }
+   }
+  },
+  {
+   "lvl": 5,
+   "text": "15% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.85
+    }
+   }
+  },
+  {
+   "lvl": 6,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 7,
+   "text": "+2 vs carriers.",
+   "stats": {
+    "carrier": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 8,
+   "text": "Sees Veiled.",
+   "stats": {
+    "camo": {
+     "op": "=",
+     "v": true
+    }
+   }
+  },
+  {
+   "lvl": 9,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 10,
+   "text": "Bone Dice unlocked. +6 vs carriers.",
+   "stats": {
+    "carrier": {
+     "op": "+",
+     "v": 6
+    }
+   }
+  },
+  {
+   "lvl": 11,
+   "text": "15% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.85
+    }
+   }
+  },
+  {
+   "lvl": 12,
+   "text": "+1 pierce, +15 range.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    },
+    "range": {
+     "op": "+",
+     "v": 15
+    }
+   }
+  },
+  {
+   "lvl": 13,
+   "text": "Crits deal 4x.",
+   "stats": {
+    "critMult": {
+     "op": "=",
+     "v": 4
+    }
+   }
+  },
+  {
+   "lvl": 14,
+   "text": "+2 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 15,
+   "text": "+10 vs carriers.",
+   "stats": {
+    "carrier": {
+     "op": "+",
+     "v": 10
+    }
+   }
+  },
+  {
+   "lvl": 16,
+   "text": "20% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.8
+    }
+   }
+  },
+  {
+   "lvl": 17,
+   "text": "+2 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 18,
+   "text": "+3 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  },
+  {
+   "lvl": 19,
+   "text": "Crits deal 5x.",
+   "stats": {
+    "critMult": {
+     "op": "=",
+     "v": 5
+    }
+   }
+  },
+  {
+   "lvl": 20,
+   "text": "Crits pay $1. +5 damage.",
+   "stats": {
+    "critCash": {
+     "op": "=",
+     "v": 1
+    },
+    "dmg": {
+     "op": "+",
+     "v": 5
+    }
+   }
+  }
+ ]
+}
