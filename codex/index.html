@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Character Codex · Airron Kennedy</title>
+    <meta name="description" content="Every Airron's Fall character in one searchable place: who they are, what they do, and where they show up in my games." />
+    <meta property="og:title" content="Character Codex · Airron Kennedy" />
+    <meta property="og:description" content="Every Airron's Fall character in one searchable place." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://airronkennedy.com/codex/" />
+    <meta name="theme-color" content="#05070d" />
+    <link rel="stylesheet" href="/work/work.css?v=20261113a" />
+    <link rel="stylesheet" href="/games/games.css?v=20261214b" />
+    <link rel="stylesheet" href="/codex/codex.css?v=20261214a" />
+  </head>
+  <body class="subpage" data-games="1" data-codex="1">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="bg" aria-hidden="true"></div>
+    <div class="veil" aria-hidden="true"></div>
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <span class="orb o1" aria-hidden="true"></span>
+    <span class="orb o2" aria-hidden="true"></span>
+    <span class="orb o3" aria-hidden="true"></span>
+    <header class="top">
+      <a class="back" href="/games/">← Back to Games Planet</a>
+      <p class="eyebrow">Airron <span>Kennedy</span></p>
+      <h1>Codex</h1>
+      <p class="lede">All my Airron’s Fall characters in one spot. It’s what my assistant and I check before we design anything new, so if something’s blank here, it’s blank everywhere.</p>
+    </header>
+    <main id="main" class="cx-wrap">
+      <div class="cx-tabs" role="tablist" aria-label="Codex sections">
+        <button role="tab" id="tab-chars" aria-selected="true" aria-controls="cx-view" data-tab="chars">Characters</button>
+        <button role="tab" id="tab-foes" aria-selected="false" aria-controls="cx-view" data-tab="foes">Enemies</button>
+        <button role="tab" id="tab-areas" aria-selected="false" aria-controls="cx-view" data-tab="areas">Areas</button>
+      </div>
+      <div class="cx-controls" id="cx-controls">
+        <div class="cx-field cx-search">
+          <label for="cx-q">Search</label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <input id="cx-q" type="search" placeholder="Name, title, tag, anything" autocomplete="off" />
+        </div>
+        <div class="cx-field"><label for="cx-faction">Faction</label><select id="cx-faction"></select></div>
+        <div class="cx-field"><label for="cx-group">Group</label><select id="cx-group"></select></div>
+        <div class="cx-field"><label for="cx-role">Stand role</label><select id="cx-role"></select></div>
+        <div class="cx-field"><label for="cx-tag">Tag</label><select id="cx-tag"></select></div>
+        <button type="button" id="cx-clear">Clear</button>
+      </div>
+      <p class="cx-count" id="cx-count" aria-live="polite"></p>
+      <div class="cx-layout nopanel" id="cx-layout">
+        <div id="cx-view" role="tabpanel"><div class="cx-grid" id="cx-grid"></div></div>
+        <aside class="cx-panel" id="cx-panel" hidden aria-label="Details"></aside>
+      </div>
+      <noscript><p>The codex needs JavaScript. The data is also at <a href="/codex/characters.json">/codex/characters.json</a>.</p></noscript>
+    </main>
+    <footer>
+      <div>
+        <a class="back" href="/games/">← Back to Games Planet</a>
+        <p>Airron Kennedy · Codex</p>
+      </div>
+      <p>Character art is from Airron’s Fall (original artwork made for my games, AI-assisted). Raw data: <a href="/codex/characters.json">characters.json</a> and <a href="/codex/enemies.json">enemies.json</a>.</p>
+    </footer>
+    <script defer src="/work/work.js?v=20261113a"></script>
+    <script defer src="/codex/codex.js?v=20261214a"></script>
+    <script data-goatcounter="https://airronkennedy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script defer src="/js/orbit-track.js?v=20261125a"></script>
+  </body>
+</html>
