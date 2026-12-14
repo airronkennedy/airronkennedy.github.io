@@ -13,7 +13,7 @@ It's Airron's Stand now. Same page, new home at airronkennedy.com/airrons-stand/
 Every map runs on Easy (40 rounds), Medium (60 rounds) and Hard (80 rounds). Hard is not nice.
 
 ## The whole Airron's Fall crew
-Every keeper from Airron's Fall is in as a tower. They're sorted into Vanguard, Marksmen, Ashwrights, Starcallers and Wardens, with a few old support towers still around.
+Every keeper from Airron's Fall is in as a tower. They're sorted into Vanguard, Marksmen, Ashwrights, Starcallers and Wardens.
 
 - Every tower has three upgrade paths. You can go 5-2-0: one path all the way, a second one part way, the third one skipped.
 - 8 heroes to pick from. Take one with you and level them up as the run goes.
@@ -33,10 +33,10 @@ Late rounds were getting heavy, so I trimmed the extra effects that were piling 
 ## Your old saves
 Your saves, Mastery and Achievements all carry over. Nothing was reset.
 
-Have fun, and tell me what's broken.
-
 ## Cleanup
 - The last four old towers from before the rebuild (Forgehand, Windrider, Siegeborn and Wildwarden) are gone. Their keepers are already in as their own towers.
 - Paragons are gone. The game is 5-2-0.
 - Old BTD words are gone from the menus, Field Guide, sandbox, cosmetics, mastery and achievements. Bosses now go by their real names, and Veiled, Rekindling and Plated are used everywhere.
 - Starlight Projectiles now unlocks when you upgrade any tower to Tier 5.
+
+Have fun, and tell me what's broken.
