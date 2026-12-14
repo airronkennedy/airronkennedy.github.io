@@ -730,11 +730,15 @@
        "name": "Owed",
        "cost": 200,
        "icon": "grave-sigil",
-       "text": "+3 vs tanks.",
+       "text": "+1 damage. +3 vs tanks.",
        "stats": {
         "tank": {
          "op": "+",
          "v": 3
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -743,11 +747,15 @@
        "name": "Debt Mark",
        "cost": 350,
        "icon": "last-wager",
-       "text": "Hit enemies take +15% from Vellin for 3s.",
+       "text": "Hit enemies take +50% from Vellin for 3s. 15% faster.",
        "stats": {
         "debtMark": {
          "op": "=",
-         "v": 0.15
+         "v": 0.5
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        }
       },
@@ -756,11 +764,19 @@
        "name": "Collect in Full",
        "cost": 825,
        "icon": "moab-takedown",
-       "text": "+15 vs carriers.",
+       "text": "+30 vs carriers. Two lance lines, 10 degrees apart.",
        "stats": {
         "carrier": {
          "op": "+",
-         "v": 15
+         "v": 30
+        },
+        "count": {
+         "op": "=",
+         "v": 2
+        },
+        "spread": {
+         "op": "=",
+         "v": 10
         }
        }
       },
@@ -769,15 +785,19 @@
        "name": "The Ground Owed Him",
        "cost": 3630,
        "icon": "colossal-hook",
-       "text": "+40 vs carriers.",
+       "text": "Debt +80%. +35 vs carriers. 8% faster.",
        "stats": {
         "debtMark": {
          "op": "=",
-         "v": 0.4
+         "v": 0.8
         },
         "carrier": {
          "op": "+",
-         "v": 40
+         "v": 35
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.92
         }
        }
       },
@@ -786,7 +806,7 @@
        "name": "Foreclosure",
        "cost": 33000,
        "icon": "final-strike",
-       "text": "Ability Foreclose: 6000 damage to the strongest carrier.",
+       "text": "Ability Foreclose: 6000 damage to the strongest carrier. +200 vs carriers, 30% faster.",
        "stats": {
         "ability": {
          "op": "=",
@@ -794,7 +814,11 @@
         },
         "carrier": {
          "op": "+",
-         "v": 120
+         "v": 200
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.7
         }
        }
       }
@@ -809,11 +833,15 @@
        "name": "Heavy Boots",
        "cost": 160,
        "icon": "primal-stomp",
-       "text": "Every thrust stomps: 0.4s stun around the lance tip.",
+       "text": "Every thrust stomps first: 0.6s stun around the target, then the lance lands for double. +1 damage.",
        "stats": {
         "stomp": {
          "op": "=",
-         "v": 0.4
+         "v": 0.6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -822,11 +850,11 @@
        "name": "Slower Than Stories",
        "cost": 290,
        "icon": "swift-feet",
-       "text": "Sees Veiled. 15% faster.",
+       "text": "Sees Veiled. 30% faster.",
        "stats": {
         "rate": {
          "op": "*",
-         "v": 0.85
+         "v": 0.7
         },
         "camo": {
          "op": "=",
@@ -839,15 +867,27 @@
        "name": "Quake Step",
        "cost": 675,
        "icon": "faultline",
-       "text": "Bigger, longer stomp.",
+       "text": "Bigger, longer stomp: 1s stun, 70 px. Two lance lines, 10 degrees apart. +1 damage.",
        "stats": {
         "stomp": {
          "op": "=",
-         "v": 0.8
+         "v": 1.0
         },
         "stompR": {
          "op": "=",
-         "v": 50
+         "v": 70
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "count": {
+         "op": "=",
+         "v": 2
+        },
+        "spread": {
+         "op": "=",
+         "v": 10
         }
        }
       },
@@ -856,11 +896,19 @@
        "name": "Gate Did Not Hurry",
        "cost": 2970,
        "icon": "time-stop",
-       "text": "Stomps stun carriers 0.3s.",
+       "text": "Stomps stun carriers 0.5s. Wider lance line. 15% faster.",
        "stats": {
         "stompCarrier": {
          "op": "=",
-         "v": 0.3
+         "v": 0.5
+        },
+        "lineW": {
+         "op": "=",
+         "v": 40
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        }
       },
@@ -869,7 +917,7 @@
        "name": "Ashcourt March",
        "cost": 27000,
        "icon": "ice-age",
-       "text": "Ability March: every enemy on the map slowed 60% for 6s.",
+       "text": "Ability March: every enemy on the map slowed 60% for 6s. Three lance lines. +50 vs carriers.",
        "stats": {
         "ability": {
          "op": "=",
@@ -878,6 +926,14 @@
         "stomp": {
          "op": "=",
          "v": 1.5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 50
+        },
+        "count": {
+         "op": "=",
+         "v": 3
         }
        }
       }
@@ -1096,11 +1152,15 @@
        "name": "Long Reach",
        "cost": 110,
        "icon": "clarion-gaze",
-       "text": "+35 range.",
+       "text": "+35 range. 10% faster.",
        "stats": {
         "range": {
          "op": "+",
          "v": 35
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        }
       },
@@ -1109,7 +1169,7 @@
        "name": "Hedge Eyes",
        "cost": 180,
        "icon": "open-eye-sermon",
-       "text": "Sees Veiled. +25 range.",
+       "text": "Sees Veiled. +25 range. Throws 2 spears.",
        "stats": {
         "camo": {
          "op": "=",
@@ -1118,6 +1178,14 @@
         "range": {
          "op": "+",
          "v": 25
+        },
+        "count": {
+         "op": "=",
+         "v": 2
+        },
+        "spread": {
+         "op": "=",
+         "v": 8
         }
        }
       },
@@ -1126,11 +1194,15 @@
        "name": "Finishing Thrust",
        "cost": 380,
        "icon": "thorn-pike",
-       "text": "+3 to Thorned enemies.",
+       "text": "+3 to Thorned enemies. 15% faster.",
        "stats": {
         "thornBonus": {
          "op": "=",
          "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        }
       },
@@ -1139,7 +1211,7 @@
        "name": "Rustpiercer",
        "cost": 1800,
        "icon": "first-strike",
-       "text": "Pierces Rustplate. +6 vs carriers.",
+       "text": "Pierces Rustplate. +1 damage. +15 vs carriers.",
        "stats": {
         "dtype": {
          "op": "=",
@@ -1147,7 +1219,11 @@
         },
         "carrier": {
          "op": "+",
-         "v": 6
+         "v": 15
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -1156,7 +1232,7 @@
        "name": "Last Thorn",
        "cost": 18000,
        "icon": "final-strike",
-       "text": "+15 to Thorned enemies, +20 vs carriers.",
+       "text": "+15 to Thorned enemies, +30 vs carriers, +40 range. 20% faster.",
        "stats": {
         "thornBonus": {
          "op": "=",
@@ -1164,11 +1240,15 @@
         },
         "carrier": {
          "op": "+",
-         "v": 20
+         "v": 30
         },
         "range": {
          "op": "+",
          "v": 40
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.8
         }
        }
       }
@@ -1591,11 +1671,15 @@
        "name": "Red Flake",
        "cost": 200,
        "icon": "ash-thurible",
-       "text": "Rust lasts 6s.",
+       "text": "Rust lasts 6s. +1 damage.",
        "stats": {
         "rustDur": {
          "op": "+",
          "v": 3
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -1604,11 +1688,15 @@
        "name": "Oath-Breaker",
        "cost": 350,
        "icon": "armory-banish",
-       "text": "Faults strip Plated from enemies.",
+       "text": "Faults strip Plated from enemies. 15% faster.",
        "stats": {
         "unplate": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        }
       },
@@ -1617,7 +1705,7 @@
        "name": "Anvil Strike",
        "cost": 825,
        "icon": "riven-anvil",
-       "text": "Hits every type. +6 vs tanks.",
+       "text": "Hits every type. +6 vs tanks. Longer faults (100 px). +1 damage.",
        "stats": {
         "tank": {
          "op": "+",
@@ -1626,6 +1714,14 @@
         "dtype": {
          "op": "=",
          "v": "true"
+        },
+        "faultLen": {
+         "op": "=",
+         "v": 100
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -1634,11 +1730,15 @@
        "name": "Rust Bloom",
        "cost": 3630,
        "icon": "cinder-field",
-       "text": "All enemies near Halvard are Rusted.",
+       "text": "All enemies near Halvard are Rusted. Two faults per strike.",
        "stats": {
         "rustAura": {
          "op": "=",
          "v": 120
+        },
+        "faults": {
+         "op": "=",
+         "v": 2
         }
        }
       },
@@ -1647,7 +1747,7 @@
        "name": "Last of the Barons",
        "cost": 33000,
        "icon": "tsar-bomba",
-       "text": "Rusted carriers take +25% from all towers.",
+       "text": "Rusted carriers take +25% from all towers. Three faults per strike. +50 vs carriers.",
        "stats": {
         "rustCarrier": {
          "op": "=",
@@ -1659,7 +1759,11 @@
         },
         "carrier": {
          "op": "+",
-         "v": 25
+         "v": 50
+        },
+        "faults": {
+         "op": "=",
+         "v": 3
         }
        }
       }
@@ -1674,11 +1778,15 @@
        "name": "Old Hide",
        "cost": 160,
        "icon": "iron-bark",
-       "text": "Nearby towers ignore boss disables 50% of the time.",
+       "text": "Nearby towers ignore boss disables 50% of the time. +1 damage.",
        "stats": {
         "resistR": {
          "op": "=",
          "v": 120
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -1687,11 +1795,15 @@
        "name": "Baron's Resolve",
        "cost": 290,
        "icon": "last-vow",
-       "text": "Nearby towers immune to boss disables.",
+       "text": "Nearby towers immune to boss disables. 15% faster.",
        "stats": {
         "resolve": {
          "op": "=",
          "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        }
       },
@@ -1700,7 +1812,7 @@
        "name": "Anvil Oath",
        "cost": 675,
        "icon": "tower-boost",
-       "text": "Sees Veiled. Nearby towers +2 pierce.",
+       "text": "Sees Veiled. Nearby towers +2 pierce. Longer faults (100 px).",
        "stats": {
         "buffPierce": {
          "op": "+",
@@ -1709,6 +1821,10 @@
         "camo": {
          "op": "=",
          "v": true
+        },
+        "faultLen": {
+         "op": "=",
+         "v": 100
         }
        }
       },
@@ -1717,9 +1833,17 @@
        "name": "Outlived the Oath",
        "cost": 2970,
        "icon": "heavy-hits",
-       "text": "Nearby towers +1 damage.",
+       "text": "Nearby towers +1 damage. Two faults per strike. +1 damage.",
        "stats": {
         "buffDmg": {
+         "op": "+",
+         "v": 1
+        },
+        "faults": {
+         "op": "=",
+         "v": 2
+        },
+        "dmg": {
          "op": "+",
          "v": 1
         }
@@ -1730,7 +1854,7 @@
        "name": "Did Not Outlive the Anvil",
        "cost": 27000,
        "icon": "riven-anvil",
-       "text": "Ability Anvil: nearby towers deal double damage for 8s.",
+       "text": "Ability Anvil: nearby towers deal double damage for 8s. Three faults per strike. +90 vs carriers.",
        "stats": {
         "ability": {
          "op": "=",
@@ -1739,6 +1863,14 @@
         "buffDmg": {
          "op": "+",
          "v": 2
+        },
+        "carrier": {
+         "op": "+",
+         "v": 90
+        },
+        "faults": {
+         "op": "=",
+         "v": 3
         }
        }
       }
