@@ -1,0 +1,10 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict';
+import { makeCtx, tower, run } from './_mockctx.mjs';
+import { KITS as K } from '../src/kits/heroes/index.js';
+import { attackInterval } from '../src/kits/heroes/thael.js'; import { rangeBuff } from '../src/kits/heroes/selka.js';
+test('Maera: every 4 levels restores 10 lives', () => { const ctx = makeCtx(); const t = tower(K.maera, {}); K.maera.init(t, ctx); for (let lv = 2; lv <= 8; lv++) K.maera.onLevel(t, ctx, lv); assert.equal(ctx.log.lives, 20); });
+test('Thael: attack speed +2% per level; Lv3 Frost Ink freezes up to 60', () => { const es = Array.from({ length: 70 }, (_, i) => ({ x: i, y: 0, hp: 1 })); const ctx = makeCtx(es); const t = tower(K.thael, { rate: 1 }, { level: 10 }); K.thael.init(t, ctx);
+  assert.ok(Math.abs(attackInterval(t) - 1 / 1.2) < 1e-9); assert.equal(K.thael.abilities.frostInk(t, ctx), 60); });
+test('Ilsabet: end-of-round cash +2% per level of the round pop cash', () => { const ctx = makeCtx(); const t = tower(K.ilsabet, {}, { level: 10 }); K.ilsabet.init(t, ctx); K.ilsabet.onRoundStart(t); for (let i = 0; i < 500; i++) ctx.emit('pop'); assert.equal(K.ilsabet.onRoundEnd(t, ctx), 100); assert.equal(ctx.log.cash, 100); });
+test('Selka: towers in range get +1.2% range per level', () => { const o = { x: 10, y: 0 }, ctx = makeCtx([], [o]); const t = tower(K.selka, { range: 100 }, { level: 5 }); K.selka.init(t, ctx); run(t, ctx, 0.05);
+  assert.ok(Math.abs(rangeBuff(t) - 0.06) < 1e-9); assert.ok(ctx.log.buff.some(b => b.list.includes(o) && Math.abs(b.mods.range - 0.06) < 1e-9)); });

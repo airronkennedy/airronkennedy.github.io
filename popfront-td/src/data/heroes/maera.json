@@ -1,0 +1,15 @@
+{
+ "id": "maera",
+ "name": "Maera of the Soot Yard",
+ "src": "newKeepers.ts:43",
+ "sprite": "popfront-td/assets/chars/maera.png",
+ "status": "existing hero (was Vyrra)",
+ "cost": 650,
+ "orig": "Tender of the Soot Yard; molten-well; Kind Cinder: every 4 levels heal 32%. Talks to fires like shy animals.",
+ "kit": "Kind Cinder: molten bursts. Every 4 levels restore 10 lives. Lv3 Shy Fire: pick a flame tower; it burns 50% longer. Lv10 Yard Fires: every flame tower hits every type for 15s. Lv20: Rekindling enemies she hits cannot rekindle.",
+ "counters": [
+  "rekindling(Lv20)",
+  "support flame"
+ ],
+ "package": "C Bartenbot"
+}

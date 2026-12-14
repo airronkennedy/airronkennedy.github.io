@@ -35,6 +35,12 @@ export const FX_PROFILES = {
   stealth: { hitFx: 'wisp', deathFx: 'dissolve', hitSfx: 'shimmer', deathSfx: 'dissolve', move: 'hover', ichor: '#b48aff' },
   carrier: { hitFx: 'spark', deathFx: 'breakup', hitSfx: 'thud', deathSfx: 'breakup', move: 'lumber', ichor: '#5a4a3a' },
   boss: { hitFx: 'spark', deathFx: 'bossdeath', hitSfx: 'thud', deathSfx: 'boss', move: 'lumber', ichor: '#ff7a3a' },
+  // Airron's Stand enemy families (Package C, src/render/enemies ENEMY_ART[code].profile).
+  ash: { hitFx: 'flesh', deathFx: 'creature', hitSfx: 'flesh', deathSfx: 'ash', move: 'walk', ichor: '#4a3a30' },
+  moth: { hitFx: 'wisp', deathFx: 'dissolve', hitSfx: 'papery', deathSfx: 'moth', move: 'hover', ichor: '#d89a50' },
+  husk: { hitFx: 'spark', deathFx: 'shatter', hitSfx: 'clang', deathSfx: 'husk', move: 'march', ichor: '#a8d0f0' },
+  bell: { hitFx: 'spark', deathFx: 'shatter', hitSfx: 'bellshell', deathSfx: 'bell', move: 'march', ichor: '#b08a50' },
+  gloam: { hitFx: 'wisp', deathFx: 'breakup', hitSfx: 'shimmer', deathSfx: 'carrierbreak', move: 'hover', ichor: '#7a50c0' },
 };
 export const TYPE_PROFILE = { red: 'creature', blue: 'creature', green: 'creature', yellow: 'creature', pink: 'creature', black: 'creature', white: 'creature', zebra: 'creature', rainbow: 'creature', purple: 'stealth', lead: 'armored', ceramic: 'armored', moab: 'carrier', bfb: 'carrier', zomg: 'carrier', ddt: 'stealth', bad: 'carrier', boss: 'boss' };
 export function profileKey(type, b) { const d = BT[type]; if (d && d.fxProfile) return d.fxProfile; if (b && b.camo && !(d && d.moab) && type !== 'boss') return 'stealth'; return TYPE_PROFILE[type] || (d && d.moab ? 'carrier' : 'creature'); }

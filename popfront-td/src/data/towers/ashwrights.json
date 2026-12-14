@@ -1,0 +1,2294 @@
+{
+ "version": "2026-12-14-design-1",
+ "group": "ashwrights",
+ "towers": [
+  {
+   "id": "pell",
+   "name": "Pell of the Tarfen",
+   "role": "Firewright",
+   "group": "ashwrights",
+   "cost": 525,
+   "sprite": "popfront-td/assets/chars/pell.png",
+   "source": "heroes.ts:295",
+   "original": "Firewright of the Tarfen; molten-well (hot burst on a cluster); Tarfen Flare shockwave; pyroBurst on kill. Cracked boiler on his back.",
+   "mechanic": "Molten Well: lobs a burst that leaves a burning tar pool. Enemies dying in a pool have a 10% chance to burst for 1 damage around them.",
+   "base": {
+    "kind": "pool",
+    "range": 150,
+    "rate": 1.5,
+    "dmg": 1,
+    "pierce": 14,
+    "dtype": "flame",
+    "poolR": 30,
+    "poolDur": 2
+   },
+   "paths": [
+    {
+     "name": "Cracked Boiler",
+     "identity": "Big bursts.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Bigger Burst",
+       "cost": 180,
+       "stats": {
+        "splash": {
+         "op": "+",
+         "v": 12
+        },
+        "pierce": {
+         "op": "+",
+         "v": 8
+        }
+       },
+       "text": "Bigger burst."
+      },
+      {
+       "tier": 2,
+       "name": "Boiler Pressure",
+       "cost": 320,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+1 damage."
+      },
+      {
+       "tier": 3,
+       "name": "Pressure Valve",
+       "cost": 750,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "blast"
+        },
+        "pierce": {
+         "op": "+",
+         "v": 20
+        },
+        "splash": {
+         "op": "=",
+         "v": 80
+        }
+       },
+       "text": "Bursts become blasts."
+      },
+      {
+       "tier": 4,
+       "name": "Tarfen Flare",
+       "cost": 3300,
+       "stats": {
+        "stun": {
+         "op": "=",
+         "v": 1
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "Bursts stun 1s."
+      },
+      {
+       "tier": 5,
+       "name": "The Boiler Goes",
+       "cost": 30000,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 5
+        },
+        "splash": {
+         "op": "=",
+         "v": 130
+        },
+        "stunCarrier": {
+         "op": "=",
+         "v": 0.5
+        }
+       },
+       "text": "Massive burst, stuns carriers."
+      }
+     ]
+    },
+    {
+     "name": "Tarfen Tar",
+     "identity": "Bigger pools.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Thick Tar",
+       "cost": 200,
+       "stats": {
+        "poolDur": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "Pools last 4s."
+      },
+      {
+       "tier": 2,
+       "name": "Sticky Tar",
+       "cost": 350,
+       "stats": {
+        "poolSlow": {
+         "op": "=",
+         "v": 0.3
+        }
+       },
+       "text": "Pools slow 30%."
+      },
+      {
+       "tier": 3,
+       "name": "Tar Lake",
+       "cost": 825,
+       "stats": {
+        "poolR": {
+         "op": "+",
+         "v": 25
+        },
+        "poolDmg": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "Bigger pools, 2 damage per tick."
+      },
+      {
+       "tier": 4,
+       "name": "Rude Ground",
+       "cost": 3630,
+       "stats": {
+        "poolBurst": {
+         "op": "=",
+         "v": 0.35
+        }
+       },
+       "text": "35% burst chance."
+      },
+      {
+       "tier": 5,
+       "name": "Burning Marsh",
+       "cost": 33000,
+       "stats": {
+        "poolDmg": {
+         "op": "=",
+         "v": 10
+        },
+        "poolCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Pools burn carriers."
+      }
+     ]
+    },
+    {
+     "name": "Polite Distance",
+     "identity": "Aim anywhere.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Long Lob",
+       "cost": 160,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 30
+        }
+       },
+       "text": "+30 range."
+      },
+      {
+       "tier": 2,
+       "name": "Targeted Lob",
+       "cost": 290,
+       "stats": {
+        "aimAnywhere": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Aim anywhere you tap."
+      },
+      {
+       "tier": 3,
+       "name": "Twin Wells",
+       "cost": 675,
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "2 bursts."
+      },
+      {
+       "tier": 4,
+       "name": "Veiled Flame",
+       "cost": 2970,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "Sees Veiled, hits every type."
+      },
+      {
+       "tier": 5,
+       "name": "Kindly Burns",
+       "cost": 27000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "carpet"
+        }
+       },
+       "text": "Ability Carpet: 30 bursts along the whole track."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "nullveil": "P1T3",
+    "carrier": "P1T5",
+    "veiled": "P3T4",
+    "gloamwing": "P3T4"
+   }
+  },
+  {
+   "id": "tovik",
+   "name": "Tovik Emberlane",
+   "role": "Field Warden",
+   "group": "ashwrights",
+   "cost": 450,
+   "sprite": "popfront-td/assets/chars/tovik.png",
+   "source": "newKeepers.ts:66",
+   "original": "Warden of the Ember Lane; cinder-field (lingering ring); Banked Ring: every 3 levels ember shockwave, early damage. \"I do not build walls. I build the moment after a wall.\"",
+   "mechanic": "Banked Ring: places an ash ring on the track. Enemies inside are slowed 60% for 1.2s, then the ring bites for 3 damage to everything still inside.",
+   "base": {
+    "kind": "ring-trap",
+    "range": 130,
+    "rate": 3,
+    "dmg": 3,
+    "pierce": 20,
+    "dtype": "flame",
+    "ringR": 40,
+    "hold": 1.2
+   },
+   "paths": [
+    {
+     "name": "Ember Lane",
+     "identity": "More rings.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Second Ring",
+       "cost": 180,
+       "stats": {
+        "rings": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "2 rings."
+      },
+      {
+       "tier": 2,
+       "name": "Faster Packing",
+       "cost": 320,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.75
+        }
+       },
+       "text": "25% faster."
+      },
+      {
+       "tier": 3,
+       "name": "Lane of Rings",
+       "cost": 750,
+       "stats": {
+        "rings": {
+         "op": "=",
+         "v": 4
+        }
+       },
+       "text": "4 rings."
+      },
+      {
+       "tier": 4,
+       "name": "Ember Highway",
+       "cost": 3300,
+       "stats": {
+        "rings": {
+         "op": "=",
+         "v": 6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "6 rings."
+      },
+      {
+       "tier": 5,
+       "name": "The Lane Burns",
+       "cost": 30000,
+       "stats": {
+        "rings": {
+         "op": "=",
+         "v": 10
+        },
+        "dmg": {
+         "op": "+",
+         "v": 6
+        }
+       },
+       "text": "10 rings."
+      }
+     ]
+    },
+    {
+     "name": "Banked Ring",
+     "identity": "Harder bite.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Hot Bite",
+       "cost": 200,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "+2 bite."
+      },
+      {
+       "tier": 2,
+       "name": "Deep Bank",
+       "cost": 350,
+       "stats": {
+        "pierce": {
+         "op": "+",
+         "v": 30
+        },
+        "tank": {
+         "op": "+",
+         "v": 4
+        }
+       },
+       "text": "+4 vs tanks."
+      },
+      {
+       "tier": 3,
+       "name": "Moment After",
+       "cost": 825,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 4
+        }
+       },
+       "text": "Every type."
+      },
+      {
+       "tier": 4,
+       "name": "Ring Crush",
+       "cost": 3630,
+       "stats": {
+        "carrier": {
+         "op": "+",
+         "v": 30
+        }
+       },
+       "text": "+30 vs carriers."
+      },
+      {
+       "tier": 5,
+       "name": "Banked Inferno",
+       "cost": 33000,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 30
+        },
+        "carrier": {
+         "op": "+",
+         "v": 120
+        }
+       },
+       "text": "Huge bite."
+      }
+     ]
+    },
+    {
+     "name": "Warden's Hold",
+     "identity": "Holding foes.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Longer Hold",
+       "cost": 160,
+       "stats": {
+        "hold": {
+         "op": "+",
+         "v": 0.6
+        }
+       },
+       "text": "Hold 1.8s."
+      },
+      {
+       "tier": 2,
+       "name": "Ember Eyes",
+       "cost": 290,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Sees Veiled."
+      },
+      {
+       "tier": 3,
+       "name": "Full Stop",
+       "cost": 675,
+       "stats": {
+        "holdStop": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Held enemies stop fully."
+      },
+      {
+       "tier": 4,
+       "name": "Carrier Hold",
+       "cost": 2970,
+       "stats": {
+        "holdCarrier": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Holds carriers 1s."
+      },
+      {
+       "tier": 5,
+       "name": "Warden of the Ember Lane",
+       "cost": 27000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "wardenhold"
+        },
+        "holdCarrier": {
+         "op": "=",
+         "v": 2.5
+        }
+       },
+       "text": "Ability: every ring holds 5s."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "tank": "P2T2",
+    "nullveil": "P2T3",
+    "carrier": "P2T4",
+    "veiled": "P3T2",
+    "gloamwing": "P3T2"
+   }
+  },
+  {
+   "id": "orlan",
+   "name": "Orlan Fetter",
+   "role": "Ash-Herder",
+   "group": "ashwrights",
+   "cost": 425,
+   "sprite": "popfront-td/assets/chars/orlan.png",
+   "source": "newKeepers.ts:207",
+   "original": "Ash-herder of the Fetter; cinder-field; Close Keep: +2 max HP/level. Clay bell on a cord, hooked staff for strays. \"Keep them close.\"",
+   "mechanic": "Herding: enemies in range move toward the average speed of the herd. Fast enemies slow down, so the herd stays close. Ash burns everything in range each second.",
+   "base": {
+    "kind": "aura",
+    "range": 110,
+    "rate": 1,
+    "dmg": 1,
+    "pierce": 30,
+    "dtype": "flame",
+    "herd": true
+   },
+   "paths": [
+    {
+     "name": "Hooked Staff",
+     "identity": "Hooks strays back.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Long Hook",
+       "cost": 180,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 25
+        }
+       },
+       "text": "+25 range."
+      },
+      {
+       "tier": 2,
+       "name": "Hook Stray",
+       "cost": 320,
+       "stats": {
+        "hook": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Every 4s, hooks the fastest enemy back 60 px."
+      },
+      {
+       "tier": 3,
+       "name": "Two Hooks",
+       "cost": 750,
+       "stats": {
+        "hook": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "2 hooks."
+      },
+      {
+       "tier": 4,
+       "name": "Shepherd's Crook",
+       "cost": 3300,
+       "stats": {
+        "hookCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Hooks carriers."
+      },
+      {
+       "tier": 5,
+       "name": "The Ones That Wander",
+       "cost": 30000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "gather"
+        },
+        "hook": {
+         "op": "=",
+         "v": 5
+        }
+       },
+       "text": "Ability Gather: pulls all enemies in range together."
+      }
+     ]
+    },
+    {
+     "name": "Clay Bell",
+     "identity": "Bell pulses.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Bell Cord",
+       "cost": 200,
+       "stats": {
+        "bell": {
+         "op": "=",
+         "v": 0.3
+        }
+       },
+       "text": "Bell stuns 0.3s every 5s."
+      },
+      {
+       "tier": 2,
+       "name": "Clear Toll",
+       "cost": 350,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Sees Veiled."
+      },
+      {
+       "tier": 3,
+       "name": "Paddock Bell",
+       "cost": 825,
+       "stats": {
+        "bell": {
+         "op": "=",
+         "v": 0.8
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "0.8s stun."
+      },
+      {
+       "tier": 4,
+       "name": "Iron Bell",
+       "cost": 3630,
+       "stats": {
+        "bellCarrier": {
+         "op": "=",
+         "v": 0.4
+        }
+       },
+       "text": "Stuns carriers."
+      },
+      {
+       "tier": 5,
+       "name": "The Field Is His Paddock",
+       "cost": 33000,
+       "stats": {
+        "bell": {
+         "op": "=",
+         "v": 1.5
+        },
+        "range": {
+         "op": "+",
+         "v": 60
+        }
+       },
+       "text": "Huge bell."
+      }
+     ]
+    },
+    {
+     "name": "Close Keep",
+     "identity": "Hotter ash.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Warm Ash",
+       "cost": 160,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+1."
+      },
+      {
+       "tier": 2,
+       "name": "Close Fire",
+       "cost": 290,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.7
+        }
+       },
+       "text": "Burns 30% faster."
+      },
+      {
+       "tier": 3,
+       "name": "Hot Paddock",
+       "cost": 675,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "tank": {
+         "op": "+",
+         "v": 3
+        }
+       },
+       "text": "Every type."
+      },
+      {
+       "tier": 4,
+       "name": "Ash Pen",
+       "cost": 2970,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 3
+        },
+        "carrier": {
+         "op": "+",
+         "v": 5
+        }
+       },
+       "text": "+3."
+      },
+      {
+       "tier": 5,
+       "name": "Keep Them Close",
+       "cost": 27000,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 12
+        },
+        "carrier": {
+         "op": "+",
+         "v": 20
+        }
+       },
+       "text": "Hot."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "carrier": "P1T4",
+    "veiled": "P2T2",
+    "gloamwing": "P2T2",
+    "nullveil": "P3T3",
+    "tank": "P3T3"
+   }
+  },
+  {
+   "id": "twen",
+   "name": "Twen Sootwright",
+   "role": "Ring-Mason",
+   "group": "ashwrights",
+   "cost": 900,
+   "sprite": "popfront-td/assets/chars/twen.png",
+   "source": "newKeepers.ts:299",
+   "original": "Ring-mason of the Packed Ash; cinder-field; Settled Ash: every 5 levels 2s invulnerability. Packs soot until it behaves like brick. Hard to bruise, easy to overlook.",
+   "mechanic": "Packed Ash: packs 4 ash bricks each round worth $20 each. Bricks pile on his pad and are collected automatically.",
+   "base": {
+    "kind": "farm",
+    "range": 90,
+    "rate": 0,
+    "dmg": 0,
+    "pierce": 0,
+    "dtype": "none",
+    "bricks": 4,
+    "brickVal": 20
+   },
+   "paths": [
+    {
+     "name": "Brickyard",
+     "identity": "More bricks.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Bigger Molds",
+       "cost": 340,
+       "stats": {
+        "bricks": {
+         "op": "=",
+         "v": 6
+        }
+       },
+       "text": "6 bricks."
+      },
+      {
+       "tier": 2,
+       "name": "Kiln",
+       "cost": 625,
+       "stats": {
+        "brickVal": {
+         "op": "=",
+         "v": 30
+        }
+       },
+       "text": "$30 bricks."
+      },
+      {
+       "tier": 3,
+       "name": "Brickyard",
+       "cost": 1560,
+       "stats": {
+        "bricks": {
+         "op": "=",
+         "v": 10
+        }
+       },
+       "text": "10 bricks."
+      },
+      {
+       "tier": 4,
+       "name": "Soot Works",
+       "cost": 6760,
+       "stats": {
+        "brickVal": {
+         "op": "=",
+         "v": 60
+        },
+        "bricks": {
+         "op": "=",
+         "v": 14
+        }
+       },
+       "text": "14 bricks of $60."
+      },
+      {
+       "tier": 5,
+       "name": "City of Ash",
+       "cost": 58500,
+       "stats": {
+        "bricks": {
+         "op": "=",
+         "v": 20
+        },
+        "brickVal": {
+         "op": "=",
+         "v": 120
+        }
+       },
+       "text": "20 bricks of $120."
+      }
+     ]
+    },
+    {
+     "name": "Ash Wall",
+     "identity": "Bricks become walls.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Loose Wall",
+       "cost": 370,
+       "stats": {
+        "wall": {
+         "op": "=",
+         "v": 10
+        }
+       },
+       "text": "Places a wall that absorbs 10 layers per round."
+      },
+      {
+       "tier": 2,
+       "name": "Packed Wall",
+       "cost": 685,
+       "stats": {
+        "wall": {
+         "op": "=",
+         "v": 40
+        }
+       },
+       "text": "40."
+      },
+      {
+       "tier": 3,
+       "name": "Ash Rampart",
+       "cost": 1715,
+       "stats": {
+        "wall": {
+         "op": "=",
+         "v": 120
+        },
+        "wallSlow": {
+         "op": "=",
+         "v": 0.4
+        }
+       },
+       "text": "Wall also slows 40%."
+      },
+      {
+       "tier": 4,
+       "name": "Wall That Bites",
+       "cost": 7435,
+       "stats": {
+        "wallDmg": {
+         "op": "=",
+         "v": 4
+        }
+       },
+       "text": "Wall hits 4."
+      },
+      {
+       "tier": 5,
+       "name": "Packed Ash Holds",
+       "cost": 64350,
+       "stats": {
+        "wall": {
+         "op": "=",
+         "v": 800
+        },
+        "wallCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Wall holds carriers."
+      }
+     ]
+    },
+    {
+     "name": "Mason's Guild",
+     "identity": "Discounts.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Fair Price",
+       "cost": 305,
+       "stats": {
+        "discount": {
+         "op": "=",
+         "v": 0.05
+        }
+       },
+       "text": "Towers in range cost 5% less."
+      },
+      {
+       "tier": 2,
+       "name": "Bulk Soot",
+       "cost": 560,
+       "stats": {
+        "discount": {
+         "op": "=",
+         "v": 0.1
+        }
+       },
+       "text": "10%."
+      },
+      {
+       "tier": 3,
+       "name": "Guild Hall",
+       "cost": 1405,
+       "stats": {
+        "sellBonus": {
+         "op": "=",
+         "v": 0.1
+        }
+       },
+       "text": "Towers in range sell for +10%."
+      },
+      {
+       "tier": 4,
+       "name": "Masters' Rate",
+       "cost": 6085,
+       "stats": {
+        "discount": {
+         "op": "=",
+         "v": 0.15
+        },
+        "upgDiscount": {
+         "op": "=",
+         "v": 0.1
+        }
+       },
+       "text": "15% towers, 10% upgrades."
+      },
+      {
+       "tier": 5,
+       "name": "Hard to Bruise",
+       "cost": 52650,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "bank"
+        }
+       },
+       "text": "Ability Bank: deposit cash, earn 15% interest per round."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "carrier": "P2T5"
+   }
+  },
+  {
+   "id": "joryn",
+   "name": "Joryn Pail",
+   "role": "Tar-Tender",
+   "group": "ashwrights",
+   "cost": 500,
+   "sprite": "popfront-td/assets/chars/joryn.png",
+   "source": "newKeepers.ts:276",
+   "original": "Tar-tender of the Pail; ash-thurible; Warm Hands: every 3 levels heal 32% and scorch. \"Let it set. Rushing tar is how you lose a hand.\"",
+   "mechanic": "Let It Set: pours tar patches on the track. Patches set over 5s: they start as a 20% slow and harden to 60% and 2 damage per hit.",
+   "base": {
+    "kind": "trap",
+    "range": 110,
+    "rate": 2.5,
+    "dmg": 1,
+    "pierce": 15,
+    "dtype": "flame",
+    "tar": true
+   },
+   "paths": [
+    {
+     "name": "Slow Set",
+     "identity": "Stronger tar.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Thick Pail",
+       "cost": 180,
+       "stats": {
+        "pierce": {
+         "op": "+",
+         "v": 10
+        }
+       },
+       "text": "+10."
+      },
+      {
+       "tier": 2,
+       "name": "Quick Set",
+       "cost": 320,
+       "stats": {
+        "setTime": {
+         "op": "*",
+         "v": 0.6
+        }
+       },
+       "text": "Sets 40% faster."
+      },
+      {
+       "tier": 3,
+       "name": "Hard Tar",
+       "cost": 750,
+       "stats": {
+        "setSlow": {
+         "op": "=",
+         "v": 0.75
+        },
+        "unregrow": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Slows 75% when set. Set tar smothers Rekindling."
+      },
+      {
+       "tier": 4,
+       "name": "Tar Grip",
+       "cost": 3300,
+       "stats": {
+        "tarCarrier": {
+         "op": "=",
+         "v": 0.4
+        }
+       },
+       "text": "Slows carriers 40%."
+      },
+      {
+       "tier": 5,
+       "name": "Rushing Tar",
+       "cost": 30000,
+       "stats": {
+        "tarRoot": {
+         "op": "=",
+         "v": 1.5
+        },
+        "tarCarrier": {
+         "op": "=",
+         "v": 0.7
+        }
+       },
+       "text": "Set tar roots enemies 1.5s."
+      }
+     ]
+    },
+    {
+     "name": "Warm Hands",
+     "identity": "Healing lives.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Warm Hands",
+       "cost": 200,
+       "stats": {
+        "lifeGain": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "+1 life per round."
+      },
+      {
+       "tier": 2,
+       "name": "Mending Tar",
+       "cost": 350,
+       "stats": {
+        "lifeGain": {
+         "op": "=",
+         "v": 3
+        }
+       },
+       "text": "+3 lives."
+      },
+      {
+       "tier": 3,
+       "name": "Slow Healer",
+       "cost": 825,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "lifeGain": {
+         "op": "=",
+         "v": 5
+        }
+       },
+       "text": "Sees Veiled."
+      },
+      {
+       "tier": 4,
+       "name": "Pail of Mercy",
+       "cost": 3630,
+       "stats": {
+        "shieldLeak": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Blocks the first leak each round."
+      },
+      {
+       "tier": 5,
+       "name": "Faith in a Bucket",
+       "cost": 33000,
+       "stats": {
+        "lifeGain": {
+         "op": "=",
+         "v": 20
+        },
+        "shieldLeak": {
+         "op": "=",
+         "v": 3
+        }
+       },
+       "text": "+20 lives a round."
+      }
+     ]
+    },
+    {
+     "name": "Tar Fire",
+     "identity": "Ignite set tar.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Warm Tar",
+       "cost": 160,
+       "stats": {
+        "burn": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "Tar burns."
+      },
+      {
+       "tier": 2,
+       "name": "Ignite",
+       "cost": 290,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "Every type."
+      },
+      {
+       "tier": 3,
+       "name": "Tar Pit",
+       "cost": 675,
+       "stats": {
+        "tank": {
+         "op": "+",
+         "v": 6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       },
+       "text": "+6 vs tanks."
+      },
+      {
+       "tier": 4,
+       "name": "Tar Inferno",
+       "cost": 2970,
+       "stats": {
+        "carrier": {
+         "op": "+",
+         "v": 20
+        },
+        "burnCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Burns carriers."
+      },
+      {
+       "tier": 5,
+       "name": "Lose a Hand",
+       "cost": 27000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "pitfire"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 15
+        }
+       },
+       "text": "Ability: all tar erupts for 1000."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "rekindling": "P1T3",
+    "carrier": "P1T4",
+    "veiled": "P2T3",
+    "gloamwing": "P2T3",
+    "nullveil": "P3T2",
+    "tank": "P3T3"
+   }
+  },
+  {
+   "id": "talvek",
+   "name": "Talvek Veil",
+   "role": "Reliquary-Guard",
+   "group": "ashwrights",
+   "cost": 650,
+   "sprite": "popfront-td/assets/chars/talvek.png",
+   "source": "newKeepers.ts:512",
+   "original": "Reliquary-guard of the Veil; ash-thurible (ring of hot ash that shoves foes back); Lid and Light: every 4 levels heal 32%. Lantern on his chest is \"for other people\"; listed as dead once.",
+   "mechanic": "Lantern for Others: Talvek cannot see Veiled himself, but every other tower in his lantern light can. His censer swings a ring of hot ash that shoves enemies back.",
+   "base": {
+    "kind": "swing",
+    "range": 100,
+    "rate": 1.6,
+    "dmg": 1,
+    "pierce": 25,
+    "dtype": "flame",
+    "knock": 10,
+    "lantern": 120
+   },
+   "paths": [
+    {
+     "name": "Lantern",
+     "identity": "Bigger light.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Brighter Wick",
+       "cost": 260,
+       "stats": {
+        "lantern": {
+         "op": "+",
+         "v": 40
+        }
+       },
+       "text": "Lantern 160."
+      },
+      {
+       "tier": 2,
+       "name": "Shared Light",
+       "cost": 480,
+       "stats": {
+        "lanternBuff": {
+         "op": "=",
+         "v": 0.1
+        }
+       },
+       "text": "Lit towers +10% range."
+      },
+      {
+       "tier": 3,
+       "name": "Unveiling Light",
+       "cost": 1200,
+       "stats": {
+        "unveilLit": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Enemies in the light lose Veiled."
+      },
+      {
+       "tier": 4,
+       "name": "Reliquary Glow",
+       "cost": 5200,
+       "stats": {
+        "lantern": {
+         "op": "+",
+         "v": 100
+        }
+       },
+       "text": "Lantern 260."
+      },
+      {
+       "tier": 5,
+       "name": "Light for Everyone",
+       "cost": 45000,
+       "stats": {
+        "lanternGlobal": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Lantern covers the map."
+      }
+     ]
+    },
+    {
+     "name": "Censer Swing",
+     "identity": "Bigger shoves.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Heavy Censer",
+       "cost": 285,
+       "stats": {
+        "knock": {
+         "op": "+",
+         "v": 6
+        }
+       },
+       "text": "Bigger shove."
+      },
+      {
+       "tier": 2,
+       "name": "Hot Ash",
+       "cost": 530,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+1."
+      },
+      {
+       "tier": 3,
+       "name": "Wide Swing",
+       "cost": 1320,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 30
+        },
+        "pierce": {
+         "op": "+",
+         "v": 30
+        }
+       },
+       "text": "Wider."
+      },
+      {
+       "tier": 4,
+       "name": "Unending Vigil",
+       "cost": 5720,
+       "stats": {
+        "carrierKnock": {
+         "op": "=",
+         "v": 10
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "Shoves carriers."
+      },
+      {
+       "tier": 5,
+       "name": "Thurible of the Veil",
+       "cost": 49500,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "censer"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 8
+        }
+       },
+       "text": "Ability: sends everything in range back 300 px."
+      }
+     ]
+    },
+    {
+     "name": "Listed as Finished",
+     "identity": "Second chances.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Paperwork",
+       "cost": 235,
+       "stats": {
+        "shieldLeak": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Blocks the first leak each round."
+      },
+      {
+       "tier": 2,
+       "name": "Incomplete List",
+       "cost": 430,
+       "stats": {
+        "reviveTower": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Once per game a sold-to-zero tower is refunded fully."
+      },
+      {
+       "tier": 3,
+       "name": "Reliquary Lid",
+       "cost": 1080,
+       "stats": {
+        "shieldLeak": {
+         "op": "=",
+         "v": 3
+        }
+       },
+       "text": "Blocks 3 leaks."
+      },
+      {
+       "tier": 4,
+       "name": "Counted Once",
+       "cost": 4680,
+       "stats": {
+        "leakDamage": {
+         "op": "*",
+         "v": 0.5
+        }
+       },
+       "text": "Leaks cost half lives."
+      },
+      {
+       "tier": 5,
+       "name": "The List Was Early",
+       "cost": 40500,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "relist"
+        }
+       },
+       "text": "Ability: undo the last 5 seconds of leaks."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "veiled": "P1T3",
+    "gloamwing": "P1T3",
+    "nullveil": "P2T4",
+    "carrier": "P2T4"
+   }
+  },
+  {
+   "id": "taren",
+   "name": "Taren Unlit",
+   "role": "Spire-Exile",
+   "group": "ashwrights",
+   "cost": 550,
+   "sprite": "popfront-td/assets/chars/taren.png",
+   "source": "newKeepers.ts:627",
+   "original": "Spire-exile of the Unlit; ash-thurible; Spent Wick: +1.5% dmg/level. Carries an unlit lantern; \"gets sharper the longer the night lasts.\"",
+   "mechanic": "Long Night: Taren's damage grows +1 for every 10 seconds of the current round (max +6). At round end he lights the lantern: one burst for his whole bonus.",
+   "base": {
+    "kind": "proj",
+    "range": 140,
+    "rate": 1.3,
+    "dmg": 1,
+    "pierce": 4,
+    "speed": 500,
+    "dtype": "flame",
+    "ramp": true
+   },
+   "paths": [
+    {
+     "name": "Long Night",
+     "identity": "Faster ramp.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Patient Wick",
+       "cost": 180,
+       "stats": {
+        "rampEvery": {
+         "op": "*",
+         "v": 0.8
+        }
+       },
+       "text": "Ramps every 8s."
+      },
+      {
+       "tier": 2,
+       "name": "Darker Hours",
+       "cost": 320,
+       "stats": {
+        "rampMax": {
+         "op": "+",
+         "v": 4
+        }
+       },
+       "text": "Max +10."
+      },
+      {
+       "tier": 3,
+       "name": "Night Owl",
+       "cost": 750,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "rampEvery": {
+         "op": "*",
+         "v": 0.7
+        }
+       },
+       "text": "Sees Veiled."
+      },
+      {
+       "tier": 4,
+       "name": "Endless Night",
+       "cost": 3300,
+       "stats": {
+        "rampMax": {
+         "op": "+",
+         "v": 10
+        },
+        "rampCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Bonus applies to carriers."
+      },
+      {
+       "tier": 5,
+       "name": "Sentence Over",
+       "cost": 30000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "light"
+        }
+       },
+       "text": "Ability Light the Lantern: burst for 50x bonus."
+      }
+     ]
+    },
+    {
+     "name": "Spent Wick",
+     "identity": "Acid ash that strips layers.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Ash Acid",
+       "cost": 200,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "Every type."
+      },
+      {
+       "tier": 2,
+       "name": "Corrode",
+       "cost": 350,
+       "stats": {
+        "strip": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Hits strip 1 layer from tanks."
+      },
+      {
+       "tier": 3,
+       "name": "Unplate",
+       "cost": 825,
+       "stats": {
+        "unplate": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Strips Plated."
+      },
+      {
+       "tier": 4,
+       "name": "Wick Rot",
+       "cost": 3630,
+       "stats": {
+        "strip": {
+         "op": "=",
+         "v": 3
+        },
+        "tank": {
+         "op": "+",
+         "v": 8
+        }
+       },
+       "text": "Strip 3."
+      },
+      {
+       "tier": 5,
+       "name": "Unlit Rot",
+       "cost": 33000,
+       "stats": {
+        "rustCarrier": {
+         "op": "=",
+         "v": true
+        },
+        "carrier": {
+         "op": "+",
+         "v": 25
+        }
+       },
+       "text": "Carriers take +25%."
+      }
+     ]
+    },
+    {
+     "name": "The Sentence",
+     "identity": "Brews for allies.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Bitter Draught",
+       "cost": 160,
+       "stats": {
+        "brew": {
+         "op": "=",
+         "v": 0.1
+        }
+       },
+       "text": "Nearby towers +10% attack speed for 8s every 15s."
+      },
+      {
+       "tier": 2,
+       "name": "Shared Night",
+       "cost": 290,
+       "stats": {
+        "brewDmg": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Brew +1 damage."
+      },
+      {
+       "tier": 3,
+       "name": "Exile's Brew",
+       "cost": 675,
+       "stats": {
+        "brewTrue": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Brew lets towers hit every type."
+      },
+      {
+       "tier": 4,
+       "name": "Lantern Draught",
+       "cost": 2970,
+       "stats": {
+        "brew": {
+         "op": "=",
+         "v": 0.25
+        }
+       },
+       "text": "25%."
+      },
+      {
+       "tier": 5,
+       "name": "Admit No Hope",
+       "cost": 27000,
+       "stats": {
+        "brewDmg": {
+         "op": "=",
+         "v": 4
+        },
+        "brew": {
+         "op": "=",
+         "v": 0.4
+        }
+       },
+       "text": "Strong brew."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "veiled": "P1T3",
+    "gloamwing": "P1T3",
+    "carrier": "P1T4",
+    "nullveil": "P2T1",
+    "tank": "P2T2",
+    "plated": "P2T3"
+   }
+  },
+  {
+   "id": "grieve",
+   "name": "Grieve the Twice-Buried",
+   "role": "Revenant",
+   "group": "ashwrights",
+   "cost": 700,
+   "sprite": "popfront-td/assets/towers/grieve/sprite.png",
+   "source": "heroes.ts:466",
+   "original": "Revenant of the Reliquary; orbit-cinders (cinders circle and burn); Unquiet Grave: every 4 levels heal 35% + 2s invulnerability. Sarcophagus lid shield; got up twice.",
+   "mechanic": "Twice-Buried: cinders orbit Grieve. Every 30 layers he pops, a Revenant rises and walks the track backward, popping what it meets (5 layers).",
+   "base": {
+    "kind": "orbit",
+    "range": 80,
+    "rate": 0.5,
+    "dmg": 1,
+    "pierce": 3,
+    "dtype": "flame",
+    "cinders": 3
+   },
+   "paths": [
+    {
+     "name": "Unquiet Grave",
+     "identity": "Stronger revenants.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Restless",
+       "cost": 260,
+       "stats": {
+        "revEvery": {
+         "op": "*",
+         "v": 0.7
+        }
+       },
+       "text": "Revenants every 21 layers."
+      },
+      {
+       "tier": 2,
+       "name": "Grave Strength",
+       "cost": 480,
+       "stats": {
+        "revHp": {
+         "op": "=",
+         "v": 15
+        }
+       },
+       "text": "Revenants pop 15."
+      },
+      {
+       "tier": 3,
+       "name": "Twice Risen",
+       "cost": 1200,
+       "stats": {
+        "revCount": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "2 revenants."
+      },
+      {
+       "tier": 4,
+       "name": "Barrow Host",
+       "cost": 5200,
+       "stats": {
+        "revHp": {
+         "op": "=",
+         "v": 80
+        },
+        "revTank": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Revenants cut tanks."
+      },
+      {
+       "tier": 5,
+       "name": "Neither Time Stuck",
+       "cost": 45000,
+       "stats": {
+        "revHp": {
+         "op": "=",
+         "v": 400
+        },
+        "revCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Revenants grapple carriers."
+      }
+     ]
+    },
+    {
+     "name": "Sarcophagus Lid",
+     "identity": "Cinder shield.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "More Cinders",
+       "cost": 285,
+       "stats": {
+        "cinders": {
+         "op": "=",
+         "v": 5
+        }
+       },
+       "text": "5 cinders."
+      },
+      {
+       "tier": 2,
+       "name": "Lid Ring",
+       "cost": 530,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 20
+        },
+        "pierce": {
+         "op": "+",
+         "v": 3
+        }
+       },
+       "text": "Wider."
+      },
+      {
+       "tier": 3,
+       "name": "Cinder Wall",
+       "cost": 1320,
+       "stats": {
+        "cinders": {
+         "op": "=",
+         "v": 8
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "8 cinders."
+      },
+      {
+       "tier": 4,
+       "name": "Reliquary Orbit",
+       "cost": 5720,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 4
+        },
+        "tank": {
+         "op": "+",
+         "v": 4
+        }
+       },
+       "text": "+4."
+      },
+      {
+       "tier": 5,
+       "name": "The Lid Holds",
+       "cost": 49500,
+       "stats": {
+        "cinders": {
+         "op": "=",
+         "v": 14
+        },
+        "dmg": {
+         "op": "+",
+         "v": 10
+        }
+       },
+       "text": "14 cinders."
+      }
+     ]
+    },
+    {
+     "name": "Grave-Moss",
+     "identity": "Decay.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Moss",
+       "cost": 235,
+       "stats": {
+        "decay": {
+         "op": "=",
+         "v": 0.1
+        }
+       },
+       "text": "Hit enemies take +10% for 3s."
+      },
+      {
+       "tier": 2,
+       "name": "Grave Eyes",
+       "cost": 430,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Sees Veiled."
+      },
+      {
+       "tier": 3,
+       "name": "Rot",
+       "cost": 1080,
+       "stats": {
+        "decay": {
+         "op": "=",
+         "v": 0.2
+        }
+       },
+       "text": "20%."
+      },
+      {
+       "tier": 4,
+       "name": "Moss Spread",
+       "cost": 4680,
+       "stats": {
+        "decaySpread": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Decay spreads on death."
+      },
+      {
+       "tier": 5,
+       "name": "Favour From a Lady",
+       "cost": 40500,
+       "stats": {
+        "decay": {
+         "op": "=",
+         "v": 0.4
+        },
+        "decayCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Decay hits carriers."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "tank": "P1T4",
+    "carrier": "P1T5",
+    "nullveil": "P2T3",
+    "veiled": "P3T2",
+    "gloamwing": "P3T2"
+   }
+  },
+  {
+   "id": "ylaen",
+   "name": "Ylaen Morrel",
+   "role": "Cinder-Orbiter",
+   "group": "ashwrights",
+   "cost": 375,
+   "sprite": "popfront-td/assets/towers/ylaen/sprite.png",
+   "source": "newKeepers.ts:442",
+   "original": "Orbiter of the Slow Path; orbit-cinders; Slow Orbit: every 3 levels burst + heal. \"Let it go around again. The short path is how you miss.\"",
+   "mechanic": "Long Way Round: one large cinder orbits Ylaen on a wide ellipse you rotate when placing. It hits everything it passes. Each full lap adds +1 damage until the round ends.",
+   "base": {
+    "kind": "longorbit",
+    "range": 220,
+    "rate": 0,
+    "dmg": 1,
+    "pierce": 999,
+    "dtype": "flame",
+    "lapTime": 6
+   },
+   "paths": [
+    {
+     "name": "Slow Path",
+     "identity": "Lap growth.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Patient Lap",
+       "cost": 180,
+       "stats": {
+        "lapDmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+2 per lap."
+      },
+      {
+       "tier": 2,
+       "name": "Wider Orbit",
+       "cost": 320,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 50
+        }
+       },
+       "text": "Bigger ellipse."
+      },
+      {
+       "tier": 3,
+       "name": "Gathering Heat",
+       "cost": 750,
+       "stats": {
+        "lapMax": {
+         "op": "=",
+         "v": 20
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "Every type."
+      },
+      {
+       "tier": 4,
+       "name": "Slow Light",
+       "cost": 3300,
+       "stats": {
+        "lapCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Hits carriers fully."
+      },
+      {
+       "tier": 5,
+       "name": "Again and Again",
+       "cost": 30000,
+       "stats": {
+        "lapDmg": {
+         "op": "+",
+         "v": 5
+        }
+       },
+       "text": "+7 per lap."
+      }
+     ]
+    },
+    {
+     "name": "Many Moons",
+     "identity": "More cinders.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Second Cinder",
+       "cost": 200,
+       "stats": {
+        "cinders": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "2 cinders."
+      },
+      {
+       "tier": 2,
+       "name": "Third Cinder",
+       "cost": 350,
+       "stats": {
+        "cinders": {
+         "op": "=",
+         "v": 3
+        }
+       },
+       "text": "3."
+      },
+      {
+       "tier": 3,
+       "name": "Moon Chain",
+       "cost": 825,
+       "stats": {
+        "cinders": {
+         "op": "=",
+         "v": 5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "5."
+      },
+      {
+       "tier": 4,
+       "name": "Cinder Belt",
+       "cost": 3630,
+       "stats": {
+        "cinders": {
+         "op": "=",
+         "v": 8
+        }
+       },
+       "text": "8."
+      },
+      {
+       "tier": 5,
+       "name": "Ring of Light",
+       "cost": 33000,
+       "stats": {
+        "cinders": {
+         "op": "=",
+         "v": 16
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       },
+       "text": "16 cinders."
+      }
+     ]
+    },
+    {
+     "name": "Light's Company",
+     "identity": "Light field.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Company",
+       "cost": 160,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Sees Veiled."
+      },
+      {
+       "tier": 2,
+       "name": "Warm Path",
+       "cost": 290,
+       "stats": {
+        "pathSlow": {
+         "op": "=",
+         "v": 0.2
+        }
+       },
+       "text": "Enemies in the orbit slowed 20%."
+      },
+      {
+       "tier": 3,
+       "name": "Light Trail",
+       "cost": 675,
+       "stats": {
+        "trail": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "Cinder leaves fire that hits 2."
+      },
+      {
+       "tier": 4,
+       "name": "Company of Embers",
+       "cost": 2970,
+       "stats": {
+        "trail": {
+         "op": "=",
+         "v": 8
+        },
+        "tank": {
+         "op": "+",
+         "v": 6
+        }
+       },
+       "text": "Trail 8."
+      },
+      {
+       "tier": 5,
+       "name": "No Hurry",
+       "cost": 27000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "nohurry"
+        }
+       },
+       "text": "Ability: everything in the orbit stops 4s."
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "nullveil": "P1T3",
+    "carrier": "P1T4",
+    "veiled": "P3T1",
+    "gloamwing": "P3T1",
+    "tank": "P3T4"
+   }
+  }
+ ]
+}

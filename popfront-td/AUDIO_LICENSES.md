@@ -33,3 +33,20 @@ written for this game and are release-safe (no attribution or license obligation
 Volume: master, SFX and music sliders plus Mute All in Settings, saved to localStorage
 (`pf-master`, `pf-vol`, `pf-mvol`, `pf-muted`, `pf-music`). Audio unlocks on the first
 pointer, key or touch input.
+
+## Package C: enemy families and Ashwright, Sigil and hero voices
+
+Every sound below is synthesized at runtime in `js/audio.js` with Web Audio oscillators and filtered
+noise. No samples, recordings or third-party sound files are used. All original, owned by Airron Kennedy.
+
+| Sound | Used for | Source |
+|---|---|---|
+| Defeat `ash` | Ember Gnat, Soot Mite, Ashling, Pyre Pilgrim, Tithe Collector (profile `ash`) | Original, procedural (lowpassed crumble + thump) |
+| Defeat `moth`, hit `papery` | Gloam Moth, Cinder Moth (profile `moth`) | Original, procedural (wing-flutter noise ticks + falling sine) |
+| Defeat `husk` | Rime Husk, Choir Husk (profile `husk`) | Original, procedural (ice crunch noise + glassy partials) |
+| Defeat `bell`, hit `bellshell` | Knellbearer bronze bell shell (profile `bell`) | Original, procedural (inharmonic triangle partials) |
+| `carrierBreak(stage)`, defeat `carrierbreak` | Carrier damage-state changes, Gloamwing breakup | Original, procedural (metal groan + debris ticks) |
+| `bossStinger('dc' or 'ur')` | Drowned Cardinal (tide choir) and Unlit Regnant (low brass cluster) entrances | Original, procedural |
+| `phase(n)` | Boss phase change | Original, procedural (rising saw + sub drop) |
+| `veil`, `rekindle` | Veiled flicker, Rekindling layer regain | Original, procedural |
+| `kit(id, event)` | Pell and Maera bursts, Tovik ring and bite, Orlan bell, Twen bricks, Joryn tar, Talvek censer, Taren lantern, Grieve cinders and Revenant, Ylaen lap, Osha meteor and bottle, Miren sigil, Ruen hammer, Idra, Thael and Selka beads, Idra blank, Ilsabet tide | Original, procedural |

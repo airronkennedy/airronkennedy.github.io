@@ -3003,6 +3003,29 @@
           tone("sawtooth", 70 * j, 50, 0.6, 0.05 * k, 0.1);
           for (let i = 0; i < 5; i++) burst(0.05, 0.08 * k, "bandpass", 600 + Math.random() * 1600, 3, 0.15 + i * 0.07);
           break;
+        case "ash":
+          burst(0.12, 0.16 * k, "lowpass", 1200 * j, 0.7, 0, 300);
+          burst(0.18, 0.05 * k, "highpass", 3e3 * j, 1, 0.03, 1500);
+          tone("sine", 120 * j, 60, 0.08, 0.12 * k);
+          break;
+        case "moth":
+          for (let i = 0; i < 4; i++) burst(0.025, 0.07 * k, "bandpass", 2600 * j, 3, i * 0.03);
+          tone("sine", 1500 * j, 700, 0.18, 0.04 * k, 0.06, 0.4);
+          break;
+        case "husk":
+          burst(0.14, 0.2 * k, "highpass", 4200 * j, 1, 0, 9e3);
+          for (let i = 0; i < 3; i++) tone("sine", (2800 + i * 900) * j, 3600, 0.07, 0.04 * k, i * 0.02, 0.3);
+          tone("square", 200 * j, 110, 0.06, 0.05 * k);
+          break;
+        case "bell": {
+          const f = 330 * j;
+          [1, 2.4, 3.9, 5.6].forEach((m, i) => tone("triangle", f * m, f * m * 0.94, 0.5 - i * 0.08, 0.06 * k, 0, 0.35));
+          burst(0.12, 0.16 * k, "bandpass", 1800 * j, 2);
+          break;
+        }
+        case "carrierbreak":
+          sfx.carrierBreak(3);
+          break;
         case "boss":
           sfx.bossDown();
           burst(1, 0.3, "lowpass", 700, 1, 0, 60, 0.4);
@@ -3038,6 +3061,11 @@
         burst(0.02, 0.06, "highpass", 6e3);
       } else if (kind === "shimmer") {
         tone("sine", 1800 * j, 2600, 0.08, 0.03, 0, 0.4);
+      } else if (kind === "bellshell") {
+        const f = 300 * j;
+        [1, 2.4, 3.9].forEach((m, i) => tone("triangle", f * m, f * m, 0.28 - i * 0.06, 0.04, 0, 0.3));
+      } else if (kind === "papery") {
+        burst(0.03, 0.05, "bandpass", 3e3 * j, 3);
       } else if (kind === "thud") {
         tone("sine", 90 * j, 50, 0.12, 0.16);
         burst(0.06, 0.1, "lowpass", 500 * j);
@@ -3198,6 +3226,129 @@
         burst(0.12, 0.1, "lowpass", 300, 1, i * 0.12);
       }
       tone("sawtooth", 220, 110, 1.6, 0.05, 0.9, 0.5);
+    },
+    // Package C enemy and tower voices (all synthesized here; see AUDIO_LICENSES.md).
+    carrierBreak(stage2) {
+      if (!ok() || !gate("cbreak", 120)) return;
+      const j = jit(0.08), st = stage2 || 1;
+      tone("sawtooth", 90 * j, 45, 0.35 + st * 0.1, 0.06 + st * 0.02, 0, 0.3);
+      burst(0.3 + st * 0.1, 0.12 + st * 0.05, "lowpass", 900 * j, 1, 0, 120, 0.3);
+      for (let i = 0; i < 2 + st; i++) tone("triangle", (700 + Math.random() * 900) * j, 300, 0.12, 0.04, 0.05 + i * 0.06, 0.2);
+    },
+    bossStinger(id) {
+      if (!ok() || !gate("sting", 2e3)) return;
+      if (id === "dc") {
+        [146.8, 174.6, 220, 293.7].forEach((f, i) => tone("sine", f, f, 1.8, 0.07, i * 0.12, 0.6));
+        burst(1.6, 0.08, "lowpass", 500, 1, 0, 200, 0.5);
+      } else {
+        [41.2, 43.7, 61.7].forEach((f) => brass(f, 2.4, 0.13));
+        tone("sine", 55, 30, 2.2, 0.3);
+        burst(2, 0.06, "bandpass", 300, 4, 0.2, 80, 0.6);
+      }
+    },
+    phase(n) {
+      if (!ok() || !gate("phase", 1500)) return;
+      const base = 110 * Math.pow(2, (n || 1) / 12 * 3);
+      tone("sawtooth", base, base * 2, 0.6, 0.06, 0, 0.4);
+      tone("sine", base / 2, base / 4, 0.8, 0.25);
+      burst(0.5, 0.1, "bandpass", 900, 2, 0, 3e3, 0.4);
+    },
+    veil() {
+      if (!ok() || !gate("veil", 400)) return;
+      tone("sine", 900, 1400, 0.25, 0.03, 0, 0.6);
+      tone("sine", 1350, 2100, 0.25, 0.02, 0.05, 0.6);
+    },
+    rekindle() {
+      if (!ok() || !gate("rekindle", 300)) return;
+      burst(0.25, 0.08, "bandpass", 700, 1.5, 0, 2400, 0.2);
+      tone("sine", 220, 440, 0.2, 0.05);
+    },
+    kit(id, ev) {
+      if (!ok() || !gate("kit_" + id + ev, 70)) return;
+      const j = jit(0.1);
+      switch (id + ":" + (ev || "fire")) {
+        case "pell:fire":
+        case "maera:fire":
+          tone("sine", 140 * j, 60, 0.16, 0.18);
+          burst(0.22, 0.12, "lowpass", 1300 * j, 1, 0.04, 400);
+          break;
+        case "tovik:fire":
+          burst(0.2, 0.08, "bandpass", 900 * j, 2, 0, 400);
+          break;
+        case "tovik:bite":
+          tone("sine", 120 * j, 50, 0.14, 0.2);
+          burst(0.1, 0.16, "lowpass", 1600 * j);
+          break;
+        case "orlan:fire": {
+          const f = 392 * j;
+          tone("triangle", f, f, 0.25, 0.05, 0, 0.3);
+          tone("triangle", f * 2.7, f * 2.7, 0.15, 0.02, 0, 0.3);
+          burst(0.15, 0.05, "lowpass", 900);
+          break;
+        }
+        case "twen:cash":
+          [523, 659].forEach((f, i) => tone("square", f, f, 0.06, 0.04, i * 0.05));
+          burst(0.06, 0.08, "lowpass", 600);
+          break;
+        case "joryn:fire":
+          burst(0.3, 0.1, "lowpass", 500 * j, 2, 0, 200);
+          tone("sine", 90 * j, 70, 0.25, 0.08);
+          break;
+        case "talvek:fire":
+          burst(0.18, 0.1, "bandpass", 1400 * j, 1.5, 0, 500);
+          tone("triangle", 660 * j, 640, 0.3, 0.03, 0.05, 0.4);
+          break;
+        case "taren:fire":
+          tone("triangle", 520 * j, 300, 0.1, 0.06);
+          burst(0.05, 0.05, "highpass", 3e3);
+          break;
+        case "taren:lantern":
+          [220, 277, 330, 440].forEach((f, i) => tone("sine", f, f, 0.9, 0.06, i * 0.07, 0.5));
+          burst(0.6, 0.1, "lowpass", 1400, 1, 0, 300, 0.3);
+          break;
+        case "grieve:fire":
+          tone("sine", 300 * j, 200, 0.08, 0.05);
+          break;
+        case "grieve:rise":
+          tone("sawtooth", 60, 120, 0.7, 0.05, 0, 0.5);
+          burst(0.7, 0.08, "lowpass", 400, 1, 0, 1200, 0.4);
+          break;
+        case "ylaen:lap":
+          tone("sine", 880 * j, 1320, 0.3, 0.04, 0, 0.5);
+          break;
+        case "osha:fire":
+          burst(0.25, 0.12, "highpass", 2e3 * j, 1, 0, 6e3);
+          tone("sine", 1200 * j, 200, 0.3, 0.08, 0.15);
+          burst(0.2, 0.2, "lowpass", 800, 1, 0.3, 100);
+          break;
+        case "osha:bottle":
+          tone("sine", 1760 * j, 1760, 0.12, 0.03, 0, 0.4);
+          break;
+        case "miren:fire":
+          tone("sine", 2e3 * j, 2400, 0.12, 0.04, 0, 0.3);
+          break;
+        case "miren:burst":
+          sfx.freeze();
+          break;
+        case "ruen:fire":
+          tone("sine", 80 * j, 35, 0.3, 0.3);
+          burst(0.3, 0.22, "lowpass", 600 * j, 1, 0, 80, 0.2);
+          break;
+        case "idra:fire":
+        case "selka:fire":
+        case "thael:fire":
+          for (let i = 0; i < 3; i++) tone("sine", (1500 + i * 300) * j, 1500 + i * 300, 0.06, 0.03, i * 0.03, 0.3);
+          break;
+        case "idra:blank":
+          tone("sine", 1e3, 1e3, 0.25, 0.04, 0, 0.6);
+          tone("sine", 1500, 1500, 0.2, 1e-4, 0.05);
+          break;
+        case "ilsabet:fire":
+          burst(0.25, 0.08, "bandpass", 700 * j, 1, 0, 1800, 0.3);
+          break;
+        default:
+          sfx.fire("", "flame");
+      }
     },
     bossDown() {
       if (!ok()) return;
@@ -3441,7 +3592,13 @@
     armored: { hitFx: "spark", deathFx: "shatter", hitSfx: "clang", deathSfx: "shatter", move: "march", ichor: "#8a8f99" },
     stealth: { hitFx: "wisp", deathFx: "dissolve", hitSfx: "shimmer", deathSfx: "dissolve", move: "hover", ichor: "#b48aff" },
     carrier: { hitFx: "spark", deathFx: "breakup", hitSfx: "thud", deathSfx: "breakup", move: "lumber", ichor: "#5a4a3a" },
-    boss: { hitFx: "spark", deathFx: "bossdeath", hitSfx: "thud", deathSfx: "boss", move: "lumber", ichor: "#ff7a3a" }
+    boss: { hitFx: "spark", deathFx: "bossdeath", hitSfx: "thud", deathSfx: "boss", move: "lumber", ichor: "#ff7a3a" },
+    // Airron's Stand enemy families (Package C, src/render/enemies ENEMY_ART[code].profile).
+    ash: { hitFx: "flesh", deathFx: "creature", hitSfx: "flesh", deathSfx: "ash", move: "walk", ichor: "#4a3a30" },
+    moth: { hitFx: "wisp", deathFx: "dissolve", hitSfx: "papery", deathSfx: "moth", move: "hover", ichor: "#d89a50" },
+    husk: { hitFx: "spark", deathFx: "shatter", hitSfx: "clang", deathSfx: "husk", move: "march", ichor: "#a8d0f0" },
+    bell: { hitFx: "spark", deathFx: "shatter", hitSfx: "bellshell", deathSfx: "bell", move: "march", ichor: "#b08a50" },
+    gloam: { hitFx: "wisp", deathFx: "breakup", hitSfx: "shimmer", deathSfx: "carrierbreak", move: "hover", ichor: "#7a50c0" }
   };
   var TYPE_PROFILE = { red: "creature", blue: "creature", green: "creature", yellow: "creature", pink: "creature", black: "creature", white: "creature", zebra: "creature", rainbow: "creature", purple: "stealth", lead: "armored", ceramic: "armored", moab: "carrier", bfb: "carrier", zomg: "carrier", ddt: "stealth", bad: "carrier", boss: "boss" };
   function profileKey(type, b) {

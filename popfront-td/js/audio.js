@@ -79,6 +79,11 @@ export const sfx = {
       case 'shatter': burst(0.16, 0.2 * k, 'highpass', 3500 * j, 1, 0, 9000); for (let i = 0; i < 4; i++) tone('triangle', (1800 + Math.random() * 2600) * j, 0, 0.09, 0.05 * k, 0.01 + i * 0.025, 0.25); tone('square', 240 * j, 120, 0.06, 0.05 * k); break;
       case 'dissolve': burst(0.35, 0.09 * k, 'highpass', 1500 * j, 2, 0, 8000, 0.4); tone('sine', 900 * j, 260, 0.4, 0.06 * k, 0, 0.4); tone('sine', 1350 * j, 380, 0.36, 0.03 * k, 0.02, 0.4); break;
       case 'breakup': burst(0.5, 0.36 * k, 'lowpass', 1100 * j, 1, 0, 100, 0.3); tone('sine', 110 * j, 34, 0.45, 0.32 * k); tone('sawtooth', 70 * j, 50, 0.6, 0.05 * k, 0.1); for (let i = 0; i < 5; i++) burst(0.05, 0.08 * k, 'bandpass', 600 + Math.random() * 1600, 3, 0.15 + i * 0.07); break;
+      case 'ash': burst(0.12, 0.16 * k, 'lowpass', 1200 * j, 0.7, 0, 300); burst(0.18, 0.05 * k, 'highpass', 3000 * j, 1, 0.03, 1500); tone('sine', 120 * j, 60, 0.08, 0.12 * k); break;
+      case 'moth': for (let i = 0; i < 4; i++) burst(0.025, 0.07 * k, 'bandpass', 2600 * j, 3, i * 0.03); tone('sine', 1500 * j, 700, 0.18, 0.04 * k, 0.06, 0.4); break;
+      case 'husk': burst(0.14, 0.2 * k, 'highpass', 4200 * j, 1, 0, 9000); for (let i = 0; i < 3; i++) tone('sine', (2800 + i * 900) * j, 3600, 0.07, 0.04 * k, i * 0.02, 0.3); tone('square', 200 * j, 110, 0.06, 0.05 * k); break;
+      case 'bell': { const f = 330 * j; [1, 2.4, 3.9, 5.6].forEach((m, i) => tone('triangle', f * m, f * m * 0.94, 0.5 - i * 0.08, 0.06 * k, 0, 0.35)); burst(0.12, 0.16 * k, 'bandpass', 1800 * j, 2); break; }
+      case 'carrierbreak': sfx.carrierBreak(3); break;
       case 'boss': sfx.bossDown(); burst(1.0, 0.3, 'lowpass', 700, 1, 0, 60, 0.4); tone('sine', 70, 28, 1.1, 0.35); break;
       default: { // creature: a short body thump and a falling growl
         burst(0.07, 0.2 * k, 'lowpass', 700 * j, 1, 0, 200); tone('sine', 150 * j, 60, 0.09, 0.2 * k);
@@ -91,6 +96,8 @@ export const sfx = {
     if (!ok() || !gate('hit_' + kind, kind === 'flesh' ? 50 : 70)) return; const j = jit(0.12);
     if (kind === 'clang') { const f = 520 * j; [1, 2.76, 5.4].forEach((m, i) => tone('triangle', f * m, f * m * 0.98, 0.16 - i * 0.03, 0.045)); burst(0.02, 0.06, 'highpass', 6000); }
     else if (kind === 'shimmer') { tone('sine', 1800 * j, 2600, 0.08, 0.03, 0, 0.4); }
+    else if (kind === 'bellshell') { const f = 300 * j; [1, 2.4, 3.9].forEach((m, i) => tone('triangle', f * m, f * m, 0.28 - i * 0.06, 0.04, 0, 0.3)); }
+    else if (kind === 'papery') { burst(0.03, 0.05, 'bandpass', 3000 * j, 3); }
     else if (kind === 'thud') { tone('sine', 90 * j, 50, 0.12, 0.16); burst(0.06, 0.1, 'lowpass', 500 * j); }
     else { burst(0.04, 0.1, 'lowpass', 900 * j); tone('sine', 180 * j, 90, 0.05, 0.08); }
   },
@@ -133,6 +140,40 @@ export const sfx = {
   deny() { if (!ok()) return; tone('square', 170, 120, 0.1, 0.09); tone('square', 130, 100, 0.1, 0.07, 0.08); },
   horn() { if (!ok()) return; [98, 147, 196].forEach(f => brass(f, 2, 0.14)); },
   bossIn() { if (!ok() || !gate('bossIn', 3000)) return; [55, 82.4, 110, 116.5].forEach(f => brass(f, 2.6, 0.12)); for (let i = 0; i < 8; i++) { tone('sine', 70, 45, 0.25, 0.22 * (0.4 + i / 10), i * 0.12); burst(0.12, 0.1, 'lowpass', 300, 1, i * 0.12); } tone('sawtooth', 220, 110, 1.6, 0.05, 0.9, 0.5); },
+  // Package C enemy and tower voices (all synthesized here; see AUDIO_LICENSES.md).
+  carrierBreak(stage) { if (!ok() || !gate('cbreak', 120)) return; const j = jit(0.08), st = stage || 1;
+    tone('sawtooth', 90 * j, 45, 0.35 + st * 0.1, 0.06 + st * 0.02, 0, 0.3); burst(0.3 + st * 0.1, 0.12 + st * 0.05, 'lowpass', 900 * j, 1, 0, 120, 0.3);
+    for (let i = 0; i < 2 + st; i++) tone('triangle', (700 + Math.random() * 900) * j, 300, 0.12, 0.04, 0.05 + i * 0.06, 0.2); },
+  bossStinger(id) { if (!ok() || !gate('sting', 2000)) return;
+    if (id === 'dc') { [146.8, 174.6, 220, 293.7].forEach((f, i) => tone('sine', f, f, 1.8, 0.07, i * 0.12, 0.6)); burst(1.6, 0.08, 'lowpass', 500, 1, 0, 200, 0.5); }
+    else { [41.2, 43.7, 61.7].forEach(f => brass(f, 2.4, 0.13)); tone('sine', 55, 30, 2.2, 0.3); burst(2, 0.06, 'bandpass', 300, 4, 0.2, 80, 0.6); } },
+  phase(n) { if (!ok() || !gate('phase', 1500)) return; const base = 110 * Math.pow(2, (n || 1) / 12 * 3); tone('sawtooth', base, base * 2, 0.6, 0.06, 0, 0.4); tone('sine', base / 2, base / 4, 0.8, 0.25); burst(0.5, 0.1, 'bandpass', 900, 2, 0, 3000, 0.4); },
+  veil() { if (!ok() || !gate('veil', 400)) return; tone('sine', 900, 1400, 0.25, 0.03, 0, 0.6); tone('sine', 1350, 2100, 0.25, 0.02, 0.05, 0.6); },
+  rekindle() { if (!ok() || !gate('rekindle', 300)) return; burst(0.25, 0.08, 'bandpass', 700, 1.5, 0, 2400, 0.2); tone('sine', 220, 440, 0.2, 0.05); },
+  kit(id, ev) { if (!ok() || !gate('kit_' + id + ev, 70)) return; const j = jit(0.1);
+    switch (id + ':' + (ev || 'fire')) {
+      case 'pell:fire': case 'maera:fire': tone('sine', 140 * j, 60, 0.16, 0.18); burst(0.22, 0.12, 'lowpass', 1300 * j, 1, 0.04, 400); break;
+      case 'tovik:fire': burst(0.2, 0.08, 'bandpass', 900 * j, 2, 0, 400); break;
+      case 'tovik:bite': tone('sine', 120 * j, 50, 0.14, 0.2); burst(0.1, 0.16, 'lowpass', 1600 * j); break;
+      case 'orlan:fire': { const f = 392 * j; tone('triangle', f, f, 0.25, 0.05, 0, 0.3); tone('triangle', f * 2.7, f * 2.7, 0.15, 0.02, 0, 0.3); burst(0.15, 0.05, 'lowpass', 900); break; }
+      case 'twen:cash': [523, 659].forEach((f, i) => tone('square', f, f, 0.06, 0.04, i * 0.05)); burst(0.06, 0.08, 'lowpass', 600); break;
+      case 'joryn:fire': burst(0.3, 0.1, 'lowpass', 500 * j, 2, 0, 200); tone('sine', 90 * j, 70, 0.25, 0.08); break;
+      case 'talvek:fire': burst(0.18, 0.1, 'bandpass', 1400 * j, 1.5, 0, 500); tone('triangle', 660 * j, 640, 0.3, 0.03, 0.05, 0.4); break;
+      case 'taren:fire': tone('triangle', 520 * j, 300, 0.1, 0.06); burst(0.05, 0.05, 'highpass', 3000); break;
+      case 'taren:lantern': [220, 277, 330, 440].forEach((f, i) => tone('sine', f, f, 0.9, 0.06, i * 0.07, 0.5)); burst(0.6, 0.1, 'lowpass', 1400, 1, 0, 300, 0.3); break;
+      case 'grieve:fire': tone('sine', 300 * j, 200, 0.08, 0.05); break;
+      case 'grieve:rise': tone('sawtooth', 60, 120, 0.7, 0.05, 0, 0.5); burst(0.7, 0.08, 'lowpass', 400, 1, 0, 1200, 0.4); break;
+      case 'ylaen:lap': tone('sine', 880 * j, 1320, 0.3, 0.04, 0, 0.5); break;
+      case 'osha:fire': burst(0.25, 0.12, 'highpass', 2000 * j, 1, 0, 6000); tone('sine', 1200 * j, 200, 0.3, 0.08, 0.15); burst(0.2, 0.2, 'lowpass', 800, 1, 0.3, 100); break;
+      case 'osha:bottle': tone('sine', 1760 * j, 1760, 0.12, 0.03, 0, 0.4); break;
+      case 'miren:fire': tone('sine', 2000 * j, 2400, 0.12, 0.04, 0, 0.3); break;
+      case 'miren:burst': sfx.freeze(); break;
+      case 'ruen:fire': tone('sine', 80 * j, 35, 0.3, 0.3); burst(0.3, 0.22, 'lowpass', 600 * j, 1, 0, 80, 0.2); break;
+      case 'idra:fire': case 'selka:fire': case 'thael:fire': for (let i = 0; i < 3; i++) tone('sine', (1500 + i * 300) * j, 1500 + i * 300, 0.06, 0.03, i * 0.03, 0.3); break;
+      case 'idra:blank': tone('sine', 1000, 1000, 0.25, 0.04, 0, 0.6); tone('sine', 1500, 1500, 0.2, 0.0001, 0.05); break;
+      case 'ilsabet:fire': burst(0.25, 0.08, 'bandpass', 700 * j, 1, 0, 1800, 0.3); break;
+      default: sfx.fire('', 'flame');
+    } },
   bossDown() { if (!ok()) return; [[262, 330, 392], [349, 440, 523], [392, 494, 587, 784]].forEach((ch, k) => ch.forEach(f => brass(f, 0.7 + k * 0.4, 0.07, k * 0.3))); burst(1.2, 0.08, 'highpass', 6000, 1, 0.9, 0, 0.5); },
 };
 const FIRE = { jav: 'whoosh', vdart: 'whoosh', thorn: 'whoosh', shuriken: 'spin', blade: 'blade', bullet: 'gun', bomb: 'launch', missile: 'launch', potion: 'launch', glob: 'launch', bolt: 'zap', arc: 'zap', laser: 'laser', ray: 'laser', plasma: 'laser', sunbeam: 'laser', flash: 'laser', spirit: 'arcane', orb: 'arcane', fireball: 'fire', flame: 'fire', ice: 'frost', tornado: 'wind', ring: 'spin' };

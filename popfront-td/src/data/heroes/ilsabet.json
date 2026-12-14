@@ -1,0 +1,15 @@
+{
+ "id": "ilsabet",
+ "name": "Queen Ilsabet",
+ "src": "heroes.ts:490",
+ "sprite": "popfront-td/assets/chars/ilsabet.png",
+ "status": "existing hero",
+ "cost": 700,
+ "orig": "Queen of the Drowned Court; tide-shards; The Long Game: gather radius +4/level.",
+ "kit": "The Long Game: tide shards. End-of-round cash +2% per level (max +40%). Lv3 Tide Returns: rewind the lead 10 enemies 100 px. Lv10 Drowned Audience: every carrier is pulled back to the last bend. Lv20: round cash doubled on the last 10 rounds.",
+ "counters": [
+  "economy",
+  "carrier(Lv10)"
+ ],
+ "package": "C Bartenbot"
+}

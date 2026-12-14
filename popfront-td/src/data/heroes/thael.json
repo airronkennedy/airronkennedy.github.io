@@ -1,0 +1,15 @@
+{
+ "id": "thael",
+ "name": "Thael Rime",
+ "src": "newKeepers.ts:465",
+ "sprite": "popfront-td/assets/chars/thael.png",
+ "status": "existing hero (was Solenne)",
+ "cost": 800,
+ "orig": "Ninth-scribe of the Rime; starglass-rosary; Cold Draft: +2% attack speed per level, early damage. Writes in frost-blue ink.",
+ "kit": "Cold Draft: frost beads. Attack speed +2% per level. Lv3 Frost Ink: freeze 60 enemies 1.5s. Lv10 Rime Page: frost damage hits Rimed and Rustplate for 20s.",
+ "counters": [
+  "rimed(Lv10)",
+  "swarm"
+ ],
+ "package": "C Bartenbot"
+}

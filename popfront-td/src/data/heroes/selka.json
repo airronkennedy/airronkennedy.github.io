@@ -1,0 +1,14 @@
+{
+ "id": "selka",
+ "name": "Selka Orrery",
+ "src": "newKeepers.ts:650",
+ "sprite": "popfront-td/assets/chars/selka.png",
+ "status": "existing hero",
+ "cost": 800,
+ "orig": "Armillary-scribe; starglass-rosary; Turning Rings: +1.2% reach per level.",
+ "kit": "Turning Rings: rosary beads. Every tower in her range gets +1.2% range per level. Lv3 Extra Ring: one tower of your choice gets +1 upgrade tier cap (5-3-0) for 20s. Lv10 Orrery: all abilities recharge 50% instantly.",
+ "counters": [
+  "support"
+ ],
+ "package": "C Bartenbot"
+}
