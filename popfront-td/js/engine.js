@@ -2,7 +2,7 @@
 import { MAPS, W, H, posAt, distToPath, distToSeg } from './maps.js';
 import { BT, rbe, regrowNext } from './bloons.js';
 import { TOWERS, HEROES, HERO_XP, heroLevelCost } from './towers.js';
-import { roundSpec, hpScale, speedScale } from './rounds.js';
+import { roundSpec, hpScale, speedScale, carrierHp, lateBonus } from './rounds.js';
 import { sfx } from './audio.js';
 import { profileOf, profileKey, deathFx } from './juice.js';
 import { CAT, loadM, grant, awardMedal } from './mastery.js';
@@ -194,6 +194,7 @@ function makeBloon(type, o, path, d) {
   const b = { id: uid++, type, code: def.code, hp, maxhp: hp, camo: !!o.camo || type === 'ddt', regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
   if (type === 'boss') { b.bossTier = o.bossTier || 1; b.hp = b.maxhp = BOSS_HP[b.bossTier - 1]; b.skulls = 0; b.vortex = !!o.vortex; b.phantom = !!o.phantom; if (b.phantom) b.camo = true; G.boss = b; sfx.bossIn(); }
   if (G.dblHp && def.moab && type !== 'boss') { b.hp *= 2; b.maxhp = b.hp; }
+  if (def.moab && !def.finale && type !== 'boss') { const cm = carrierHp(G.diff); if (cm !== 1) { b.hp = Math.max(1, Math.ceil(b.hp * cm)); b.maxhp = b.hp; } }
   const p = posAt(G.map.built[path], d); b.x = p[0]; b.y = p[1]; b.ang = p[2];
   return b;
 }
@@ -211,6 +212,7 @@ function immune(b, src) {
 export function hit(b, dmg, src, proj, raw) {
   if (dmg >= 1500 && b.type !== undefined && G.fx.length < 430 && (G.critT || 0) < G.time) { G.critT = G.time + 0.3; G.fx.push({ k: 'crit', x: b.x, y: b.y - (BT[b.type].r || 12) - 10, txt: (dmg >= 1e6 ? (dmg / 1e6).toFixed(1) + 'M' : dmg >= 1e4 ? Math.round(dmg / 1000) + 'K' : String(Math.round(dmg))) + (b.type === 'boss' ? ' BOSS HIT' : ' CRIT'), big: dmg >= 5000, col: b.type === 'boss' ? '#ff5a5a' : '#ff9a2a', life: 0.9, max: 0.9 }); G.crits = (G.crits || 0) + 1; }
   if (b.dead) return;
+  if (G.kitOn.preHit && !raw) for (const fn of G.kitOn.preHit) src = fn(b, src, kctx) || src; // contract gap: hit modifiers from any tower (Package B)
   if (immune(b, src)) { if (b.type === 'lead' || b.type === 'ddt') sfx.clang(); return; }
   if (b.frozen > 0 && src.dtype === 'sharp' && !src.popFrozen) { sfx.clink(); G.fx.push({ k: 'spark', x: b.x, y: b.y, vx: 0, vy: -60, col: '#dff8ff', life: 0.25, max: 0.25 }); G.frozenBounces = (G.frozenBounces || 0) + 1; return 'frozen'; }
   if (src.decamoHit && b.type !== 'ddt') b.camo = false;
@@ -224,6 +226,7 @@ export function hit(b, dmg, src, proj, raw) {
   if (def.moab && src.carrierPct) total *= 1 + src.carrierPct;
   const kt = src.tower && src.tower.def && src.tower.def.schema && !src.noHook ? src.tower : null, kk = kt && kt.eff ? kindFor(kt) : null;
   if (kk && kk.modDmg) total = kk.modDmg(kt, b, total, kctx, src);
+  if (G.kitOn.hitAny && !raw) for (const fn of G.kitOn.hitAny) total = fn(b, total, src, kctx); // contract gap (Package B): Mark, Salt, Rust, Debt
   if (def.bad && src.boss) total *= src.boss; if (b.frozen > 0 && src.shatter) { total *= src.shatter; G.shatters = (G.shatters || 0) + 1; }
   if (total <= 0) { status(b, src); return; }
   if (src.tower) src.tower.dmgDone = (src.tower.dmgDone || 0) + total;
@@ -301,6 +304,7 @@ function endRound() {
   let bonus = 100 + G.round; const te = G.towers.some(t => t.base.tradeEmpire);
   for (const t of G.towers) { bonus += Math.round((t.base.bonus || 0) * (te && t.base.merchant && !t.base.tradeEmpire ? 1.25 : 1)); bonus += t.base.income || 0; if (t.base.kind === 'farm') for (const _ of t.coinQ) bonus += t.base.coinVal; t.coinQ = []; }
   if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
+  bonus += lateBonus(G.diff, G.round);
   if (G.M.supply) bonus += 50;
   if (G.chimps) bonus = 0;
   if (G.halfCash) bonus = Math.round(bonus / 2); if (G.defl || G.apop) bonus = 0; G.cash += bonus; G.cashEarned += bonus; G.roundsCleared = G.round;

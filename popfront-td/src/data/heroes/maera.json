@@ -1,15 +1,225 @@
 {
  "id": "maera",
  "name": "Maera of the Soot Yard",
- "src": "newKeepers.ts:43",
- "sprite": "popfront-td/assets/chars/maera.png",
- "status": "existing hero (was Vyrra)",
+ "role": "Hero",
+ "group": "hero",
+ "hero": true,
  "cost": 650,
- "orig": "Tender of the Soot Yard; molten-well; Kind Cinder: every 4 levels heal 32%. Talks to fires like shy animals.",
- "kit": "Kind Cinder: molten bursts. Every 4 levels restore 10 lives. Lv3 Shy Fire: pick a flame tower; it burns 50% longer. Lv10 Yard Fires: every flame tower hits every type for 15s. Lv20: Rekindling enemies she hits cannot rekindle.",
- "counters": [
-  "rekindling(Lv20)",
-  "support flame"
+ "sprite": "assets/chars/maera.png",
+ "source": "Airron's Fall newKeepers.ts:43",
+ "original": "Tender of the Soot Yard; molten-well; Kind Cinder: every 4 levels heal 32%. Talks to fires like shy animals.",
+ "mechanic": "Kind Cinder: molten bursts. Every 4 levels restore 10 lives. Lv3 Shy Fire: pick a flame tower; it burns 50% longer. Lv10 Yard Fires: every flame tower hits every type for 15s. Lv20: Rekindling enemies she hits cannot rekindle.",
+ "base": {
+  "kind": "hero-pool",
+  "range": 150,
+  "rate": 1.2,
+  "dmg": 1,
+  "pierce": 10,
+  "splash": 22,
+  "dtype": "flame"
+ },
+ "abilities": [
+  {
+   "id": "shyFire",
+   "name": "Shy Fire",
+   "lvl": 3,
+   "cd": 45,
+   "icon": "cinder-mantle",
+   "text": "Pick a flame tower: its burns last 50% longer for 30s."
+  },
+  {
+   "id": "yardFires",
+   "name": "Yard Fires",
+   "lvl": 10,
+   "cd": 60,
+   "icon": "cinder-field",
+   "text": "Every flame tower hits every type for 15s."
+  }
+ ],
+ "counters": {
+  "RK": "L20"
+ },
+ "levels": [
+  {
+   "lvl": 1,
+   "text": "Kind Cinder: molten bursts. Every 4 levels restore 10 lives.",
+   "stats": {}
+  },
+  {
+   "lvl": 2,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 3,
+   "text": "Shy Fire unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 4,
+   "text": "+1 damage. Kind Cinder restores 10 lives.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 5,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 6,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 7,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 8,
+   "text": "+1 damage. Kind Cinder restores 10 lives.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 9,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 10,
+   "text": "Yard Fires unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 11,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 12,
+   "text": "+1 damage. Kind Cinder restores 10 lives.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 13,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 14,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 15,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 16,
+   "text": "+1 damage. Kind Cinder restores 10 lives.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 17,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 18,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 19,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 20,
+   "text": "Rekindling enemies she hits cannot rekindle.",
+   "stats": {}
+  }
  ],
  "package": "C Bartenbot"
 }

@@ -6,3 +6,4 @@ export { rampBonus } from '../src/kits/ashwrights/taren.js';
 export { distDamage } from '../src/kits/wardens/ruen.js';
 export { attackInterval } from '../src/kits/heroes/thael.js';
 export { rangeBuff } from '../src/kits/heroes/selka.js';
+export { levelUps } from '../src/kits/heroes/maera.js';

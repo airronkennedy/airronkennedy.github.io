@@ -8,7 +8,7 @@ const statsFor = (def, tiers) => { const s = Object.assign({}, def.base); def.pa
 const ASHW = ['pell', 'tovik', 'orlan', 'twen', 'joryn', 'talvek', 'taren', 'grieve', 'ylaen'], HER = KINDS;
 import { draw as drawAsh } from '../src/render/kits/ashwrights.js';
 import { draw as drawSig } from '../src/render/kits/sigils.js';
-import { draw as drawHero } from '../src/render/kits/heroes.js';
+import { draw as drawHero } from '../src/render/kits/heroes-c.js';
 import { setArtBase } from '../src/render/kits/_common.js';
 import { drawEnemy, setRoot, preload } from '../src/render/enemies/index.js';
 setArtBase('../'); setRoot('../../'); preload();

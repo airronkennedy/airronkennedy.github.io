@@ -43,14 +43,33 @@ export function mapIdx(C, id) { const i = C.MAPS.findIndex(m => m.id === id); if
 export const DIFF_MAP = { easy: 'meadow', medium: 'pond', hard: 'citadel' };
 // Play one game with a build plan. plan = [{ id, tiers: [a, b, c] }, ...]: towers are bought in order, then each
 // tower's upgrades are bought path by path (main path first) whenever cash allows. Returns a per-round log.
-export function playGame(C, { map, diff, plan, seedN = 1, maxRound, stopOnLoss = true, maxSteps = 60 * 60 * 6 }) {
+export function playGame(C, { map, diff, plan, seedN = 1, maxRound, stopOnLoss = true, maxSteps = 60 * 60 * 6, spend = 'inOrder', window = 3 }) {
   seed(seedN);
   C.newGame(mapIdx(C, map || DIFF_MAP[diff]), diff);
   const G = C.G; G.auto = false;
   const last = maxRound || G.maxRound;
   const towers = []; const log = [];
   const order = plan.map(p => ({ ...p, def: defById(C, p.id), mainFirst: [0, 1, 2].sort((a, b) => p.tiers[b] - p.tiers[a]) }));
+  // 'cheapest': among the first few unfinished plan entries, always buy the cheapest next step (a looser, greedier player)
+  const buyCheapest = () => {
+    for (let guard = 0; guard < 200; guard++) {
+      let best = null;
+      let open = 0;
+      for (let i = 0; i < order.length && open < window; i++) {
+        const o = order[i], t = towers[i];
+        if (t === 'none') continue;
+        if (!t) { open++; const c = C.buyCost(o.def, 0, 0); if (!best || c < best.c) best = { c, i, place: true }; continue; }
+        let p = o.mainFirst.find(p => t.tiers[p] < o.tiers[p]); if (p === undefined) continue; open++;
+        const inf = C.upgradeInfo(t, p); if (inf.state === 'locked' || inf.state === 'max') continue;
+        if (!best || inf.cost < best.c) best = { c: inf.cost, i, p };
+      }
+      if (!best || G.cash < best.c) return;
+      if (best.place) { const o = order[best.i]; const sp = spots(C, o.def, o.def.base.range || 150); if (!sp.length) { towers[best.i] = 'none'; continue; } const t = C.place(o.def, sp[0].x, sp[0].y); if (!t) return; towers[best.i] = t; }
+      else C.upgrade(towers[best.i], best.p);
+    }
+  };
   const buy = () => {
+    if (spend === 'cheapest') return buyCheapest();
     let did = true;
     while (did) {
       did = false;

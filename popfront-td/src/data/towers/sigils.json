@@ -756,7 +756,7 @@
    "role": "Chart-Abbess",
    "group": "wardens",
    "cost": 400,
-   "sprite": "popfront-td/assets/towers/idra/sprite.png",
+   "sprite": "popfront-td/assets/chars/idra.png",
    "source": "newKeepers.ts:558",
    "original": "Chart-abbess of the Blank Page; starglass-rosary (beads seek several foes); Blank Page: +0.6% luck/level. \"Leave a line empty. That is where the work arrives.\"",
    "mechanic": "Blank Line: rosary beads seek 3 enemies. 5% of hits blank the enemy: it skips straight to its child (no cash for the skipped layer).",

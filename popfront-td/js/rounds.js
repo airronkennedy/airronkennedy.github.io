@@ -33,3 +33,9 @@ export const FINALES = EN.finales;
 // Freeplay health ramp
 export function hpScale(r) { return r <= 80 ? 1 : r <= 100 ? 1 + (r - 80) * 0.02 : 1.4 + (r - 100) * 0.05; }
 export function speedScale(r) { return r <= 80 ? 1 : 1 + Math.min(0.6, (r - 80) * 0.02); }
+
+// Carrier hp multiplier per difficulty (enemies.json maps[].carrierHp, default 1). Finale bosses are not scaled.
+export function carrierHp(diff) { const m = (EN.maps || []).find(x => x.slot === diff); return (m && m.carrierHp) || 1; }
+
+// Extra round-end cash from round 40 on (enemies.json maps[].lateBonus per round past 39). Keeps income near the design curve.
+export function lateBonus(diff, round) { const m = (EN.maps || []).find(x => x.slot === diff); return m && m.lateBonus && round >= 40 ? Math.round(m.lateBonus * (round - 39)) : 0; }

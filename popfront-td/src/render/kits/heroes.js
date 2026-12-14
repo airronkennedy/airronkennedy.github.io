@@ -1,16 +1,7 @@
-// Hero looks for Maera, Thael, Ilsabet and Selka (Package C). Level replaces tiers: Lv3 and Lv10 add accessories,
-// Lv20 adds the crown sigil.
-import { drawKeeper, drawFxList, glow, PAINT } from './_common.js';
-const C = 'popfront-td/assets/chars/';
-export const LOOK = {
-  maera:   { sprite: C + 'maera.png',   glow: '#ff9a50', acc: [['embers', '#ffb060'], ['steam', '#ffd0a0']] },
-  thael:   { sprite: C + 'thael.png',   glow: '#a8d8ff', acc: [['frost', '#cfeaff'], ['halo', '#a8d8ff']] },
-  ilsabet: { sprite: C + 'ilsabet.png', glow: '#80e0e0', acc: [['drip', '#3a7a8a'], ['motes', '#a0f0f0']] },
-  selka:   { sprite: C + 'selka.png',   glow: '#ffe6a0', acc: [['orbit', '#ffe6a0'], ['stars', '#fff4c8']] },
+// Package B render kit: hero auras (Aurel's Hymn, Edran's First Watch, Qorin's Closed Eye).
+export const DRAW = {
+  aurel: { ground(g, t, H, tm) { const s = t.s || {}; if (s.hymnGlobal) return; g.save(); g.fillStyle = 'rgba(255,233,168,.06)'; g.beginPath(); g.arc(t.x, t.y, s.range || 160, 0, 7); g.fill(); g.restore(); } },
+  edran: { top(g, t, H, tm) { const s = t.s || {}, k = t.k || {}; if (H.ctx.running && k.rt < s.firstWatch) { g.save(); g.strokeStyle = '#a8d8ff'; g.globalAlpha = 0.6; g.lineWidth = 2; g.beginPath(); g.arc(t.x, t.y - 28, 26, -1.57, -1.57 + 6.283 * (1 - k.rt / s.firstWatch)); g.stroke(); g.restore(); } } },
+  qorin: { top(g, t, H, tm) { const k = t.k || {}; if (k.dusk > 0) { g.save(); g.fillStyle = 'rgba(60,40,120,.18)'; g.beginPath(); g.arc(t.x, t.y, 60 + Math.sin(tm * 3) * 6, 0, 7); g.fill(); g.restore(); } } },
+  corvin: {},
 };
-export function draw(t, g) { const look = LOOK[t.kitId || t.id]; if (!look) return; const lv = t.level || 1;
-  const view = Object.assign({}, t, { tiers: [lv >= 20 ? 5 : lv >= 10 ? 3 : 0, lv >= 3 ? 3 : 0, 0] });
-  drawKeeper(view, g, { sprite: look.sprite, glow: look.glow, paths: [look.acc[1], look.acc[0], look.acc[0]] }); drawFxList(t, g); }
-function view(t) { const look = LOOK[t.kitId || (t.def && t.def.id) || t.id]; if (!look) return null; const lv = t.level || 1; return [Object.assign({}, t, { tiers: [lv >= 20 ? 5 : lv >= 10 ? 3 : 0, lv >= 3 ? 3 : 0, 0] }), { sprite: look.sprite, glow: look.glow, paths: [look.acc[1], look.acc[0], look.acc[0]] }]; }
-export function drawUnder(t, g) { const v = view(t); if (v && t.state) drawKeeper(v[0], g, v[1], 'under'); }
-export function drawOver(t, g) { const v = view(t); if (v && t.state) { drawKeeper(v[0], g, v[1], 'over'); drawFxList(t, g); } }

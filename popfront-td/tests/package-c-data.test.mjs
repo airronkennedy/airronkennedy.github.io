@@ -25,4 +25,4 @@ for (const [file, kits] of [['src/data/towers/ashwrights.json', ASH], ['src/data
     }
   });
 }
-test('heroes data present', () => { for (const id of ['maera', 'thael', 'ilsabet', 'selka']) { const h = loadJson('src/data/heroes/' + id + '.json'); assert.equal(h.id, id); assert.ok(existsSync(path.join(root, h.sprite))); } });
+test('heroes data present', () => { for (const id of ['maera', 'thael', 'ilsabet', 'selka']) { const h = loadJson('src/data/heroes/' + id + '.json'); assert.equal(h.id, id); assert.ok(existsSync(path.join(root, 'popfront-td', h.sprite))); assert.equal(h.levels.length, 20); assert.ok(h.base.kind); } });

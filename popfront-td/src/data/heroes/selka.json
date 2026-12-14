@@ -1,14 +1,228 @@
 {
  "id": "selka",
  "name": "Selka Orrery",
- "src": "newKeepers.ts:650",
- "sprite": "popfront-td/assets/chars/selka.png",
- "status": "existing hero",
+ "role": "Hero",
+ "group": "hero",
+ "hero": true,
  "cost": 800,
- "orig": "Armillary-scribe; starglass-rosary; Turning Rings: +1.2% reach per level.",
- "kit": "Turning Rings: rosary beads. Every tower in her range gets +1.2% range per level. Lv3 Extra Ring: one tower of your choice gets +1 upgrade tier cap (5-3-0) for 20s. Lv10 Orrery: all abilities recharge 50% instantly.",
- "counters": [
-  "support"
+ "sprite": "assets/chars/selka.png",
+ "source": "Airron's Fall newKeepers.ts:650",
+ "original": "Armillary-scribe; starglass-rosary; Turning Rings: +1.2% reach per level.",
+ "mechanic": "Turning Rings: rosary beads. Every tower in her range gets +1.2% range per level. Lv3 Extra Ring: one tower of your choice gets +1 upgrade tier cap (5-3-0) for 20s. Lv10 Orrery: all abilities recharge 50% instantly.",
+ "base": {
+  "kind": "hero-proj",
+  "range": 150,
+  "rate": 1,
+  "dmg": 1,
+  "pierce": 2,
+  "speed": 600,
+  "dtype": "star"
+ },
+ "abilities": [
+  {
+   "id": "extraRing",
+   "name": "Extra Ring",
+   "lvl": 3,
+   "cd": 50,
+   "icon": "eclipse-shift",
+   "text": "One tower may go 5-3-0 for 20s."
+  },
+  {
+   "id": "orrery",
+   "name": "Orrery",
+   "lvl": 10,
+   "cd": 90,
+   "icon": "astral-sovereign",
+   "text": "Every ability recharges 50% instantly."
+  }
+ ],
+ "counters": {},
+ "levels": [
+  {
+   "lvl": 1,
+   "text": "Turning Rings: rosary beads. Towers in her range get +1.2% range per level.",
+   "stats": {}
+  },
+  {
+   "lvl": 2,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 3,
+   "text": "Extra Ring unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 4,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 5,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 6,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 7,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 8,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 9,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 10,
+   "text": "Orrery unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 11,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 12,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 13,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 14,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 15,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 16,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 17,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 18,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 19,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 20,
+   "text": "Rosary beads hit every type.",
+   "stats": {
+    "dtype": {
+     "op": "=",
+     "v": "true"
+    }
+   }
+  }
  ],
  "package": "C Bartenbot"
 }

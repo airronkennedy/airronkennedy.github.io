@@ -16,14 +16,15 @@
    "mechanic": "Toll for the Lost: rings a shockwave every 3s. She gets +1 damage for every 25 lives lost this game (max +6). Towers in her bell range get +10% range.",
    "base": {
     "kind": "bell",
-    "range": 110,
-    "rate": 3,
+    "range": 125,
+    "rate": 2.5,
     "dmg": 1,
     "pierce": 40,
     "dtype": "star",
-    "buffR": 110,
+    "buffR": 125,
     "lostMax": 6,
-    "lostEvery": 25
+    "lostEvery": 25,
+    "carrier": 2
    },
    "paths": [
     {
@@ -84,10 +85,10 @@
         },
         "carrier": {
          "op": "+",
-         "v": 15
+         "v": 25
         }
        },
-       "text": "+5 damage, +15 vs carriers.",
+       "text": "+5 damage, +25 vs carriers.",
        "icon": "cathedral-breaker"
       },
       {
@@ -102,9 +103,13 @@
         "dmg": {
          "op": "+",
          "v": 15
+        },
+        "carrier": {
+         "op": "+",
+         "v": 60
         }
        },
-       "text": "Ability: a map-wide toll for 2000 damage. +15 damage.",
+       "text": "Ability: a map-wide toll for 2000 damage. +15 damage, +60 vs carriers.",
        "icon": "unending-vigil"
       }
      ]
@@ -147,9 +152,13 @@
         "buffCamo": {
          "op": "=",
          "v": true
+        },
+        "camo": {
+         "op": "=",
+         "v": true
         }
        },
-       "text": "Nearby towers see Veiled.",
+       "text": "She and nearby towers see Veiled.",
        "icon": "clarion-gaze"
       },
       {
@@ -181,9 +190,13 @@
         "buffAtk": {
          "op": "+",
          "v": 0.2
+        },
+        "buffDmg": {
+         "op": "+",
+         "v": 2
         }
        },
-       "text": "Ability Mercy: +100 lives.",
+       "text": "Ability Mercy: +100 lives. Nearby towers 20% faster and +2 damage.",
        "icon": "golden-bailout"
       }
      ]
@@ -252,9 +265,13 @@
         "lostMax": {
          "op": "+",
          "v": 20
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
         }
        },
-       "text": "Bonus from losses can reach +30.",
+       "text": "Bonus from losses can reach +30. +30 vs carriers.",
        "icon": "sunken-nave"
       }
      ]
@@ -444,9 +461,13 @@
         "carrierSlow": {
          "op": "=",
          "v": 0.5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 10
         }
        },
-       "text": "Ability Downpour: rain slows the whole map.",
+       "text": "Ability Downpour: rain slows the whole map. Her toll deals +10 to carriers.",
        "icon": "sovereign-tempest"
       }
      ]
@@ -634,9 +655,13 @@
         "camo": {
          "op": "=",
          "v": true
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
         }
        },
-       "text": "+30 jumps. Sees Veiled.",
+       "text": "+30 jumps. Sees Veiled. +30 vs carriers.",
        "icon": "tempest-diadem"
       }
      ]
@@ -903,14 +928,14 @@
        "stats": {
         "dmg": {
          "op": "+",
-         "v": 40
+         "v": 30
         },
         "carrier": {
          "op": "+",
-         "v": 80
+         "v": 50
         }
        },
-       "text": "+40 damage, +80 vs carriers.",
+       "text": "+30 damage, +50 vs carriers.",
        "icon": "final-strike"
       }
      ]
@@ -991,9 +1016,13 @@
         "chain": {
          "op": "+",
          "v": 20
+        },
+        "carrier": {
+         "op": "+",
+         "v": 20
         }
        },
-       "text": "Ability: 10s of double coils. +20 jumps.",
+       "text": "Ability: 10s of double coils. +20 jumps. +20 vs carriers.",
        "icon": "tempest-sovereign"
       }
      ]
@@ -1049,9 +1078,13 @@
         "ability": {
          "op": "=",
          "v": "duel"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 5
         }
        },
-       "text": "Ability Duel: 10 shots at the strongest foe.",
+       "text": "Ability Duel: 10 shots at the strongest foe. +5 vs carriers.",
        "icon": "first-strike"
       },
       {
@@ -1062,9 +1095,13 @@
         "rate": {
          "op": "*",
          "v": 0.4
+        },
+        "carrier": {
+         "op": "+",
+         "v": 15
         }
        },
-       "text": "Fires 2.5x as fast.",
+       "text": "Fires 2.5x as fast. +15 vs carriers.",
        "icon": "last-wager"
       }
      ]

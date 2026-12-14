@@ -1,6 +1,6 @@
 # Enemy art licenses (Package C)
 
-All files here are Airron Kennedy's own art. Nothing comes from another game or franchise, and no stock art or AI image generation was used.
+All files here come from Airron Kennedy's own Airron's Fall art. Nothing comes from another game or franchise, and there is no stock art. Package C made no new AI images: every file is a recolor, upscale or procedural edit of existing Airron's Fall sprites. Those source sprites are AI-assisted per Airron's Fall docs/ASSET_LICENSES.md (credit line "Art created with Grok"), and that record carries over to these derivatives.
 Folders and flat files are named by enemy code (CONTRACT.md). The flat gn, mi, as, mo, pp, ch, gl, ab, tc, kb, re, cc, aw, mc, dc, ur and bs files are Airron Bot's copies of the same Airron's Fall sprites. The files listed below are Package C's, and every one is rebuilt by `build_art.py` (deterministic) from his Airron's Fall sprites in `arena/assets`.
 
 | File(s) | Derived from | How |

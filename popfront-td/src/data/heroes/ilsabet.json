@@ -1,15 +1,225 @@
 {
  "id": "ilsabet",
  "name": "Queen Ilsabet",
- "src": "heroes.ts:490",
- "sprite": "popfront-td/assets/chars/ilsabet.png",
- "status": "existing hero",
+ "role": "Hero",
+ "group": "hero",
+ "hero": true,
  "cost": 700,
- "orig": "Queen of the Drowned Court; tide-shards; The Long Game: gather radius +4/level.",
- "kit": "The Long Game: tide shards. End-of-round cash +2% per level (max +40%). Lv3 Tide Returns: rewind the lead 10 enemies 100 px. Lv10 Drowned Audience: every carrier is pulled back to the last bend. Lv20: round cash doubled on the last 10 rounds.",
- "counters": [
-  "economy",
-  "carrier(Lv10)"
+ "sprite": "assets/chars/ilsabet.png",
+ "source": "Airron's Fall heroes.ts:490",
+ "original": "Queen of the Drowned Court; tide-shards; The Long Game: gather radius +4/level.",
+ "mechanic": "The Long Game: tide shards. End-of-round cash +2% per level (max +40%). Lv3 Tide Returns: rewind the lead 10 enemies 100 px. Lv10 Drowned Audience: every carrier is pulled back to the last bend. Lv20: round cash doubled on the last 10 rounds.",
+ "base": {
+  "kind": "hero-proj",
+  "range": 150,
+  "rate": 1,
+  "dmg": 1,
+  "pierce": 3,
+  "speed": 550,
+  "dtype": "star"
+ },
+ "abilities": [
+  {
+   "id": "tideReturns",
+   "name": "Tide Returns",
+   "lvl": 3,
+   "cd": 40,
+   "icon": "ember-pull",
+   "text": "Rewind the lead 10 enemies 100 px."
+  },
+  {
+   "id": "drownedAudience",
+   "name": "Drowned Audience",
+   "lvl": 10,
+   "cd": 70,
+   "icon": "colossal-hook",
+   "text": "Every carrier is pulled far back down the track."
+  }
+ ],
+ "counters": {
+  "CA": "L10"
+ },
+ "levels": [
+  {
+   "lvl": 1,
+   "text": "The Long Game: tide shards. End-of-round cash +2% per level (max +40%).",
+   "stats": {}
+  },
+  {
+   "lvl": 2,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 3,
+   "text": "Tide Returns unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 4,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 5,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 6,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 7,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 8,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 9,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 10,
+   "text": "Drowned Audience unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 11,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 12,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 13,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 14,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 15,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 16,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 17,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 18,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 19,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 20,
+   "text": "Round cash doubled on the last 10 rounds.",
+   "stats": {}
+  }
  ],
  "package": "C Bartenbot"
 }

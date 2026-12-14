@@ -28,7 +28,7 @@ export function makeCtx(api) {
       return out.map(p => p[0]);
     },
     target(t, o) { return api.pickTarget(t, o ? Object.assign({}, t.eff, o) : t.eff); },
-    inRadius(x, y, r, camo = true) { const out = []; for (const b of G().bloons) if (!b.dead && (!b.camo || camo) && Math.hypot(b.x - x, b.y - y) <= r + BT[b.type].r * 0.6) out.push(b); return out; },
+    inRadius(x, y, r, camo = true) { const out = []; for (const b of G().bloons) if (!b.dead && (!b.camo || camo) && Math.hypot(b.x - x, b.y - y) <= r + BT[b.type].r) out.push(b); return out; },
     nearest: (x, y, r, skip, camo) => api.nearestBloon(x, y, r, skip, camo),
     // center of the densest group of visible enemies within range (for meteors, stars and the like)
     densest(t, range, r = 50) {
