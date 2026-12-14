@@ -495,7 +495,7 @@
             s.pierce += 2;
             s.cer += 1;
           }],
-          ["Ricochet Javelins", 330, "chain-spark", "Javelins bounce to 3 more balloons after a hit.", (s) => {
+          ["Ricochet Javelins", 330, "chain-spark", "Javelins bounce to 3 more foes after a hit.", (s) => {
             s.bounce += 3;
             s.pierce += 2;
           }],
@@ -540,7 +540,7 @@
             s.range += 35;
             s.speed *= 1.25;
           }],
-          ["Hawk Eye", 120, "bright-mind", "Detects Camo balloons. +25 range.", (s) => {
+          ["Hawk Eye", 120, "bright-mind", "Detects Camo foes. +25 range.", (s) => {
             s.camo = true;
             s.range += 25;
           }],
@@ -631,12 +631,12 @@
             s.camo = true;
             s.count = Math.max(s.count, 12);
           }],
-          ["Staggering Blows", 500, "heavy-hits", "+2 pierce, +2 vs Ceramic, knocks balloons back.", (s) => {
+          ["Staggering Blows", 500, "heavy-hits", "+2 pierce, +2 vs Ceramic, knocks foes back.", (s) => {
             s.pierce += 2;
             s.cer += 2;
             s.knock += 6;
           }],
-          ["Concussive Edges", 2800, "bellstroke", "Hits stun balloons for 0.5s. +2 damage.", (s) => {
+          ["Concussive Edges", 2800, "bellstroke", "Hits stun foes for 0.5s. +2 damage.", (s) => {
             s.stun = 0.5;
             s.dmg += 2;
           }],
@@ -659,7 +659,7 @@
       sprite: "nessa",
       key: "3",
       foot: 19,
-      desc: "Bolts ricochet from balloon to balloon.",
+      desc: "Bolts ricochet from foe to foe.",
       base: { kind: "proj", proj: "bolt", range: 170, rate: 1.1, dmg: 1, pierce: 4, speed: 560, dtype: "sharp", bounce: 3, life: 1.2 },
       paths: [
         [
@@ -701,10 +701,10 @@
             s.dmg += 1;
             mul(s, "rate", 0.6);
           }],
-          ["Iron Rain", 3e3, "starglass-rosary", "Ability: Bolt Rain, 20 damage to 60 balloons across the map.", (s) => {
+          ["Iron Rain", 3e3, "starglass-rosary", "Ability: Bolt Rain, 20 damage to 60 foes across the map.", (s) => {
             s.abil = { id: "brain", name: "Bolt Rain", icon: "starglass-rosary", cd: 40, type: "rain", dmg: 20, n: 60 };
           }],
-          ["Storm of Bolts", 24e3, "hundred-stars", "Fires 40% faster. Ability: Bolt Tempest, 80 damage to 120 balloons.", (s) => {
+          ["Storm of Bolts", 24e3, "hundred-stars", "Fires 40% faster. Ability: Bolt Tempest, 80 damage to 120 foes.", (s) => {
             mul(s, "rate", 0.6);
             s.count = 3;
             s.abil = { id: "btempest", name: "Bolt Tempest", icon: "hundred-stars", cd: 40, type: "rain", dmg: 80, n: 120 };
@@ -715,11 +715,11 @@
             s.cer += 2;
             s.range += 20;
           }],
-          ["Concussive Shots", 300, "bellstroke", "Hits stun balloons for 0.3s. Detects Camo.", (s) => {
+          ["Concussive Shots", 300, "bellstroke", "Hits stun foes for 0.3s. Detects Camo.", (s) => {
             s.stun = 0.3;
             s.camo = true;
           }],
-          ["Kinetic Ram", 1600, "cathedral-breaker", "Knocks balloons back and +3 vs MOAB-class.", (s) => {
+          ["Kinetic Ram", 1600, "cathedral-breaker", "Knocks foes back and +3 vs MOAB-class.", (s) => {
             s.knock += 8;
             s.moab += 3;
           }],
@@ -761,7 +761,7 @@
             s.splash = 80;
             s.pierce = 40;
           }],
-          ["Shockwave Payload", 3800, "faultline", "Explosions stun balloons for 1s. +1 damage.", (s) => {
+          ["Shockwave Payload", 3800, "faultline", "Explosions stun foes for 1s. +1 damage.", (s) => {
             s.dmg += 1;
             s.stun = 1;
           }],
@@ -826,11 +826,11 @@
       sprite: "miren",
       key: "5",
       foot: 19,
-      desc: "Freezes nearby balloons solid. White and Zebra are immune.",
+      desc: "Freezes nearby foes solid. White and Zebra are immune.",
       base: { kind: "nova", fx: "frost", range: 90, rate: 2.4, dmg: 1, pierce: 40, dtype: "cold", freeze: 1.5 },
       paths: [
         [
-          ["Permafrost", 100, "tide-shards", "Thawed balloons stay 50% slowed.", (s) => {
+          ["Permafrost", 100, "tide-shards", "Thawed foes stay 50% slowed.", (s) => {
             s.slow = 0.5;
             s.slowDur = 2;
           }],
@@ -838,15 +838,15 @@
             s.dtype = "coldplus";
             s.freezeLead = true;
           }],
-          ["Ice Shards", 1500, "needle-swarm", "Frozen balloons shatter into 3 shards when popped. Shards cut through ice.", (s) => {
+          ["Ice Shards", 1500, "needle-swarm", "Frozen foes shatter into 3 shards when popped. Shards cut through ice.", (s) => {
             s.shards = 3;
           }],
-          ["Embrittlement", 2200, "hundred-stars", "Frozen balloons take +1 damage from everything. Slows MOABs.", (s) => {
+          ["Embrittlement", 2200, "hundred-stars", "Frozen foes take +1 damage from everything. Slows MOABs.", (s) => {
             s.brittle = 1;
             s.moabSlow = 0.6;
             s.camo = true;
           }],
-          ["Super Brittle", 28e3, "starglass-rosary", "Frozen balloons take +5 damage. +3 damage.", (s) => {
+          ["Super Brittle", 28e3, "starglass-rosary", "Frozen foes take +5 damage. +3 damage.", (s) => {
             s.brittle = 5;
             s.dmg += 3;
           }]
@@ -859,11 +859,11 @@
           ["Deep Freeze", 350, "ember-aegis", "+1 damage.", (s) => {
             s.dmg += 1;
           }],
-          ["Arctic Wind", 2900, "myrrh-veil", "Aura slows every balloon in range by 60%. +25 range.", (s) => {
+          ["Arctic Wind", 2900, "myrrh-veil", "Aura slows every foe in range by 60%. +25 range.", (s) => {
             s.auraSlow = 0.4;
             s.range += 25;
           }],
-          ["Snowstorm", 3e3, "tempest-diadem", "Ability: Snowstorm, freezes every balloon on screen for 4s.", (s) => {
+          ["Snowstorm", 3e3, "tempest-diadem", "Ability: Snowstorm, freezes every foe on screen for 4s.", (s) => {
             s.abil = { id: "snow", name: "Snowstorm", icon: "tempest-diadem", cd: 30, type: "freezeAll", dur: 4, dmg: 1 };
           }],
           ["Absolute Zero", 26e3, "collapsing-firmament", "Ability freezes everything for 10s and slows MOABs.", (s) => {
@@ -952,7 +952,7 @@
           ["Dragon's Breath", 3e3, "molten-well", "Adds a constant flamethrower.", (s) => {
             s.alts.push({ id: "flame", every: 0.1, kind: "proj", proj: "flame", dmg: 1, pierce: 4, dtype: "normal", speed: 520, life: 0.3, burn: 1, burnDur: 1 });
           }],
-          ["Phoenix Rising", 4200, "second-wind", "Ability: Phoenix, a fire bird that blasts balloons for 20s.", (s) => {
+          ["Phoenix Rising", 4200, "second-wind", "Ability: Phoenix, a fire bird that blasts foes for 20s.", (s) => {
             s.abil = { id: "phoenix", name: "Phoenix", icon: "second-wind", cd: 60, dur: 20, type: "phoenix", dmg: 3 };
           }],
           ["Eternal Phoenix", 54e3, "sunforged-requiem", "A permanent phoenix. Ability summons a second, stronger one.", (s) => {
@@ -964,11 +964,11 @@
           ["Sight Rune", 300, "open-eye-sermon", "Detects Camo.", (s) => {
             s.camo = true;
           }],
-          ["Ember Brands", 400, "ember-pull", "Orbs burn balloons.", (s) => {
+          ["Ember Brands", 400, "ember-pull", "Orbs burn foes.", (s) => {
             s.burn += 1;
             s.burnDur = 3;
           }],
-          ["Shimmer", 2e3, "myrrh-veil", "Removes Camo from balloons in range.", (s) => {
+          ["Shimmer", 2e3, "myrrh-veil", "Removes Camo from foes in range.", (s) => {
             s.decamo = true;
           }],
           ["Necrotic Spirits", 2500, "grave-sigil", "Adds two seeking spirits with 20 pierce.", (s) => {
@@ -1011,7 +1011,7 @@
             s.moabStun = 1.5;
             s.stun = 1.5;
           }],
-          ["Cripple Shot", 27e3, "cathedral-breaker", "60 damage. Hit balloons take +5 damage from all sources.", (s) => {
+          ["Cripple Shot", 27e3, "cathedral-breaker", "60 damage. Hit foes take +5 damage from all sources.", (s) => {
             s.dmg = 60;
             s.cripple = 5;
             s.moabStun = 3;
@@ -1024,7 +1024,7 @@
           ["Shrapnel Shot", 450, "tide-shards", "Hits spray 5 sharp fragments.", (s) => {
             s.frag = 5;
           }],
-          ["Bouncing Bullet", 3200, "chain-spark", "Bullets bounce to 3 more balloons. +1 damage.", (s) => {
+          ["Bouncing Bullet", 3200, "chain-spark", "Bullets bounce to 3 more foes. +1 damage.", (s) => {
             s.bounce = 3;
             s.dmg += 1;
           }],
@@ -1045,7 +1045,7 @@
             mul(s, "rate", 0.5);
             s.dmg += 1;
           }],
-          ["Elite Defender", 13e3, "last-vow", "Fires faster still, and doubles speed when balloons reach the last stretch.", (s) => {
+          ["Elite Defender", 13e3, "last-vow", "Fires faster still, and doubles speed when foes reach the last stretch.", (s) => {
             mul(s, "rate", 0.6);
             s.eliteDef = true;
           }]
@@ -1077,7 +1077,7 @@
           ["Lantern Dawn", 6e3, "last-vow", "Towers in light get +1 damage.", (s) => {
             s.support.dmg = 1;
           }],
-          ["Sunbearer", 25e3, "sunforged-requiem", "Towers in light get +2 damage and pop every balloon type.", (s) => {
+          ["Sunbearer", 25e3, "sunforged-requiem", "Towers in light get +2 damage and pop every foe type.", (s) => {
             s.support.dmg = 2;
             s.support.allTypes = true;
           }]
@@ -1245,14 +1245,14 @@
           ["Acid Pool", 400, "tide-shards", "Drops a pool of acid on the track every 3s.", (s) => {
             s.alts.push({ id: "pool", every: 3, kind: "field", fk: "acid", dmg: 1, dur: 6, r: 26, pierce: 14, dtype: "normal" });
           }],
-          ["Lead to Gold", 1e3, "armory-gold", "Lead balloons popped by Taren pay $50.", (s) => {
+          ["Lead to Gold", 1e3, "armory-gold", "Lead foes popped by Taren pay $50.", (s) => {
             s.leadGold = 50;
             s.camo = true;
           }],
-          ["Rubber to Gold", 3e3, "armory-field-coins", "Hit balloons turn golden: every layer popped pays +$1 more.", (s) => {
+          ["Rubber to Gold", 3e3, "armory-field-coins", "Hit foes turn golden: every layer popped pays +$1 more.", (s) => {
             s.gold = true;
           }],
-          ["Bloon Master Alchemist", 6e4, "unending-vigil", "Shrinks any non-MOAB balloon it hits down to a Red. +2 damage.", (s) => {
+          ["Bloon Master Alchemist", 6e4, "unending-vigil", "Shrinks any non-MOAB foe it hits down to a Red. +2 damage.", (s) => {
             s.shrink = true;
             s.dmg += 2;
             mul(s, "rate", 0.6);
@@ -1297,16 +1297,16 @@
           }]
         ],
         [
-          ["Distraction", 250, "ember-pull", "Hits push balloons back.", (s) => {
+          ["Distraction", 250, "ember-pull", "Hits push foes back.", (s) => {
             s.knock += 7;
           }],
-          ["Counter-Espionage", 350, "open-eye-sermon", "Hits strip Camo from balloons.", (s) => {
+          ["Counter-Espionage", 350, "open-eye-sermon", "Hits strip Camo from foes.", (s) => {
             s.decamoHit = true;
           }],
           ["Shinobi Tactics", 900, "grave-sigil", "Every Shadowblade in range attacks 10% faster (stacks up to 20).", (s) => {
             s.shinobi = true;
           }],
-          ["Bloon Sabotage", 5e3, "undertow-covenant", "Ability: Sabotage, every balloon moves at half speed for 15s.", (s) => {
+          ["Bloon Sabotage", 5e3, "undertow-covenant", "Ability: Sabotage, every foe moves at half speed for 15s.", (s) => {
             s.abil = { id: "sabo", name: "Sabotage", icon: "undertow-covenant", cd: 60, dur: 15, type: "sabotage", mult: 0.5 };
           }],
           ["Grand Saboteur", 22e3, "waxen-vow", "Sabotage lasts 30s, and MOAB-class arriving during it have 40% less health.", (s) => {
@@ -1314,13 +1314,13 @@
           }]
         ],
         [
-          ["Seeking Shuriken", 250, "clarion-gaze", "Shurikens seek balloons.", (s) => {
+          ["Seeking Shuriken", 250, "clarion-gaze", "Shurikens seek foes.", (s) => {
             s.seek = true;
           }],
           ["Caltrops", 450, "iron-bark", "Scatters caltrops on the track every 4.4s.", (s) => {
             s.alts.push({ id: "caltrops", every: 4.4, kind: "field", fk: "spikes", dmg: 1, dur: 10, r: 16, pierce: 6, dtype: "sharp" });
           }],
-          ["Flash Bomb", 2750, "lucky-star", "Throws a flash bomb every 4s that stuns balloons for 1s.", (s) => {
+          ["Flash Bomb", 2750, "lucky-star", "Throws a flash bomb every 4s that stuns foes for 1s.", (s) => {
             s.alts.push({ id: "flash", every: 4, kind: "proj", proj: "flash", dmg: 1, pierce: 50, splash: 55, dtype: "blast", stun: 1, speed: 500, life: 1 });
           }],
           ["Sticky Bomb", 5e3, "cinder-mantle", "Every 6s sticks a bomb to the strongest MOAB-class. It blows for 500.", (s) => {
@@ -1349,7 +1349,7 @@
           ["Bigger Stacks", 600, "iron-bark", "+5 spikes per pile.", (s) => {
             s.pierce += 5;
           }],
-          ["White Hot Spikes", 600, "molten-well", "Spikes pop Lead and Frozen balloons.", (s) => {
+          ["White Hot Spikes", 600, "molten-well", "Spikes pop Lead and Frozen foes.", (s) => {
             s.dtype = "normal";
             s.popFrozen = true;
           }],
@@ -1388,7 +1388,7 @@
           ["Long Reach", 150, "plumb-line", "+40 range. Pick Normal, Close, Far or Smart placement with targeting.", (s) => {
             s.range += 40;
           }],
-          ["Smart Spikes", 400, "bright-mind", "+2 spikes per pile, piles land ahead of the leading balloon.", (s) => {
+          ["Smart Spikes", 400, "bright-mind", "+2 spikes per pile, piles land ahead of the leading foe.", (s) => {
             s.pierce += 2;
             s.smart = true;
           }],
@@ -1474,7 +1474,7 @@
             s.critEvery = 15;
             s.critDmg = 10;
           }],
-          ["Tech Annihilator", 12e3, "cathedral-breaker", "Ability: Annihilate, 2000 damage to every balloon near Adeyo.", (s) => {
+          ["Tech Annihilator", 12e3, "cathedral-breaker", "Ability: Annihilate, 2000 damage to every foe near Adeyo.", (s) => {
             s.abil = { id: "annih", name: "Annihilate", icon: "cathedral-breaker", cd: 45, type: "annihilate", dmg: 2e3, r: 260 };
           }],
           ["Anti-Bloon Sovereign", 7e4, "unending-vigil", "+4 damage. Annihilate deals 8000 every 30s.", (s) => {
@@ -1483,7 +1483,7 @@
           }]
         ],
         [
-          ["Knockback", 3e3, "heavy-hits", "Darts push balloons back and slow MOAB-class.", (s) => {
+          ["Knockback", 3e3, "heavy-hits", "Darts push foes back and slow MOAB-class.", (s) => {
             s.knock += 6;
             s.moabSlow = 0.8;
           }],
@@ -1501,7 +1501,7 @@
             s.moab += 6;
             s.abil = { id: "dshift2", name: "Dark Champion", icon: "sunken-nave", cd: 8, type: "darkshift" };
           }],
-          ["Legend of the Night", 24e4, "collapsing-firmament", "A black hole swallows any balloon about to leak (30s recharge). +3 damage.", (s) => {
+          ["Legend of the Night", 24e4, "collapsing-firmament", "A black hole swallows any foe about to leak (30s recharge). +3 damage.", (s) => {
             s.dmg += 3;
             s.blackHole = 30;
           }]
@@ -1517,14 +1517,14 @@
       sprite: "vessa",
       key: "b",
       foot: 18,
-      desc: "Flings sticky mire that slows balloons. Later paths melt crowds and pin blimps in place.",
+      desc: "Flings sticky mire that slows foes. Later paths melt crowds and pin blimps in place.",
       base: { kind: "proj", proj: "glob", range: 160, rate: 1, dmg: 0, pierce: 1, speed: 520, dtype: "normal", slow: 0.5, slowDur: 6, glue: true, life: 0.8, hitCol: "#9be05a" },
       paths: [
         [
           ["Soaking Mire", 200, "myrrh-veil", "Mire soaks through every layer, so popped children stay slowed.", (s) => {
             s.soak = true;
           }],
-          ["Corrosive Mire", 300, "cinder-field", "Mire eats through balloons, popping 1 layer every second.", (s) => {
+          ["Corrosive Mire", 300, "cinder-field", "Mire eats through foes, popping 1 layer every second.", (s) => {
             s.burn = 1;
             s.burnDur = 6;
             s.burnCol = "acid";
@@ -1547,20 +1547,20 @@
           }]
         ],
         [
-          ["Bigger Globs", 100, "heavy-hits", "Globs hit 2 balloons.", (s) => {
+          ["Bigger Globs", 100, "heavy-hits", "Globs hit 2 foes.", (s) => {
             s.pierce += 1;
           }],
-          ["Mire Splatter", 970, "tide-shards", "Globs splatter, slowing 6 balloons in an area.", (s) => {
+          ["Mire Splatter", 970, "tide-shards", "Globs splatter, slowing 6 foes in an area.", (s) => {
             s.splash = 30;
             s.pierce = 6;
           }],
           ["Mire Hose", 1950, "rapid-fire", "Shoots mire 2.5x as fast.", (s) => {
             s.rate *= 0.4;
           }],
-          ["Mire Strike", 3200, "ash-thurible", "Ability: Mire Strike coats every balloon on screen. Mired balloons take +2 damage from every hit.", (s) => {
+          ["Mire Strike", 3200, "ash-thurible", "Ability: Mire Strike coats every foe on screen. Mired foes take +2 damage from every hit.", (s) => {
             s.abil = { id: "mstrike", name: "Mire Strike", icon: "ash-thurible", cd: 30, type: "mireAll", dur: 0, len: 10, bonus: 2 };
           }],
-          ["Mire Storm", 15e3, "uncounted-coals", "Coats the whole screen every 3s. Mired balloons turn brittle and take +3 damage. Ability lasts longer.", (s) => {
+          ["Mire Storm", 15e3, "uncounted-coals", "Coats the whole screen every 3s. Mired foes turn brittle and take +3 damage. Ability lasts longer.", (s) => {
             s.alts.push({ id: "mstormA", every: 3, kind: "mireAll", len: 4, bonus: 3 });
             s.abil = { id: "mstorm", name: "Mire Storm", icon: "uncounted-coals", cd: 20, type: "mireAll", dur: 0, len: 14, bonus: 3 };
           }]
@@ -1569,14 +1569,14 @@
           ["Stickier Mire", 120, "iron-bark", "Slow lasts almost twice as long.", (s) => {
             s.slowDur = 11;
           }],
-          ["Stronger Slow", 400, "undertow-covenant", "Slows balloons by 65%.", (s) => {
+          ["Stronger Slow", 400, "undertow-covenant", "Slows foes by 65%.", (s) => {
             s.slow = 0.65;
           }],
           ["MOAB Mire", 3400, "cometfleet-harpoon", "Mire slows MOAB, BFB, ZOMG and DDT blimps to 55% speed.", (s) => {
             s.moabSlow = 0.55;
             s.pierce += 1;
           }],
-          ["Relentless Mire", 3e3, "faultline", "Each pop of a mired balloon stuns nearby balloons for a moment.", (s) => {
+          ["Relentless Mire", 3e3, "faultline", "Each pop of a mired foe stuns nearby foes for a moment.", (s) => {
             s.popStun = 0.5;
             s.range += 15;
           }],
@@ -1602,18 +1602,18 @@
       base: { kind: "proj", proj: "thorn", range: 160, rate: 1.1, dmg: 1, pierce: 1, speed: 620, count: 5, spread: 12, dtype: "sharp", life: 0.42 },
       paths: [
         [
-          ["Hard Thorns", 250, "thorn-pike", "Thorns pop Lead and Frozen balloons. +1 pierce.", (s) => {
+          ["Hard Thorns", 250, "thorn-pike", "Thorns pop Lead and Frozen foes. +1 pierce.", (s) => {
             s.dtype = "normal";
             s.popFrozen = true;
             s.pierce += 1;
           }],
-          ["Heart of Thunder", 1e3, "chain-spark", "Calls chain lightning that arcs through 7 balloons.", (s) => {
+          ["Heart of Thunder", 1e3, "chain-spark", "Calls chain lightning that arcs through 7 foes.", (s) => {
             s.alts.push({ id: "thunder", every: 2.2, kind: "chain", dmg: 1, n: 7 });
           }],
-          ["Druid of the Storm", 1650, "tempest-diadem", "Summons tornadoes that blow balloons back along the track.", (s) => {
+          ["Druid of the Storm", 1650, "tempest-diadem", "Summons tornadoes that blow foes back along the track.", (s) => {
             s.alts.push({ id: "tornado", every: 2.6, proj: "tornado", dmg: 0, pierce: 30, speed: 260, knock: 70, life: 1.6, size: 1.2, dtype: "normal" });
           }],
-          ["Ball Lightning", 4500, "vital-spark", "Hurls freezing ball lightning that seeks and shocks balloons.", (s) => {
+          ["Ball Lightning", 4500, "vital-spark", "Hurls freezing ball lightning that seeks and shocks foes.", (s) => {
             s.alts.push({ id: "ball", every: 3.2, proj: "orb", dmg: 2, pierce: 40, speed: 240, life: 3, seek: true, freeze: 0.6, dtype: "normal", camo: true });
             s.alts.find((a) => a.id === "thunder").dmg = 3;
           }],
@@ -1629,10 +1629,10 @@
             s.count = 8;
             s.spread = 10;
           }],
-          ["Heart of Oak", 350, "hearth-nail", "Thorns strip Regrow from balloons.", (s) => {
+          ["Heart of Oak", 350, "hearth-nail", "Thorns strip Regrow from foes.", (s) => {
             s.stripRegrow = true;
           }],
-          ["Druid of the Jungle", 950, "litany-coil", "Vines grab and instantly destroy the strongest non-blimp balloon, leaving briars behind.", (s) => {
+          ["Druid of the Jungle", 950, "litany-coil", "Vines grab and instantly destroy the strongest non-blimp foe, leaving briars behind.", (s) => {
             s.alts.push({ id: "vine", every: 1.6, kind: "vine", briar: 6, bp: 12 });
           }],
           ["Jungle's Bounty", 5e3, "field-medkit", "Ability: Jungle's Bounty grants $350 and 10 lives.", (s) => {
@@ -1640,7 +1640,7 @@
             const v = s.alts.find((a) => a.id === "vine");
             v.every = 1.1;
           }],
-          ["Spirit of the Forest", 35e3, "endless-litany", "Covers the entire track in permanent bramble vines that damage every balloon, strongest near Orlan.", (s) => {
+          ["Spirit of the Forest", 35e3, "endless-litany", "Covers the entire track in permanent bramble vines that damage every foe, strongest near Orlan.", (s) => {
             s.forest = { dmg: 2, near: 12 };
             s.alts.find((a) => a.id === "vine").every = 0.6;
           }]
@@ -1653,7 +1653,7 @@
           ["Heart of Vengeance", 300, "ember-pull", "Attacks faster for every life you have lost, up to double speed.", (s) => {
             s.vengeance = true;
           }],
-          ["Druid of Wrath", 600, "brass-thunder", "Attack speed builds up while balloons stay in range, up to 2x.", (s) => {
+          ["Druid of Wrath", 600, "brass-thunder", "Attack speed builds up while foes stay in range, up to 2x.", (s) => {
             s.wrath = true;
             s.camo = true;
           }],
@@ -1661,7 +1661,7 @@
             s.poplust = true;
             s.dmg += 1;
           }],
-          ["Avatar of Wrath", 45e3, "open-eye-sermon", "Massive damage that scales with the total balloon strength on screen.", (s) => {
+          ["Avatar of Wrath", 45e3, "open-eye-sermon", "Massive damage that scales with the total foe strength on screen.", (s) => {
             s.avatar = true;
             s.dmg += 4;
             s.moab += 6;
@@ -1703,7 +1703,7 @@
           ["Grape Shot", 500, "tide-shards", "Adds a burst of 5 grapes.", (s) => {
             s.alts.push({ id: "grape", every: 1, proj: "bolt", count: 5, spread: 14, dmg: 1, pierce: 1, speed: 620, life: 0.45, dtype: "sharp" });
           }],
-          ["Hot Shot", 500, "molten-well", "Burning grapes pop Lead and Frozen balloons.", (s) => {
+          ["Hot Shot", 500, "molten-well", "Burning grapes pop Lead and Frozen foes.", (s) => {
             const g2 = s.alts.find((a) => a.id === "grape");
             Object.assign(g2, { dtype: "normal", popFrozen: true, burn: 1, burnDur: 3, proj: "fireball" });
           }],
@@ -1725,7 +1725,7 @@
             s.range += 60;
             s.speed *= 1.2;
           }],
-          ["Crow's Nest", 400, "bright-mind", "Detects Camo balloons.", (s) => {
+          ["Crow's Nest", 400, "bright-mind", "Detects Camo foes.", (s) => {
             s.camo = true;
             s.range += 15;
           }],
@@ -1762,12 +1762,12 @@
           ["Longer Range", 130, "plumb-line", "+40 range.", (s) => {
             s.range += 40;
           }],
-          ["Advanced Intel", 500, "clarion-gaze", "Can shoot any balloon inside another tower's range anywhere on the map.", (s) => {
+          ["Advanced Intel", 500, "clarion-gaze", "Can shoot any foe inside another tower's range anywhere on the map.", (s) => {
             s.intel = true;
             s.life = 2.6;
             s.speed = 820;
           }],
-          ["Submerge and Support", 700, "undertow-covenant", "Submerges and strips Camo from balloons in range.", (s) => {
+          ["Submerge and Support", 700, "undertow-covenant", "Submerges and strips Camo from foes in range.", (s) => {
             s.decamo = true;
             s.camo = true;
           }],
@@ -1785,7 +1785,7 @@
           ["Barbed Darts", 300, "thorn-pike", "+2 pierce.", (s) => {
             s.pierce += 2;
           }],
-          ["Heat-tipped Darts", 400, "molten-well", "Pops Lead and Frozen balloons. +1 damage.", (s) => {
+          ["Heat-tipped Darts", 400, "molten-well", "Pops Lead and Frozen foes. +1 damage.", (s) => {
             s.dtype = "normal";
             s.popFrozen = true;
             s.dmg += 1;
@@ -1866,7 +1866,7 @@
           ["Exploding Pineapple", 200, "molten-well", "Drops an exploding pineapple every 2 seconds.", (s) => {
             s.alts.push({ id: "pine", kind: "pine", every: 2, dmg: 3, splash: 60, pierce: 30 });
           }],
-          ["Spy Plane", 350, "clarion-gaze", "Detects Camo balloons.", (s) => {
+          ["Spy Plane", 350, "clarion-gaze", "Detects Camo foes.", (s) => {
             s.camo = true;
           }],
           ["Bomber Ace", 1100, "heavy-hits", "Drops bomb salvos whenever it flies over the track.", (s) => {
@@ -1889,7 +1889,7 @@
             s.aceSpd = 1.25;
             s.range += 20;
           }],
-          ["Neva-Miss Targeting", 2200, "clarion-gaze", "Darts strongly home in on balloons and never miss.", (s) => {
+          ["Neva-Miss Targeting", 2200, "clarion-gaze", "Darts strongly home in on foes and never miss.", (s) => {
             s.seek = true;
             s.hom = 22;
             s.range += 40;
@@ -1932,7 +1932,7 @@
           ["Focused Firing", 300, "plumb-line", "Much tighter spread.", (s) => {
             s.spread = 3;
           }],
-          ["Laser Shock", 900, "chain-spark", "Balloons hit take +1 damage from follow-up hits for 1 second.", (s) => {
+          ["Laser Shock", 900, "chain-spark", "Foes hit take +1 damage from follow-up hits for 1 second.", (s) => {
             s.shock = 1;
           }],
           ["Laser Cannon", 3e3, "orbital-lance", "Fires piercing violet energy bolts.", (s) => {
@@ -1946,7 +1946,7 @@
             s.beam = { dmg: 3, w: 12, len: "aim", col: "#c58cff", proj: "plasma", pierce: 40 };
             s.beamOnly = true;
           }],
-          ["Ray of Doom", 58e3, "sunforged-requiem", "A colossal crimson laser across the whole screen that vaporizes every balloon on the line.", (s) => {
+          ["Ray of Doom", 58e3, "sunforged-requiem", "A colossal crimson laser across the whole screen that vaporizes every foe on the line.", (s) => {
             s.beam = { dmg: 12, w: 24, len: 2e3, col: "#ff2a3a", proj: "ray", pierce: 9999 };
             s.beamOnly = true;
             s.moab += 6;
@@ -1976,7 +1976,7 @@
           ["Faster Swivel", 300, "plumb-line", "Turns twice as fast.", (s) => {
             s.swivel = 9;
           }],
-          ["Buckshot", 1200, "tide-shards", "Fires a 6-pellet shotgun blast that knocks balloons back.", (s) => {
+          ["Buckshot", 1200, "tide-shards", "Fires a 6-pellet shotgun blast that knocks foes back.", (s) => {
             s.count = 6;
             s.spread = 22;
             s.dmg += 1;
@@ -2016,7 +2016,7 @@
       base: { kind: "proj", proj: "jav", range: 150, rate: 0.7, dmg: 1, pierce: 3, speed: 700, dtype: "sharp", life: 0.5 },
       paths: [
         [
-          ["Sentry Gun", 500, "armory-projectiles", "Builds small sentry turrets nearby that shoot balloons.", (s) => {
+          ["Sentry Gun", 500, "armory-projectiles", "Builds small sentry turrets nearby that shoot foes.", (s) => {
             s.sentry = { every: 7, life: 20, kinds: ["basic"], max: 3 };
           }],
           ["Faster Engineering", 400, "rapid-fire", "Builds sentries much more often.", (s) => {
@@ -2057,7 +2057,7 @@
             s.dmg += 1;
             s.pierce += 5;
           }],
-          ["Pin", 300, "iron-bark", "Nails briefly pin regular balloons in place.", (s) => {
+          ["Pin", 300, "iron-bark", "Nails briefly pin regular foes in place.", (s) => {
             s.stun = 0.5;
           }],
           ["Double Gun", 1e3, "rapid-fire", "Fires 2 nails, 20% faster.", (s) => {
@@ -2065,7 +2065,7 @@
             s.spread = 8;
             s.rate *= 0.8;
           }],
-          ["Bloon Trap", 3200, "chest", "Drops a trap on the track that swallows up to 500 RBE of balloons, then bursts into cash.", (s) => {
+          ["Bloon Trap", 3200, "chest", "Drops a trap on the track that swallows up to 500 RBE of foes, then bursts into cash.", (s) => {
             s.alts.push({ id: "trap", kind: "btrap", every: 3, cap: 500, cash: 1, big: false });
           }],
           ["XXXL Trap", 48e3, "xxxl-trap", "A colossal trap that swallows MOABs, BFBs, ZOMGs and DDTs whole for big cash.", (s) => {
@@ -2085,7 +2085,7 @@
       foot: 20,
       heli: true,
       modes: ["Pursuit", "Follow Cursor", "Lock In Place"],
-      desc: "Flies a rotor helicopter from a helipad anywhere on the map. Pursuit chases the lead balloons, Follow Cursor tracks your pointer and Lock In Place hovers where you set it. Tab switches flight mode.",
+      desc: "Flies a rotor helicopter from a helipad anywhere on the map. Pursuit chases the lead foes, Follow Cursor tracks your pointer and Lock In Place hovers where you set it. Tab switches flight mode.",
       base: { kind: "heli", proj: "jav", range: 190, rate: 0.6, dmg: 1, pierce: 3, speed: 760, dtype: "sharp", life: 0.55, count: 2, spread: 8, hspd: 240 },
       paths: [
         [
@@ -2096,7 +2096,7 @@
             s.hspd *= 1.5;
             s.track = 1;
           }],
-          ["Razor Rotors", 1750, "greatsword-slash", "Spinning rotor blades pop balloons directly beneath the helicopter, including Lead.", (s) => {
+          ["Razor Rotors", 1750, "greatsword-slash", "Spinning rotor blades pop foes directly beneath the helicopter, including Lead.", (s) => {
             s.rotor = { dmg: 2, r: 46, every: 0.2 };
           }],
           ["Apache Dartship", 19600, "dread-barrage", "Rapid darts, a machine gun and explosive rockets.", (s) => {
@@ -2118,10 +2118,10 @@
             s.hspd *= 1.25;
             s.range += 20;
           }],
-          ["IFR", 600, "clarion-gaze", "Can detect and shoot Camo balloons.", (s) => {
+          ["IFR", 600, "clarion-gaze", "Can detect and shoot Camo foes.", (s) => {
             s.camo = true;
           }],
-          ["Downdraft", 3e3, "tide-shards", "Rotor wash blows regular balloons back along the track.", (s) => {
+          ["Downdraft", 3e3, "tide-shards", "Rotor wash blows regular foes back along the track.", (s) => {
             s.downdraft = { every: 1.1, r: 80, push: 70 };
           }],
           ["Support Chinook", 12e3, "chest", "Ability: Supply Drop gives $1,800 and 10 lives (no income in CHIMPS).", (s) => {
@@ -2142,7 +2142,7 @@
           ["MOAB Shove", 3e3, "heavy-hits", "Pushes MOAB, BFB and ZOMG blimps back along the track and slows them.", (s) => {
             s.shove = { r: 110, push: 50, slow: 0.3 };
           }],
-          ["Comanche Defense", 8500, "needle-swarm", "Calls in 3 mini-helis for 15 seconds whenever balloons pass halfway down the track.", (s) => {
+          ["Comanche Defense", 8500, "needle-swarm", "Calls in 3 mini-helis for 15 seconds whenever foes pass halfway down the track.", (s) => {
             s.minis = { n: 3, dur: 15, cd: 25 };
           }],
           ["Comanche Commander", 35e3, "unending-vigil", "Three permanent mini-helis escort the main chopper.", (s) => {
@@ -2175,7 +2175,7 @@
           ["Bloon Buster", 500, "thorn-pike", "+2 damage per shell.", (s) => {
             s.dmg += 2;
           }],
-          ["Shell Shock", 900, "chain-spark", "Blasts stun regular balloons for 0.6 seconds.", (s) => {
+          ["Shell Shock", 900, "chain-spark", "Blasts stun regular foes for 0.6 seconds.", (s) => {
             s.stun = 0.6;
           }],
           ["The Big One", 11e3, "dread-barrage", "A massive blast radius and heavy Ceramic damage.", (s) => {
@@ -2203,7 +2203,7 @@
           ["Rapid Reload", 500, "rapid-fire", "Reloads 25% faster.", (s) => {
             s.rate *= 0.75;
           }],
-          ["Heavy Shells", 900, "iron-bark", "Shells pop Lead and Black and deal +2 to Ceramic, Fortified and stunned balloons.", (s) => {
+          ["Heavy Shells", 900, "iron-bark", "Shells pop Lead and Black and deal +2 to Ceramic, Fortified and stunned foes.", (s) => {
             s.dtype = "normal";
             s.cer += 2;
             s.vsStun = (s.vsStun || 0) + 2;
@@ -2212,7 +2212,7 @@
           ["Artillery Battery", 7e3, "brass-thunder", "Fires 3 times as fast.", (s) => {
             s.rate /= 3;
           }],
-          ["Pop and Awe", 28e3, "starfall", "Ability: Pop and Awe rains stunning shells across the whole map for 8 seconds. Passive: +4 damage to stunned balloons.", (s) => {
+          ["Pop and Awe", 28e3, "starfall", "Ability: Pop and Awe rains stunning shells across the whole map for 8 seconds. Passive: +4 damage to stunned foes.", (s) => {
             s.vsStun = (s.vsStun || 0) + 4;
             s.abil = { id: "popawe", name: "Pop and Awe", icon: "pop-and-awe", cd: 50, type: "popawe", dur: 8, every: 0.06, dmg: 6, r: 60, stun: 0.8, moabStun: 0.3 };
           }]
@@ -2221,11 +2221,11 @@
           ["Increased Accuracy", 200, "plumb-line", "Shells land much closer to the reticle.", (s) => {
             s.acc = 10;
           }],
-          ["Burny Stuff", 500, "orbit-cinders", "Shells set balloons on fire.", (s) => {
+          ["Burny Stuff", 500, "orbit-cinders", "Shells set foes on fire.", (s) => {
             s.burn = 1;
             s.burnDur = 3;
           }],
-          ["Signal Flare", 550, "clarion-gaze", "Blasts strip Camo from every balloon they hit.", (s) => {
+          ["Signal Flare", 550, "clarion-gaze", "Blasts strip Camo from every foe they hit.", (s) => {
             s.decamoHit = true;
           }],
           ["Shattering Shells", 11e3, "tide-shards", "Blasts strip Fortified armor from Ceramics, Lead and MOAB-class blimps, halving their remaining HP.", (s) => {
@@ -2250,18 +2250,18 @@
       key: "d",
       foot: 19,
       beast: true,
-      desc: "Strikes nearby balloons with a spirit staff. Every path summons a Companion Beast that fights on the map: Sky beasts carry balloons backward, Sea beasts chomp blimps and Land beasts crush crowds.",
+      desc: "Strikes nearby foes with a spirit staff. Every path summons a Companion Beast that fights on the map: Sky beasts carry foes backward, Sea beasts chomp blimps and Land beasts crush crowds.",
       base: { kind: "proj", proj: "spirit", range: 125, rate: 0.95, dmg: 1, pierce: 2, speed: 700, life: 0.32, dtype: "normal" },
       paths: [
         [
-          ["Hawk", 250, "swift-feet", "Summons a Hawk that dives at balloons.", (s) => {
+          ["Hawk", 250, "swift-feet", "Summons a Hawk that dives at foes.", (s) => {
             s.sky = 1;
           }],
           ["Horned Owl", 600, "open-eye-sermon", "A Horned Owl that strikes harder and sees Camo.", (s) => {
             s.sky = 2;
             s.camo = true;
           }],
-          ["Golden Eagle", 2600, "gilded-sovereign", "Swoops onto balloons and carries them backward along the track.", (s) => {
+          ["Golden Eagle", 2600, "gilded-sovereign", "Swoops onto foes and carries them backward along the track.", (s) => {
             s.sky = 3;
           }],
           ["Giant Condor", 9500, "tempest-diadem", "Picks up MOABs and BFBs and carries them backward.", (s) => {
@@ -2272,7 +2272,7 @@
           }]
         ],
         [
-          ["Barracuda", 300, "tide-shards", "Summons a Barracuda that bites balloons.", (s) => {
+          ["Barracuda", 300, "tide-shards", "Summons a Barracuda that bites foes.", (s) => {
             s.sea = 1;
           }],
           ["Great White", 700, "undertow-covenant", "A Great White with a stronger bite.", (s) => {
@@ -2290,13 +2290,13 @@
           }]
         ],
         [
-          ["Velociraptor", 280, "thorn-pike", "Summons a Velociraptor that slashes groups of balloons.", (s) => {
+          ["Velociraptor", 280, "thorn-pike", "Summons a Velociraptor that slashes groups of foes.", (s) => {
             s.land = 1;
           }],
           ["Adasaurus", 650, "heavy-hits", "A faster, stronger raptor.", (s) => {
             s.land = 2;
           }],
-          ["T-Rex", 3400, "faultline", "Massive area chomps. Ability: Primal Stomp stuns and crushes balloons in a huge radius.", (s) => {
+          ["T-Rex", 3400, "faultline", "Massive area chomps. Ability: Primal Stomp stuns and crushes foes in a huge radius.", (s) => {
             s.land = 3;
             s.abil = { id: "stomp", name: "Primal Stomp", icon: "primal-stomp", cd: 40, type: "stomp", r: 230, dmg: 40, moab: 400, stun: 2, moabStun: 1 };
           }],
@@ -2400,9 +2400,9 @@
       foot: 19,
       hero: true,
       fx: "frost",
-      desc: "Chain lightning that arcs between balloons. Abilities: Briar Snare (Lv 3), Verdant Storm (Lv 10).",
+      desc: "Chain lightning that arcs between foes. Abilities: Briar Snare (Lv 3), Verdant Storm (Lv 10).",
       base: { kind: "proj", proj: "arc", range: 180, rate: 1, dmg: 1, pierce: 4, speed: 650, dtype: "normal", bounce: 3, life: 0.8 },
-      perks: ["Chain lightning", "+1 bounce", "Ability: Briar Snare", "Attacks 15% faster", "Detects Camo", "+1 damage", "+2 bounces", "+20 range", "+3 pierce", "Ability: Verdant Storm", "+1 damage", "Attacks 15% faster", "+5 vs MOAB-class", "+3 bounces", "+2 damage", "Fires 2 bolts", "Briar Snare lasts 4s", "+10 vs MOAB-class", "Attacks 25% faster", "Verdant Storm hits 300 balloons for 120"],
+      perks: ["Chain lightning", "+1 bounce", "Ability: Briar Snare", "Attacks 15% faster", "Detects Camo", "+1 damage", "+2 bounces", "+20 range", "+3 pierce", "Ability: Verdant Storm", "+1 damage", "Attacks 15% faster", "+5 vs MOAB-class", "+3 bounces", "+2 damage", "Fires 2 bolts", "Briar Snare lasts 4s", "+10 vs MOAB-class", "Attacks 25% faster", "Verdant Storm hits 300 foes for 120"],
       lv(s, lvl) {
         if (lvl >= 2) s.bounce += 1;
         if (lvl >= 4) s.rate *= 0.85;
@@ -2508,7 +2508,7 @@
       foot: 19,
       hero: true,
       fx: "glaive",
-      desc: "Short range, blistering twin-blade slashes and built-in Camo sight. Deals extra damage to stunned, slowed and MOAB-class balloons as she levels. Abilities: Leaping Sword (Lv 3), Sword Charge (Lv 10).",
+      desc: "Short range, blistering twin-blade slashes and built-in Camo sight. Deals extra damage to stunned, slowed and MOAB-class foes as she levels. Abilities: Leaping Sword (Lv 3), Sword Charge (Lv 10).",
       base: { kind: "nova", fx: "slash", range: 62, rate: 0.2, dmg: 1, pierce: 4, dtype: "normal", camo: true },
       perks: ["Twin blades and Camo sight", "Attacks 10% faster", "Ability: Leaping Sword", "+1 damage to stunned, slowed or frozen", "+2 pierce", "+2 vs MOAB-class", "+10 range", "+1 damage", "+3 damage to stunned, slowed or frozen", "Ability: Sword Charge", "Attacks 15% faster", "+6 vs MOAB-class", "+3 pierce", "+1 damage", "Attacks 15% faster", "+6 damage to stunned, slowed or frozen", "Blade storm lasts 6s", "+15 vs MOAB-class", "Attacks 20% faster", "Sword Charge deals 6000, +3 damage"],
       lv(s, lvl) {
@@ -2585,7 +2585,7 @@
       hero: true,
       fx: "rune",
       totems: true,
-      desc: "Plants up to 3 glowing Spirit Totems beside the track: Storm Totems zap balloons, Frost Totems slow them and Valor Totems give nearby towers +1 damage and +2 pierce. Abilities: Spirit Surge (Lv 3), Ancestral Convergence (Lv 10).",
+      desc: "Plants up to 3 glowing Spirit Totems beside the track: Storm Totems zap foes, Frost Totems slow them and Valor Totems give nearby towers +1 damage and +2 pierce. Abilities: Spirit Surge (Lv 3), Ancestral Convergence (Lv 10).",
       base: { kind: "proj", proj: "orb", range: 220, rate: 0.9, dmg: 1, pierce: 3, speed: 760, life: 0.5, dtype: "normal", totemN: 1, totemDmg: 2 },
       perks: ["Storm Totem", "Attacks 10% faster", "Ability: Spirit Surge", "Frost Totem (2 totems)", "+1 damage", "+20 range", "Valor Totem (3 totems)", "Totems zap harder", "+2 pierce", "Ability: Ancestral Convergence", "Attacks 12% faster", "Totems zap harder", "+2 damage", "+20 range", "Guardian hits harder", "Totems zap harder", "Attacks 15% faster", "+3 damage", "+4 pierce", "Spirit Surge and Guardian maxed"],
       lv(s, lvl) {
@@ -2620,8 +2620,8 @@
     ondra: { name: "Orbital Marksman", cost: 26e4, icon: "orbital-lance", desc: "A global hyper-speed railgun that melts blimps and throws bouncing shrapnel. Ability: Orbital Strike blasts every blimp and drops a supply crate.", stats: (s) => Object.assign(s, { kind: "hitscan", range: 2e3, rate: 0.05, dmg: 60, pierce: 1, dtype: "normal", camo: true, moab: 200, frag: 6, bounce: 4, rail: true, abil: { id: "orbital", name: "Orbital Strike", icon: "orbital-lance", cd: 35, type: "orbital", dmg: 3e4, crate: 2500 } }) },
     ismer: { name: "Magus Eternal", cost: 28e4, icon: "solar-cataclysm", desc: "Two permanent golden phoenixes, relentless meteor salvos and fire walls on the track. Ability: Solar Cataclysm.", stats: (s) => Object.assign(s, { kind: "proj", proj: "fireball", range: 300, rate: 0.08, dmg: 25, pierce: 20, speed: 800, dtype: "normal", camo: true, splash: 30, burn: 30, burnDur: 3, life: 1, moab: 20, phx: 2, phxDmg: 60, alts: [{ id: "meteors", every: 1.2, kind: "meteor", n: 5, dmg: 400, r: 60 }, { id: "pwall", every: 2, kind: "firewall", r: 42, dmg: 30, dur: 4 }], abil: { id: "solar", name: "Solar Cataclysm", icon: "solar-cataclysm", cd: 40, type: "smite", dmg: 4e4, all: 9999 } }) },
     joryn: { name: "Iron Bastion", cost: 24e4, icon: "bastion-storm", desc: "Blankets nearby track in explosive Super-Mines and fires an automatic Bastion Storm every 12 seconds. Ability: Bastion Barrage.", stats: (s) => Object.assign(s, { kind: "spike", range: 200, rate: 0.08, dmg: 8, pierce: 40, dtype: "normal", camo: true, popFrozen: true, moab: 20, cer: 10, pileLife: 30, longLife: true, mine: { dmg: 2e3, r: 90, stun: 0.6 }, alts: [{ id: "bstorm", every: 12, kind: "storm", n: 60 }], abil: { id: "bastion", name: "Bastion Barrage", icon: "bastion-storm", cd: 40, type: "spikeStorm", n: 400 } }) },
-    miren: { name: "Absolute Frostweaver", cost: 2e5, icon: "absolute-frostweaver", desc: "A permanent sub-zero aura that freezes everything nearby and even chills BADs. Frozen balloons shatter for triple damage. Ability: Ice Age.", stats: (s) => Object.assign(s, { kind: "nova", fx: "frost", range: 240, rate: 0.3, dmg: 12, pierce: 500, dtype: "normal", freeze: 1.4, freezeLead: true, popFrozen: true, camo: true, moab: 40, cer: 20, shatter: 3, frostAura: true, moabSlow: 0.5, alts: [], abil: { id: "iceage", name: "Ice Age", icon: "ice-age", cd: 40, type: "iceAge", dur: 10, dmg: 500 } }) },
-    vessa: { name: "Primordial Mire", cost: 21e4, icon: "primordial-mire", desc: "A global corrosive mire that melts Ceramics and blimps and leaves every balloon brittle for +4 damage. Ability: Mire Cataclysm locks the whole track down.", stats: (s) => Object.assign(s, { kind: "proj", proj: "glob", range: 2e3, rate: 0.1, dmg: 6, pierce: 20, speed: 900, life: 2, dtype: "normal", camo: true, splash: 45, slow: 0.6, slowDur: 4, moabSlow: 0.5, burn: 60, burnDur: 5, burnCol: "acid", cer: 30, moab: 40, soak: true, stripRegrow: true, seek: true, alts: [{ id: "pmire", every: 2, kind: "mireAll", len: 4, bonus: 4 }], abil: { id: "mcata", name: "Mire Cataclysm", icon: "mire-cataclysm", cd: 45, type: "cataclysm", dur: 6, len: 15, bonus: 8, dmg: 800 } }) },
+    miren: { name: "Absolute Frostweaver", cost: 2e5, icon: "absolute-frostweaver", desc: "A permanent sub-zero aura that freezes everything nearby and even chills BADs. Frozen foes shatter for triple damage. Ability: Ice Age.", stats: (s) => Object.assign(s, { kind: "nova", fx: "frost", range: 240, rate: 0.3, dmg: 12, pierce: 500, dtype: "normal", freeze: 1.4, freezeLead: true, popFrozen: true, camo: true, moab: 40, cer: 20, shatter: 3, frostAura: true, moabSlow: 0.5, alts: [], abil: { id: "iceage", name: "Ice Age", icon: "ice-age", cd: 40, type: "iceAge", dur: 10, dmg: 500 } }) },
+    vessa: { name: "Primordial Mire", cost: 21e4, icon: "primordial-mire", desc: "A global corrosive mire that melts Ceramics and blimps and leaves every foe brittle for +4 damage. Ability: Mire Cataclysm locks the whole track down.", stats: (s) => Object.assign(s, { kind: "proj", proj: "glob", range: 2e3, rate: 0.1, dmg: 6, pierce: 20, speed: 900, life: 2, dtype: "normal", camo: true, splash: 45, slow: 0.6, slowDur: 4, moabSlow: 0.5, burn: 60, burnDur: 5, burnCol: "acid", cer: 30, moab: 40, soak: true, stripRegrow: true, seek: true, alts: [{ id: "pmire", every: 2, kind: "mireAll", len: 4, bonus: 4 }], abil: { id: "mcata", name: "Mire Cataclysm", icon: "mire-cataclysm", cd: 45, type: "cataclysm", dur: 6, len: 15, bonus: 8, dmg: 800 } }) },
     orlan: { name: "Tempest Sovereign", cost: 23e4, icon: "tempest-sovereign", desc: "Permanent map-wide bramble vines, chained superstorms that hurl blimps back, and Avatar of Wrath damage that grows with the threat. Ability: Sovereign Tempest.", stats: (s) => Object.assign(s, { kind: "proj", proj: "thorn", range: 300, rate: 0.1, dmg: 14, pierce: 10, speed: 800, count: 12, spread: 10, life: 0.6, dtype: "normal", camo: true, popFrozen: true, moab: 25, cer: 12, stripRegrow: true, wrath: true, avatar: true, forest: { dmg: 20, near: 80 }, alts: [{ id: "sthunder", every: 0.7, kind: "chain", dmg: 60, n: 30 }, { id: "sstorm", every: 1, proj: "tornado", dmg: 40, pierce: 300, speed: 280, knock: 160, moabKnock: 60, life: 2.4, size: 3, dtype: "normal", moab: 80, camo: true }], abil: { id: "stemp", name: "Sovereign Tempest", icon: "sovereign-tempest", cd: 40, type: "rain", dmg: 5e3, n: 500 } }) },
     adeyo: { name: "True Astral Sovereign", cost: 4e5, icon: "astral-sovereign", desc: "The ultimate Paragon. Triple golden-void sunbeams, a global Darkshift to the front of every wave, a black hole that swallows leaks, and +3 damage for every tower. Ability: Supernova.", stats: (s) => Object.assign(s, { kind: "proj", proj: "sunbeam", range: 460, rate: 0.035, dmg: 40, pierce: 45, speed: 1300, count: 3, spread: 9, life: 0.8, dtype: "normal", camo: true, popFrozen: true, moab: 120, cer: 30, size: 1.8, blackHole: 4, support: { dmg: 3, range: 1.15, global: true }, alts: [{ id: "gshift", every: 6, kind: "gshift" }], abil: { id: "snova", name: "Supernova", icon: "supernova", cd: 50, type: "supernova", dmg: 2e5, all: 99999 } }) },
     taren: { name: "Grand Alchemist", cost: 22e4, icon: "grand-alchemist", desc: "A permanent map-wide God-Brew: every tower gets +3 damage, +4 pierce, 25% faster attacks and pops Lead and Frozen. Rapid acid-gold flasks. Ability: Transmute Beam shrinks every non-Boss blimp to a Red.", stats: (s) => Object.assign(s, { kind: "proj", proj: "potion", range: 280, rate: 0.08, dmg: 20, pierce: 30, speed: 700, count: 3, spread: 14, dtype: "normal", camo: true, splash: 50, burn: 40, burnDur: 3, burnCol: "acid", life: 1, moab: 30, cer: 20, support: { global: true, dmg: 3, pierce: 4, rate: 0.8, lead: true, popFrozen: true }, alts: [], abil: { id: "tbeam", name: "Transmute Beam", icon: "transmute-beam", cd: 50, type: "transmute" } }) },
@@ -2634,7 +2634,7 @@
     forge: { name: "Master Builder", cost: 28e4, icon: "master-builder", desc: "Three colossal Mega-Sentries (Laser, Plasma-Bomb, Frost-Cannon), endless Plasma Sentries, XXXL traps and a +10% attack speed self-overclock every round, up to 10 stacks. Ability: Mega-Sentry Overdrive.", stats: (s) => Object.assign(s, { kind: "proj", proj: "jav", range: 260, rate: 0.06, dmg: 12, pierce: 20, speed: 900, count: 3, spread: 10, dtype: "normal", camo: true, life: 0.7, moab: 20, megas: true, selfOc: true, sentry: { every: 1.2, life: 8, kinds: ["plasma"], max: 8 }, alts: [{ id: "foam", kind: "foam", every: 1.5, dmg: 6, r: 44, dur: 6 }, { id: "trap", kind: "btrap", every: 1.5, cap: 4e4, cash: 1.5, big: true }], abil: { id: "megaod", name: "Mega-Sentry Overdrive", icon: "mega-overdrive", cd: 45, type: "megaod", dur: 8, dmg: 3e3, r: 340 } }) },
     heli: { name: "Sky Sovereign", cost: 3e5, icon: "sky-sovereign", desc: "A heavy gunship with Apache Prime plasma-lasers, homing rockets, razor rotors, MOAB Shove and 4 permanent escort gunships. Ability: Air Superiority rains an orbital missile barrage along the whole track and boosts every flying tower.", stats: (s) => Object.assign(s, { kind: "heli", proj: "bolt", range: 260, rate: 0.05, dmg: 10, pierce: 10, speed: 1100, count: 6, spread: 10, dtype: "normal", camo: true, life: 0.6, moab: 20, hspd: 420, track: 1, rotor: { dmg: 30, r: 70, every: 0.15 }, shove: { r: 160, push: 60, slow: 0.3 }, minis: { n: 4, perm: true, big: true }, alts: [{ id: "pl", kind: "hshot", every: 0.08, proj: "laser", dmg: 80, pierce: 20, moab: 150, speed: 1400, life: 0.6, count: 2, laser: 1 }, { id: "rk", kind: "hshot", every: 0.25, proj: "missile", dmg: 60, pierce: 30, splash: 80, moab: 200, speed: 700, life: 1.4, count: 4, seek: 1 }], abil: { id: "airsup", name: "Air Superiority", icon: "air-superiority", cd: 40, type: "airsup", dur: 15, n: 48, dmg: 2500 } }) },
     mortar: { name: "Cataclysm Battery", cost: 32e4, icon: "cataclysm-battery", desc: "A triple-barrel battery firing rapid Biggest One shells with permanent Blooncineration firestorms. Strips Camo and Fortified. Ability: Orbital Cataclysm turns the whole map into a 10-second artillery apocalypse.", stats: (s) => Object.assign(s, { kind: "mortar", range: 2e3, rate: 0.12, dmg: 40, pierce: 120, splash: 160, count: 3, acc: 26, dtype: "normal", camo: true, cer: 20, moab: 60, stun: 1, moabStun: 1, nuke: true, burn: 30, burnDur: 3, decamoHit: true, shatter: true, cin: true, vsStun: 8, fortDmg: 10, alts: [{ id: "cin", kind: "cinder", every: 0.6, r: 90, dur: 5, dps: 200, moab: 600 }], abil: { id: "cata", name: "Orbital Cataclysm", icon: "orbital-cataclysm", cd: 45, type: "popawe", dur: 10, every: 0.03, dmg: 900, r: 100, stun: 1.2, moabStun: 0.6 } }) },
-    warden: { name: "Primal Chimera", cost: 3e5, icon: "primal-chimera", desc: "Summons all three apex beasts at once: the Sky Roc, the Megalodon and the Giganotosaurus fight in unison. Ability: Apex Roar stuns every balloon on the map and sends the beasts into a triple-speed rampage.", stats: (s) => Object.assign(s, { kind: "proj", proj: "spirit", range: 220, rate: 0.2, dmg: 30, pierce: 12, speed: 900, life: 0.4, dtype: "normal", camo: true, moab: 40, sky: 6, sea: 6, land: 6, abil: { id: "roar", name: "Apex Roar", icon: "apex-roar", cd: 45, type: "roar", dur: 8, stun: 3, moabStun: 1.5, dmg: 200, moab: 6e3 } }) }
+    warden: { name: "Primal Chimera", cost: 3e5, icon: "primal-chimera", desc: "Summons all three apex beasts at once: the Sky Roc, the Megalodon and the Giganotosaurus fight in unison. Ability: Apex Roar stuns every foe on the map and sends the beasts into a triple-speed rampage.", stats: (s) => Object.assign(s, { kind: "proj", proj: "spirit", range: 220, rate: 0.2, dmg: 30, pierce: 12, speed: 900, life: 0.4, dtype: "normal", camo: true, moab: 40, sky: 6, sea: 6, land: 6, abil: { id: "roar", name: "Apex Roar", icon: "apex-roar", cd: 45, type: "roar", dur: 8, stun: 3, moabStun: 1.5, dmg: 200, moab: 6e3 } }) }
   };
   for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
 
@@ -14594,7 +14594,7 @@
   }
   function buildTitle() {
     const el2 = $("#title");
-    el2.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>AIRRON\u2019S</span><em>STAND</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button><button class="mastbtn guidebtn" id="guideBtn">Field Guide</button><button class="mastbtn setbtn" id="setTBtn">Settings</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+    el2.innerHTML = '<div class="tbox"><div class="logo"><h1><span>AIRRON\u2019S</span><em>STAND</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Hold the ruins of Airron\u2019s Fall. Stand against every wave.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button><button class="mastbtn guidebtn" id="guideBtn">Field Guide</button><button class="mastbtn setbtn" id="setTBtn">Settings</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
     const mbox = el2.querySelector(".maps");
     MAPS.forEach((m, i) => {
       const b = document.createElement("button");
@@ -14942,6 +14942,7 @@
       updateCont();
       refreshTitle();
       $("#title").classList.add("show");
+      startMusic("title");
     };
   }
   function showEnd() {
@@ -14975,6 +14976,7 @@
       updateCont();
       refreshTitle();
       $("#title").classList.add("show");
+      startMusic("title");
     };
   }
   var lastT = 0;
@@ -15208,7 +15210,7 @@
     g2.stroke();
   }
   var powerPick = null;
-  var POWERS = [["spikes", "Road Spikes", "road-spikes", "Drop a 25-pierce spike pile anywhere on the track."], ["trap", "Camo Trap", "camo-trap", "A track rune that strips Camo from the next 100 Camo balloons."], ["time", "Time Stop", "time-stop", "Slows every balloon by 70% for 8 seconds."], ["boost", "Tower Boost", "tower-boost", "Every tower attacks 2x faster for 10 seconds."], ["cash", "Cash Drop", "cash-drop", "Drops a crate worth $2,000."]];
+  var POWERS = [["spikes", "Road Spikes", "road-spikes", "Drop a 25-pierce spike pile anywhere on the track."], ["trap", "Camo Trap", "camo-trap", "A track rune that strips Camo from the next 100 Camo foes."], ["time", "Time Stop", "time-stop", "Slows every foe by 70% for 8 seconds."], ["boost", "Tower Boost", "tower-boost", "Every tower attacks 2x faster for 10 seconds."], ["cash", "Cash Drop", "cash-drop", "Drops a crate worth $2,000."]];
   function buildPowers() {
     let b = $("#pwrBtn");
     if (!b) {
@@ -15367,7 +15369,7 @@
     const n = document.querySelector("#achN");
     if (n) n.textContent = Object.keys(achState().got).length + "/12";
   }
-  var ACH = [["first", "First Victory", "Win any game."], ["explorer", "Map Explorer", "Play 3 different maps."], ["paragon", "Paragon Architect", "Fuse any Paragon."], ["boss", "Boss Slayer", "Defeat any Boss."], ["storm", "Storm Tamer", "Defeat the Vortex."], ["shadow", "Shadow Hunter", "Defeat the Phantom."], ["chimps", "CHIMPS Champion", "Win a CHIMPS game."], ["daily", "Daily Streaker", "Clear a Daily Challenge."], ["odyssey", "Odyssey Conqueror", "Clear all 3 Odyssey stages."], ["million", "Pop Millionaire", "Pop 1,000,000 balloons in total."], ["engineer", "Master Engineer", "Reach 10 Ultraboost stacks or fuse the Master Builder."], ["roster", "Full Roster", "Place 10 different tower types in one game."]];
+  var ACH = [["first", "First Victory", "Win any game."], ["explorer", "Map Explorer", "Play 3 different maps."], ["paragon", "Paragon Architect", "Fuse any Paragon."], ["boss", "Boss Slayer", "Defeat any Boss."], ["storm", "Storm Tamer", "Defeat the Vortex."], ["shadow", "Shadow Hunter", "Defeat the Phantom."], ["chimps", "CHIMPS Champion", "Win a CHIMPS game."], ["daily", "Daily Streaker", "Clear a Daily Challenge."], ["odyssey", "Odyssey Conqueror", "Clear all 3 Odyssey stages."], ["million", "Pop Millionaire", "Defeat 1,000,000 foes in total."], ["engineer", "Master Engineer", "Reach 10 Ultraboost stacks or fuse the Master Builder."], ["roster", "Full Roster", "Place 10 different tower types in one game."]];
   var COSM = [["neon", "Neon Pop Bursts", "Cyan, magenta and gold ring bursts on pops.", null], ["gold", "Golden Pedestals", "Gilded rings under Tier 4 and Tier 5 towers.", "first"], ["star", "Starlight Projectiles", "Shimmering star trails on darts and bolts.", "paragon"], ["royal", "Royal Blimps", "Gold trim and crowns on MOAB-class blimps.", "boss"]];
   var GLY = ["M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z", "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", "M3 8l4 4 5-7 5 7 4-4-2 11H5z", "M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z"];
   function lsj(k, d) {
@@ -15502,7 +15504,7 @@
     const pct = (v) => Math.round(v * 100) + "%";
     const tgm = () => '<div class="srow"><span><b>Mute All</b><small>Silences sound effects and music</small></span><button class="tog' + (isMuted() ? " on" : "") + '" id="stMute" role="switch" aria-checked="' + isMuted() + '"><i></i></button></div>';
     const tg = (k, name, sub) => '<div class="srow"><span><b>' + name + "</b><small>" + sub + '</small></span><button class="tog' + (SET[k] ? " on" : "") + '" data-k="' + k + '" role="switch" aria-checked="' + !!SET[k] + '"><i></i></button></div>';
-    el2.innerHTML = '<div class="tbox mast setm"><h2>Settings</h2><p class="msub">Sound, effects and accessibility. Saved on this device.</p><div class="setg"><label class="srow"><span><b>Master Volume</b><small>Everything you hear</small></span><input type="range" id="stMaster" min="0" max="100" step="1" value="' + Math.round(getMasterVolume() * 100) + '"><em id="stMasterV">' + pct(getMasterVolume()) + "</em></label>" + tgm() + '<label class="srow"><span><b>SFX Volume</b><small>Pops, shots and alerts</small></span><input type="range" id="stSfx" min="0" max="100" step="1" value="' + Math.round(getVolume() * 100) + '"><em id="stSfxV">' + pct(getVolume()) + '</em></label><label class="srow"><span><b>Music Volume</b><small>Background soundtrack</small></span><input type="range" id="stMus" min="0" max="100" step="1" value="' + Math.round(getMusicVolume() * 100) + '"><em id="stMusV">' + pct(getMusicVolume()) + '</em></label><div class="srow"><span><b>FX Density</b><small>Reduced trims sparks and secondary particles for smoother late-game play.</small></span><div class="seg" id="stFx"><button data-v="full"' + (SET.fx !== "reduced" ? ' class="on"' : "") + '>Full</button><button data-v="reduced"' + (SET.fx === "reduced" ? ' class="on"' : "") + ">Reduced</button></div></div>" + tg("cb", "Colorblind Balloon Symbols", "High-contrast shapes on every balloon tier, letters on blimps and a dashed ring on Camo.") + tg("ranges", "Always Show Ranges", "Subtle dashed range rings on every placed tower.") + '</div><button class="big" id="stClose">Done</button></div>';
+    el2.innerHTML = '<div class="tbox mast setm"><h2>Settings</h2><p class="msub">Sound, effects and accessibility. Saved on this device.</p><div class="setg"><label class="srow"><span><b>Master Volume</b><small>Everything you hear</small></span><input type="range" id="stMaster" min="0" max="100" step="1" value="' + Math.round(getMasterVolume() * 100) + '"><em id="stMasterV">' + pct(getMasterVolume()) + "</em></label>" + tgm() + '<label class="srow"><span><b>SFX Volume</b><small>Pops, shots and alerts</small></span><input type="range" id="stSfx" min="0" max="100" step="1" value="' + Math.round(getVolume() * 100) + '"><em id="stSfxV">' + pct(getVolume()) + '</em></label><label class="srow"><span><b>Music Volume</b><small>Background soundtrack</small></span><input type="range" id="stMus" min="0" max="100" step="1" value="' + Math.round(getMusicVolume() * 100) + '"><em id="stMusV">' + pct(getMusicVolume()) + '</em></label><div class="srow"><span><b>FX Density</b><small>Reduced trims sparks and secondary particles for smoother late-game play.</small></span><div class="seg" id="stFx"><button data-v="full"' + (SET.fx !== "reduced" ? ' class="on"' : "") + '>Full</button><button data-v="reduced"' + (SET.fx === "reduced" ? ' class="on"' : "") + ">Reduced</button></div></div>" + tg("cb", "Colorblind Enemy Symbols", "High-contrast shapes on every enemy tier, letters on blimps and a dashed ring on Camo.") + tg("ranges", "Always Show Ranges", "Subtle dashed range rings on every placed tower.") + '</div><button class="big" id="stClose">Done</button></div>';
     el2.classList.toggle("lite", !!(G && !G.over));
     el2.classList.add("show");
     el2.querySelector("#stMaster").oninput = (ev) => {
@@ -15577,7 +15579,7 @@
     if (tab === "bloons") body = '<div class="gbl">' + GUIDE.map((ty2) => {
       const d = BT[ty2], imm = gImm(ty2);
       return '<div class="gb"><canvas data-b="' + ty2 + '" width="128" height="128"></canvas><div><b>' + GNM(ty2) + '</b><div class="gst"><span>HP ' + (d.hp ? d.hp.toLocaleString() + (d.fhp ? " / " + d.fhp.toLocaleString() + " F" : "") : 1) + "</span><span>RBE " + rbe(ty2).toLocaleString() + "</span><span>Speed " + d.speed.toFixed(2) + "x</span></div><small>Immune: <i>" + (imm.length ? imm.join(", ") : "None") + "</i></small><small>Pops into: " + gKids(ty2) + "</small>" + (GNOTE[ty2] ? '<small class="gn">' + GNOTE[ty2] + "</small>" : "") + "</div></div>";
-    }).join("") + '</div><p class="gfoot">Speed is relative to a Red balloon. F = Fortified HP. Camo balloons need Camo detection to be targeted.</p>';
+    }).join("") + '</div><p class="gfoot">Speed is relative to a Red foe. F = Fortified HP. Camo foes need Camo detection to be targeted.</p>';
     else body = '<div class="gboss">' + BOSSES.map((b) => '<div class="gbc"><canvas data-boss="' + b.id + '" width="440" height="220"></canvas><b>' + b.name + "</b><small>" + b.sub + "</small><table><tr><th>Tier</th><th>HP</th><th>Surge per skull</th></tr>" + BOSS_HP.map((h, i) => "<tr><td>" + ROMN[i] + "</td><td>" + h.toLocaleString() + "</td><td>" + SURGE_TXT[i] + "</td></tr>").join("") + "</table><p><b>Skulls:</b> at 75%, 50% and 25% HP. Each skull triggers a Boss Surge that spawns reinforcements just behind the Boss.</p><p>" + b.mech + "</p></div>").join("") + "</div>";
     el2.classList.remove("lite");
     el2.innerHTML = '<div class="tbox mast guide"><h2>Field Guide</h2><div class="gtabs"><button data-t="bloons"' + (tab === "bloons" ? ' class="on"' : "") + '>Enemies</button><button data-t="bosses"' + (tab === "bosses" ? ' class="on"' : "") + '>Bosses</button></div><div class="gbody">' + body + '</div><button class="big" id="gClose">Done</button></div>';
