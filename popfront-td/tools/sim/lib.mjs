@@ -26,14 +26,17 @@ export function roundProps(C, spec) {
   for (const g of spec) { walk(g.type, 0); if (g.camo) out.add('veiled'); if (g.regrow) out.add('rekindling'); if (g.fort) out.add('plated'); }
   return [...out].sort();
 }
-// legal placement spots, best track coverage first
-export function spots(C, def, range = 160) {
+// legal placement spots, best track coverage first. path: only score that path. On multi-path maps the default
+// weights each path by how little the towers already placed cover it, so builds spread over every lane.
+export function spots(C, def, range = 160, path) {
   const G = C.G, pts = [];
-  for (const p of G.map.built) for (let d = 0; d < p.length; d += 12) { const q = C.posAt(p, d); pts.push(q); }
+  G.map.built.forEach((p, pi) => { if (path !== undefined && pi !== path) return; for (let d = 0; d < p.length; d += 12) { const q = C.posAt(p, d); pts.push([q[0], q[1], pi]); } });
+  const nP = G.map.built.length, w = new Array(nP).fill(1);
+  if (path === undefined && nP > 1) { const cov = new Array(nP).fill(0); for (const t of G.towers) { const r = (t.eff && t.eff.range) || 150; for (const q of pts) if (Math.hypot(q[0] - t.x, q[1] - t.y) < r) cov[q[2]]++; } for (let i = 0; i < nP; i++) w[i] = 1 / (1 + cov[i] / 40); }
   const out = [];
   for (let x = 30; x < 1250; x += 22) for (let y = 30; y < 690; y += 22) {
     if (!C.canPlace(def, x, y)) continue;
-    let s = 0; for (const q of pts) if (Math.hypot(q[0] - x, q[1] - y) < range) s++;
+    let s = 0; for (const q of pts) if (Math.hypot(q[0] - x, q[1] - y) < range) s += w[q[2]];
     if (s > 0) out.push({ x, y, s });
   }
   return out.sort((a, b) => b.s - a.s);

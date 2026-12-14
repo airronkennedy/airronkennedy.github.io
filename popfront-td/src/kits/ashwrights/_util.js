@@ -26,10 +26,11 @@ export function hit(t, ctx, e, amt, s, extra) { s = s || S(t);
 export function stat(ctx, e, id, dur, p) { p = Object.assign({ carriers: true }, p || {});
   switch (id) {
     case 'hold': if (p.back) return ctx.status(e, 'knock', 0, { amt: p.back === 'bend' ? 200 : p.back, carriers: true }); return ctx.status(e, 'hold', dur, p);
-    case 'rust': return ctx.damage(e, p.layers || 1, 'true', ctx.src && p.tower ? ctx.src(p.tower, { noHook: true }) : p.tower);
-    case 'decay': return ctx.status(e, 'burn', dur, { dps: Math.max(1, Math.round((p.amt || 0.1) * 10)) });
-    case 'brittle': return ctx.status(e, 'mark', dur, { key: 'brittle' });
-    case 'blank': return ctx.damage(e, Math.max(1, e.hp || 1), 'true', ctx.src && p.tower ? ctx.src(p.tower, { noHook: true }) : p.tower);
+    // Without the engine (unit-test mocks), fall back to the old approximations.
+    case 'rust': if (!ctx.G) return ctx.damage(e, p.layers || 1, 'true', p.tower); { const src = ctx.src && p.tower ? ctx.src(p.tower, { noHook: true }) : p.tower; ctx.status(e, 'rust', dur || 3, { amt: 1, carriers: p.carriers }); return p.layers ? ctx.damage(e, p.layers, 'true', src) : false; }
+    case 'decay': if (!ctx.G) return ctx.status(e, 'burn', dur, { dps: Math.max(1, Math.round((p.amt || 0.1) * 10)) }); return ctx.status(e, 'decay', dur, { amt: p.amt || 0.1, src: ctx.src && p.tower ? ctx.src(p.tower, { noHook: true }) : undefined });
+    case 'brittle': if (!ctx.G) return ctx.status(e, 'mark', dur, { key: 'brittle' }); return ctx.status(e, 'brittle', dur, { amt: p.amt || 1 });
+    case 'blank': if (!ctx.G) return ctx.damage(e, Math.max(1, e.hp || 1), 'true', p.tower); return ctx.status(e, 'blank', 0, { carriers: !!p.carriers, src: ctx.src && p.tower ? ctx.src(p.tower, { noHook: true }) : {} });
     default: return ctx.status(e, id, dur, p);
   } }
 // Where an enemy will be in 'sec' seconds (engine track; the mock has no track, so it stays put).

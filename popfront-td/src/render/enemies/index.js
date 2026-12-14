@@ -72,7 +72,7 @@ function signature(g, a, e, x, y, sz, T, phase) {
 export function drawEnemy(g, e, x, y, opts) {
   opts = opts || {}; const a = ENEMY_ART[codeOf(e)]; if (!a) return false; const T = opts.T || 0, sz = a.size * (opts.scale || 1);
   const si = stateIndex(e); if (e._artState !== undefined && e._artState !== si && opts.onState) opts.onState(e, si, a); e._artState = si;
-  const im = img(artPath(e)); const behind = a.vfx === 'unlit' || a.vfx === 'gloam' || a.vfx === 'crozier';
+  const im = img(artPath(e)); if (!im) return false; const behind = a.vfx === 'unlit' || a.vfx === 'gloam' || a.vfx === 'crozier';
   g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); ell(g, x, y + 1, sz * 0.3, sz * 0.08, 0, 0, 6.283); g.fill();
   if (behind && !((e.veiled || e.camo) && a.vfx !== 'unlit')) signature(g, a, e, x, y, sz, T, si);
   if (im) { const h = sz, w = h * im.naturalWidth / im.naturalHeight, X = x + (opts.dx || 0), Y = y + (opts.dy || 0);

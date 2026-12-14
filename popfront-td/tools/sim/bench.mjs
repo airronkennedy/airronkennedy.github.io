@@ -12,7 +12,7 @@ const ids = args.towers ? String(args.towers).split(',') : C.TOWERS.filter(t => 
 const PROBE = { veiled: ['green', { camo: true }], rustplate: ['lead', {}], blastproof: ['black', {}], rimed: ['white', {}], nullveil: ['purple', {}], brute: ['zebra', {}], tank: ['ceramic', {}], carrier: ['moab', {}], plated: ['lead', { fort: true }], rekindling: ['green', { regrow: true }], gloamwing: ['ddt', {}] };
 function setup(def, tiers) {
   seed(3); C.newGame(mapIdx(C, 'meadow'), 'sandbox'); const G = C.G; G.cash = 1e9;
-  const sp = spots(C, def, def.base.range || 150)[0]; const t = C.place(def, sp.x, sp.y);
+  const sp = spots(C, def, def.base.range || 150, 0)[0]; // all probes and lanes spawn on path 0 const t = C.place(def, sp.x, sp.y);
   for (let p = 0; p < 3; p++) for (let i = 0; i < tiers[p]; i++) C.upgrade(t, p);
   return t;
 }

@@ -258,15 +258,16 @@
    "sprite": "popfront-td/assets/chars/miren.png",
    "source": "newKeepers.ts:604",
    "original": "Court-walker of the Glassstep; grave-sigil; Long Stride: gather radius +4/level. Sea-glass slippers; covers ground like a rumour.",
-   "mechanic": "Rumour: brands a glass sigil that bursts and freezes. Each burst seeds a smaller sigil further down the track (spreads twice).",
+   "mechanic": "Rumour: brands a glass sigil that bursts and freezes. Each burst seeds a smaller sigil further down the track (spreads twice). The branded enemy takes triple damage from the burst.",
    "base": {
     "kind": "sigil",
     "range": 150,
     "rate": 2,
-    "dmg": 1,
+    "dmg": 2,
     "pierce": 30,
     "dtype": "frost",
-    "freeze": 1
+    "freeze": 1,
+    "anchorMul": 3
    },
    "paths": [
     {
@@ -320,10 +321,10 @@
         },
         "dmg": {
          "op": "+",
-         "v": 2
+         "v": 3
         }
        },
-       "text": "Every type."
+       "text": "Every type. +3 damage."
       },
       {
        "tier": 5,
@@ -391,9 +392,13 @@
         "carrierSlow": {
          "op": "=",
          "v": 0.4
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
         }
        },
-       "text": "Slows carriers."
+       "text": "Slows carriers. +3 damage."
       },
       {
        "tier": 5,
@@ -406,10 +411,14 @@
         },
         "dmg": {
          "op": "+",
-         "v": 3
+         "v": 6
+        },
+        "anchorMul": {
+         "op": "=",
+         "v": 5
         }
        },
-       "text": "+5 brittle."
+       "text": "+5 brittle, +6 damage. The branded enemy takes 5x."
       }
      ]
     },

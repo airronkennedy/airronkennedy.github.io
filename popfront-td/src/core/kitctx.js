@@ -50,6 +50,10 @@ export function makeCtx(api) {
       else if (id === 'unplate') { if (e.fort && (!d.moab || p.carriers)) { e.fort = false; if (e.hp) { e.hp = Math.ceil(e.hp / 2); e.maxhp = Math.ceil(e.maxhp / 2); } } }
       else if (id === 'unregrow') { e.regrow = false; }
       else if (id === 'knock') { if (d.bad) return; if (d.moab && !p.carriers) return; e.d = Math.max(0, e.d - (p.amt || 10)); }
+      else if (id === 'rust') { if (d.moab && !p.carriers) return; e.rustT = Math.max(e.rustT || 0, g.time + dur); e.rustAmt = Math.max(e.rustAmt || 0, p.amt ?? 1); }
+      else if (id === 'decay') { if (d.finale && !p.bosses) return; e.decayT = Math.max(e.decayT || 0, dur); e.decayDps = Math.max(e.decayDps || 0, p.dps ?? Math.max(1, Math.round((p.amt || 0.1) * 10))); e.decaySrc = p.src || e.decaySrc || {}; }
+      else if (id === 'brittle') { if (d.bad) return; e.brittleT = Math.max(e.brittleT || 0, g.time + dur); e.brittleAmt = Math.max(e.brittleAmt || 0, p.amt ?? 1); }
+      else if (id === 'blank') { if (d.moab && !p.carriers) return; if (e.type === 'ceramic' && p.tanks === false) return; api.erase(e, p.src || {}); }
       else if (id === 'mark') { e.marks = e.marks || {}; e.marks[p.key || 'mark'] = g.time + dur; }
     },
     towersNear(x, y, r, except) { return G().towers.filter(o => o !== except && Math.hypot(o.x - x, o.y - y) <= r); },

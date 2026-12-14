@@ -5381,15 +5381,16 @@
             sprite: "popfront-td/assets/chars/miren.png",
             source: "newKeepers.ts:604",
             original: "Court-walker of the Glassstep; grave-sigil; Long Stride: gather radius +4/level. Sea-glass slippers; covers ground like a rumour.",
-            mechanic: "Rumour: brands a glass sigil that bursts and freezes. Each burst seeds a smaller sigil further down the track (spreads twice).",
+            mechanic: "Rumour: brands a glass sigil that bursts and freezes. Each burst seeds a smaller sigil further down the track (spreads twice). The branded enemy takes triple damage from the burst.",
             base: {
               kind: "sigil",
               range: 150,
               rate: 2,
-              dmg: 1,
+              dmg: 2,
               pierce: 30,
               dtype: "frost",
-              freeze: 1
+              freeze: 1,
+              anchorMul: 3
             },
             paths: [
               {
@@ -5443,10 +5444,10 @@
                       },
                       dmg: {
                         op: "+",
-                        v: 2
+                        v: 3
                       }
                     },
-                    text: "Every type."
+                    text: "Every type. +3 damage."
                   },
                   {
                     tier: 5,
@@ -5514,9 +5515,13 @@
                       carrierSlow: {
                         op: "=",
                         v: 0.4
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
                       }
                     },
-                    text: "Slows carriers."
+                    text: "Slows carriers. +3 damage."
                   },
                   {
                     tier: 5,
@@ -5529,10 +5534,14 @@
                       },
                       dmg: {
                         op: "+",
-                        v: 3
+                        v: 6
+                      },
+                      anchorMul: {
+                        op: "=",
+                        v: 5
                       }
                     },
-                    text: "+5 brittle."
+                    text: "+5 brittle, +6 damage. The branded enemy takes 5x."
                   }
                 ]
               },
@@ -9426,14 +9435,23 @@
       case "hold":
         if (p.back) return ctx4.status(e, "knock", 0, { amt: p.back === "bend" ? 200 : p.back, carriers: true });
         return ctx4.status(e, "hold", dur, p);
+      // Without the engine (unit-test mocks), fall back to the old approximations.
       case "rust":
-        return ctx4.damage(e, p.layers || 1, "true", ctx4.src && p.tower ? ctx4.src(p.tower, { noHook: true }) : p.tower);
+        if (!ctx4.G) return ctx4.damage(e, p.layers || 1, "true", p.tower);
+        {
+          const src = ctx4.src && p.tower ? ctx4.src(p.tower, { noHook: true }) : p.tower;
+          ctx4.status(e, "rust", dur || 3, { amt: 1, carriers: p.carriers });
+          return p.layers ? ctx4.damage(e, p.layers, "true", src) : false;
+        }
       case "decay":
-        return ctx4.status(e, "burn", dur, { dps: Math.max(1, Math.round((p.amt || 0.1) * 10)) });
+        if (!ctx4.G) return ctx4.status(e, "burn", dur, { dps: Math.max(1, Math.round((p.amt || 0.1) * 10)) });
+        return ctx4.status(e, "decay", dur, { amt: p.amt || 0.1, src: ctx4.src && p.tower ? ctx4.src(p.tower, { noHook: true }) : void 0 });
       case "brittle":
-        return ctx4.status(e, "mark", dur, { key: "brittle" });
+        if (!ctx4.G) return ctx4.status(e, "mark", dur, { key: "brittle" });
+        return ctx4.status(e, "brittle", dur, { amt: p.amt || 1 });
       case "blank":
-        return ctx4.damage(e, Math.max(1, e.hp || 1), "true", ctx4.src && p.tower ? ctx4.src(p.tower, { noHook: true }) : p.tower);
+        if (!ctx4.G) return ctx4.damage(e, Math.max(1, e.hp || 1), "true", p.tower);
+        return ctx4.status(e, "blank", 0, { carriers: !!p.carriers, src: ctx4.src && p.tower ? ctx4.src(p.tower, { noHook: true }) : {} });
       default:
         return ctx4.status(e, id18, dur, p);
     }
@@ -9537,7 +9555,7 @@
     if (f) f(g2, x, y, sz, col, T2, k2);
   }
   function drawKeeper(t, g2, look, layer = "all") {
-    const st = t.state || {}, T2 = st.time || 0, x = t.x, y = t.y, sz = t.size || 46, tiers = tiersOf(t);
+    const st2 = t.state || {}, T2 = st2.time || 0, x = t.x, y = t.y, sz = t.size || 46, tiers = tiersOf(t);
     const top = tiers.indexOf(Math.max(...tiers)), tier2 = Math.max(...tiers);
     const pcol = tier2 ? look.paths[top][1] : look.glow;
     if (layer !== "over") {
@@ -9551,7 +9569,7 @@
       if (tier2 >= 5) PAINT.sigil(g2, x, y + 1, sz, pcol, T2, 1);
       if (layer === "under") return;
     }
-    const since = T2 - (st.fireT ?? -9), atk = since < 0.18 ? Math.sin(since / 0.18 * Math.PI) : 0;
+    const since = T2 - (st2.fireT ?? -9), atk = since < 0.18 ? Math.sin(since / 0.18 * Math.PI) : 0;
     const breathe = Math.sin(T2 * 2.2 + (t.id || 0)) * 0.018;
     const im = layer === "all" ? sprite2(look.sprite) : null;
     if (layer === "all") {
@@ -9771,10 +9789,10 @@
 
   // src/render/kits/ashwrights.js
   function ground(t, g2) {
-    const st = t.state || {}, T2 = st.time || 0, s = t.eff || t.stats || {};
+    const st2 = t.state || {}, T2 = st2.time || 0, s = t.eff || t.stats || {};
     switch (t.kitId || t.id) {
       case "pell":
-        for (const p of st.pools || []) {
+        for (const p of st2.pools || []) {
           const a = Math.min(1, p.life * 2);
           g2.fillStyle = "rgba(28,16,10," + 0.75 * a + ")";
           g2.beginPath();
@@ -9791,7 +9809,7 @@
         }
         break;
       case "tovik":
-        for (const r of st.rings || []) {
+        for (const r of st2.rings || []) {
           const k2 = r.age / r.hold;
           g2.strokeStyle = "rgba(200,170,130,0.8)";
           g2.lineWidth = 3;
@@ -9814,7 +9832,7 @@
         break;
       }
       case "twen":
-        for (const a of st.allies || []) if (a.life > 0 && a.max) {
+        for (const a of st2.allies || []) if (a.life > 0 && a.max) {
           const k2 = Math.max(0, a.hp / a.max);
           g2.fillStyle = "#6a5c50";
           g2.fillRect(a.x - 14, a.y - 10, 28, 12);
@@ -9823,7 +9841,7 @@
           g2.fillStyle = "rgba(255,170,80,0.9)";
           g2.fillRect(a.x - 14, a.y - 14, 28 * k2, 2);
         }
-        for (let i = 0; i < (st.pile || 0); i++) {
+        for (let i = 0; i < (st2.pile || 0); i++) {
           const bx = t.x - 22 + i % 5 * 7, by = t.y + 10 - Math.floor(i / 5) * 4;
           g2.fillStyle = "#7a6a5c";
           g2.fillRect(bx, by, 6, 3.5);
@@ -9832,7 +9850,7 @@
         }
         break;
       case "joryn":
-        for (const p of st.patches || []) {
+        for (const p of st2.patches || []) {
           const ps = { k: p.k || 0, set: !!p.set };
           g2.fillStyle = ps.set ? "rgba(14,10,8,0.85)" : "rgba(70,44,24," + (0.6 + ps.k * 0.25) + ")";
           g2.beginPath();
@@ -9849,32 +9867,32 @@
       case "talvek": {
         const R2 = s.lanternGlobal ? 160 : s.lantern || 120, fl = 0.9 + 0.1 * Math.sin(T2 * 7);
         glow(g2, t.x, t.y - 10, R2 * fl, "#ffd890", 0.16);
-        if (st.fx && st.fx.length) {
-          for (const f of st.fx) if (f.type === "swing") {
+        if (st2.fx && st2.fx.length) {
+          for (const f of st2.fx) if (f.type === "swing") {
             const k2 = f.age / f.life;
             g2.strokeStyle = "rgba(255,170,80," + (1 - k2) + ")";
             g2.lineWidth = 4;
             g2.beginPath();
-            g2.arc(t.x, t.y - 12, (s.range || 100) * 0.6, st.swingA - 1.2 + k2 * 2.4, st.swingA - 0.4 + k2 * 2.4);
+            g2.arc(t.x, t.y - 12, (s.range || 100) * 0.6, st2.swingA - 1.2 + k2 * 2.4, st2.swingA - 0.4 + k2 * 2.4);
             g2.stroke();
           }
         }
         break;
       }
       case "taren": {
-        const b = st.bonus || 0;
+        const b = st2.bonus || 0;
         if (b) glow(g2, t.x + 8, t.y - 22, 6 + b * 3, "#9a7cff", 0.15 + b * 0.06);
         break;
       }
       case "grieve":
-        for (const a of st.allies || []) if (a.life > 0) {
+        for (const a of st2.allies || []) if (a.life > 0) {
           glow(g2, a.x, a.y - 10, 14, "#9fe8ff", 0.5);
           g2.fillStyle = "rgba(200,240,255,0.85)";
           g2.beginPath();
           ell2(g2, a.x, a.y - 10, 5, 9, 0, 0, 6.283);
           g2.fill();
         }
-        for (const c of st.cpos || []) {
+        for (const c of st2.cpos || []) {
           glow(g2, c.x, c.y, 9, "#ff9a40", 0.9);
           g2.fillStyle = "#fff0c0";
           g2.fillRect(c.x - 1.5, c.y - 1.5, 3, 3);
@@ -9893,9 +9911,9 @@
         g2.stroke();
         g2.restore();
         g2.setLineDash([]);
-        for (const p of st.trail || []) glow(g2, p.x, p.y, 5, "#ffb060", 0.5 * Math.min(1, p.life));
-        const bonus = st.bonus || 0;
-        for (const c of st.cpos || []) {
+        for (const p of st2.trail || []) glow(g2, p.x, p.y, 5, "#ffb060", 0.5 * Math.min(1, p.life));
+        const bonus = st2.bonus || 0;
+        for (const c of st2.cpos || []) {
           glow(g2, c.x, c.y, 12 + bonus, "#ffcf70", 0.95);
           g2.fillStyle = "#fffbe8";
           g2.beginPath();
@@ -9991,10 +10009,10 @@
     return a;
   }
   function addLayers(t, ctx4, n) {
-    const s = S(t), st = t.state, every2 = Math.round(30 * (s.revEvery || 1));
-    st.layers += n;
-    while (st.layers >= every2) {
-      st.layers -= every2;
+    const s = S(t), st2 = t.state, every2 = Math.round(30 * (s.revEvery || 1));
+    st2.layers += n;
+    while (st2.layers >= every2) {
+      st2.layers -= every2;
       for (let k2 = 0; k2 < (s.revCount || 1); k2++) ctx4.spawnAlly(revenant(t, ctx4, s));
       fx(t, { type: "rise", x: t.x, y: t.y, life: 0.8 });
     }
@@ -10009,22 +10027,22 @@
   }
   function update(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
-    st.ang += dt * 2.4;
-    st.cpos = cinderPos(t);
-    st.allies = st.allies.filter((a) => a.life > 0);
+    const s = S(t), st2 = t.state;
+    st2.ang += dt * 2.4;
+    st2.cpos = cinderPos(t);
+    st2.allies = st2.allies.filter((a) => a.life > 0);
     const list = all(t, ctx4);
-    for (const [k2, v] of st.hitCd) {
-      if (v - dt <= 0) st.hitCd.delete(k2);
-      else st.hitCd.set(k2, v - dt);
+    for (const [k2, v] of st2.hitCd) {
+      if (v - dt <= 0) st2.hitCd.delete(k2);
+      else st2.hitCd.set(k2, v - dt);
     }
-    for (const c of st.cpos) {
+    for (const c of st2.cpos) {
       let n = s.pierce || 3;
       for (const e of near(list, c, 12)) {
         if (n <= 0) break;
-        if (st.hitCd.has(e)) continue;
+        if (st2.hitCd.has(e)) continue;
         n--;
-        st.hitCd.set(e, s.rate || 0.5);
+        st2.hitCd.set(e, s.rate || 0.5);
         hit(t, ctx4, e, s.dmg || 1, s);
         if (s.decay && (!e.carrier || s.decayCarrier)) stat(ctx4, e, "decay", 3, { amt: s.decay, spread: !!s.decaySpread });
       }
@@ -10072,9 +10090,9 @@
   }
   function update2(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state, list = all(t, ctx4);
-    for (let i = st.patches.length - 1; i >= 0; i--) {
-      const p = st.patches[i];
+    const s = S(t), st2 = t.state, list = all(t, ctx4);
+    for (let i = st2.patches.length - 1; i >= 0; i--) {
+      const p = st2.patches[i];
       p.age += dt;
       p.hitT -= dt;
       const ps = patchState(p, s);
@@ -10098,16 +10116,16 @@
           hit(t, ctx4, e, (s.dmg || 1) + (ps.set ? 1 : 0), s);
         }
       }
-      if (p.pierce <= 0 || p.age > 14) st.patches.splice(i, 1);
+      if (p.pierce <= 0 || p.age > 14) st2.patches.splice(i, 1);
     }
-    if (st.cd > 0) return;
+    if (st2.cd > 0) return;
     const tg = first(t, ctx4);
     if (!tg) return;
-    st.cd = s.rate || 2.5;
+    st2.cd = s.rate || 2.5;
     fired(t);
     const at = ahead(ctx4, tg, 0.4);
-    st.patches.push({ x: at.x, y: at.y, age: 0, hitT: 0, pierce: s.pierce || 15 });
-    if (st.patches.length > 8) st.patches.shift();
+    st2.patches.push({ x: at.x, y: at.y, age: 0, hitT: 0, pierce: s.pierce || 15 });
+    if (st2.patches.length > 8) st2.patches.shift();
   }
   function onRoundEnd2(t, ctx4) {
     const s = S(t);
@@ -10154,11 +10172,11 @@
   }
   function update3(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
-    if (st.cd > 0) return;
+    const s = S(t), st2 = t.state;
+    if (st2.cd > 0) return;
     const list = all(t, ctx4);
     if (!list.length) return;
-    st.cd = s.rate || 1;
+    st2.cd = s.rate || 1;
     fired(t);
     for (const { e, amt } of herdSlow(list, ctx4)) if (amt > 0 && (!e.carrier || s.hookCarrier)) stat(ctx4, e, "slow", 1, { amt });
     let n = s.pierce || 30;
@@ -10238,25 +10256,25 @@
   }
   function update4(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
-    for (let i = st.pools.length - 1; i >= 0; i--) {
-      st.pools[i].life -= dt;
-      if (st.pools[i].life <= 0) st.pools.splice(i, 1);
+    const s = S(t), st2 = t.state;
+    for (let i = st2.pools.length - 1; i >= 0; i--) {
+      st2.pools[i].life -= dt;
+      if (st2.pools[i].life <= 0) st2.pools.splice(i, 1);
     }
-    st.tickT -= dt;
-    if (st.tickT <= 0 && st.pools.length) {
-      st.tickT = 0.5;
+    st2.tickT -= dt;
+    if (st2.tickT <= 0 && st2.pools.length) {
+      st2.tickT = 0.5;
       const list = all(t, ctx4);
-      for (const p of st.pools) for (const e of near(list, p, p.r)) {
+      for (const p of st2.pools) for (const e of near(list, p, p.r)) {
         if (e.carrier && !s.poolCarrier) continue;
         stat(ctx4, e, "burn", 0.6, { dps: s.poolDmg || 1 });
         if (s.poolSlow) stat(ctx4, e, "slow", 0.6, { amt: s.poolSlow });
       }
     }
-    if (st.cd > 0) return;
+    if (st2.cd > 0) return;
     const tg = s.aimAnywhere && t.aim ? t.aim : first(t, ctx4);
     if (!tg) return;
-    st.cd = s.rate || 1.5;
+    st2.cd = s.rate || 1.5;
     fired(t);
     for (let k2 = 0; k2 < (s.count || 1); k2++) burst(t, ctx4, tg.x + k2 * 18, tg.y);
   }
@@ -10310,8 +10328,8 @@
   }
   function update5(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
-    st.swingA += dt * 4;
+    const s = S(t), st2 = t.state;
+    st2.swingA += dt * 4;
     const lit = litTowers(t, towersNear(t, ctx4));
     const mods = { camo: true };
     if (s.lanternBuff) mods.rate = 1 - s.lanternBuff;
@@ -10321,10 +10339,10 @@
       const lit2 = ctx4.inRadius ? ctx4.inRadius(t.x, t.y, R2, true) : all(t, ctx4);
       for (const e of lit2) if (e.veiled || e.camo) stat(ctx4, e, "unveil", 0.3);
     }
-    if (st.cd > 0) return;
+    if (st2.cd > 0) return;
     const list = all(t, ctx4).filter((e) => !e.veiled);
     if (!list.length) return;
-    st.cd = s.rate || 1.6;
+    st2.cd = s.rate || 1.6;
     fired(t);
     let n = s.pierce || 25;
     for (const e of list) {
@@ -10387,14 +10405,14 @@
   }
   function update6(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
-    st.roundT += dt;
-    st.bonus = rampBonus(t);
+    const s = S(t), st2 = t.state;
+    st2.roundT += dt;
+    st2.bonus = rampBonus(t);
     if (s.brew) buff(ctx4, t, towersNear(t, ctx4), { rate: 1 - s.brew, dmg: s.brewDmg || 0, dtype: s.brewTrue ? "true" : void 0 }, 0.5);
-    if (st.cd > 0) return;
+    if (st2.cd > 0) return;
     const tg = first(t, ctx4);
     if (!tg) return;
-    st.cd = s.rate || 1.3;
+    st2.cd = s.rate || 1.3;
     fired(t);
     ctx4.project(t, tg);
   }
@@ -10452,9 +10470,9 @@
   }
   function update7(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state, list = all(t, ctx4);
-    for (let i = st.rings.length - 1; i >= 0; i--) {
-      const r = st.rings[i];
+    const s = S(t), st2 = t.state, list = all(t, ctx4);
+    for (let i = st2.rings.length - 1; i >= 0; i--) {
+      const r = st2.rings[i];
       r.age += dt;
       for (const e of near(list, r, r.r)) {
         if (e.carrier) {
@@ -10470,18 +10488,18 @@
           hit(t, ctx4, e, s.dmg || 3, s);
         }
         fx(t, { type: "bite", x: r.x, y: r.y, r: r.r, life: 0.3 });
-        st.rings.splice(i, 1);
+        st2.rings.splice(i, 1);
       }
     }
-    if (st.cd > 0) return;
+    if (st2.cd > 0) return;
     const l = Q(ctx4, t, "first") || [];
     if (!l.length) return;
-    st.cd = s.rate || 3;
+    st2.cd = s.rate || 3;
     fired(t);
     for (let k2 = 0; k2 < (s.rings || 1); k2++) {
       const e = l[k2 % l.length];
       const at = ahead(ctx4, e, e.carrier ? s.hold || 1.2 : 0.5);
-      st.rings.push({ x: at.x, y: at.y, r: s.ringR || 40, hold: s.hold || 1.2, age: 0 });
+      st2.rings.push({ x: at.x, y: at.y, r: s.ringR || 40, hold: s.hold || 1.2, age: 0 });
     }
   }
   function onRoundEnd6(t) {
@@ -10563,13 +10581,13 @@
   }
   function update8(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state, n = s.bricks || 4;
-    if (s.wall && !(st.allies || []).some((a) => a.life > 0) && !st.wallUsed) {
-      st.wallUsed = true;
-      st.allies = walls(t, ctx4, s);
-      for (const w of st.allies) ctx4.spawnAlly(w);
+    const s = S(t), st2 = t.state, n = s.bricks || 4;
+    if (s.wall && !(st2.allies || []).some((a) => a.life > 0) && !st2.wallUsed) {
+      st2.wallUsed = true;
+      st2.allies = walls(t, ctx4, s);
+      for (const w of st2.allies) ctx4.spawnAlly(w);
     }
-    st.pile = Math.min(n, Math.floor(st.time / (20 / n)));
+    st2.pile = Math.min(n, Math.floor(st2.time / (20 / n)));
     if (s.discount || s.upgDiscount || s.sellBonus) buff(ctx4, t, towersNear(t, ctx4), { discount: s.discount || 0, upgDiscount: s.upgDiscount || 0, sellBonus: s.sellBonus || 0 }, 0.5);
   }
   function onRoundEnd7(t, ctx4) {
@@ -10643,44 +10661,44 @@
   }
   function update9(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state, lt = (s.lapTime || 6) * (t.state.noHurry ? 0.5 : 1);
-    st.ph += dt / lt;
-    while (st.ph >= 1) {
-      st.ph -= 1;
-      st.laps++;
+    const s = S(t), st2 = t.state, lt = (s.lapTime || 6) * (t.state.noHurry ? 0.5 : 1);
+    st2.ph += dt / lt;
+    while (st2.ph >= 1) {
+      st2.ph -= 1;
+      st2.laps++;
       fx(t, { type: "lap", x: t.x, y: t.y, life: 0.5 });
     }
-    for (const [k2, v] of st.hitCd) {
-      if (v - dt <= 0) st.hitCd.delete(k2);
-      else st.hitCd.set(k2, v - dt);
+    for (const [k2, v] of st2.hitCd) {
+      if (v - dt <= 0) st2.hitCd.delete(k2);
+      else st2.hitCd.set(k2, v - dt);
     }
     const list = all(t, ctx4), dmg = (s.dmg || 1) + lapBonus(t);
-    st.bonus = lapBonus(t);
-    st.cpos = [];
+    st2.bonus = lapBonus(t);
+    st2.cpos = [];
     for (let i = 0; i < (s.cinders || 1); i++) {
       const c = cinderPos2(t, i);
-      st.cpos.push(c);
+      st2.cpos.push(c);
       if (s.trail) {
-        st.trail.push({ x: c.x, y: c.y, life: s.trail });
-        if (st.trail.length > 60) st.trail.shift();
+        st2.trail.push({ x: c.x, y: c.y, life: s.trail });
+        if (st2.trail.length > 60) st2.trail.shift();
       }
       const touching = ctx4.inRadius ? ctx4.inRadius(c.x, c.y, 16, !!s.camo).map((e) => (e.carrier = ctx4.isCarrier(e), e)) : near(list, c, 20);
       for (const e of touching) {
-        if (st.hitCd.has(e)) continue;
-        st.hitCd.set(e, 0.5);
+        if (st2.hitCd.has(e)) continue;
+        st2.hitCd.set(e, 0.5);
         hit(t, ctx4, e, e.carrier && !s.lapCarrier ? s.dmg || 1 : dmg, s);
         if (s.pathSlow) stat(ctx4, e, "slow", 1, { amt: s.pathSlow });
       }
     }
-    for (let i = st.trail.length - 1; i >= 0; i--) {
-      const p = st.trail[i];
+    for (let i = st2.trail.length - 1; i >= 0; i--) {
+      const p = st2.trail[i];
       p.life -= dt;
       if (p.life <= 0) {
-        st.trail.splice(i, 1);
+        st2.trail.splice(i, 1);
         continue;
       }
-      for (const e of near(list, p, 8)) if (!st.hitCd.has(e)) {
-        st.hitCd.set(e, 0.5);
+      for (const e of near(list, p, 8)) if (!st2.hitCd.has(e)) {
+        st2.hitCd.set(e, 0.5);
         hit(t, ctx4, e, 1, s);
       }
     }
@@ -11739,11 +11757,11 @@
     return Math.max(1, Math.round(S2(t).pierce + (buffs(t, ctx4).pierce || 0)));
   }
   function ready(t, dt, ctx4, speedMul = 1, key = "cd") {
-    const st = k(t), b = buffs(t, ctx4);
-    st[key] = (st[key] ?? 0) - dt * speedMul * (1 + (b.atk || 0));
-    if (st[key] > 0) return false;
-    st[key] += S2(t).rate;
-    if (st[key] < 0) st[key] = 0;
+    const st2 = k(t), b = buffs(t, ctx4);
+    st2[key] = (st2[key] ?? 0) - dt * speedMul * (1 + (b.atk || 0));
+    if (st2[key] > 0) return false;
+    st2[key] += S2(t).rate;
+    if (st2[key] < 0) st2[key] = 0;
     return true;
   }
   function mode(t) {
@@ -13392,12 +13410,12 @@
           return Math.min(s.critMax, s.critPer * (t.lvl || 1));
         },
         update(t, dt, ctx4) {
-          const st = k(t);
-          if (st.quick > 0) {
-            st.qT = (st.qT || 0) - dt;
-            if (st.qT <= 0) {
-              st.qT = 1 / 6;
-              st.quick--;
+          const st2 = k(t);
+          if (st2.quick > 0) {
+            st2.qT = (st2.qT || 0) - dt;
+            if (st2.qT <= 0) {
+              st2.qT = 1 / 6;
+              st2.quick--;
               const e2 = ctx4.targets(t, "strong", { range: 9999 })[0];
               if (e2) kit.fire(t, e2, ctx4);
             }
@@ -13405,7 +13423,7 @@
           if (!ready(t, dt, ctx4)) return;
           const e = target(t, ctx4);
           if (!e) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           kit.fire(t, e, ctx4);
@@ -13534,24 +13552,24 @@
           stormwatch: abil("stormwatch", "Storm Watch", 70, "tempest-diadem", "A 15s storm strikes enemies along the whole track.")
         },
         init(t) {
-          const st = k(t);
-          st.rt = 0;
-          st.storm = 0;
+          const st2 = k(t);
+          st2.rt = 0;
+          st2.storm = 0;
         },
         speed(t, ctx4) {
-          const s = S2(t), st = k(t);
+          const s = S2(t), st2 = k(t);
           if (!ctx4.running) return 1;
-          return st.rt < s.firstWatch ? 1 + s.firstRate : 1 - s.tired;
+          return st2.rt < s.firstWatch ? 1 + s.firstRate : 1 - s.tired;
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t);
-          if (ctx4.running) st.rt += dt;
+          const s = S2(t), st2 = k(t);
+          if (ctx4.running) st2.rt += dt;
           if (s.globalSight) ctx4.buff(ctx4.towers(), { camo: true }, 0.3, "edran-sight");
-          if (st.storm > 0) {
-            st.storm -= dt;
-            st.sT = (st.sT || 0) - dt;
-            if (st.sT <= 0) {
-              st.sT = 0.5;
+          if (st2.storm > 0) {
+            st2.storm -= dt;
+            st2.sT = (st2.sT || 0) - dt;
+            if (st2.sT <= 0) {
+              st2.sT = 0.5;
               const list = ctx4.enemies().slice().sort(() => ctx4.rand() - 0.5).slice(0, 6);
               for (const e2 of list) {
                 ctx4.fx({ k: "bolt", x: e2.x, y: e2.y, col: "#a8d8ff", life: 0.3 });
@@ -13562,7 +13580,7 @@
           if (!ready(t, dt, ctx4, kit3.speed(t, ctx4))) return;
           const e = target(t, ctx4);
           if (!e) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           chain(t, e, ctx4, kit3, s.jumps, "#a8d8ff");
@@ -13607,16 +13625,16 @@
           k(t).dusk = 0;
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t);
+          const s = S2(t), st2 = k(t);
           s.camo = false;
-          if (st.dusk > 0) {
-            st.dusk -= dt;
+          if (st2.dusk > 0) {
+            st2.dusk -= dt;
             for (const e2 of ctx4.enemies()) ctx4.status(e2, "unveil", 0);
           }
           if (!ready(t, dt, ctx4)) return;
           const list = ctx4.targets(t, "strong", { camo: false });
           if (!list.length) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           const e = list[0];
@@ -14622,32 +14640,32 @@
   function init10(t, ctx4) {
     base(t, { lastLv: L(t), shy: null, shyUntil: -1, yardUntil: -1 });
     if (ctx4.on) ctx4.on("preHit", (b, src) => {
-      const st = t.state, tw = src && src.tower;
+      const st2 = t.state, tw = src && src.tower;
       if (!tw) return src;
-      if (st.yardUntil > now(t, ctx4) && dtOf(src) === "flame") src = Object.assign({}, src, { allTypes: true });
-      if (tw === st.shy && st.shyUntil > now(t, ctx4)) src = Object.assign({}, src, { burnDur: (src.burnDur || 2) * 1.5 });
+      if (st2.yardUntil > now(t, ctx4) && dtOf(src) === "flame") src = Object.assign({}, src, { allTypes: true });
+      if (tw === st2.shy && st2.shyUntil > now(t, ctx4)) src = Object.assign({}, src, { burnDur: (src.burnDur || 2) * 1.5 });
       return src;
     });
   }
   function levelUps(t, ctx4) {
-    const st = t.state, lv = L(t);
+    const st2 = t.state, lv = L(t);
     let gained = 0;
-    for (let l = st.lastLv + 1; l <= lv; l++) if (l % 4 === 0) {
+    for (let l = st2.lastLv + 1; l <= lv; l++) if (l % 4 === 0) {
       ctx4.lives(10);
       gained += 10;
       fx(t, { type: "heal", x: t.x, y: t.y, life: 1 });
     }
-    st.lastLv = lv;
+    st2.lastLv = lv;
     return gained;
   }
   function update10(t, dt, ctx4) {
     tick(t, dt);
     levelUps(t, ctx4);
-    const s = S(t), st = t.state;
-    if (st.cd > 0) return;
+    const s = S(t), st2 = t.state;
+    if (st2.cd > 0) return;
     const tg = first(t, ctx4);
     if (!tg) return;
-    st.cd = s.rate || 1.2;
+    st2.cd = s.rate || 1.2;
     fired(t);
     for (const e of near(all(t, ctx4), tg, s.splash || 22)) {
       hit(t, ctx4, e, s.dmg || 1, s);
@@ -14713,11 +14731,11 @@
   }
   function update11(t, dt, ctx4) {
     tick(t, dt);
-    const st = t.state;
-    if (st.cd > 0) return;
+    const st2 = t.state;
+    if (st2.cd > 0) return;
     const tg = first(t, ctx4);
     if (!tg) return;
-    st.cd = attackInterval(t);
+    st2.cd = attackInterval(t);
     fired(t);
     ctx4.project(t, tg);
   }
@@ -14793,11 +14811,11 @@
   }
   function update12(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
-    if (st.cd > 0) return;
+    const s = S(t), st2 = t.state;
+    if (st2.cd > 0) return;
     const tg = first(t, ctx4);
     if (!tg) return;
-    st.cd = s.rate || 1;
+    st2.cd = s.rate || 1;
     fired(t);
     ctx4.project(t, tg);
   }
@@ -14849,12 +14867,12 @@
   }
   function update13(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
+    const s = S(t), st2 = t.state;
     buff(ctx4, t, towersNear(t, ctx4), { range: 1 + rangeBuff(t) }, 0.5);
-    if (st.cd > 0) return;
+    if (st2.cd > 0) return;
     const tg = first(t, ctx4);
     if (!tg) return;
-    st.cd = s.rate || 1;
+    st2.cd = s.rate || 1;
     fired(t);
     ctx4.project(t, tg);
   }
@@ -15044,13 +15062,13 @@
           k(t).throws = 0;
         },
         update(t, dt, ctx4) {
-          const st = k(t);
+          const st2 = k(t);
           if (!ready(t, dt, ctx4)) return;
           let chain3 = 0;
           while (chain3 < 8) {
             const e = target(t, ctx4);
             if (!e) {
-              if (!chain3) st.cd = 0;
+              if (!chain3) st2.cd = 0;
               break;
             }
             const r = kit6.throwAt(t, e, ctx4);
@@ -15060,9 +15078,9 @@
           t.anim = 1;
         },
         throwAt(t, e, ctx4, mulx = 1) {
-          const s = S2(t), st = k(t);
-          st.throws = (st.throws || 0) + 1;
-          const crit = s.critEvery && st.throws % s.critEvery === 0;
+          const s = S2(t), st2 = k(t);
+          st2.throws = (st2.throws || 0) + 1;
+          const crit = s.critEvery && st2.throws % s.critEvery === 0;
           ctx4.fx({ k: "tether", x0: t.x, y0: t.y - 24, x1: e.x, y1: e.y, col: crit ? "#ffd23a" : "#c9d8e8", life: 0.18 });
           const ex = e.x, ey = e.y;
           const r = strike(t, e, ctx4, kit6, { extra: crit ? s.critDmg : 0, mul: mulx });
@@ -15122,26 +15140,26 @@
           skymoved: abil("skymoved", "Sky Moved", 90, "solar-cataclysm", "Every enemy on screen takes 1500.")
         },
         init(t) {
-          const st = k(t);
-          st.ramp = 0;
-          st.sig = [];
+          const st2 = k(t);
+          st2.ramp = 0;
+          st2.sig = [];
         },
         sigilPos(t, i, n, time) {
           const a = time * 1.6 + i * TAU / n;
           return { x: t.x + Math.cos(a) * 34, y: t.y - 24 + Math.sin(a) * 14 };
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t), n = s.sigils;
-          if (ctx4.running) st.ramp = Math.min(s.rampMax, st.ramp + 0.02 * dt);
-          while (st.sig.length < n) st.sig.push(st.sig.length / n * s.rate);
-          st.sig.length = n;
+          const s = S2(t), st2 = k(t), n = s.sigils;
+          if (ctx4.running) st2.ramp = Math.min(s.rampMax, st2.ramp + 0.02 * dt);
+          while (st2.sig.length < n) st2.sig.push(st2.sig.length / n * s.rate);
+          st2.sig.length = n;
           const R2 = s.globalLane ? 9999 : range(t, ctx4);
           const list = ctx4.targets(t, "first", { range: R2 });
           if (!list.length) return;
           for (let i = 0; i < n; i++) {
-            st.sig[i] -= dt * (1 + st.ramp) * (1 + (ctx4.buffsOf ? ctx4.buffsOf(t).atk || 0 : 0));
-            if (st.sig[i] > 0) continue;
-            st.sig[i] += s.rate;
+            st2.sig[i] -= dt * (1 + st2.ramp) * (1 + (ctx4.buffsOf ? ctx4.buffsOf(t).atk || 0 : 0));
+            if (st2.sig[i] > 0) continue;
+            st2.sig[i] += s.rate;
             const p = kit7.sigilPos(t, i, n, ctx4.time), e = list[i % list.length];
             ctx4.project(t, e, { x: p.x, y: p.y, speed: 560, pierce: pierce(t, ctx4), life: 2.5, seek: true, look: "needle", col: "#b9a8ff", hit: (o) => strike(t, o, ctx4, kit7) });
           }
@@ -15192,21 +15210,21 @@
           kit8.rule(t, ctx4);
         },
         rule(t, ctx4) {
-          const s = S2(t), st = k(t), pts = ctx4.trackPoints(t.x, t.y, range(t, ctx4));
-          st.lines = [];
+          const s = S2(t), st2 = k(t), pts = ctx4.trackPoints(t.x, t.y, range(t, ctx4));
+          st2.lines = [];
           const n = s.lines;
           for (let i = 0; i < n && pts.length; i++) {
             const p = pts[Math.floor((i + 0.5) * pts.length / n)];
-            st.lines.push({ path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang, left: pierce(t, ctx4) });
+            st2.lines.push({ path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang, left: pierce(t, ctx4) });
           }
           const c = pts.length ? pts[Math.floor(pts.length * 0.5)] : null;
-          st.circle = c ? { x: c.x, y: c.y, r: 48, inside: /* @__PURE__ */ new Set() } : null;
-          st.key = n + ":" + range(t, ctx4);
+          st2.circle = c ? { x: c.x, y: c.y, r: 48, inside: /* @__PURE__ */ new Set() } : null;
+          st2.key = n + ":" + range(t, ctx4);
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t);
-          if (st.key !== s.lines + ":" + range(t, ctx4)) kit8.rule(t, ctx4);
-          for (const L5 of st.lines) for (const e2 of ctx4.enemies()) {
+          const s = S2(t), st2 = k(t);
+          if (st2.key !== s.lines + ":" + range(t, ctx4)) kit8.rule(t, ctx4);
+          for (const L5 of st2.lines) for (const e2 of ctx4.enemies()) {
             const inf = ctx4.info(e2);
             if (inf.path !== L5.path || L5.left <= 0) continue;
             if (inf.prevD < L5.d && inf.d >= L5.d) {
@@ -15216,12 +15234,12 @@
               ctx4.fx({ k: "spark", x: e2.x, y: e2.y, col: "#e9d27a", life: 0.2 });
             }
           }
-          if (st.circle && (s.circleSlow || s.circleStun || s.circleCarrier || st.hold > 0)) {
-            const c = st.circle, now5 = /* @__PURE__ */ new Set();
+          if (st2.circle && (s.circleSlow || s.circleStun || s.circleCarrier || st2.hold > 0)) {
+            const c = st2.circle, now5 = /* @__PURE__ */ new Set();
             for (const e2 of ctx4.near(c.x, c.y, c.r)) {
               const inf = ctx4.info(e2);
               now5.add(e2);
-              if (st.hold > 0) {
+              if (st2.hold > 0) {
                 ctx4.status(e2, "hold", 0.1);
                 continue;
               }
@@ -15234,12 +15252,12 @@
             }
             c.inside = now5;
           }
-          st.hold = Math.max(0, (st.hold || 0) - dt);
+          st2.hold = Math.max(0, (st2.hold || 0) - dt);
           if (!ready(t, dt, ctx4)) return;
-          for (const L5 of st.lines) L5.left = pierce(t, ctx4);
+          for (const L5 of st2.lines) L5.left = pierce(t, ctx4);
           const e = target(t, ctx4);
           if (!e) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           for (let i = 0; i < (s.count || 1); i++) kit8.needle(t, e, ctx4, s.redraw || 0, i);
@@ -15291,8 +15309,8 @@
           k(t).glass = [];
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t);
-          for (const gm of st.glass) {
+          const s = S2(t), st2 = k(t);
+          for (const gm of st2.glass) {
             gm.life -= dt;
             for (const e2 of ctx4.near(gm.x, gm.y, 14)) {
               if (gm.left <= 0 || gm.seen.has(e2)) continue;
@@ -15304,11 +15322,11 @@
               ctx4.damage(e2, s.glassDmg + (s.glassTank && inf.tank ? 3 : 0), s.glassTank ? "true" : s.dtype, { tower: t, kit: "sael", tag: "glass" });
             }
           }
-          st.glass = st.glass.filter((g2) => g2.life > 0 && g2.left > 0);
+          st2.glass = st2.glass.filter((g2) => g2.life > 0 && g2.left > 0);
           if (!ready(t, dt, ctx4)) return;
           const e = target(t, ctx4);
           if (!e) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           const a0 = angTo(t, e), n = s.count || 1, R2 = range(t, ctx4);
@@ -15329,9 +15347,9 @@
           t.anim = 1;
         },
         leaveGlass(t, x, y) {
-          const s = S2(t), st = k(t);
-          st.glass.push({ x, y, life: 6, left: s.glassMark, seen: /* @__PURE__ */ new Set() });
-          while (st.glass.length > s.glassMarks) st.glass.shift();
+          const s = S2(t), st2 = k(t);
+          st2.glass.push({ x, y, life: 6, left: s.glassMark, seen: /* @__PURE__ */ new Set() });
+          while (st2.glass.length > s.glassMarks) st2.glass.shift();
         },
         onHit(t, e, ctx4) {
           const s = S2(t), inf = ctx4.info(e);
@@ -15373,18 +15391,18 @@
           k(t).marked = [];
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t);
-          st.markT -= dt;
-          if (st.markT <= 0) {
-            st.markT = 0.25;
+          const s = S2(t), st2 = k(t);
+          st2.markT -= dt;
+          if (st2.markT <= 0) {
+            st2.markT = 0.25;
             const list = ctx4.targets(t, "strong").slice(0, s.marks);
-            st.marked = list;
+            st2.marked = list;
             for (const e2 of list) ctx4.status(e2, "mark", 0.6, { dmg: s.markDmg, carrier: s.markCarrier, bounty: s.bounty, carrierBounty: s.carrierBounty, by: t.id });
           }
           if (!ready(t, dt, ctx4)) return;
-          const e = st.marked.find((o) => ctx4.info(o).alive) || ctx4.targets(t, "strong")[0];
+          const e = st2.marked.find((o) => ctx4.info(o).alive) || ctx4.targets(t, "strong")[0];
           if (!e) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           if (s.kind === "line") {
@@ -15945,12 +15963,12 @@
         params: { patrolLen: 120, moveSpeed: 60, charge: 0, patrolAnywhere: false, stunCarrier: 0, forgeBuff: 0, forgeReveal: false, forgePierce: 0, forgeDmg: 0 },
         abilities: { charge: abil("charge", "The Walking Anvil", 45, "sword-charge", "Crashes along the whole rail for 3000.") },
         init(t, ctx4) {
-          const st = k(t);
-          if (!st.home) st.home = { x: t.x, y: t.y };
+          const st2 = k(t);
+          if (!st2.home) st2.home = { x: t.x, y: t.y };
           kit11.layRail(t, ctx4);
         },
         layRail(t, ctx4) {
-          const s = S2(t), st = k(t), p = ctx4.trackNear(st.home.x, st.home.y), len = ctx4.trackLen(p.path);
+          const s = S2(t), st2 = k(t), p = ctx4.trackNear(st2.home.x, st2.home.y), len = ctx4.trackLen(p.path);
           const L5 = s.patrolAnywhere ? len : Math.min(len, s.patrolLen);
           let d0 = p.d - L5 / 2, d1 = p.d + L5 / 2;
           if (d0 < 0) {
@@ -15962,29 +15980,29 @@
             d1 = len;
           }
           d0 = Math.max(0, d0);
-          st.rail = { path: p.path, d0, d1 };
-          st.pos = st.pos == null ? p.d : Math.min(d1, Math.max(d0, st.pos));
-          st.dir = st.dir || 1;
-          st.railKey = L5;
+          st2.rail = { path: p.path, d0, d1 };
+          st2.pos = st2.pos == null ? p.d : Math.min(d1, Math.max(d0, st2.pos));
+          st2.dir = st2.dir || 1;
+          st2.railKey = L5;
           kit11.place(t, ctx4);
         },
         place(t, ctx4) {
-          const st = k(t), q = ctx4.trackAt(st.rail.path, st.pos);
+          const st2 = k(t), q = ctx4.trackAt(st2.rail.path, st2.pos);
           t.x = q.x;
           t.y = q.y;
-          t.face = Math.cos(q.ang) * st.dir >= 0 ? 1 : -1;
+          t.face = Math.cos(q.ang) * st2.dir >= 0 ? 1 : -1;
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t);
-          const want = s.patrolAnywhere ? ctx4.trackLen(st.rail.path) : s.patrolLen;
-          if (want !== st.railKey) kit11.layRail(t, ctx4);
-          st.pos += st.dir * s.moveSpeed * dt;
-          if (st.pos >= st.rail.d1) {
-            st.pos = st.rail.d1;
-            st.dir = -1;
-          } else if (st.pos <= st.rail.d0) {
-            st.pos = st.rail.d0;
-            st.dir = 1;
+          const s = S2(t), st2 = k(t);
+          const want = s.patrolAnywhere ? ctx4.trackLen(st2.rail.path) : s.patrolLen;
+          if (want !== st2.railKey) kit11.layRail(t, ctx4);
+          st2.pos += st2.dir * s.moveSpeed * dt;
+          if (st2.pos >= st2.rail.d1) {
+            st2.pos = st2.rail.d1;
+            st2.dir = -1;
+          } else if (st2.pos <= st2.rail.d0) {
+            st2.pos = st2.rail.d0;
+            st2.dir = 1;
           }
           kit11.place(t, ctx4);
           if (s.charge) for (const e of ctx4.near(t.x, t.y, 18)) {
@@ -15998,7 +16016,7 @@
           if (!ready(t, dt, ctx4)) return;
           const list = ctx4.targets(t, "close");
           if (!list.length) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           for (const e of list.slice(0, pierce(t, ctx4))) {
@@ -16014,7 +16032,7 @@
         },
         ability(t, id18, ctx4) {
           if (id18 !== "charge") return;
-          const st = k(t), r = st.rail;
+          const st2 = k(t), r = st2.rail;
           for (const e of ctx4.enemies()) {
             const inf = ctx4.info(e);
             if (inf.path === r.path && inf.d >= r.d0 - 20 && inf.d <= r.d1 + 20) ctx4.damage(e, 3e3, "true", { tower: t, kit: "brae", tag: "ability" });
@@ -16044,17 +16062,17 @@
         params: { arc: 120, toast: 0, abilityCd: 1, watchMax: 10, watchDmg: 0 },
         abilities: { feast: abil("feast", "Barrow Feast", 45, "first-strike", "Nearby towers +50% damage for 10s.") },
         init(t) {
-          const st = k(t);
-          st.watch = st.watch || 0;
-          st.swing = 0;
+          const st2 = k(t);
+          st2.watch = st2.watch || 0;
+          st2.swing = 0;
         },
         watch(t) {
           const s = S2(t);
           return Math.min(k(t).watch || 0, s.watchMax);
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t), w = kit12.watch(t);
-          st.swing = Math.max(0, (st.swing || 0) - dt);
+          const s = S2(t), st2 = k(t), w = kit12.watch(t);
+          st2.swing = Math.max(0, (st2.swing || 0) - dt);
           if (!ready(t, dt, ctx4, 1 + 0.03 * w)) return;
           const e = target(t, ctx4);
           if (!e) {
@@ -16062,8 +16080,8 @@
             return;
           }
           const a = angTo(t, e);
-          st.ang = a;
-          st.swing = 0.25;
+          st2.ang = a;
+          st2.swing = 0.25;
           const hits = inArc(ctx4, t.x, t.y, a, range(t, ctx4), s.arc).slice(0, pierce(t, ctx4));
           const mul2 = 1 + s.watchDmg * w;
           for (const o of hits) strike(t, o, ctx4, kit12, { mul: mul2 });
@@ -16078,8 +16096,8 @@
           }
         },
         onRoundEnd(t) {
-          const st = k(t);
-          st.watch = Math.min(S2(t).watchMax, (st.watch || 0) + 1);
+          const st2 = k(t);
+          st2.watch = Math.min(S2(t).watchMax, (st2.watch || 0) + 1);
         },
         ability(t, id18, ctx4) {
           if (id18 === "feast") ctx4.buff(towersNear2(ctx4, t.x, t.y, S2(t).buffR || 120, t), { dmgMul: 0.5 }, 10, "bramwell-feast:" + t.id);
@@ -16109,35 +16127,35 @@
         params: { gateHp: 20, gateRebuild: 6, gateCarrier: 0, gateBoss: 0, roundDmg: 0, gateBurn: 0, burnCarrier: false },
         abilities: { shut: abil("shut", "The Gate Stays Shut", 50, "sunken-nave", "The gate holds everything for 5s.") },
         init(t, ctx4) {
-          const st = k(t);
-          st.rounds = st.rounds || 0;
+          const st2 = k(t);
+          st2.rounds = st2.rounds || 0;
           const p = ctx4.trackNear(t.x, t.y);
-          st.gate = { path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang };
-          st.hp = S2(t).gateHp;
-          st.down = 0;
-          st.held = /* @__PURE__ */ new Map();
-          st.shut = 0;
+          st2.gate = { path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang };
+          st2.hp = S2(t).gateHp;
+          st2.down = 0;
+          st2.held = /* @__PURE__ */ new Map();
+          st2.shut = 0;
         },
         holds(t, e, ctx4) {
-          const s = S2(t), st = k(t), inf = ctx4.info(e);
-          if (st.shut > 0) return true;
-          if (inf.boss) return s.gateBoss > 0 && (st.held.get(e) || 0) < s.gateBoss;
-          if (inf.carrier) return s.gateCarrier > 0 && (st.held.get(e) || 0) < s.gateCarrier;
+          const s = S2(t), st2 = k(t), inf = ctx4.info(e);
+          if (st2.shut > 0) return true;
+          if (inf.boss) return s.gateBoss > 0 && (st2.held.get(e) || 0) < s.gateBoss;
+          if (inf.carrier) return s.gateCarrier > 0 && (st2.held.get(e) || 0) < s.gateCarrier;
           return true;
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t), g2 = st.gate;
-          st.shut = Math.max(0, st.shut - dt);
-          if (st.down > 0) {
-            st.down -= dt;
-            if (st.down <= 0) {
-              st.hp = s.gateHp;
-              st.held.clear();
+          const s = S2(t), st2 = k(t), g2 = st2.gate;
+          st2.shut = Math.max(0, st2.shut - dt);
+          if (st2.down > 0) {
+            st2.down -= dt;
+            if (st2.down <= 0) {
+              st2.hp = s.gateHp;
+              st2.held.clear();
               ctx4.fx({ k: "text", x: g2.x, y: g2.y - 30, txt: "Gate rebuilt", col: "#ffcf6a", life: 1 });
             }
           }
-          st.heldNow = [];
-          if (st.down <= 0) {
+          st2.heldNow = [];
+          if (st2.down <= 0) {
             for (const e of ctx4.enemies()) {
               const inf = ctx4.info(e);
               if (inf.path !== g2.path) continue;
@@ -16145,9 +16163,9 @@
               if (!kit13.holds(t, e, ctx4)) continue;
               ctx4.setD(e, Math.min(inf.d, g2.d));
               ctx4.status(e, "hold", 0.1);
-              st.held.set(e, (st.held.get(e) || 0) + dt);
-              st.heldNow.push(e);
-              if (st.shut <= 0) st.hp -= (inf.layers || 1) * dt;
+              st2.held.set(e, (st2.held.get(e) || 0) + dt);
+              st2.heldNow.push(e);
+              if (st2.shut <= 0) st2.hp -= (inf.layers || 1) * dt;
               if (s.gateBurn && (!inf.carrier || s.burnCarrier)) {
                 e.kGateAcc = (e.kGateAcc || 0) + s.gateBurn * dt;
                 if (e.kGateAcc >= 1) {
@@ -16157,19 +16175,19 @@
                 }
               }
             }
-            if (st.hp <= 0) {
-              st.down = s.gateRebuild;
-              st.hp = 0;
+            if (st2.hp <= 0) {
+              st2.down = s.gateRebuild;
+              st2.hp = 0;
               ctx4.fx({ k: "boom", x: g2.x, y: g2.y, r: 40, col: "#ff9a3a", life: 0.4 });
             }
           }
           if (!ready(t, dt, ctx4)) return;
-          let list = st.heldNow.length ? st.heldNow.slice() : ctx4.targets(t, "first");
+          let list = st2.heldNow.length ? st2.heldNow.slice() : ctx4.targets(t, "first");
           if (!list.length) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
-          const mul2 = 1 + Math.min(s.roundDmg >= 0.03 ? 0.9 : 0.45, s.roundDmg * st.rounds);
+          const mul2 = 1 + Math.min(s.roundDmg >= 0.03 ? 0.9 : 0.45, s.roundDmg * st2.rounds);
           for (const e of list.slice(0, pierce(t, ctx4))) strike(t, e, ctx4, kit13, { mul: mul2 });
           ctx4.fx({ k: "slash", x: list[0].x, y: list[0].y, col: s.dtype === "flame" ? "#ff8a3a" : "#f2ecdc", life: 0.18 });
           t.anim = 1;
@@ -16179,10 +16197,10 @@
         },
         ability(t, id18) {
           if (id18 === "shut") {
-            const st = k(t);
-            st.shut = 5;
-            st.down = 0;
-            st.hp = Math.max(st.hp, 1);
+            const st2 = k(t);
+            st2.shut = 5;
+            st2.down = 0;
+            st2.hp = Math.max(st2.hp, 1);
           }
         }
       };
@@ -16213,19 +16231,19 @@
           k(t).auraT = 0;
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t), R2 = range(t, ctx4);
+          const s = S2(t), st2 = k(t), R2 = range(t, ctx4);
           if (s.resistR) for (const o of towersNear2(ctx4, t.x, t.y, s.resistR, t)) ctx4.resistDisable(o, s.resolve ? 1 : 0.5);
           if (s.rustAura) {
-            st.auraT -= dt;
-            if (st.auraT <= 0) {
-              st.auraT = 0.5;
+            st2.auraT -= dt;
+            if (st2.auraT <= 0) {
+              st2.auraT = 0.5;
               for (const e of ctx4.near(t.x, t.y, s.rustAura)) kit14.rust(t, e, ctx4);
             }
           }
           if (!ready(t, dt, ctx4)) return;
           const list = ctx4.targets(t, "strong");
           if (!list.length) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           for (let i = 0; i < (s.faults || 1) && i < list.length; i++) kit14.fault(t, list[i], ctx4);
@@ -16296,26 +16314,26 @@
         params: { hedgePierce: 10, hedges: 1, hedgeDmg: 0, hedgeSlow: 0, hedgeTank: false, hedgeCarrier: 0, thornBonus: 1 },
         abilities: { storm: abil("storm", "Thorn Storm", 45, "uncounted-needles", "4x attack speed for 8s.") },
         init(t, ctx4) {
-          const st = k(t);
-          st.storm = 0;
+          const st2 = k(t);
+          st2.storm = 0;
           kit15.layHedges(t, ctx4);
         },
         layHedges(t, ctx4) {
-          const s = S2(t), st = k(t), n = s.hedges || 1;
+          const s = S2(t), st2 = k(t), n = s.hedges || 1;
           const pts = ctx4.trackPoints(t.x, t.y, range(t, ctx4) * 0.9);
-          const old = st.hedgeList || [];
-          st.hedgeList = [];
+          const old = st2.hedgeList || [];
+          st2.hedgeList = [];
           for (let i = 0; i < n && pts.length; i++) {
             const p = pts[Math.floor((i + 0.5) * pts.length / n)];
-            st.hedgeList.push({ path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang, left: old[i] ? old[i].left : s.hedgePierce, seen: /* @__PURE__ */ new Set() });
+            st2.hedgeList.push({ path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang, left: old[i] ? old[i].left : s.hedgePierce, seen: /* @__PURE__ */ new Set() });
           }
-          st.nHedges = n;
-          st.hedgeR = range(t, ctx4);
+          st2.nHedges = n;
+          st2.hedgeR = range(t, ctx4);
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t);
-          if (st.nHedges !== s.hedges || st.hedgeR !== range(t, ctx4)) kit15.layHedges(t, ctx4);
-          for (const h of st.hedgeList) {
+          const s = S2(t), st2 = k(t);
+          if (st2.nHedges !== s.hedges || st2.hedgeR !== range(t, ctx4)) kit15.layHedges(t, ctx4);
+          for (const h of st2.hedgeList) {
             for (const e2 of ctx4.near(h.x, h.y, 16)) {
               if (h.seen.has(e2) || h.left <= 0) continue;
               const inf = ctx4.info(e2);
@@ -16333,11 +16351,11 @@
               if (s.hedgeDmg) ctx4.damage(e2, s.hedgeDmg + (s.hedgeTank && inf.tank ? 3 : 0), s.hedgeTank ? "true" : s.dtype, { tower: t, kit: "kaed", tag: "hedge" });
             }
           }
-          st.storm = Math.max(0, st.storm - dt);
-          if (!ready(t, dt, ctx4, st.storm > 0 ? 4 : 1)) return;
+          st2.storm = Math.max(0, st2.storm - dt);
+          if (!ready(t, dt, ctx4, st2.storm > 0 ? 4 : 1)) return;
           const e = target(t, ctx4);
           if (!e) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
           const a0 = angTo(t, e), n = s.count || 1;
@@ -16388,19 +16406,19 @@
           k(t).tempest = 0;
         },
         update(t, dt, ctx4) {
-          const s = S2(t), st = k(t);
-          st.tempest = Math.max(0, st.tempest - dt);
-          if (st.wave) {
+          const s = S2(t), st2 = k(t);
+          st2.tempest = Math.max(0, st2.tempest - dt);
+          if (st2.wave) {
             kit16.waveStep(t, dt, ctx4);
           }
-          if (!ready(t, dt, ctx4, st.tempest > 0 ? 3 : 1)) return;
+          if (!ready(t, dt, ctx4, st2.tempest > 0 ? 3 : 1)) return;
           if (!ctx4.targets(t, "first").length) {
-            st.cd = 0;
+            st2.cd = 0;
             return;
           }
-          const extra2 = st.tempest > 0 ? 3 : 0;
+          const extra2 = st2.tempest > 0 ? 3 : 0;
           if (s.kind === "wave") {
-            st.wave = { r: 10, hit: /* @__PURE__ */ new Set(), left: pierce(t, ctx4), extra: extra2 };
+            st2.wave = { r: 10, hit: /* @__PURE__ */ new Set(), left: pierce(t, ctx4), extra: extra2 };
             t.anim = 1;
             return;
           }
@@ -16412,7 +16430,7 @@
           t.anim = 1;
         },
         waveStep(t, dt, ctx4) {
-          const st = k(t), w = st.wave, R2 = range(t, ctx4);
+          const st2 = k(t), w = st2.wave, R2 = range(t, ctx4);
           w.r += 420 * dt;
           for (const e of ctx4.near(t.x, t.y, w.r)) {
             if (w.hit.has(e) || w.left <= 0) continue;
@@ -16423,7 +16441,7 @@
             strike(t, e, ctx4, kit16, { extra: w.extra });
           }
           ctx4.fx({ k: "ring", x: t.x, y: t.y, r: Math.max(4, w.r - 12), R: w.r, col: "#8fd8ff", life: 0.08 });
-          if (w.r >= R2) st.wave = null;
+          if (w.r >= R2) st2.wave = null;
         },
         onHit(t, e, ctx4) {
           const s = S2(t), inf = ctx4.info(e);
@@ -16552,10 +16570,10 @@
 
   // src/render/kits/sigils.js
   function ground2(t, g2) {
-    const st = t.state || {}, T2 = st.time || 0, s = t.eff || t.stats || {};
+    const st2 = t.state || {}, T2 = st2.time || 0, s = t.eff || t.stats || {};
     switch (t.kitId || t.id) {
       case "osha": {
-        const n = Math.floor(st.bottles || 0);
+        const n = Math.floor(st2.bottles || 0);
         for (let i = 0; i < Math.min(n, 12); i++) {
           const a = T2 * 0.8 + i * 6.283 / Math.min(n, 12), x = t.x + Math.cos(a) * 20, y = t.y - 16 + Math.sin(a) * 7;
           glow(g2, x, y, 6, "#bfffe6", 0.8);
@@ -16565,7 +16583,7 @@
         break;
       }
       case "miren":
-        for (const sg of st.sigils || []) {
+        for (const sg of st2.sigils || []) {
           const k2 = Math.min(1, sg.age / 0.6), r = 34 * sg.size;
           PAINT.sigil(g2, sg.x, sg.y, r * 2.2, "#bfe8ff", T2, 1);
           glow(g2, sg.x, sg.y, r * k2, "#d8f2ff", 0.35 * k2);
@@ -16639,12 +16657,12 @@
   }
   function update14(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
+    const s = S(t), st2 = t.state;
     if (s.heroXp || s.buffPierce || s.abilityCd) buff(ctx4, t, towersNear(t, ctx4), { heroXp: s.heroXp || 0, pierce: s.buffPierce || 0, abilityCd: s.abilityCd || 1 }, 0.5);
-    if (st.cd > 0) return;
+    if (st2.cd > 0) return;
     const l = Q(ctx4, t, "first") || [];
     if (!l.length) return;
-    st.cd = s.rate || 1;
+    st2.cd = s.rate || 1;
     fired(t);
     for (let k2 = 0; k2 < (s.count || 3); k2++) ctx4.project(t, l[k2 % l.length]);
   }
@@ -16823,17 +16841,17 @@
   }
   function update15(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state, list = all(t, ctx4), gens = s.spread || 2;
-    for (let i = st.sigils.length - 1; i >= 0; i--) {
-      const g2 = st.sigils[i];
+    const s = S(t), st2 = t.state, list = all(t, ctx4), gens = s.spread || 2;
+    for (let i = st2.sigils.length - 1; i >= 0; i--) {
+      const g2 = st2.sigils[i];
       g2.age += dt;
       if (g2.age < 0.6) continue;
-      st.sigils.splice(i, 1);
+      st2.sigils.splice(i, 1);
       const r = 34 * g2.size;
       let p = Math.max(3, Math.round((s.pierce || 30) * g2.size));
       for (const e of near(list, g2, r)) {
         if (p-- <= 0) break;
-        hit(t, ctx4, e, s.dmg || 1, s);
+        hit(t, ctx4, e, (s.dmg || 1) * (e.id === g2.tid ? s.anchorMul || 3 : 1), s);
         if (!e.carrier) {
           if (!(e.tank || e.plated) || s.freezeArmor) stat(ctx4, e, "freeze", s.freeze || 1);
         } else if (s.carrierSlow) stat(ctx4, e, "slow", 1.5, { amt: s.carrierSlow });
@@ -16844,17 +16862,17 @@
         const ahead2 = list.filter((e) => (e.d || 0) > (g2.d || 0) && Math.hypot(e.x - g2.x, e.y - g2.y) < 140).sort((a, b) => (b.d || 0) - (a.d || 0))[0];
         if (ahead2) {
           const ng = { x: ahead2.x, y: ahead2.y, gen: g2.gen + 1, size: g2.size * (s.spreadSize ? 0.9 : 0.75), age: 0, d: ahead2.d || 0 };
-          st.sigils.push(ng);
+          st2.sigils.push(ng);
         }
       }
     }
-    if (s.buffRange || s.buffAtk || s.buffCamo) buff(ctx4, t, towersNear(t, ctx4), { range: s.buffRange || 0, rate: 1 - (s.buffAtk || 0), camo: !!s.buffCamo }, 0.5);
-    if (st.cd > 0) return;
+    if (s.buffRange || s.buffAtk || s.buffCamo) buff(ctx4, t, towersNear(t, ctx4), { range: 1 + (s.buffRange || 0), rate: 1 - (s.buffAtk || 0), camo: !!s.buffCamo }, 0.5);
+    if (st2.cd > 0) return;
     const tg = first(t, ctx4);
     if (!tg) return;
-    st.cd = s.rate || 2;
+    st2.cd = s.rate || 2;
     fired(t);
-    st.sigils.push({ x: tg.x, y: tg.y, gen: 0, size: 1, age: 0, d: tg.d || 0 });
+    st2.sigils.push({ x: tg.x, y: tg.y, gen: 0, size: 1, age: 0, d: tg.d || 0, tid: tg.id });
   }
   var id15, kind15, params15, abilities14, impl15, miren_default;
   var init_miren = __esm({
@@ -16863,7 +16881,7 @@
       init_sigils();
       id15 = "miren";
       kind15 = "sigil";
-      params15 = ["freeze", "spread", "spreadSize", "freezeArmor", "brittle", "carrierSlow", "buffRange", "buffCamo", "buffAtk", "ability"];
+      params15 = ["anchorMul", "freeze", "spread", "spreadSize", "freezeArmor", "brittle", "carrierSlow", "buffRange", "buffCamo", "buffAtk", "ability"];
       abilities14 = { court(t, ctx4) {
         buff(ctx4, t, towersNear(t, ctx4), { rate: 0.5 }, 10);
       } };
@@ -16889,14 +16907,14 @@
   }
   function update16(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state, list = all(t, ctx4), cap2 = s.bottle || 5;
-    if (!list.length || s.bottleBetween) st.bottles = Math.min(cap2, st.bottles + dt * (s.bottleRate || 1));
+    const s = S(t), st2 = t.state, list = all(t, ctx4), cap2 = s.bottle || 5;
+    if (!list.length || s.bottleBetween) st2.bottles = Math.min(cap2, st2.bottles + dt * (s.bottleRate || 1));
     if (s.auraSlow) for (const e of list) stat(ctx4, e, "slow", 0.3, { amt: e.carrier ? s.auraCarrier || 0 : s.auraSlow });
-    if (st.cd > 0 || !list.length) return;
-    st.cd = s.rate || 2;
+    if (st2.cd > 0 || !list.length) return;
+    st2.cd = s.rate || 2;
     fired(t);
-    const n = 1 + Math.floor(st.bottles);
-    st.bottles -= Math.floor(st.bottles);
+    const n = 1 + Math.floor(st2.bottles);
+    st2.bottles -= Math.floor(st2.bottles);
     for (let k2 = 0; k2 < n; k2++) meteor(t, ctx4, list[k2 % list.length]);
     return n;
   }
@@ -16949,12 +16967,12 @@
   }
   function update17(t, dt, ctx4) {
     tick(t, dt);
-    const s = S(t), st = t.state;
-    if (st.cd > 0) return;
+    const s = S(t), st2 = t.state;
+    if (st2.cd > 0) return;
     const min = s.minRange === void 0 ? 80 : s.minRange;
     const list = (Q(ctx4, t, s.globalRange ? "global" : "first") || []).filter((e) => Math.hypot(e.x - t.x, e.y - t.y) >= min);
     if (!list.length) return;
-    st.cd = s.rate || 1.6;
+    st2.cd = s.rate || 1.6;
     fired(t);
     const tg = list[0], dmg = distDamage(t, tg), r = s.splash || 30;
     let p = s.pierce || 8;
@@ -18977,17 +18995,17 @@
   var cache = /* @__PURE__ */ new Map();
   function enemyImage(code) {
     if (EIMG["en_" + code]) return { img: EIMG["en_" + code] };
-    const ph = PLACEHOLDER[code];
-    if (ph && EIMG["en_" + ph[0]]) return { img: EIMG["en_" + ph[0]], tint: ph[1], k: ph[2] };
+    const ph2 = PLACEHOLDER[code];
+    if (ph2 && EIMG["en_" + ph2[0]]) return { img: EIMG["en_" + ph2[0]], tint: ph2[1], k: ph2[2] };
     return null;
   }
-  function tinted(img, col, k2) {
+  function tinted(img2, col, k2) {
     const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
+    c.width = img2.width;
+    c.height = img2.height;
     const g2 = c.getContext("2d");
     g2.imageSmoothingEnabled = false;
-    g2.drawImage(img, 0, 0);
+    g2.drawImage(img2, 0, 0);
     g2.globalCompositeOperation = "source-atop";
     g2.globalAlpha = k2;
     g2.fillStyle = col;
@@ -20934,8 +20952,8 @@
     }
   ];
   for (const d of schemaDefs()) {
-    const st = d.data && d.data.status && String(d.data.status).startsWith("existing:") ? String(d.data.status).slice(9) : d.id;
-    const i = TOWERS.findIndex((x) => x.id === d.id || x.id === st);
+    const st2 = d.data && d.data.status && String(d.data.status).startsWith("existing:") ? String(d.data.status).slice(9) : d.id;
+    const i = TOWERS.findIndex((x) => x.id === d.id || x.id === st2);
     if (i >= 0) {
       const o = TOWERS[i];
       d.key = o.key;
@@ -21279,11 +21297,11 @@
   // js/rounds.js
   function parseGroups(src) {
     return src.split("|").map((g2) => {
-      const [n, code, sp, st] = g2.trim().split(/\s+/);
+      const [n, code, sp, st2] = g2.trim().split(/\s+/);
       const [c, mods = ""] = code.split(".");
       const type = CODE2KEY[c];
       if (!type) throw new Error("Unknown enemy code " + c);
-      return { n: +n, type, code: c, camo: mods.includes("v"), regrow: mods.includes("r"), fort: mods.includes("p"), spacing: +sp, start: +st };
+      return { n: +n, type, code: c, camo: mods.includes("v"), regrow: mods.includes("r"), fort: mods.includes("p"), spacing: +sp, start: +st2 };
     });
   }
   var SETS = {};
@@ -21781,10 +21799,10 @@
     // Package C enemy and tower voices (all synthesized here; see AUDIO_LICENSES.md).
     carrierBreak(stage2) {
       if (!ok() || !gate("cbreak", 120)) return;
-      const j = jit(0.08), st = stage2 || 1;
-      tone("sawtooth", 90 * j, 45, 0.35 + st * 0.1, 0.06 + st * 0.02, 0, 0.3);
-      burst2(0.3 + st * 0.1, 0.12 + st * 0.05, "lowpass", 900 * j, 1, 0, 120, 0.3);
-      for (let i = 0; i < 2 + st; i++) tone("triangle", (700 + Math.random() * 900) * j, 300, 0.12, 0.04, 0.05 + i * 0.06, 0.2);
+      const j = jit(0.08), st2 = stage2 || 1;
+      tone("sawtooth", 90 * j, 45, 0.35 + st2 * 0.1, 0.06 + st2 * 0.02, 0, 0.3);
+      burst2(0.3 + st2 * 0.1, 0.12 + st2 * 0.05, "lowpass", 900 * j, 1, 0, 120, 0.3);
+      for (let i = 0; i < 2 + st2; i++) tone("triangle", (700 + Math.random() * 900) * j, 300, 0.12, 0.04, 0.05 + i * 0.06, 0.2);
     },
     bossStinger(id18) {
       if (!ok() || !gate("sting", 2e3)) return;
@@ -22165,20 +22183,20 @@
     const P2 = profileOf(b.type, b), d = b.d || 0, id18 = b.id || 0;
     switch (P2.move) {
       case "walk": {
-        const ph = d * 0.16 + id18;
-        return [Math.sin(ph * 0.5) * 0.8, -Math.abs(Math.sin(ph)) * 2.6 + 1, Math.sin(ph) * 0.07];
+        const ph2 = d * 0.16 + id18;
+        return [Math.sin(ph2 * 0.5) * 0.8, -Math.abs(Math.sin(ph2)) * 2.6 + 1, Math.sin(ph2) * 0.07];
       }
       case "march": {
-        const ph = d * 0.11 + id18;
-        return [0, -Math.abs(Math.sin(ph)) * 1.6 + 0.6, Math.sin(ph) * 0.03];
+        const ph2 = d * 0.11 + id18;
+        return [0, -Math.abs(Math.sin(ph2)) * 1.6 + 0.6, Math.sin(ph2) * 0.03];
       }
       case "hover": {
         const t = now4() * 2.2 + id18;
         return [Math.sin(t * 0.6) * 1.5, Math.sin(t) * 3 - 3, Math.sin(t * 0.8) * 0.05];
       }
       case "lumber": {
-        const ph = d * 0.05 + id18;
-        return [0, Math.sin(ph) * 1.2, Math.sin(ph * 0.5) * 0.025];
+        const ph2 = d * 0.05 + id18;
+        return [0, Math.sin(ph2) * 1.2, Math.sin(ph2 * 0.5) * 0.025];
       }
     }
     return [0, 0, 0];
@@ -22656,6 +22674,23 @@
           if (d.bad) return;
           if (d.moab && !p.carriers) return;
           e.d = Math.max(0, e.d - (p.amt || 10));
+        } else if (id18 === "rust") {
+          if (d.moab && !p.carriers) return;
+          e.rustT = Math.max(e.rustT || 0, g2.time + dur);
+          e.rustAmt = Math.max(e.rustAmt || 0, p.amt ?? 1);
+        } else if (id18 === "decay") {
+          if (d.finale && !p.bosses) return;
+          e.decayT = Math.max(e.decayT || 0, dur);
+          e.decayDps = Math.max(e.decayDps || 0, p.dps ?? Math.max(1, Math.round((p.amt || 0.1) * 10)));
+          e.decaySrc = p.src || e.decaySrc || {};
+        } else if (id18 === "brittle") {
+          if (d.bad) return;
+          e.brittleT = Math.max(e.brittleT || 0, g2.time + dur);
+          e.brittleAmt = Math.max(e.brittleAmt || 0, p.amt ?? 1);
+        } else if (id18 === "blank") {
+          if (d.moab && !p.carriers) return;
+          if (e.type === "ceramic" && p.tanks === false) return;
+          api2.erase(e, p.src || {});
         } else if (id18 === "mark") {
           e.marks = e.marks || {};
           e.marks[p.key || "mark"] = g2.time + dur;
@@ -22706,7 +22741,7 @@
 
   // src/core/bosses.js
   function bossTick(b, dt, G3, api2) {
-    const frac = b.maxhp ? b.hp / b.maxhp : 1;
+    const frac2 = b.maxhp ? b.hp / b.maxhp : 1;
     const spawn = (type, n, gap, mods) => {
       for (let i = 0; i < n; i++) {
         const c = api2.makeBloon(type, mods || {}, b.path, Math.max(0, b.d - 20 - i * gap));
@@ -22716,7 +22751,7 @@
     if (b.type === "dc") {
       b.tide = b.tide ?? 0;
       const th = [0.75, 0.5, 0.25];
-      while (b.tide < 3 && frac <= th[b.tide]) {
+      while (b.tide < 3 && frac2 <= th[b.tide]) {
         b.tide++;
         spawn("ceramic", 6, 10);
         G3.fx.push({ k: "banner", txt: "Tidecall", life: 1.4, max: 1.4 });
@@ -22735,29 +22770,29 @@
       }
     } else if (b.type === "ur") {
       G3.regnant = b;
-      const ph = frac > 0.66 ? 1 : frac > 0.33 ? 2 : 3;
-      if (ph !== b.phase) {
-        b.phase = ph;
-        if (ph > 1) {
-          G3.fx.push({ k: "banner", txt: ph === 2 ? "The Regnant calls the Gloamwings" : "The Regnant moves", life: 1.8, max: 1.8 });
+      const ph2 = frac2 > 0.66 ? 1 : frac2 > 0.33 ? 2 : 3;
+      if (ph2 !== b.phase) {
+        b.phase = ph2;
+        if (ph2 > 1) {
+          G3.fx.push({ k: "banner", txt: ph2 === 2 ? "The Regnant calls the Gloamwings" : "The Regnant moves", life: 1.8, max: 1.8 });
           api2.sfx && api2.sfx.horn && api2.sfx.horn();
         }
       }
-      if (ph >= 2) {
+      if (ph2 >= 2) {
         b.summ = (b.summ ?? 2) - dt;
         if (b.summ <= 0) {
           b.summ = 20;
           spawn("ddt", 4, 24);
         }
       }
-      if (ph === 3) {
+      if (ph2 === 3) {
         b.speedMul = 2;
         b.veilT = (b.veilT ?? 10) - dt;
         if (b.veilT <= 0) b.veilT = 10;
         b.camo = b.veilT > 7;
       } else b.speedMul = 1;
     } else if (b.type === "bad") {
-      if (frac < 0.5) {
+      if (frac2 < 0.5) {
         b.gown = (b.gown ?? 0) - dt;
         if (b.gown <= 0) {
           b.gown = 2;
@@ -22885,15 +22920,31 @@
     emit("place", { t });
     return t;
   }
+  function kbMax(t, key) {
+    let v = 0;
+    if (t && t.kbuf) for (const k2 in t.kbuf) {
+      const kb = t.kbuf[k2];
+      if (kb.until > G2.time && kb[key] > v) v = kb[key];
+    }
+    return v;
+  }
+  function kbMin(t, key) {
+    let v = 1;
+    if (t && t.kbuf) for (const k2 in t.kbuf) {
+      const kb = t.kbuf[k2];
+      if (kb.until > G2.time && kb[key] > 0 && kb[key] < v) v = kb[key];
+    }
+    return v;
+  }
   function upgradeInfo(t, p) {
     if (t.def.hero) return { state: "none" };
     const cur = t.tiers[p];
     if (cur >= 5) return { state: "max" };
     const others = [0, 1, 2].filter((i) => i !== p);
     const lockedOther = cur === 0 && others.every((i) => t.tiers[i] > 0);
-    const capped = cur + 1 > 2 && others.some((i) => t.tiers[i] > 2);
+    const capped = cur + 1 > (t.extraRingUntil > G2.time ? 3 : 2) && others.some((i) => t.tiers[i] > 2);
     const u = t.def.paths[p][cur];
-    const cost = price(u[1] * (1 - (t.eff ? t.eff.discount || 0 : 0)));
+    const cost = price(u[1] * (1 - Math.min(0.5, (t.eff ? t.eff.discount || 0 : 0) + kbMax(t, "upgDiscount"))));
     if (lockedOther || capped) return { state: "locked", u, cost, tier: cur + 1 };
     return { state: G2.cash >= cost ? "ok" : "poor", u, cost, tier: cur + 1 };
   }
@@ -22998,7 +23049,7 @@
     emit("paragon", { t: p });
     return p;
   }
-  var sellValue = (t) => Math.floor(t.spent * ((G2.M.discount ? 0.75 : 0.7) + (G2.towers.some((w) => w !== t && w.base && w.base.favored && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) ? 0.1 : 0)));
+  var sellValue = (t) => Math.floor(t.spent * ((G2.M.discount ? 0.75 : 0.7) + Math.min(0.2, kbMax(t, "sellBonus")) + (G2.towers.some((w) => w !== t && w.base && w.base.favored && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) ? 0.1 : 0)));
   function sell(t) {
     if (G2.chimps) {
       sfx.deny();
@@ -23144,6 +23195,7 @@
         if (kb.pierce) e.pierce += kb.pierce;
         if (kb.range && e.range < 1e3) e.range *= kb.range;
         if (kb.camo) e.camo = true;
+        if (kb.dtype) e.dtype = kb.dtype;
       }
       if (G2.regnant && !G2.regnant.dead && e.range < 1e3 && Math.hypot(G2.regnant.x - t.x, G2.regnant.y - t.y) < 200) e.range *= 0.8;
       t.eff = e;
@@ -23180,12 +23232,25 @@
     b.ang = p[2];
     return b;
   }
+  function erase(b, src) {
+    const d = BT[b.type];
+    if (!b || b.dead || d.bad || d.finale || b.type === "boss") return false;
+    G2.noCashPop = true;
+    try {
+      hit2(b, b.hp > 0 ? b.hp : 1, Object.assign({}, src, { dtype: "true", noHook: true, burn: 0, stun: 0, knock: 0 }), null, true);
+    } finally {
+      G2.noCashPop = false;
+    }
+    if (G2.fx.length < 400) G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 30, life: 0.35, max: 0.35, col: "#e8e0ff" });
+    return true;
+  }
   var popCash = () => G2.round <= 50 ? 1 : G2.round <= 60 ? 0.5 : G2.round <= 85 ? 0.2 : G2.round <= 100 ? 0.1 : 0.05;
   var ENERGY = ["fireball", "plasma", "laser", "arc", "sunbeam", "flame", "orb"];
   function immune(b, src) {
     const imm = BT[b.type].imm;
     if (!imm || !imm.length || src.allTypes) return false;
     const dt = normDtype(src.dtype);
+    if (dt === "pierce" && b.rustT > G2.time && imm.includes("pierce")) return false;
     if (imm.includes("star") && !(src.tower && src.tower.def && src.tower.def.schema) && ENERGY.includes(src.proj) && dt !== "true") {
       G2.purpleBlocks = (G2.purpleBlocks || 0) + 1;
       return true;
@@ -23242,6 +23307,10 @@
       if (src.shock) b.shockT = G2.time + 1;
     }
     if (def.moab && src.carrierPct) total *= 1 + src.carrierPct;
+    if (!raw && dmg > 0) {
+      if (b.rustT > G2.time) total += b.rustAmt || 0;
+      if (b.brittleT > G2.time) total += b.brittleAmt || 0;
+    }
     const kt = src.tower && src.tower.def && src.tower.def.schema && !src.noHook ? src.tower : null, kk = kt && kt.eff ? kindFor(kt) : null;
     if (kk && kk.modDmg) total = kk.modDmg(kt, b, total, kctx, src);
     if (G2.kitOn.hitAny && !raw) for (const fn of G2.kitOn.hitAny) total = fn(b, total, src, kctx);
@@ -23326,7 +23395,7 @@
       if (k2 && k2.onKill) k2.onKill(tw, b, kctx);
     }
     if (G2.kitOn.kill) for (const fn of G2.kitOn.kill) fn(b, tw, kctx);
-    earn((G2.siphon > G2.time ? 2 : 1) * popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
+    if (!G2.noCashPop) earn((G2.siphon > G2.time ? 2 : 1) * popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
     if (b.unstable) {
       const R2 = 90;
       G2.fx.push({ k: "boom", x: b.x, y: b.y, r: R2, life: 0.5, max: 0.5, col: "#9dff6a" });
@@ -23429,7 +23498,7 @@
     for (const c of G2.coins) earn(c.val);
     G2.coins = [];
     for (const t of G2.towers) if (t.def.hero && t.lvl < 20) {
-      t.xp += (120 + G2.round * 25) * (G2.M.heroic ? 1.15 : 1) * (G2.towers.some((w) => w.base.leviathan) ? 1.75 : G2.towers.some((w) => w.base.energizer) ? 1.5 : 1);
+      t.xp += (120 + G2.round * 25) * (1 + kbMax(t, "heroXp")) * (G2.M.heroic ? 1.15 : 1) * (G2.towers.some((w) => w.base.leviathan) ? 1.75 : G2.towers.some((w) => w.base.energizer) ? 1.5 : 1);
       while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
         t.lvl++;
         refresh(t);
@@ -23857,7 +23926,7 @@
       sfx.deny();
       return false;
     }
-    t.acd[a.id] = a.cd * (G2.M.overclock ? 0.85 : 1);
+    t.acd[a.id] = a.cd * (G2.M.overclock ? 0.85 : 1) * kbMin(t, "abilityCd");
     if (a.dur) t.aact[a.id] = a.dur;
     const src = srcOf(t, t.eff, { dtype: "normal", moab: 0, cer: 0 });
     if (a.type === "kit") {
@@ -24363,6 +24432,15 @@
           hit2(b, d, Object.assign({}, b.burnSrc, { burn: 0, stun: 0, knock: 0, dtype: "normal" }), null, true);
         }
       }
+      if (b.decayT > 0) {
+        b.decayT -= dt;
+        b.decayAcc = (b.decayAcc || 0) + b.decayDps * dt;
+        if (b.decayAcc >= 1) {
+          const d = Math.floor(b.decayAcc);
+          b.decayAcc -= d;
+          hit2(b, d, Object.assign({}, b.decaySrc || {}, { dtype: "true", noHook: true, burn: 0, stun: 0, knock: 0 }), null, true);
+        }
+      }
     }
     buildGrid();
     for (const f of G2.fields) {
@@ -24685,17 +24763,17 @@
     if (G2.sentries && G2.sentries.length) sentryStep(dt);
     if (G2.totems && G2.totems.length) totemTick(dt);
     if (G2.guards && G2.guards.length) guardStep(dt);
-    for (const ph of G2.phoenixes) {
-      ph.life -= dt;
-      ph.ang += dt * 1.4;
-      ph.x = 640 + Math.cos(ph.ang) * 300;
-      ph.y = 360 + Math.sin(ph.ang) * 190;
-      ph.cd -= dt;
-      if (ph.cd <= 0) {
-        const b = nearestBloon(ph.x, ph.y, 2e3, null, true);
+    for (const ph2 of G2.phoenixes) {
+      ph2.life -= dt;
+      ph2.ang += dt * 1.4;
+      ph2.x = 640 + Math.cos(ph2.ang) * 300;
+      ph2.y = 360 + Math.sin(ph2.ang) * 190;
+      ph2.cd -= dt;
+      if (ph2.cd <= 0) {
+        const b = nearestBloon(ph2.x, ph2.y, 2e3, null, true);
         if (b) {
-          ph.cd = 0.18;
-          spawnProj({ tower: ph.t, dtype: "normal", dmg: ph.dmg, pierce: 8, splash: 30, speed: 700, life: 1.2, proj: "fireball", camo: true, moab: 2 }, ph.x, ph.y, Math.atan2(b.y - ph.y, b.x - ph.x), b);
+          ph2.cd = 0.18;
+          spawnProj({ tower: ph2.t, dtype: "normal", dmg: ph2.dmg, pierce: 8, splash: 30, speed: 700, life: 1.2, proj: "fireball", camo: true, moab: 2 }, ph2.x, ph2.y, Math.atan2(b.y - ph2.y, b.x - ph2.x), b);
         }
       }
     }
@@ -25037,8 +25115,8 @@
         t.face = b.x < t.x ? -1 : 1;
         const s = srcOf(t, e);
         if (e.ring) {
-          const off = G2.time * 2;
-          for (let i = 0; i < e.ring; i++) spawnProj(s, q[0], q[1], off + i / e.ring * 6.283, null);
+          const off2 = G2.time * 2;
+          for (let i = 0; i < e.ring; i++) spawnProj(s, q[0], q[1], off2 + i / e.ring * 6.283, null);
           G2.aceRings = (G2.aceRings || 0) + 1;
         } else {
           const n = e.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
@@ -25939,7 +26017,7 @@
     const kind18 = TOTEMS.find((x) => !mine.some((k2) => k2.kind === x)) || "storm";
     let spot = null;
     for (let i = 0; i < 60 && !spot; i++) {
-      const p = G2.map.built[Math.floor(Math.random() * G2.map.built.length)], q = posAt(p, p.length * (0.05 + Math.random() * 0.9)), side = Math.random() < 0.5 ? 1 : -1, off = G2.map.trackW / 2 + 18, x = q[0] + Math.cos(q[2] + 1.5708) * off * side, y = q[1] + Math.sin(q[2] + 1.5708) * off * side;
+      const p = G2.map.built[Math.floor(Math.random() * G2.map.built.length)], q = posAt(p, p.length * (0.05 + Math.random() * 0.9)), side = Math.random() < 0.5 ? 1 : -1, off2 = G2.map.trackW / 2 + 18, x = q[0] + Math.cos(q[2] + 1.5708) * off2 * side, y = q[1] + Math.sin(q[2] + 1.5708) * off2 * side;
       if (Math.hypot(x - t.x, y - t.y) < e.range && x > 20 && x < W - 20 && y > 40 && y < H - 20 && !G2.totems.some((k2) => Math.hypot(k2.x - x, k2.y - y) < 50) && G2.map.built.every((pp) => distToPath(pp, x, y) > G2.map.trackW / 2 + 8)) spot = [x, y];
     }
     if (!spot) {
@@ -26047,7 +26125,7 @@
     sfx.boom();
     return true;
   }
-  var kctx = makeCtx({ G: () => G2, hit: hit2, spawnProj, lastProj: () => G2.projs[G2.projs.length - 1], srcOf, pickTarget, nearestBloon, trackPts, posAt, earn, sfx });
+  var kctx = makeCtx({ G: () => G2, hit: hit2, erase, spawnProj, lastProj: () => G2.projs[G2.projs.length - 1], srcOf, pickTarget, nearestBloon, trackPts, posAt, earn, sfx });
   var bossApi = { makeBloon, sfx };
   function kitEach(hook2) {
     for (const t of G2.towers) if (t.def.schema && t.eff) {
@@ -26273,12 +26351,12 @@
     }
   }
   function vistaLayer(g2, map, T2) {
-    const img = IMG2["af_" + T2.area + "_b"];
-    if (!img) return;
+    const img2 = IMG2["af_" + T2.area + "_b"];
+    if (!img2) return;
     const V = T2.vista, vh = V.h, band = mk(W, vh), b = band.getContext("2d");
     b.imageSmoothingEnabled = false;
-    const sh = img.height * 0.62, sw = img.width;
-    b.drawImage(img, 0, img.height * 0.05, sw, sh, 0, -vh * 0.25, W, vh * 1.25);
+    const sh = img2.height * 0.62, sw = img2.width;
+    b.drawImage(img2, 0, img2.height * 0.05, sw, sh, 0, -vh * 0.25, W, vh * 1.25);
     const hz = b.createLinearGradient(0, 0, 0, vh);
     hz.addColorStop(0, "rgba(0,0,0,0)");
     hz.addColorStop(1, T2.ground[0]);
@@ -26336,8 +26414,8 @@
     }
   }
   function floorDetail(g2, map, T2, R2) {
-    const F = T2.floor;
-    if (F.kind === "flagstones") {
+    const F2 = T2.floor;
+    if (F2.kind === "flagstones") {
       for (let k2 = 0; k2 < 9; k2++) {
         const cx = R2() * W, cy = 120 + R2() * (H - 140), n = 6 + (R2() * 10 | 0);
         for (let i = 0; i < n; i++) {
@@ -26345,9 +26423,9 @@
           g2.save();
           g2.translate(x, y);
           g2.rotate((R2() - 0.5) * 0.3);
-          g2.fillStyle = F.col;
+          g2.fillStyle = F2.col;
           g2.fillRect(-s / 2, -s / 2, s, s * 0.8);
-          g2.strokeStyle = F.line;
+          g2.strokeStyle = F2.line;
           g2.lineWidth = 1.5;
           g2.strokeRect(-s / 2, -s / 2, s, s * 0.8);
           g2.restore();
@@ -26358,13 +26436,13 @@
         g2.fillStyle = R2() < 0.5 ? "rgba(160,210,110,.13)" : "rgba(10,30,10,.14)";
         g2.fillRect(x, y, 2, 3 + R2() * 3);
       }
-    } else if (F.kind === "salt") {
+    } else if (F2.kind === "salt") {
       for (let i = 0; i < 40; i++) {
         const x = R2() * W, y = 100 + R2() * (H - 100);
         g2.save();
         g2.translate(x, y);
         g2.rotate(R2() * 3);
-        g2.fillStyle = F.col;
+        g2.fillStyle = F2.col;
         g2.beginPath();
         const n = 7, r = 18 + R2() * 40;
         for (let k2 = 0; k2 < n; k2++) {
@@ -26373,7 +26451,7 @@
         }
         g2.closePath();
         g2.fill();
-        g2.strokeStyle = F.line;
+        g2.strokeStyle = F2.line;
         g2.lineWidth = 1;
         g2.stroke();
         g2.restore();
@@ -26395,13 +26473,13 @@
         g2.fillStyle = R2() < 0.5 ? "rgba(200,240,230,.10)" : "rgba(0,15,15,.16)";
         g2.fillRect(R2() * W, R2() * H, 2, 2);
       }
-    } else if (F.kind === "marble") {
+    } else if (F2.kind === "marble") {
       const s = 64;
       for (let y = 0; y < H; y += s) for (let x = 0; x < W; x += s) {
         g2.fillStyle = (x + y) / s % 2 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.08)";
         g2.fillRect(x, y, s, s);
       }
-      g2.strokeStyle = F.line;
+      g2.strokeStyle = F2.line;
       g2.lineWidth = 1.2;
       for (let x = 0; x <= W; x += s) {
         g2.beginPath();
@@ -26457,11 +26535,11 @@
   }
   function statueLayer(g2, map, T2, R2, taken) {
     for (const id18 of T2.statues) {
-      const img = IMG2[id18];
-      if (!img) continue;
+      const img2 = IMG2[id18];
+      if (!img2) continue;
       const sp = freeSpots(map, R2, 1, 52, taken)[0];
       if (!sp) continue;
-      const [x, y] = sp, h = 46, w = h * img.width / img.height;
+      const [x, y] = sp, h = 46, w = h * img2.width / img2.height;
       softShadow(g2, x + 6, y + 6, 26, 9, 0.5);
       g2.fillStyle = "#4a4740";
       g2.fillRect(x - 17, y - 4, 34, 12);
@@ -26472,13 +26550,13 @@
       const sc = mk(Math.ceil(w), h), s = sc.getContext("2d");
       s.imageSmoothingEnabled = false;
       s.filter = "grayscale(1) contrast(1.15) brightness(0.95) sepia(0.25)";
-      s.drawImage(img, 0, 0, w, h);
+      s.drawImage(img2, 0, 0, w, h);
       if (s.filter === "none" || !("filter" in s)) {
         s.globalCompositeOperation = "color";
         s.fillStyle = "#8a857a";
         s.fillRect(0, 0, w, h);
         s.globalCompositeOperation = "destination-in";
-        s.drawImage(img, 0, 0, w, h);
+        s.drawImage(img2, 0, 0, w, h);
       }
       if (map.id === "meadow") {
         s.globalCompositeOperation = "source-atop";
@@ -26503,10 +26581,10 @@
         const q = posAt(p, d), nx = -Math.sin(q[2]), ny = Math.cos(q[2]);
         g2.strokeStyle = K2.joint;
         g2.lineWidth = 1.6;
-        const off = (R2() - 0.5) * 4;
+        const off2 = (R2() - 0.5) * 4;
         g2.beginPath();
-        g2.moveTo(q[0] + nx * tw * 0.48 + off, q[1] + ny * tw * 0.48);
-        g2.lineTo(q[0] - nx * tw * 0.48 + off, q[1] - ny * tw * 0.48);
+        g2.moveTo(q[0] + nx * tw * 0.48 + off2, q[1] + ny * tw * 0.48);
+        g2.lineTo(q[0] - nx * tw * 0.48 + off2, q[1] - ny * tw * 0.48);
         g2.stroke();
         if (R2() < 0.5) {
           g2.beginPath();
@@ -26792,14 +26870,14 @@
     wg.addColorStop(1, "#0e3a40");
     g2.fillStyle = wg;
     g2.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
-    const img = IMG2["af_" + T2.area + "_b"];
-    if (img) {
+    const img2 = IMG2["af_" + T2.area + "_b"];
+    if (img2) {
       g2.save();
       g2.globalAlpha = 0.45;
       g2.imageSmoothingEnabled = false;
       g2.translate(0, by0 + by1);
       g2.scale(1, -1);
-      g2.drawImage(img, 0, img.height * 0.15, img.width, img.height * 0.6, bx0 - 20, by0, bx1 - bx0 + 40, by1 - by0);
+      g2.drawImage(img2, 0, img2.height * 0.15, img2.width, img2.height * 0.6, bx0 - 20, by0, bx1 - bx0 + 40, by1 - by0);
       g2.restore();
     }
     g2.globalCompositeOperation = "lighter";
@@ -27149,9 +27227,9 @@
     g2.globalCompositeOperation = "lighter";
     const N = Math.round(A.moteN * n);
     for (let i = 0; i < N; i++) {
-      const s1 = i * 0.618, ph = (t * (A.moteKind === "dust" ? 0.012 : 0.02) + s1) % 1;
+      const s1 = i * 0.618, ph2 = (t * (A.moteKind === "dust" ? 0.012 : 0.02) + s1) % 1;
       let x = (i * 271.3 + Math.sin(t * 0.4 + i) * 40) % W, y = (i * 163.9 + Math.cos(t * 0.33 + i * 1.3) * 30) % H;
-      if (A.moteKind === "dust") y = (y + ph * 120) % H;
+      if (A.moteKind === "dust") y = (y + ph2 * 120) % H;
       const tw = A.moteKind === "firefly" ? Math.max(0, Math.sin(t * 2.2 + i * 1.9)) : 0.5 + 0.5 * Math.sin(t * 1.3 + i);
       const s = A.moteKind === "wisp" ? 16 + i % 3 * 6 : A.moteKind === "firefly" ? 12 : 6;
       g2.globalAlpha = (A.moteKind === "dust" ? 0.35 : 0.8) * tw;
@@ -27161,11 +27239,11 @@
     if (A.leaves && A.leafN) {
       g2.fillStyle = A.leaves;
       for (let i = 0; i < Math.round(A.leafN * n); i++) {
-        const ph = (t * 0.05 + i * 0.137) % 1, x = (i * 389.1 + t * 18 + Math.sin(t + i) * 30) % W, y = ph * H;
+        const ph2 = (t * 0.05 + i * 0.137) % 1, x = (i * 389.1 + t * 18 + Math.sin(t + i) * 30) % W, y = ph2 * H;
         g2.save();
         g2.translate(x, y);
         g2.rotate(t * 2 + i);
-        g2.globalAlpha = 0.75 * Math.sin(ph * Math.PI);
+        g2.globalAlpha = 0.75 * Math.sin(ph2 * Math.PI);
         g2.beginPath();
         g2.ellipse(0, 0, 4, 1.8, 0, 0, 7);
         g2.fill();
@@ -27241,7 +27319,239 @@
     return true;
   }
 
+  // src/render/enemies/index.js
+  var IMG3 = /* @__PURE__ */ new Map();
+  var ROOT = "../";
+  function img(p) {
+    if (typeof Image === "undefined") return null;
+    let im = IMG3.get(p);
+    if (!im) {
+      im = new Image();
+      im.src = ROOT + p;
+      IMG3.set(p, im);
+    }
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  var F = "popfront-td/assets/enemies/";
+  var E = "popfront-td/assets/enemies/";
+  var st = (id18, n) => Array.from({ length: n }, (_, i) => E + id18 + "/state" + i + ".png");
+  var ph = (id18) => [1, 2, 3].map((i) => E + id18 + "/phase" + i + ".png");
+  var ENEMY_ART2 = {
+    gn: { name: "Ember Gnat", sprite: F + "gn.png", size: 26, profile: "ash" },
+    mi: { name: "Soot Mite", sprite: F + "mi.png", size: 28, profile: "ash" },
+    as: { name: "Ashling", sprite: F + "as.webp", size: 34, profile: "ash" },
+    mo: { name: "Gloam Moth", sprite: F + "mo.png", size: 32, profile: "moth" },
+    cm: { name: "Cinder Moth", sprite: E + "cm.png", size: 32, profile: "moth", vfx: "cinder" },
+    pp: { name: "Pyre Pilgrim", sprite: F + "pp.png", size: 38, profile: "ash" },
+    rh: { name: "Rime Husk", sprite: E + "rh.png", size: 38, profile: "husk", vfx: "rime" },
+    ch: { name: "Choir Husk", sprite: F + "ch.png", size: 38, profile: "husk" },
+    gl: { name: "Grave Lancer", sprite: F + "gl.png", size: 42, profile: "armored" },
+    ab: { name: "Ash Brute", sprite: F + "ab.webp", size: 44, profile: "armored" },
+    tc: { name: "Tithe Collector", sprite: F + "tc.png", size: 44, profile: "ash" },
+    kb: { name: "Knellbearer", states: st("kb", 2), size: 50, profile: "bell", plate: "tank" },
+    re: { name: "Reliquary Engine", states: st("re", 4), size: 78, profile: "carrier", plate: "carrier" },
+    cc: { name: "Charnel Colossus", states: st("cc", 4), size: 96, profile: "carrier", plate: "carrier" },
+    gw: { name: "Gloamwing", states: st("gw", 4), size: 84, profile: "gloam", plate: "carrier", vfx: "gloam" },
+    aw: { name: "Ashen Warlord", states: st("aw", 4), size: 108, profile: "carrier", plate: "carrier" },
+    mc: { name: "Matron of Cinders", states: st("mc", 4), size: 120, profile: "carrier", plate: "carrier", vfx: "gown" },
+    dc: { name: "The Drowned Cardinal", phases: ph("dc"), size: 124, profile: "boss", vfx: "crozier" },
+    ur: { name: "The Unlit Regnant", phases: ph("ur"), size: 150, profile: "boss", vfx: "unlit" }
+  };
+  var PLATE = { small: E + "plated/small.png", tank: E + "plated/tank.png", carrier: E + "plated/carrier.png" };
+  var frac = (e) => Math.max(0, Math.min(1, (e.hp ?? 1) / (e.maxhp || e.maxHp || e.fhp || e.hp || 1)));
+  var codeOf = (e) => e.code || e.type;
+  function stateIndex(e) {
+    const a = ENEMY_ART2[codeOf(e)];
+    if (!a) return 0;
+    if (a.phases) {
+      const f = frac(e);
+      return f > 0.66 ? 0 : f > 0.33 ? 1 : 2;
+    }
+    if (a.states) {
+      const n = a.states.length;
+      return Math.min(n - 1, Math.floor((1 - frac(e)) * n));
+    }
+    return 0;
+  }
+  function artPath(e) {
+    const a = ENEMY_ART2[codeOf(e)];
+    if (!a) return null;
+    const i = stateIndex(e);
+    return a.phases ? a.phases[i] : a.states ? a.states[i] : a.sprite;
+  }
+  function preload() {
+    for (const a of Object.values(ENEMY_ART2)) for (const p of a.states || a.phases || [a.sprite]) img(p);
+    for (const p of Object.values(PLATE)) img(p);
+  }
+  var bayer = null;
+  var off = null;
+  function haze(g2) {
+    if (!bayer) {
+      bayer = document.createElement("canvas");
+      bayer.width = bayer.height = 4;
+      const b = bayer.getContext("2d"), M = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+      for (let i = 0; i < 16; i++) {
+        const v = M[i] / 16;
+        b.fillStyle = v < 0.5 ? "rgba(190,180,200," + (0.9 - v) + ")" : "rgba(40,36,50," + v * 0.6 + ")";
+        b.fillRect(i % 4, i >> 2, 1, 1);
+      }
+    }
+    return g2.createPattern(bayer, "repeat");
+  }
+  function drawVeiled(g2, im, x, y, w, h, T2) {
+    if (typeof document === "undefined") return;
+    if (!off) off = document.createElement("canvas");
+    const W2 = Math.ceil(w) + 2, H3 = Math.ceil(h) + 2;
+    if (off.width < W2 || off.height < H3) {
+      off.width = Math.max(off.width, W2);
+      off.height = Math.max(off.height, H3);
+    }
+    const o = off.getContext("2d");
+    o.clearRect(0, 0, off.width, off.height);
+    o.globalCompositeOperation = "source-over";
+    o.drawImage(im, 1, 1, w, h);
+    o.globalCompositeOperation = "source-atop";
+    o.save();
+    o.translate(T2 * 6 % 4, T2 * 3 % 4);
+    o.fillStyle = haze(o);
+    o.fillRect(-4, -4, W2 + 8, H3 + 8);
+    o.restore();
+    g2.save();
+    g2.globalAlpha *= 0.4;
+    g2.drawImage(off, 0, 0, W2, H3, x - 1, y - 1, W2, H3);
+    g2.restore();
+  }
+  function drawRekindling(g2, x, y, sz, T2) {
+    const p = T2 * 1.2 % 1;
+    g2.strokeStyle = "rgba(255,140,50," + 0.7 * (1 - p) + ")";
+    g2.lineWidth = 2;
+    g2.beginPath();
+    ell4(g2, x, y - sz * 0.4, sz * (0.3 + p * 0.35), sz * (0.3 + p * 0.35) * 0.8, 0, 0, 6.283);
+    g2.stroke();
+    const fx2 = x + sz * 0.3, fy = y - sz * 0.95, s = 5 + Math.sin(T2 * 10) * 0.6;
+    flame(g2, fx2, fy, s, "#ff7a20");
+    flame(g2, fx2, fy + 1.5, s * 0.55, "#ffe080");
+  }
+  function flame(g2, x, y, s, col) {
+    g2.fillStyle = col;
+    g2.beginPath();
+    g2.moveTo(x, y - s * 1.6);
+    g2.quadraticCurveTo(x + s, y - s * 0.2, x, y + s * 0.6);
+    g2.quadraticCurveTo(x - s, y - s * 0.2, x, y - s * 1.6);
+    g2.fill();
+  }
+  function drawPlated(g2, e, x, y, sz) {
+    const a = ENEMY_ART2[codeOf(e)] || {};
+    const kind18 = a.plate || (e.carrier ? "carrier" : e.tank ? "tank" : "small");
+    const im = img(PLATE[kind18]);
+    if (!im) return;
+    const w = sz * (kind18 === "small" ? 0.9 : 0.8);
+    g2.drawImage(im, x - w / 2, y - sz * 0.92, w, w);
+  }
+  function auraG(g2, x, y, r, inner, outer) {
+    const gr = g2.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, inner);
+    gr.addColorStop(1, outer);
+    g2.fillStyle = gr;
+    g2.beginPath();
+    g2.arc(x, y, r, 0, 6.283);
+    g2.fill();
+  }
+  var h12 = (n) => {
+    const s = Math.sin(n * 91.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  function signature(g2, a, e, x, y, sz, T2, phase) {
+    switch (a.vfx) {
+      case "cinder":
+        for (let i = 0; i < 3; i++) {
+          const q = (T2 * 1.5 + h12(i + (e.id || 0))) % 1;
+          g2.fillStyle = "rgba(255,150,50," + (1 - q) + ")";
+          g2.fillRect(x + (h12(i) - 0.5) * sz * 0.8, y - sz * 0.4 + q * sz * 0.5, 2, 2);
+        }
+        break;
+      case "rime":
+        g2.fillStyle = "rgba(220,240,255,0.6)";
+        for (let i = 0; i < 3; i++) {
+          const q = (T2 * 0.7 + i / 3) % 1;
+          g2.fillRect(x + (h12(i + 5) - 0.5) * sz * 0.6, y - sz + q * sz, 1.5, 1.5);
+        }
+        break;
+      case "gloam":
+        auraG(g2, x, y - sz * 0.5, sz * 0.7, "rgba(120,70,200," + (0.18 + 0.08 * Math.sin(T2 * 3)) + ")", "rgba(120,70,200,0)");
+        break;
+      case "gown": {
+        const low2 = frac(e) < 0.5, n = low2 ? 10 : 4;
+        for (let i = 0; i < n; i++) {
+          const q = (T2 * (0.6 + h12(i) * 0.5) + h12(i + 3)) % 1;
+          g2.fillStyle = "rgba(255," + (120 + (h12(i + 7) * 80 | 0)) + ",40," + (1 - q) + ")";
+          const s = low2 ? 3 : 2;
+          g2.fillRect(x + (h12(i + 1) - 0.5) * sz * 0.5, y - q * sz * 0.9, s, s);
+        }
+        break;
+      }
+      case "crozier": {
+        const k2 = 0.5 + 0.5 * Math.sin(T2 * 2.5), r = sz * (0.12 + phase * 0.05);
+        auraG(g2, x + sz * 0.22, y - sz * 0.78, r * (1 + k2 * 0.5), "rgba(140,240,225," + (0.5 + 0.2 * phase) + ")", "rgba(140,240,225,0)");
+        break;
+      }
+      case "unlit":
+        auraG(g2, x, y - sz * 0.5, sz * (0.75 + phase * 0.15), "rgba(8,2,18," + (0.45 + phase * 0.15) + ")", "rgba(8,2,18,0)");
+        if (phase >= 2) {
+          g2.strokeStyle = "rgba(170,120,255," + (0.4 + 0.3 * Math.sin(T2 * 4)) + ")";
+          g2.lineWidth = 2;
+          g2.beginPath();
+          g2.arc(x, y - sz * 0.55, sz * 0.5, 0, 6.283);
+          g2.stroke();
+        }
+        break;
+    }
+  }
+  function drawEnemy(g2, e, x, y, opts) {
+    opts = opts || {};
+    const a = ENEMY_ART2[codeOf(e)];
+    if (!a) return false;
+    const T2 = opts.T || 0, sz = a.size * (opts.scale || 1);
+    const si = stateIndex(e);
+    if (e._artState !== void 0 && e._artState !== si && opts.onState) opts.onState(e, si, a);
+    e._artState = si;
+    const im = img(artPath(e));
+    if (!im) return false;
+    const behind = a.vfx === "unlit" || a.vfx === "gloam" || a.vfx === "crozier";
+    g2.fillStyle = "rgba(0,0,0,0.3)";
+    g2.beginPath();
+    ell4(g2, x, y + 1, sz * 0.3, sz * 0.08, 0, 0, 6.283);
+    g2.fill();
+    if (behind && !((e.veiled || e.camo) && a.vfx !== "unlit")) signature(g2, a, e, x, y, sz, T2, si);
+    if (im) {
+      const h = sz, w = h * im.naturalWidth / im.naturalHeight, X = x + (opts.dx || 0), Y = y + (opts.dy || 0);
+      g2.save();
+      if (opts.rot) {
+        g2.translate(X, Y - h / 2);
+        g2.rotate(opts.rot);
+        g2.translate(-X, -(Y - h / 2));
+      }
+      if (e.veiled || e.camo) drawVeiled(g2, im, X - w / 2, Y - h, w, h, T2);
+      else g2.drawImage(im, X - w / 2, Y - h, w, h);
+      g2.restore();
+    }
+    if (!behind && !(e.veiled || e.camo)) signature(g2, a, e, x, y, sz, T2, si);
+    if (e.plated || e.fort) drawPlated(g2, e, x, y, sz);
+    if (e.rekindling || e.regrow) drawRekindling(g2, x, y, sz, T2);
+    return true;
+  }
+  function ell4(g2, x, y, a, b, r, s0, s1) {
+    g2.ellipse(x, y, Math.max(0, a), Math.max(0, b), r, s0, s1);
+  }
+
   // js/render.js
+  var STATEFUL = new Set(Object.keys(ENEMY_ART2).filter((k2) => ENEMY_ART2[k2].states || ENEMY_ART2[k2].phases));
+  var artReady = false;
+  var onArtState = (e, i, a) => {
+    if (i <= 0) return;
+    if (a.phases) sfx.phase(i + 1);
+    else sfx.carrierBreak(i);
+  };
   var IMG2 = {};
   function loadImages(list) {
     return Promise.all(list.map(([k2, src]) => new Promise((res) => {
@@ -27600,7 +27910,7 @@
     g2.restore();
   }
   function drawTower(g2, t, sel, time, alpha2 = 1) {
-    const img = IMG2[t.def.sprite];
+    const img2 = IMG2[t.def.sprite];
     const maxT = Math.max(...t.tiers), mp = t.tiers.indexOf(maxT);
     const th = THEME[t.def.fx] || THEME.glaive;
     const pc = PATHCOL2[mp];
@@ -27662,8 +27972,8 @@
       }
     }
     for (const o of back) orbiter(g2, t.def.fx, th[0], o.x, o.y, o.a, time);
-    if (img) {
-      const h = 60 * scale, w = h * img.width / img.height;
+    if (img2) {
+      const h = 60 * scale, w = h * img2.width / img2.height;
       const ka = t.anim || 0, ke = ka * ka * (3 - 2 * ka), rec = ke * 4.5, sq = 1 + 0.09 * Math.sin(ka * Math.PI * 1.4) * ka;
       g2.save();
       if (alpha2 === 1 && ka > 0 && t.ang !== void 0) g2.translate(-Math.cos(t.ang) * ke * 2.5, -Math.sin(t.ang) * ke * 1.5);
@@ -27674,7 +27984,7 @@
         g2.shadowBlur = maxT >= 5 ? 16 : 9;
       }
       g2.imageSmoothingEnabled = false;
-      g2.drawImage(img, -w / 2, 8 - h * sq, w, h * sq);
+      g2.drawImage(img2, -w / 2, 8 - h * sq, w, h * sq);
       g2.restore();
     }
     for (const o of front) orbiter(g2, t.def.fx, th[0], o.x, o.y, o.a, time);
@@ -27742,11 +28052,19 @@
   function drawBloon0(g2, b) {
     const d = BT[b.type];
     const s = sprite(b.type, b.camo, b.regrow, b.fort);
+    if (!artReady) {
+      artReady = true;
+      try {
+        preload();
+      } catch (e) {
+      }
+    }
     g2.save();
     g2.translate(b.x, b.y);
     bodyXf(g2, b, d);
     if (b.frozen > 0) g2.filter = "none";
-    g2.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
+    const big = STATEFUL.has(d.code) && b.type !== "boss";
+    if (!(big && drawEnemy(g2, b, 0, ENEMY_ART2[d.code].size * 0.5, { T: performance.now() / 1e3, onState: onArtState }))) g2.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
     if (COS.royal && d.moab) {
       g2.strokeStyle = "#ffd23a";
       g2.lineWidth = 3;
@@ -27770,7 +28088,7 @@
       g2.stroke();
       COS.drawn++;
     }
-    if (b.type === "ceramic" && b.hp < b.maxhp) {
+    if (b.type === "ceramic" && !big && b.hp < b.maxhp) {
       const k2 = 1 - b.hp / b.maxhp;
       g2.strokeStyle = "rgba(40,15,0,.8)";
       g2.lineWidth = 1.5;
@@ -28621,8 +28939,8 @@
         g2.fill();
       }
       for (let i = 0; i < 30; i++) {
-        const x = i * 1337.7 % W, ph = (time * 0.22 + i * 0.137) % 1, y = H - ph * H;
-        g2.fillStyle = "rgba(255," + (120 + i % 5 * 22) + ",40," + 0.65 * (1 - ph) + ")";
+        const x = i * 1337.7 % W, ph2 = (time * 0.22 + i * 0.137) % 1, y = H - ph2 * H;
+        g2.fillStyle = "rgba(255," + (120 + i % 5 * 22) + ",40," + 0.65 * (1 - ph2) + ")";
         g2.fillRect(x + Math.sin(time + i) * 12, y, 2.5, 2.5);
       }
       const pulse = 0.22 + 0.12 * Math.sin(time * 3);
@@ -29632,15 +29950,15 @@
     for (let i = 0; i < Math.min(n, 6); i++) {
       g2.save();
       g2.rotate(angs ? angs[i % angs.length] : ang);
-      const off = angs ? 0 : (i - (Math.min(n, 6) - 1) / 2) * 5 * big;
+      const off2 = angs ? 0 : (i - (Math.min(n, 6) - 1) / 2) * 5 * big;
       const rec = (t.anim || 0) * 4;
       g2.fillStyle = t.paragon ? "#5a1a22" : "#3c424e";
       g2.strokeStyle = "#0b0d12";
       g2.lineWidth = 1.5;
-      g2.fillRect(6 - rec, off - 3 * big, 26 * big, 6 * big);
-      g2.strokeRect(6 - rec, off - 3 * big, 26 * big, 6 * big);
+      g2.fillRect(6 - rec, off2 - 3 * big, 26 * big, 6 * big);
+      g2.strokeRect(6 - rec, off2 - 3 * big, 26 * big, 6 * big);
       g2.fillStyle = t.paragon ? "#ff3a4a" : "#ffb02e";
-      g2.fillRect(28 * big - rec, off - 2, 4, 4);
+      g2.fillRect(28 * big - rec, off2 - 2, 4, 4);
       g2.restore();
     }
     g2.fillStyle = t.paragon ? "#ff3a4a" : "#ffd23a";
@@ -30592,15 +30910,15 @@
     if (map.theme === "frost") {
       g2.fillStyle = "rgba(255,255,255,.85)";
       for (let i = 0; i < 60; i++) {
-        const ph = (time * 0.07 + i * 0.0167) % 1, x = (i * 211.3 + Math.sin(time * 0.8 + i) * 30) % W, y = ph * H;
+        const ph2 = (time * 0.07 + i * 0.0167) % 1, x = (i * 211.3 + Math.sin(time * 0.8 + i) * 30) % W, y = ph2 * H;
         g2.beginPath();
         g2.arc(x, y, 1.2 + i % 3 * 0.6, 0, 7);
         g2.fill();
       }
     } else {
       for (let i = 0; i < 36; i++) {
-        const ph = (time * 0.05 + i * 0.0278) % 1, x = i * 353.7 % W + Math.sin(time + i) * 10, y = H - ph * H;
-        g2.fillStyle = (i % 2 ? "rgba(185,139,255," : "rgba(125,241,255,") + 0.7 * (1 - ph) + ")";
+        const ph2 = (time * 0.05 + i * 0.0278) % 1, x = i * 353.7 % W + Math.sin(time + i) * 10, y = H - ph2 * H;
+        g2.fillStyle = (i % 2 ? "rgba(185,139,255," : "rgba(125,241,255,") + 0.7 * (1 - ph2) + ")";
         g2.fillRect(x, y, 2.4, 2.4);
       }
       for (const o of map.obstacles) if (o.k === "rune") {
@@ -30901,7 +31219,7 @@
     g2.restore();
   }
   function drawLand(g2, B, tm, t, gt) {
-    const lv = Math.min(B.lv, 6), s = 8 + lv * 3.4 + (lv >= 4 ? 6 : 0), c = LANDC[lv], st = Math.sin(tm * 10 + t.id), stomp2 = B.stompT > gt;
+    const lv = Math.min(B.lv, 6), s = 8 + lv * 3.4 + (lv >= 4 ? 6 : 0), c = LANDC[lv], st2 = Math.sin(tm * 10 + t.id), stomp2 = B.stompT > gt;
     g2.save();
     g2.fillStyle = "rgba(0,0,0,.3)";
     g2.beginPath();
@@ -30913,12 +31231,12 @@
     g2.fillStyle = c[0];
     g2.beginPath();
     g2.moveTo(-s * 0.6, -s * 0.15);
-    g2.quadraticCurveTo(-s * 1.6, -s * 0.25 + st * 2, -s * 2.15, s * 0.1);
+    g2.quadraticCurveTo(-s * 1.6, -s * 0.25 + st2 * 2, -s * 2.15, s * 0.1);
     g2.lineTo(-s * 0.6, s * 0.35);
     g2.closePath();
     g2.fill();
-    g2.fillRect(-s * 0.4 + st * s * 0.1, s * 0.15, s * 0.3, s * 0.8);
-    g2.fillRect(s * 0.1 - st * s * 0.1, s * 0.15, s * 0.3, s * 0.8);
+    g2.fillRect(-s * 0.4 + st2 * s * 0.1, s * 0.15, s * 0.3, s * 0.8);
+    g2.fillRect(s * 0.1 - st2 * s * 0.1, s * 0.15, s * 0.3, s * 0.8);
     g2.beginPath();
     g2.ellipse(0, 0, s * 0.95, s * 0.55, -0.15, 0, 7);
     g2.fill();
@@ -31229,7 +31547,7 @@
       }
       g2.restore();
       for (let i = 0; i < 44 * n; i++) {
-        const ph = (tm * 0.03 + i * 0.0227) % 1, x = (i * 293.1 + Math.sin(tm * 0.6 + i) * 24) % W, y = (i * 157.7 + ph * 220) % H;
+        const ph2 = (tm * 0.03 + i * 0.0227) % 1, x = (i * 293.1 + Math.sin(tm * 0.6 + i) * 24) % W, y = (i * 157.7 + ph2 * 220) % H;
         g2.fillStyle = th === "citadel" ? "rgba(255,240,210," + (0.35 + 0.3 * Math.sin(tm * 2 + i)) + ")" : "rgba(255,250,180," + (0.45 + 0.35 * Math.sin(tm * 2 + i)) + ")";
         g2.beginPath();
         g2.arc(x, y, 1.6, 0, 7);
@@ -31327,7 +31645,7 @@
         }
       }
       for (let i = 0; i < 30 * n; i++) {
-        const ph = (tm * 0.12 + i * 0.033) % 1, x = (i * 137.3 + tm * 40) % W, y = ph * H;
+        const ph2 = (tm * 0.12 + i * 0.033) % 1, x = (i * 137.3 + tm * 40) % W, y = ph2 * H;
         g2.fillStyle = "rgba(255,255,255,.9)";
         g2.beginPath();
         g2.arc(x, y, 2.2, 0, 7);
@@ -31958,7 +32276,7 @@
   var ridge2 = (x, a, f, p) => Math.sin(x * f + p) * a + Math.sin(x * f * 2.3 + p * 1.7) * a * 0.45 + Math.sin(x * f * 5.1 + p * 0.3) * a * 0.18;
   function buildLayers() {
     const xmin = -OX / S3 - PAD / S3 - 40, xmax = (VW - OX) / S3 + PAD / S3 + 40, ymax = (VH - OY) / S3 + 10;
-    const st = (x) => x.setTransform(DPR * S3, 0, 0, DPR * S3, (PAD + OX) * DPR, OY * DPR);
+    const st2 = (x) => x.setTransform(DPR * S3, 0, 0, DPR * S3, (PAD + OX) * DPR, OY * DPR);
     const [sky, k2] = mk2();
     k2.setTransform(DPR, 0, 0, DPR, PAD * DPR, 0);
     let gr = k2.createLinearGradient(0, 0, 0, OY + 520 * S3);
@@ -31968,7 +32286,7 @@
     gr.addColorStop(1, "#4a2140");
     k2.fillStyle = gr;
     k2.fillRect(-PAD, 0, VW + PAD * 2, VH);
-    st(k2);
+    st2(k2);
     for (const [x, y, r, col] of [[420, 120, 420, "rgba(110,60,255,.16)"], [760, 210, 360, "rgba(40,200,220,.10)"], [1100, 90, 380, "rgba(255,80,170,.10)"], [200, 300, 300, "rgba(60,120,255,.08)"]]) {
       const q2 = k2.createRadialGradient(x, y, 0, x, y, r);
       q2.addColorStop(0, col);
@@ -32041,11 +32359,11 @@
       k2.restore();
     }
     const [mt, m] = mk2();
-    st(m);
-    for (const [base2, amp, f2, ph, col, rim] of [[400, 70, 6e-3, 1, "#24184a", "rgba(170,150,255,.35)"], [455, 50, 9e-3, 4, "#1a1238", "rgba(140,120,230,.25)"]]) {
+    st2(m);
+    for (const [base2, amp, f2, ph2, col, rim] of [[400, 70, 6e-3, 1, "#24184a", "rgba(170,150,255,.35)"], [455, 50, 9e-3, 4, "#1a1238", "rgba(140,120,230,.25)"]]) {
       m.beginPath();
       m.moveTo(xmin, 560);
-      for (let x = xmin; x <= xmax; x += 8) m.lineTo(x, base2 - Math.abs(ridge2(x, amp, f2, ph)));
+      for (let x = xmin; x <= xmax; x += 8) m.lineTo(x, base2 - Math.abs(ridge2(x, amp, f2, ph2)));
       m.lineTo(xmax, 560);
       m.closePath();
       m.fillStyle = col;
@@ -32053,11 +32371,11 @@
       m.strokeStyle = rim;
       m.lineWidth = 1.5;
       m.beginPath();
-      for (let x = xmin; x <= xmax; x += 8) m.lineTo(x, base2 - Math.abs(ridge2(x, amp, f2, ph)));
+      for (let x = xmin; x <= xmax; x += 8) m.lineTo(x, base2 - Math.abs(ridge2(x, amp, f2, ph2)));
       m.stroke();
     }
     const [ru, u] = mk2();
-    st(u);
+    st2(u);
     u.fillStyle = "#120c22";
     u.beginPath();
     u.moveTo(xmin, 520);
@@ -32116,7 +32434,7 @@
     u.fillRect(150, 4, 6, 6);
     u.restore();
     const [gd, d] = mk2();
-    st(d);
+    st2(d);
     gr = d.createLinearGradient(0, 490, 0, 900);
     gr.addColorStop(0, "#1c1430");
     gr.addColorStop(0.5, "#130e20");
@@ -32191,7 +32509,7 @@
       d.fill();
     }
     const [fg, f] = mk2();
-    st(f);
+    st2(f);
     f.fillStyle = "#06040b";
     const tuft = (x, y, n, hh) => {
       for (let i = 0; i < n; i++) {
@@ -32502,18 +32820,18 @@
     view2.ox = ins.l + (availW - W * s) / 2;
     view2.oy = (vh - H * s) / 2;
     view2.dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
-    const pw = Math.round(vw * view2.dpr), ph = Math.round(vh * view2.dpr);
-    if (cv3.width !== pw || cv3.height !== ph) {
+    const pw = Math.round(vw * view2.dpr), ph2 = Math.round(vh * view2.dpr);
+    if (cv3.width !== pw || cv3.height !== ph2) {
       cv3.width = pw;
-      cv3.height = ph;
+      cv3.height = ph2;
     }
     cv3.style.width = vw + "px";
     cv3.style.height = vh + "px";
-    const st = wrap2.style;
-    st.setProperty("--sat", ins.t + "px");
-    st.setProperty("--sar", ins.r + "px");
-    st.setProperty("--sab", ins.b + "px");
-    st.setProperty("--sal", ins.l + "px");
+    const st2 = wrap2.style;
+    st2.setProperty("--sat", ins.t + "px");
+    st2.setProperty("--sar", ins.r + "px");
+    st2.setProperty("--sab", ins.b + "px");
+    st2.setProperty("--sal", ins.l + "px");
   }
   function clientToWorld(cx, cy) {
     return [(cx - view2.ox) / view2.scale, (cy - view2.oy) / view2.scale];
@@ -33542,13 +33860,13 @@
     for (const x of ALL) list += '<button class="tl' + (x.id === d.id ? " on" : "") + (x.hero ? " hero" : "") + (x.paragon ? " par" : "") + '" data-id="' + x.id + '"><span class="por" style="background-image:url(assets/chars/' + x.sprite + '.png)"></span><b>' + x.name + "</b><small>" + x.role + "</small></button>";
     const b = d.base || {};
     const stat2 = (k2, v) => "<div><small>" + k2 + "</small><b>" + v + "</b></div>";
-    let st = d.cost ? stat2("Cost", pr(d.cost)) : "";
-    if (b.range) st += stat2("Range", b.range >= 1e3 ? "Global" : b.range);
-    if (b.rate) st += stat2("Attacks / s", (1 / b.rate).toFixed(b.rate < 0.5 ? 1 : 2));
-    if (b.dmg !== void 0 && b.kind !== "farm" && b.kind !== "support") st += stat2("Damage", b.dmg);
-    if (b.pierce) st += stat2("Pierce", b.pierce + ((b.count || 1) > 1 ? " x" + b.count : ""));
-    if (b.dtype) st += stat2("Type", DTN[b.dtype] || b.dtype);
-    if (b.kind) st += stat2("Camo", b.camo ? "Yes" : "No");
+    let st2 = d.cost ? stat2("Cost", pr(d.cost)) : "";
+    if (b.range) st2 += stat2("Range", b.range >= 1e3 ? "Global" : b.range);
+    if (b.rate) st2 += stat2("Attacks / s", (1 / b.rate).toFixed(b.rate < 0.5 ? 1 : 2));
+    if (b.dmg !== void 0 && b.kind !== "farm" && b.kind !== "support") st2 += stat2("Damage", b.dmg);
+    if (b.pierce) st2 += stat2("Pierce", b.pierce + ((b.count || 1) > 1 ? " x" + b.count : ""));
+    if (b.dtype) st2 += stat2("Type", DTN[b.dtype] || b.dtype);
+    if (b.kind) st2 += stat2("Camo", b.camo ? "Yes" : "No");
     let body;
     if (d.hero) body = '<ol class="tperks">' + d.perks.map((p, i) => '<li class="' + (t && i < t.lvl ? "own" : "") + '"><b>' + (i + 1) + "</b>" + p + "</li>").join("") + "</ol>";
     else {
@@ -33574,7 +33892,7 @@
         body += '<div class="tpara' + (own ? " own" : "") + '"><img src="assets/icons/' + P2.icon + '.png" alt=""><div><small>Paragon / Tier 6' + (own ? " / Owned / Degree " + t.degree : "") + "</small><b>" + P2.name + "</b><span>" + P2.desc + '</span><span class="req">Needs a Tier 5 on every path on the map at once. Fusing absorbs every ' + d.name + ". Degree 1 to 100 comes from their defeats, extra tiers and cash invested.</span></div><em>" + pr(P2.cost) + "</em></div>";
       }
     }
-    el2.innerHTML = '<div class="tbox tree"><div class="tlist">' + list + '</div><div class="tmain"><div class="thead"><span class="tpor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div class="tinfo"><h2>' + d.name + '</h2><p class="trole">' + d.role + (d.hero ? " / Hero" : "") + (t ? " / Your tower: " + (t.paragon ? "Paragon, Degree " + t.degree : t.def.hero ? "Level " + t.lvl : t.tiers.join("-")) : "") + '</p><p class="tdesc">' + d.desc + '</p></div><button class="big tclose">Close</button></div><div class="tstats">' + st + "</div>" + body + "</div></div>";
+    el2.innerHTML = '<div class="tbox tree"><div class="tlist">' + list + '</div><div class="tmain"><div class="thead"><span class="tpor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div class="tinfo"><h2>' + d.name + '</h2><p class="trole">' + d.role + (d.hero ? " / Hero" : "") + (t ? " / Your tower: " + (t.paragon ? "Paragon, Degree " + t.degree : t.def.hero ? "Level " + t.lvl : t.tiers.join("-")) : "") + '</p><p class="tdesc">' + d.desc + '</p></div><button class="big tclose">Close</button></div><div class="tstats">' + st2 + "</div>" + body + "</div></div>";
     el2.classList.add("show");
     if (G2) G2.paused = true;
     el2.querySelectorAll(".tl").forEach((x) => x.onclick = () => {
@@ -34016,8 +34334,8 @@
     if (!tr || !G2) return;
     if (!G2.powers) G2.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
     tr.innerHTML = POWERS.map((p) => {
-      const off = !G2.sandbox && !(G2.powers[p[0]] > 0);
-      return '<button class="pw' + (powerPick === p[0] ? " on" : "") + (off ? " off" : "") + '" data-k="' + p[0] + '" title="' + p[3] + '"><img src="assets/icons/' + p[2] + '.png" alt=""><b>' + p[1] + "</b><small>" + (G2.sandbox ? "Free" : "x" + G2.powers[p[0]]) + "</small></button>";
+      const off2 = !G2.sandbox && !(G2.powers[p[0]] > 0);
+      return '<button class="pw' + (powerPick === p[0] ? " on" : "") + (off2 ? " off" : "") + '" data-k="' + p[0] + '" title="' + p[3] + '"><img src="assets/icons/' + p[2] + '.png" alt=""><b>' + p[1] + "</b><small>" + (G2.sandbox ? "Free" : "x" + G2.powers[p[0]]) + "</small></button>";
     }).join("");
     tr.querySelectorAll(".pw").forEach((x) => x.onclick = () => {
       const k2 = x.dataset.k;
@@ -34161,10 +34479,10 @@
     return { got: lsj("pf-ach", {}), st: lsj("pf-stats", { pops: 0, maps: [] }), cos: lsj("pf-cos", { neon: true }) };
   }
   function noteMap(mi) {
-    const st = lsj("pf-stats", { pops: 0, maps: [] });
-    if (!st.maps.includes(mi)) {
-      st.maps.push(mi);
-      sj("pf-stats", st);
+    const st2 = lsj("pf-stats", { pops: 0, maps: [] });
+    if (!st2.maps.includes(mi)) {
+      st2.maps.push(mi);
+      sj("pf-stats", st2);
     }
   }
   function applyCos() {
@@ -34173,7 +34491,7 @@
   }
   function checkAch() {
     if (!G2 || G2.sandbox) return [];
-    const A = achState(), got = A.got, st = A.st, fresh = [];
+    const A = achState(), got = A.got, st2 = A.st, fresh = [];
     const add2 = (id18) => {
       if (!got[id18]) {
         got[id18] = Date.now();
@@ -34182,24 +34500,24 @@
       }
     };
     const dp = G2.pops - (G2._ap || 0);
-    if (dp > 0 && !G2.sandbox) st.pops += dp;
+    if (dp > 0 && !G2.sandbox) st2.pops += dp;
     G2._ap = G2.pops;
-    st.tp = st.tp || {};
+    st2.tp = st2.tp || {};
     for (const t of G2.towers) {
       if (t._cp === void 0) t._cp = t.paragon ? t.pops : 0;
       const d = (t.pops || 0) - t._cp;
-      if (d > 0) st.tp[t.def.id] = (st.tp[t.def.id] || 0) + d;
+      if (d > 0) st2.tp[t.def.id] = (st2.tp[t.def.id] || 0) + d;
       t._cp = t.pops || 0;
     }
     if (G2.won && !G2._wc) {
       G2._wc = 1;
-      st.wins = (st.wins || 0) + 1;
+      st2.wins = (st2.wins || 0) + 1;
     }
     const bk = (G2.bossKills || 0) - (G2._bk || 0);
-    if (bk > 0) st.bosses = (st.bosses || 0) + bk;
+    if (bk > 0) st2.bosses = (st2.bosses || 0) + bk;
     G2._bk = G2.bossKills || 0;
     const pcn = (G2.paragons || 0) - (G2._pc || 0);
-    if (pcn > 0) st.paras = (st.paras || 0) + pcn;
+    if (pcn > 0) st2.paras = (st2.paras || 0) + pcn;
     G2._pc = G2.paragons || 0;
     G2.placedTypes = G2.placedTypes || [];
     for (const t of G2.towers) if (!t.def.hero && !G2.placedTypes.includes(t.def.id)) G2.placedTypes.push(t.def.id);
@@ -34209,7 +34527,7 @@
     } catch (e) {
     }
     if (G2.won && !G2.sandbox) add2("first");
-    if (st.maps.length >= 3) add2("explorer");
+    if (st2.maps.length >= 3) add2("explorer");
     if (G2.paragons > 0) add2("paragon");
     if (G2.bossKills > 0) add2("boss");
     if (G2.killedVortex) add2("storm");
@@ -34217,10 +34535,10 @@
     if (G2.won && G2.chimps) add2("chimps");
     if (G2.dailyCleared) add2("daily");
     if (ody2) add2("odyssey");
-    if (st.pops >= 1e6) add2("million");
+    if (st2.pops >= 1e6) add2("million");
     if (G2.towers.some((t) => (t.ubStacks || 0) >= 10 || t.paragon && t.def.id === "forge")) add2("engineer");
     if (G2.placedTypes.length >= 10) add2("roster");
-    sj("pf-stats", st);
+    sj("pf-stats", st2);
     if (fresh.length) {
       sj("pf-ach", got);
       sfx.cash();
@@ -34248,9 +34566,9 @@
     el2.classList.add("show");
     wireAchTabs(el2);
     el2.querySelectorAll(".tog").forEach((b) => b.onclick = () => {
-      const st = achState().cos;
-      st[b.dataset.c] = !st[b.dataset.c];
-      sj("pf-cos", st);
+      const st2 = achState().cos;
+      st2[b.dataset.c] = !st2[b.dataset.c];
+      sj("pf-cos", st2);
       applyCos();
       sfx.click();
       openAch();
@@ -34404,12 +34722,12 @@
   }
   var CGLY = ["M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z", "M4 4h16v4a8 8 0 0 1-16 0zM9 16h6v2h3v3H6v-3h3z", "M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z", "M12 2c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z", "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", "M3 8l4 4 5-7 5 7 4-4-2 11H5z"];
   function openCareer() {
-    const el2 = $("#mastery"), st = achState().st, md = loadMedals();
+    const el2 = $("#mastery"), st2 = achState().st, md = loadMedals();
     let medals = 0;
     for (const k2 of playIdx()) for (const x in md[k2] || {}) if (md[k2][x]) medals++;
     const ds = dailyStreak();
-    const cards = [["Lifetime Pops", fmt(Math.floor(st.pops || 0))], ["Runs Won", fmt(st.wins || 0)], ["Bosses Defeated", fmt(st.bosses || 0)], ["Daily Streak", ds + (ds === 1 ? " day" : " days")], ["Map Medals", medals + " / " + playIdx().length * 11], ["Paragons Fused", fmt(st.paras || 0)]];
-    const top = Object.entries(st.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
+    const cards = [["Lifetime Pops", fmt(Math.floor(st2.pops || 0))], ["Runs Won", fmt(st2.wins || 0)], ["Bosses Defeated", fmt(st2.bosses || 0)], ["Daily Streak", ds + (ds === 1 ? " day" : " days")], ["Map Medals", medals + " / " + playIdx().length * 11], ["Paragons Fused", fmt(st2.paras || 0)]];
+    const top = Object.entries(st2.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
     let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs("career") + '<div class="cstat">' + cards.map(([k2, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k2 + "</small><b>" + v + "</b></div></div>").join("") + "</div>";
     h += '<h3 class="sect">Top 5 Keepers by Lifetime Defeats</h3><div class="ctop">' + (top.length ? top.map(([id18, p], i) => {
       const d = TOWERS.find((x) => x.id === id18) || HEROES.find((x) => x.id === id18);

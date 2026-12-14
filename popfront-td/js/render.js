@@ -1,10 +1,16 @@
-// Canvas rendering: map backgrounds, balloons, towers, projectiles, effects.
+// Canvas rendering: map backgrounds, enemies, towers, projectiles, effects.
 import { W, H, posAt } from './maps.js';
 import { BT, sprite } from './bloons.js';
 import { shade as shadeH } from './bloons.js';
 import { miniPos } from './engine.js';
 import { drawSceneryBg, drawSceneryAmbient, themeOf } from './scenery.js';
 import { lerpPos, bloonFeel, whiteOf, motion } from './juice.js';
+import { drawEnemy, ENEMY_ART as EART, preload as preloadEnemyArt } from '../src/render/enemies/index.js';
+import { sfx } from './audio.js';
+// Carriers, tanks and finale bosses use Package C's damage-state and phase art; state changes play a break or phase sting.
+const STATEFUL = new Set(Object.keys(EART).filter(k => EART[k].states || EART[k].phases));
+let artReady = false;
+const onArtState = (e, i, a) => { if (i <= 0) return; if (a.phases) sfx.phase(i + 1); else sfx.carrierBreak(i); };
 export const IMG = {};
 export function loadImages(list) {
   return Promise.all(list.map(([k, src]) => new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = () => res(); i.src = src; })));
@@ -151,12 +157,14 @@ export function drawBloon(g, b) {
 }
 function drawBloon0(g, b) {
   const d = BT[b.type]; const s = sprite(b.type, b.camo, b.regrow, b.fort);
+  if (!artReady) { artReady = true; try { preloadEnemyArt(); } catch (e) {} }
   g.save(); g.translate(b.x, b.y);
   bodyXf(g, b, d);
   if (b.frozen > 0) g.filter = 'none';
-  g.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
+  const big = STATEFUL.has(d.code) && b.type !== 'boss';
+  if (!(big && drawEnemy(g, b, 0, EART[d.code].size * 0.5, { T: performance.now() / 1000, onState: onArtState }))) g.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
   if (COS.royal && d.moab) { g.strokeStyle = '#ffd23a'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, (d.len || 80) * 0.42, d.r * 0.55, 0, 0, 7); g.stroke(); g.fillStyle = '#ffd23a'; g.strokeStyle = '#5a3a00'; g.lineWidth = 1.5; const cy = -d.r * 0.2; g.beginPath(); g.moveTo(-9, cy + 6); g.lineTo(-9, cy - 2); g.lineTo(-4, cy + 2); g.lineTo(0, cy - 6); g.lineTo(4, cy + 2); g.lineTo(9, cy - 2); g.lineTo(9, cy + 6); g.closePath(); g.fill(); g.stroke(); COS.drawn++; }
-  if (b.type === 'ceramic' && b.hp < b.maxhp) { const k = 1 - b.hp / b.maxhp; g.strokeStyle = 'rgba(40,15,0,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-6, -10); g.lineTo(-1, -2); g.lineTo(-5, 4); if (k > 0.4) { g.moveTo(5, -9); g.lineTo(2, 0); g.lineTo(7, 6); } if (k > 0.7) { g.moveTo(-2, 6); g.lineTo(3, 12); } g.stroke(); }
+  if (b.type === 'ceramic' && !big && b.hp < b.maxhp) { const k = 1 - b.hp / b.maxhp; g.strokeStyle = 'rgba(40,15,0,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-6, -10); g.lineTo(-1, -2); g.lineTo(-5, 4); if (k > 0.4) { g.moveTo(5, -9); g.lineTo(2, 0); g.lineTo(7, 6); } if (k > 0.7) { g.moveTo(-2, 6); g.lineTo(3, 12); } g.stroke(); }
   if (b.frozen > 0) { g.fillStyle = 'rgba(190,240,255,.55)'; g.strokeStyle = '#e8fbff'; g.lineWidth = 1.5; g.beginPath(); const r = d.r + 4; for (let i = 0; i < 6; i++) { const a = i * 1.047; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); }
   if (b.stun > 0) { g.fillStyle = '#ffe066'; for (let i = 0; i < 3; i++) { const a = performance.now() / 200 + i * 2.1; g.beginPath(); g.arc(Math.cos(a) * d.r * 0.7, -d.r - 4 + Math.sin(a) * 3, 2.2, 0, 7); g.fill(); } }
   if (b.sticky) { g.fillStyle = '#222'; g.beginPath(); g.arc(0, -d.r * 0.5, 7, 0, 7); g.fill(); g.fillStyle = Math.sin(performance.now() / 60) > 0 ? '#ff3030' : '#ffd23a'; g.beginPath(); g.arc(0, -d.r * 0.5, 2.5, 0, 7); g.fill(); }
