@@ -1823,7 +1823,7 @@
             role: "Revenant",
             group: "ashwrights",
             cost: 700,
-            sprite: "popfront-td/assets/towers/grieve/sprite.png",
+            sprite: "popfront-td/assets/chars/grieve.png",
             source: "heroes.ts:466",
             original: "Revenant of the Reliquary; orbit-cinders (cinders circle and burn); Unquiet Grave: every 4 levels heal 35% + 2s invulnerability. Sarcophagus lid shield; got up twice.",
             mechanic: "Twice-Buried: cinders orbit Grieve. Every 30 layers he pops, a Revenant rises and walks the track backward, popping what it meets (5 layers).",
@@ -2082,7 +2082,7 @@
             role: "Cinder-Orbiter",
             group: "ashwrights",
             cost: 375,
-            sprite: "popfront-td/assets/towers/ylaen/sprite.png",
+            sprite: "popfront-td/assets/chars/ylaen.png",
             source: "newKeepers.ts:442",
             original: 'Orbiter of the Slow Path; orbit-cinders; Slow Orbit: every 3 levels burst + heal. "Let it go around again. The short path is how you miss."',
             mechanic: "Long Way Round: one large cinder orbits Ylaen on a wide ellipse you rotate when placing. It hits everything it passes. Each full lap adds +1 damage until the round ends.",
@@ -5879,7 +5879,7 @@
             role: "Chart-Abbess",
             group: "wardens",
             cost: 400,
-            sprite: "popfront-td/assets/towers/idra/sprite.png",
+            sprite: "popfront-td/assets/chars/idra.png",
             source: "newKeepers.ts:558",
             original: 'Chart-abbess of the Blank Page; starglass-rosary (beads seek several foes); Blank Page: +0.6% luck/level. "Leave a line empty. That is where the work arrives."',
             mechanic: "Blank Line: rosary beads seek 3 enemies. 5% of hits blank the enemy: it skips straight to its child (no cash for the skipped layer).",
@@ -9544,7 +9544,7 @@
       if (layer === "all") {
         g2.fillStyle = "rgba(0,0,0,0.35)";
         g2.beginPath();
-        g2.ellipse(x, y + 2, sz * 0.32, sz * 0.1, 0, 0, 6.283);
+        ell(g2, x, y + 2, sz * 0.32, sz * 0.1, 0, 0, 6.283);
         g2.fill();
       }
       if (tier2 >= 3) glow(g2, x, y, sz * (tier2 >= 5 ? 0.75 : 0.5), pcol, tier2 >= 5 ? 0.45 : 0.25);
@@ -9564,7 +9564,7 @@
       } else {
         g2.fillStyle = look.glow;
         g2.beginPath();
-        g2.ellipse(0, -sz * 0.45, sz * 0.22, sz * 0.42, 0, 0, 6.283);
+        ell(g2, 0, -sz * 0.45, sz * 0.22, sz * 0.42, 0, 0, 6.283);
         g2.fill();
       }
       g2.restore();
@@ -9611,7 +9611,7 @@
           g2.strokeStyle = rgba(col, a * 0.8);
           g2.lineWidth = f.type === "quake" ? 4 * a : 2;
           g2.beginPath();
-          g2.ellipse(f.x, f.y, (f.r || 40) * (f.type === "bite" ? 1 : 0.4 + k2 * 0.6), (f.r || 40) * (f.type === "bite" ? 0.45 : (0.4 + k2 * 0.6) * 0.45), 0, 0, 6.283);
+          ell(g2, f.x, f.y, (f.r || 40) * (f.type === "bite" ? 1 : 0.4 + k2 * 0.6), (f.r || 40) * (f.type === "bite" ? 0.45 : (0.4 + k2 * 0.6) * 0.45), 0, 0, 6.283);
           g2.stroke();
           break;
         }
@@ -9632,6 +9632,9 @@
           break;
       }
     }
+  }
+  function ell(g2, x, y, a, b, r, s0, s1) {
+    g2.ellipse(x, y, Math.max(0, a), Math.max(0, b), r, s0, s1);
   }
   var IMG, ART_BASE, tiersOf, h1, PAINT, ALIAS;
   var init_common = __esm({
@@ -9663,18 +9666,18 @@
           for (let i = 0; i < 2 + k2; i++) {
             const p = (T2 * 0.8 + h1(i + 3)) % 1, px2 = x + (h1(i) - 0.5) * sz * 0.5;
             g2.beginPath();
-            g2.ellipse(px2, y - sz * 0.35 + p * sz * 0.3, 1.6, 2.4 + p * 1.5, 0, 0, 6.283);
+            ell(g2, px2, y - sz * 0.35 + p * sz * 0.3, 1.6, 2.4 + p * 1.5, 0, 0, 6.283);
             g2.fill();
           }
           g2.beginPath();
-          g2.ellipse(x, y + 1, sz * 0.22 * k2, sz * 0.05 * k2, 0, 0, 6.283);
+          ell(g2, x, y + 1, sz * 0.22 * k2, sz * 0.05 * k2, 0, 0, 6.283);
           g2.fill();
         },
         halo(g2, x, y, sz, col, T2, k2) {
           g2.strokeStyle = rgba(col, 0.75);
           g2.lineWidth = 1 + k2 * 0.6;
           g2.beginPath();
-          g2.ellipse(x, y - sz * 1.02, sz * (0.16 + 0.04 * k2), sz * 0.05, 0, 0, 6.283);
+          ell(g2, x, y - sz * 1.02, sz * (0.16 + 0.04 * k2), sz * 0.05, 0, 0, 6.283);
           g2.stroke();
           glow(g2, x, y - sz * 1.02, sz * 0.25 * k2, col, 0.25);
         },
@@ -9689,7 +9692,7 @@
           g2.strokeStyle = rgba(col, 0.35);
           g2.lineWidth = 1;
           g2.beginPath();
-          g2.ellipse(x, y - sz * 0.45, sz * 0.48, sz * 0.16, 0, 0, 6.283);
+          ell(g2, x, y - sz * 0.45, sz * 0.48, sz * 0.16, 0, 0, 6.283);
           g2.stroke();
           for (let i = 0; i < k2 + 1; i++) {
             const a = T2 * 2 + i * Math.PI;
@@ -9702,7 +9705,7 @@
             g2.strokeStyle = rgba(col, 0.6 * (1 - p));
             g2.lineWidth = 2;
             g2.beginPath();
-            g2.ellipse(x, y, sz * (0.2 + p * 0.4), sz * (0.06 + p * 0.12), 0, 0, 6.283);
+            ell(g2, x, y, sz * (0.2 + p * 0.4), sz * (0.06 + p * 0.12), 0, 0, 6.283);
             g2.stroke();
           }
         },
@@ -9775,7 +9778,7 @@
           const a = Math.min(1, p.life * 2);
           g2.fillStyle = "rgba(28,16,10," + 0.75 * a + ")";
           g2.beginPath();
-          g2.ellipse(p.x, p.y, p.r, p.r * 0.45, 0, 0, 6.283);
+          ell2(g2, p.x, p.y, p.r, p.r * 0.45, 0, 0, 6.283);
           g2.fill();
           glow(g2, p.x, p.y, p.r * 0.8, "#ff6a20", 0.35 * a);
           for (let i = 0; i < 3; i++) {
@@ -9793,11 +9796,11 @@
           g2.strokeStyle = "rgba(200,170,130,0.8)";
           g2.lineWidth = 3;
           g2.beginPath();
-          g2.ellipse(r.x, r.y, r.r, r.r * 0.45, 0, 0, 6.283);
+          ell2(g2, r.x, r.y, r.r, r.r * 0.45, 0, 0, 6.283);
           g2.stroke();
           g2.strokeStyle = "rgba(255,140,50,0.95)";
           g2.beginPath();
-          g2.ellipse(r.x, r.y, r.r, r.r * 0.45, 0, -Math.PI / 2, -Math.PI / 2 + k2 * 6.283);
+          ell2(g2, r.x, r.y, r.r, r.r * 0.45, 0, -Math.PI / 2, -Math.PI / 2 + k2 * 6.283);
           g2.stroke();
         }
         break;
@@ -9806,7 +9809,7 @@
         g2.strokeStyle = "rgba(216,160,96," + 0.25 * (1 - p) + ")";
         g2.lineWidth = 2;
         g2.beginPath();
-        g2.ellipse(t.x, t.y, R2 * p, R2 * p * 0.45, 0, 0, 6.283);
+        ell2(g2, t.x, t.y, R2 * p, R2 * p * 0.45, 0, 0, 6.283);
         g2.stroke();
         break;
       }
@@ -9833,12 +9836,12 @@
           const ps = { k: p.k || 0, set: !!p.set };
           g2.fillStyle = ps.set ? "rgba(14,10,8,0.85)" : "rgba(70,44,24," + (0.6 + ps.k * 0.25) + ")";
           g2.beginPath();
-          g2.ellipse(p.x, p.y, 22, 10, 0, 0, 6.283);
+          ell2(g2, p.x, p.y, 22, 10, 0, 0, 6.283);
           g2.fill();
           if (ps.set) {
             g2.fillStyle = "rgba(255,255,255,0.25)";
             g2.beginPath();
-            g2.ellipse(p.x - 6, p.y - 3, 6, 2, 0, 0, 6.283);
+            ell2(g2, p.x - 6, p.y - 3, 6, 2, 0, 0, 6.283);
             g2.fill();
           }
         }
@@ -9868,7 +9871,7 @@
           glow(g2, a.x, a.y - 10, 14, "#9fe8ff", 0.5);
           g2.fillStyle = "rgba(200,240,255,0.85)";
           g2.beginPath();
-          g2.ellipse(a.x, a.y - 10, 5, 9, 0, 0, 6.283);
+          ell2(g2, a.x, a.y - 10, 5, 9, 0, 0, 6.283);
           g2.fill();
         }
         for (const c of st.cpos || []) {
@@ -9886,7 +9889,7 @@
         g2.strokeStyle = "rgba(255,207,112,0.22)";
         g2.lineWidth = 1.5;
         g2.beginPath();
-        g2.ellipse(0, 0, R2, R2 * 0.45, 0, 0, 6.283);
+        ell2(g2, 0, 0, R2, R2 * 0.45, 0, 0, 6.283);
         g2.stroke();
         g2.restore();
         g2.setLineDash([]);
@@ -9915,12 +9918,14 @@
     drawKeeper(t, g2, look, "over");
     drawFxList(t, g2);
   }
-  var C, TW, LOOK, lookOf;
+  function ell2(g2, x, y, a, b, r, s0, s1) {
+    g2.ellipse(x, y, Math.max(0, a), Math.max(0, b), r, s0, s1);
+  }
+  var C, LOOK, lookOf;
   var init_ashwrights = __esm({
     "src/render/kits/ashwrights.js"() {
       init_common();
       C = "popfront-td/assets/chars/";
-      TW = "popfront-td/assets/towers/";
       LOOK = {
         pell: { sprite: C + "pell.png", glow: "#ff7a2a", paths: [["steam", "#ffb070"], ["drip", "#2a1a10"], ["embers", "#ff9040"]] },
         // boiler, tar, distance
@@ -9930,8 +9935,8 @@
         joryn: { sprite: C + "joryn.png", glow: "#a06030", paths: [["drip", "#3a2412"], ["heal", "#9cf0a0"], ["embers", "#ff7a30"]] },
         talvek: { sprite: C + "talvek.png", glow: "#ffe2a0", paths: [["lantern", "#ffe2a0"], ["embers", "#ff9a40"], ["halo", "#cfc8ff"]] },
         taren: { sprite: C + "taren.png", glow: "#9a7cff", paths: [["lantern", "#9a7cff"], ["drip", "#5a7a34"], ["steam", "#a08cd0"]] },
-        grieve: { sprite: TW + "grieve/sprite.png", glow: "#9fe8ff", paths: [["motes", "#9fe8ff"], ["orbit", "#ff9a40"], ["moss", "#5a9a50"]] },
-        ylaen: { sprite: TW + "ylaen/sprite.png", glow: "#ffcf70", paths: [["orbit", "#ffcf70"], ["motes", "#ffe0a0"], ["trail", "#ffb060"]] }
+        grieve: { sprite: C + "grieve.png", glow: "#9fe8ff", paths: [["motes", "#9fe8ff"], ["orbit", "#ff9a40"], ["moss", "#5a9a50"]] },
+        ylaen: { sprite: C + "ylaen.png", glow: "#ffcf70", paths: [["orbit", "#ffcf70"], ["motes", "#ffe0a0"], ["trail", "#ffb060"]] }
       };
       lookOf = (t) => LOOK[t.kitId || t.def && t.def.id || t.id];
     }
@@ -16572,7 +16577,7 @@
           g2.strokeStyle = "rgba(106,208,192,0.18)";
           g2.setLineDash([4, 6]);
           g2.beginPath();
-          g2.ellipse(t.x, t.y, min, min * 0.45, 0, 0, 6.283);
+          ell3(g2, t.x, t.y, min, min * 0.45, 0, 0, 6.283);
           g2.stroke();
           g2.setLineDash([]);
         }
@@ -16598,17 +16603,19 @@
     drawKeeper(t, g2, look, "over");
     drawFxList(t, g2);
   }
-  var C3, TW2, LOOK3, lookOf2;
+  function ell3(g2, x, y, a, b, r, s0, s1) {
+    g2.ellipse(x, y, Math.max(0, a), Math.max(0, b), r, s0, s1);
+  }
+  var C3, LOOK3, lookOf2;
   var init_sigils = __esm({
     "src/render/kits/sigils.js"() {
       init_common();
       C3 = "popfront-td/assets/chars/";
-      TW2 = "popfront-td/assets/towers/";
       LOOK3 = {
         osha: { sprite: C3 + "osha.png", glow: "#bfffe6", paths: [["bottles", "#bfffe6"], ["meteor", "#e8f0ff"], ["halo", "#bfffe6"]] },
         miren: { sprite: C3 + "miren.png", glow: "#bfe8ff", paths: [["sigil", "#bfe8ff"], ["shards", "#e0f6ff"], ["halo", "#a8d0ff"]] },
         ruen: { sprite: C3 + "ruen.png", glow: "#6ad0c0", paths: [["quake", "#e0b080"], ["sigil", "#6ad0c0"], ["sash", "#3ab0a0"]] },
-        idra: { sprite: TW2 + "idra/sprite.png", glow: "#fff0c8", paths: [["blank", "#ffffff"], ["motes", "#ffe6a0"], ["stars", "#fff0b0"]] }
+        idra: { sprite: C3 + "idra.png", glow: "#fff0c8", paths: [["blank", "#ffffff"], ["motes", "#ffe6a0"], ["stars", "#fff0b0"]] }
       };
       lookOf2 = (t) => LOOK3[t.kitId || t.def && t.def.id || t.id];
     }

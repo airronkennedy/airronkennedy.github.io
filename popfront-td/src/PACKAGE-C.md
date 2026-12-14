@@ -1,21 +1,19 @@
 # Package C integration notes (Bartenbot)
 
-Package C covers the ground, fire and sigil kits, 4 heroes, and all enemy art and audio. Everything sits in the section 9 layout, so no core file is edited.
-Phase 0 has not landed on airrons-stand/overhaul yet (no src/core, registry, validator or harness). Until it does, nothing here is imported by `js/main.js`. The only live changes are the new FX profiles in `js/juice.js` and the new voices in `js/audio.js`.
+Package C adds the 9 Ashwrights, the 4 Sigils, the heroes Maera, Thael, Ilsabet and Selka, enemy art for the new codes and carrier/boss damage states, FX profiles and Web Audio voices. It follows CONTRACT.md v1.1 and Package B's hero loader.
 
 ## Wiring
-- Kits: `src/kits/{ashwrights,sigils,heroes}/index.js` export `KITS` and `register(registerKind)`, which registers each kit under its **tower id**. Taren and Idra share base.kind "proj", so resolve hooks by tower id first, then by kind.
-- Draw: `src/render/kits/{ashwrights,sigils,heroes}.js` export `draw(t, g)` and `attachDraw(KITS)`. Call `setArtBase('')` from popfront-td/.
-- Enemies: `src/render/enemies/index.js` provides `ENEMY_ART` (code to sprite, states or phases, size, fxProfile), `drawEnemy(g, e, x, y, {T, dx, dy, rot, onState})`, `preload()`, `setRoot('../')` and `fxProfileOf(code)`. Set `BT[code].fxProfile = ENEMY_ART[code].profile`. `onState` fires when a carrier or boss changes damage state or phase. Wire it to `sfx.carrierBreak(i)` or `sfx.phase(i)`.
-- Audio: `sfx.kit(towerId, event)`, `sfx.bossStinger('dc'|'ur')`, `sfx.phase(n)`, `sfx.veil()` and `sfx.rekindle()`. Enemy defeats and hits come from the profiles.
+- Towers: `src/data/towers/ashwrights.json` and `sigils.json` (frozen schema). Kits are `src/kits/ashwrights/<id>.js` and `src/kits/wardens/<id>.js` (the Sigils' group is "wardens"). They load automatically, are registered under the tower id with registerKind, and register abilities as `<towerId>:<id>`.
+- Heroes: `src/data/heroes/<id>.json` in Package B's hero shape (base.kind, 20 levels, abilities at Lv3 and Lv10). Each hero has 3 entries in `src/kits/heroes/_install.js`: the JSON import, the kit import, and the adaptHero array. Maera replaces the legacy vyrra entry and Thael replaces solenne. Ilsabet and Selka replace the legacy entries with the same ids. Level-gated hit changes (Maera's Shy Fire and Yard Fires, Thael's Rime Page) use the engine's `preHit` hook. There is no second loader and no extra hit hook.
+- Draw: `src/render/kits/{ashwrights,sigils,heroes-c}.js` (drawUnder/drawOver). Package B owns `heroes.js`.
+- Enemy art: flat `assets/enemies/<code>.png` for cm, rh and gw. These are already in js/main.js's image list through ENEMY_ART (KEY2CODE). Large damage-state and phase renders are in `assets/enemies/<code>/stateN.png` / `phaseN.png`, with `src/render/enemies/index.js` (drawEnemy, stateIndex, fxProfileOf, onState).
+- Audio: `sfx.kit(towerId, event)`, `sfx.carrierBreak(i)`, `sfx.bossStinger('dc'|'ur')`, `sfx.phase(n)`, `sfx.veil()`, `sfx.rekindle()`. See AUDIO_LICENSES.md.
 
-## ctx assumptions (frozen API, details the contract leaves open)
-- `targets(t, mode)` modes used: `first` (sorted by track progress), `all` (in range), `global` (whole track), `towers` (towers in range), `towers-global`. An optional `t.mode` overrides first.
-- Status params: `slow {amt}`, `burn {dps}`, `hold {back: px | 'bend'}` (pushback through the shared hold id), `rust {layers}`, `decay {amt, spread}`, `brittle {amt}`. `blank` and `unplate` use dur 0 (instant).
-- Events: `pop(enemy, srcTower)`, `kill(enemy)` and `leak(enemy)`. Heroes also get `onLevel(t, ctx, level)`.
-- Tower fields read: `stats` (resolved), `state` (kit-owned), `tiers` ([a, b, c]), `level`, `angle` (Ylaen placement rotation), `aim` (Pell aim-anywhere), `kitId` and `size`.
-- Enemy fields read: `x`, `y`, `d`, `speed`, `hp`, `maxHp` (or `fhp`), `type`, `carrier`, `tank`, `veiled`, `plated` and `rekindling` (or `regrow`).
-- Abilities are exported as `kit.abilities[name](t, ctx, target?)`, using the names from the data's `ability` stat.
+## Open items for the engine owner
+- js/bloons.js does not draw damage states or phases yet. Call drawEnemy, or stateIndex plus the state images, and wire onState to sfx.carrierBreak / sfx.phase.
+- Selka's Extra Ring sets `target.extraRingUntil`. The 5-2-0 cap check in upgradeInfo has to honour it before the 5-3-0 window works.
+- No engine statuses exist for rust, decay, brittle or blank. The kits approximate them: rust and blank as true damage, decay as burn, brittle as mark. Twen's upgDiscount/sellBonus and Idra's heroXp/abilityCd buffs are not supported by ctx.buff.
+- bench.mjs picks placements without regard to the path, so on multi-path maps it can test the wrong path. tools/sim/out/probe-c3.mjs (not committed) is a path-aware check.
 
 ## Tests
-`node --test tests/package-c-data.test.mjs tests/ashwrights.test.mjs tests/sigils.test.mjs tests/heroes-c.test.mjs` runs 20 deterministic tests against a mock ctx. The data test stands in for `tools/sim/validate.mjs` until that exists. `tests/gallery-c.html` is a dev-only visual gallery that runs the real kits.
+`node --test tests/package-c-data.test.mjs tests/ashwrights.test.mjs tests/sigils.test.mjs tests/heroes-c.test.mjs` runs 20 tests. `tests/gallery-c.html` is a dev-only gallery. Build it with `esbuild tests/gallery-c.js --bundle --format=esm --outfile=tools/sim/out/gallery-c.js`.

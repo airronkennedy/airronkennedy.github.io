@@ -51,7 +51,7 @@ export function drawVeiled(g, im, x, y, w, h, T) {
   g.save(); g.globalAlpha *= 0.4; g.drawImage(off, 0, 0, W, H, x - 1, y - 1, W, H); g.restore(); }
 // Rekindling: ember pulse ring plus a small flame icon over the head.
 export function drawRekindling(g, x, y, sz, T) {
-  const p = (T * 1.2) % 1; g.strokeStyle = 'rgba(255,140,50,' + (0.7 * (1 - p)) + ')'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - sz * 0.4, sz * (0.3 + p * 0.35), sz * (0.3 + p * 0.35) * 0.8, 0, 0, 6.283); g.stroke();
+  const p = (T * 1.2) % 1; g.strokeStyle = 'rgba(255,140,50,' + (0.7 * (1 - p)) + ')'; g.lineWidth = 2; g.beginPath(); ell(g, x, y - sz * 0.4, sz * (0.3 + p * 0.35), sz * (0.3 + p * 0.35) * 0.8, 0, 0, 6.283); g.stroke();
   const fx = x + sz * 0.3, fy = y - sz * 0.95, s = 5 + Math.sin(T * 10) * 0.6; flame(g, fx, fy, s, '#ff7a20'); flame(g, fx, fy + 1.5, s * 0.55, '#ffe080'); }
 function flame(g, x, y, s, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - s * 1.6); g.quadraticCurveTo(x + s, y - s * 0.2, x, y + s * 0.6); g.quadraticCurveTo(x - s, y - s * 0.2, x, y - s * 1.6); g.fill(); }
 export function drawPlated(g, e, x, y, sz) { const a = ENEMY_ART[codeOf(e)] || {}; const kind = a.plate || (e.carrier ? 'carrier' : e.tank ? 'tank' : 'small'); const im = img(PLATE[kind]); if (!im) return;
@@ -73,7 +73,7 @@ export function drawEnemy(g, e, x, y, opts) {
   opts = opts || {}; const a = ENEMY_ART[codeOf(e)]; if (!a) return false; const T = opts.T || 0, sz = a.size * (opts.scale || 1);
   const si = stateIndex(e); if (e._artState !== undefined && e._artState !== si && opts.onState) opts.onState(e, si, a); e._artState = si;
   const im = img(artPath(e)); const behind = a.vfx === 'unlit' || a.vfx === 'gloam' || a.vfx === 'crozier';
-  g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(x, y + 1, sz * 0.3, sz * 0.08, 0, 0, 6.283); g.fill();
+  g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); ell(g, x, y + 1, sz * 0.3, sz * 0.08, 0, 0, 6.283); g.fill();
   if (behind && !((e.veiled || e.camo) && a.vfx !== 'unlit')) signature(g, a, e, x, y, sz, T, si);
   if (im) { const h = sz, w = h * im.naturalWidth / im.naturalHeight, X = x + (opts.dx || 0), Y = y + (opts.dy || 0);
     g.save(); if (opts.rot) { g.translate(X, Y - h / 2); g.rotate(opts.rot); g.translate(-X, -(Y - h / 2)); }
@@ -84,3 +84,5 @@ export function drawEnemy(g, e, x, y, opts) {
   if (e.rekindling || e.regrow) drawRekindling(g, x, y, sz, T);
   return true;
 }
+// Clamped ellipse: animated radii can dip below zero for a frame.
+function ell(g, x, y, a, b, r, s0, s1) { g.ellipse(x, y, Math.max(0, a), Math.max(0, b), r, s0, s1); }
