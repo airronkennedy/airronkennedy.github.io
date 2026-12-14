@@ -1,4 +1,14 @@
-# Enemy art licenses (Package C)
+# Enemy and keeper art licenses (Airron's Stand)
+
+All files in this folder (assets/enemies/) and assets/chars/{iskera,liris,wess}.png come from Airron's Fall (Airron Kennedy's own game, artifacts/emberfall-arena/public/assets) and are original works: AI-assisted, created with Grok, owned by Airron Kennedy and cleared for commercial use. The source record is Airron's Fall docs/ASSET_LICENSES.md ("Original ... AI-assisted, Created with Grok").
+
+| File | Enemy | Source in Airron's Fall |
+|---|---|---|
+| gn, mi, as, mo, pp, ch, gl, ab, tc, kb, re, cc, aw, mc, dc, ur, bs | Ember Gnat through the bosses | arena/foes/*, arena/final-boss |
+
+No third-party art is used. Codes cm (Cinder Moth), rh (Rime Husk) and gw (Gloamwing) now have art from Package C (below). They are already in the image list, because js/main.js loads every code in ENEMY_ART (js/bloons.js KEY2CODE). New art must be original or Grok-generated, and must be noted in this file.
+
+## Package C files (Bartenbot)
 
 All files here come from Airron Kennedy's own Airron's Fall art. Nothing comes from another game or franchise, and there is no stock art. Package C made no new AI images: every file is a recolor, upscale or procedural edit of existing Airron's Fall sprites. Those source sprites are AI-assisted per Airron's Fall docs/ASSET_LICENSES.md (credit line "Art created with Grok"), and that record carries over to these derivatives.
 Folders and flat files are named by enemy code (CONTRACT.md). The flat gn, mi, as, mo, pp, ch, gl, ab, tc, kb, re, cc, aw, mc, dc, ur and bs files are Airron Bot's copies of the same Airron's Fall sprites. The files listed below are Package C's, and every one is rebuilt by `build_art.py` (deterministic) from his Airron's Fall sprites in `arena/assets`.

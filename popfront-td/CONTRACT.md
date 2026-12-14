@@ -34,3 +34,23 @@ Everything below is additive. Nothing in section 8 changed meaning. The engine o
 
 **Harness.** node tools/sim/validate.mjs (data gate), node tools/sim/bench.mjs [--towers a,b] (damage per $1k per path and tier, plus counter truth: every counters claim is tested in the sim), node tools/sim/run.mjs [--diff hard] [--greedy --towers a,b] (full games). All three include every tower the registry loaded.
 
+
+
+## Additions after the first push (Dec 14, later)
+
+**Engine hooks added by Game Bot (reviewed, kept).** Both live in hit() in js/engine.js and are registered through ctx.on:
+- ctx.on('preHit', (enemy, src, ctx) => src | undefined): runs before immunity checks, for hits from any tower. Return a replacement damage source (for example to change dtype or add flags) or nothing to leave it alone. Skipped for raw hits.
+- ctx.on('hitAny', (enemy, total, src, ctx) => total): runs after the tower's own modDmg and before armor, for hits from any tower. Return the new damage total. Use it for debuffs that every tower should feel (Mark, Salt, Rust, Debt). Skipped for raw hits.
+Keep both fast; they run on every hit.
+
+**Heroes.** A hero is src/data/heroes/<id>.json plus src/kits/heroes/<id>.js.
+- JSON shape: { id, name, role, group: "hero", hero: true, cost, sprite, source, original, mechanic, base: Stats (plus kit params), abilities: [{ id, name, lvl, cd, icon, text }], counters, levels: [{ lvl, text, stats }] x20 }. Level stats use the same { key: { op, v } } ops as upgrades and apply cumulatively up to the hero's level.
+- Abilities unlock at their lvl and show up as kit abilities (id "<heroId>:<abilityId>").
+- Loader: src/kits/heroes/_install.js adapts each JSON into an engine hero def and js/towers.js swaps it in for the old hero slot named by LEGACY (qorin replaces oryn). esbuild cannot glob a file list, so a new hero needs three small additive edits in _install.js: an import of its JSON, an import of its kit, and an entry in the array passed to adaptHero (plus a LEGACY entry if it replaces an old hero; otherwise it is appended). Bartenbot: use exactly this loader for your 4 heroes.
+- Kit helpers shared by Package B are in src/kits/vanguard/_gb.js and _lib.js (optional for other packages).
+
+**More additions.**
+- kitlib fireProj: shots home lightly by default (seek: true, hom: 7). Pass seek: false for straight shots.
+- enemies.json maps[] has two balance knobs per difficulty: carrierHp (multiplier on carrier hp, finale bosses excluded) and lateBonus (extra round-end cash per round past 39).
+- ctx.inRadius now measures to the enemy's full radius (it used 0.6 of it), so bells and shockwaves reach what their targeting sees.
+- tools/sim/bench.mjs now judges counter claims over 90 s of simulated time and measures carrier damage with a stream of Reliquary Engines.
