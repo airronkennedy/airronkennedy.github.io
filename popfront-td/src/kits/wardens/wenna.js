@@ -1,13 +1,15 @@
 // Sister Wenna Varrow, Mendicant (Warden, bells). Data: src/data/towers/bells.json. Package A (Airron Bot).
 import { registerKind, registerAbility } from '../../core/registry.js';
 import { aim, ready, every, fireProj, shock, boom, chain, addZone, zonesStep, predict } from '../../core/kitlib.js';
+import { installMercy } from './_mercy.js';
 import { drawZones, pathGlyph } from '../../render/kits/airron.js';
 
 // Toll for the Lost: a shockwave every 3s. +1 damage for every 25 lives lost this game (up to +6).
 // Towers in her bell range get +10% range (buffR, core support aura).
 // P1 Quiet Bell: bigger toll. P2 Mercy: lives and tower buffs. P3 Toll for the Lost: grows from losses.
 registerKind('wenna', {
-  params: ['lifeGain', 'lostMax', 'lostEvery', 'lostCarrier'],
+  params: ['lifeGain', 'lostMax', 'lostEvery', 'lostCarrier', 'ward'],
+  init(t, ctx) { installMercy(ctx); },
   update(t, dt, ctx) {
     const e = t.eff; if (!ready(t, dt)) return; if (!ctx.targets(t).length) return;
     t.cd = e.rate; t.anim = 1;

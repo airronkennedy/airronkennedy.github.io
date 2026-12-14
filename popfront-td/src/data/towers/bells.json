@@ -138,10 +138,10 @@
        "stats": {
         "buffAtk": {
          "op": "+",
-         "v": 0.1
+         "v": 0.12
         }
        },
-       "text": "Nearby towers 10% faster.",
+       "text": "Nearby towers 12% faster.",
        "icon": "beacon-overdrive"
       },
       {
@@ -156,9 +156,13 @@
         "camo": {
          "op": "=",
          "v": true
+        },
+        "ward": {
+         "op": "=",
+         "v": 6
         }
        },
-       "text": "She and nearby towers see Veiled.",
+       "text": "She and nearby towers see Veiled. Each round, the first 6 lives you lose are given back.",
        "icon": "clarion-gaze"
       },
       {
@@ -168,14 +172,18 @@
        "stats": {
         "lifeGain": {
          "op": "=",
-         "v": 10
+         "v": 5
         },
         "buffDmg": {
          "op": "+",
          "v": 1
+        },
+        "ward": {
+         "op": "=",
+         "v": 15
         }
        },
-       "text": "+10 lives.",
+       "text": "+5 lives every round. The first 15 lives you lose each round are given back. Nearby towers +1 damage.",
        "icon": "field-medkit"
       },
       {
@@ -194,9 +202,13 @@
         "buffDmg": {
          "op": "+",
          "v": 2
+        },
+        "ward": {
+         "op": "=",
+         "v": 30
         }
        },
-       "text": "Ability Mercy: +100 lives. Nearby towers 20% faster and +2 damage.",
+       "text": "Ability Mercy: +100 lives. The first 30 lives lost each round are given back. Nearby towers 20% faster and +2 damage.",
        "icon": "golden-bailout"
       }
      ]
@@ -483,10 +495,14 @@
        "stats": {
         "buffAtk": {
          "op": "+",
-         "v": 0.08
+         "v": 0.1
+        },
+        "range": {
+         "op": "+",
+         "v": 25
         }
        },
-       "text": "Nearby 8% faster.",
+       "text": "Nearby towers 10% faster. Her bell reaches 25 further.",
        "icon": "swift-feet"
       },
       {
@@ -497,9 +513,13 @@
         "lifeGain": {
          "op": "=",
          "v": 2
+        },
+        "ward": {
+         "op": "=",
+         "v": 4
         }
        },
-       "text": "+2 lives each round.",
+       "text": "+2 lives each round. The first 4 lives you lose each round are given back.",
        "icon": "second-wind"
       },
       {
@@ -509,10 +529,10 @@
        "stats": {
         "buffPierce": {
          "op": "+",
-         "v": 1
+         "v": 2
         }
        },
-       "text": "Nearby towers +1 pierce.",
+       "text": "Nearby towers +2 pierce.",
        "icon": "prayer-knot"
       },
       {
@@ -523,9 +543,13 @@
         "buffDmg": {
          "op": "+",
          "v": 1
+        },
+        "ward": {
+         "op": "=",
+         "v": 10
         }
        },
-       "text": "Nearby towers +1 damage.",
+       "text": "Nearby towers +1 damage. The first 10 lives you lose each round are given back.",
        "icon": "heavy-hits"
       },
       {
@@ -540,9 +564,13 @@
         "buffDmg": {
          "op": "+",
          "v": 2
+        },
+        "ward": {
+         "op": "=",
+         "v": 20
         }
        },
-       "text": "Nearby towers 20% faster and +2 damage.",
+       "text": "Nearby towers 20% faster and +2 damage. The first 20 lives lost each round are given back.",
        "icon": "vesper-peal"
       }
      ]

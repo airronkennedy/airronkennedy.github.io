@@ -1,6 +1,7 @@
 // Iskera Dene, Bell-Sister (Warden, bells). Data: src/data/towers/bells.json. Package A (Airron Bot).
 import { registerKind, registerAbility } from '../../core/registry.js';
 import { aim, ready, every, fireProj, shock, boom, chain, addZone, zonesStep, predict } from '../../core/kitlib.js';
+import { installMercy } from './_mercy.js';
 import { drawZones, pathGlyph } from '../../render/kits/airron.js';
 
 // Wet Bell Tells the Truth: her frost bell strips Veiled from every foe it reaches, for good. +1 damage when
@@ -8,8 +9,8 @@ import { drawZones, pathGlyph } from '../../render/kits/airron.js';
 // P3 buffs nearby towers and gives lives.
 const TUNE = { wetRange: 170 };
 registerKind('iskera', {
-  params: ['unveilCarrier', 'lifeGain'],
-  init(t, ctx) { const m = ctx.G.map; t.wet = m.id === 'pond' || (m.obstacles || []).some(o => (o.k === 'water' || o.k === 'canal' || o.k === 'river') && o.c && Math.hypot(o.c[0] - t.x, o.c[1] - t.y) < TUNE.wetRange + o.c[2]); },
+  params: ['unveilCarrier', 'lifeGain', 'ward'],
+  init(t, ctx) { installMercy(ctx); const m = ctx.G.map; t.wet = m.id === 'pond' || (m.obstacles || []).some(o => (o.k === 'water' || o.k === 'canal' || o.k === 'river') && o.c && Math.hypot(o.c[0] - t.x, o.c[1] - t.y) < TUNE.wetRange + o.c[2]); },
   update(t, dt, ctx) {
     const e = t.eff; if (!ready(t, dt)) return;
     const near = ctx.inRadius(t.x, t.y, e.range, true); if (!near.length) return;

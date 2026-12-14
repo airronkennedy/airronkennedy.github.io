@@ -7,18 +7,13 @@
 // counters each round needs.
 import fs from 'fs';
 import path from 'path';
+import { PLANS as SIM_PLANS } from './plans.mjs';
 import { loadCore, playGame, summarize, OUT, seed, spots, mapIdx, DIFF_MAP, roundProps } from './lib.mjs';
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => { if (v.startsWith('--')) a.push([v.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]); return a; }, []));
 const C = await loadCore();
 const schemaIds = C.TOWERS.filter(t => t.schema).map(t => t.id);
 // Default plans: answers for every property using whatever towers are registered (Airron Bot's 8 to start).
-const PLANS = {
-  // Full-roster builds a sensible player might make (heroes first, then a cheap opener, answers in time for the
-  // round 25 Choir Husks, the round 40 engines and the late Gloamwing and Warlord waves).
-  easy: [{ id: 'kaed', tiers: [0, 3, 2] }, { id: 'nessa', tiers: [0, 2, 3] }, { id: 'corvin', tiers: [0, 0, 0] }, { id: 'ondra', tiers: [3, 0, 2] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'orlan', tiers: [0, 2, 3] }, { id: 'wess', tiers: [4, 0, 2] }],
-  medium: [{ id: 'kaed', tiers: [0, 3, 2] }, { id: 'nessa', tiers: [0, 2, 3] }, { id: 'selka', tiers: [0, 0, 0] }, { id: 'ondra', tiers: [3, 0, 2] }, { id: 'syla', tiers: [0, 4, 2] }, { id: 'iskera', tiers: [2, 0, 3] }, { id: 'rhedan', tiers: [4, 2, 0] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'joryn', tiers: [0, 2, 4] }, { id: 'adeyo', tiers: [2, 4, 0] }, { id: 'orrin', tiers: [5, 2, 0] }],
-  hard: [{ id: 'kaed', tiers: [0, 3, 2] }, { id: 'nessa', tiers: [0, 2, 3] }, { id: 'edran', tiers: [0, 0, 0] }, { id: 'ondra', tiers: [3, 0, 2] }, { id: 'syla', tiers: [0, 4, 2] }, { id: 'wenna', tiers: [0, 3, 2] }, { id: 'rhedan', tiers: [4, 2, 0] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'drosk', tiers: [0, 2, 4] }, { id: 'adeyo', tiers: [2, 4, 0] }, { id: 'syla', tiers: [0, 5, 2] }, { id: 'ondra', tiers: [5, 0, 2] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'orrin', tiers: [5, 2, 0] }, { id: 'joryn', tiers: [0, 2, 5] }, { id: 'idra', tiers: [0, 2, 5] }, { id: 'adeyo', tiers: [2, 5, 0] }],
-};
+const PLANS = Object.fromEntries(Object.entries(SIM_PLANS).map(([d, v]) => [d, v.smart]));
 function greedy({ diff, ids, seedN, maxRound }) {
   // Build a randomized plan from the pool: each tower gets a main path to tier 3-5 and a second path to 0-2.
   seed(seedN * 7919);

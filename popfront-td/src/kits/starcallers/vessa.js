@@ -1,13 +1,15 @@
 // Vessa Nyxil, Star-Abbess (Starcaller). Data: src/data/towers/starcallers.json. Package A (Airron Bot).
 import { registerKind, registerAbility } from '../../core/registry.js';
 import { aim, ready, every, fireProj, shock, boom, chain, addZone, zonesStep, predict } from '../../core/kitlib.js';
+import { installHusk } from './_husk.js';
 import { drawZones, pathGlyph } from '../../render/kits/airron.js';
 
 // Star-Flecks: calls a meteor on the biggest group in range. Impacts leave star-flecks that slow 30% for 2s.
 // Her blast is 20% wider than its listed splash. P1 wider meteors, P2 slows and stuns, P3 more meteors.
 const TUNE = { wider: 1.2, fleckSlow: 0.3, fleckDur: 2 };
 registerKind('vessa', {
-  params: ['pull', 'fleckSlow', 'fleckDur', 'fleckStun', 'fleckCarrier'],
+  params: ['pull', 'fleckSlow', 'fleckDur', 'fleckStun', 'fleckCarrier', 'husk'],
+  init(t, ctx) { installHusk(ctx); },
   update(t, dt, ctx) {
     const e = t.eff; zonesStep(ctx, t, dt);
     if (!ready(t, dt)) return;

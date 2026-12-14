@@ -78,6 +78,7 @@ export function playGame(C, { map, diff, plan, seedN = 1, maxRound, stopOnLoss =
       did = false;
       for (let i = 0; i < order.length; i++) {
         const o = order[i];
+        if (o.up !== undefined && !towers[i]) { const j = order.findIndex(x => x.as === o.up); if (!towers[j]) return; towers[i] = towers[j]; o.def = order[j].def; }
         if (!towers[i]) { const cost = C.buyCost(o.def, 0, 0); if (G.cash < cost) return; const sp = spots(C, o.def, o.def.base.range || 150); if (!sp.length) { towers[i] = 'none'; continue; } const t = C.place(o.def, sp[0].x, sp[0].y); if (!t) return; towers[i] = t; did = true; break; }
         const t = towers[i]; if (t === 'none') continue;
         for (const p of o.mainFirst) {
@@ -90,6 +91,7 @@ export function playGame(C, { map, diff, plan, seedN = 1, maxRound, stopOnLoss =
   };
   for (let r = 1; r <= last; r++) {
     buy();
+    const waitFor = (() => { for (let i = 0; i < order.length; i++) { const t = towers[i]; if (t === 'none') continue; if (!t) return order[i].id + ' (place)'; const p = order[i].mainFirst.find(p => t.tiers[p] < order[i].tiers[p]); if (p !== undefined) { const inf = C.upgradeInfo(t, p); return order[i].id + ' P' + (p + 1) + ' T' + (t.tiers[p] + 1) + ' ' + inf.state + ' $' + inf.cost; } } return ''; })();
     const spec = C.roundSpec(r, diff);
     const props = roundProps(C, spec);
     const lives0 = G.lives, cash0 = G.cash, earned0 = G.cashEarned, dmg0 = new Map(G.towers.map(t => [t, t.dmgDone || 0]));
@@ -98,7 +100,7 @@ export function playGame(C, { map, diff, plan, seedN = 1, maxRound, stopOnLoss =
     while (G.running && !G.over && steps < maxSteps) { C.step(C.STEP); steps++; }
     const secs = G.time - t0;
     const per = G.towers.map(t => ({ id: t.def.id, tiers: t.tiers.join('-'), dmg: (t.dmgDone || 0) - (dmg0.get(t) || 0), spent: t.spent }));
-    log.push({ round: r, leaked: Math.max(0, lives0 - G.lives), lives: G.lives, cashStart: Math.round(cash0), cashEnd: Math.round(G.cash), earned: Math.round(G.cashEarned - earned0), secs: +secs.toFixed(1), props, towers: per, value: Math.round(G.towers.reduce((n, t) => n + t.spent, 0)), timedOut: steps >= maxSteps });
+    log.push({ round: r, leaked: Math.max(0, lives0 - G.lives), lives: G.lives, cashStart: Math.round(cash0), cashEnd: Math.round(G.cash), earned: Math.round(G.cashEarned - earned0), secs: +secs.toFixed(1), props, towers: per, value: Math.round(G.towers.reduce((n, t) => n + t.spent, 0)), timedOut: steps >= maxSteps, waitFor });
     if (G.over && !G.won) { if (stopOnLoss) break; }
     if (G.won) break;
   }

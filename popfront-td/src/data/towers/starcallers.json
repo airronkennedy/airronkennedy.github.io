@@ -228,9 +228,13 @@
         "range": {
          "op": "+",
          "v": 30
+        },
+        "husk": {
+         "op": "=",
+         "v": true
         }
        },
-       "text": "+30 range.",
+       "text": "+30 range. Reads a Choir Husk's next line: bolts hit it as true damage.",
        "icon": "plumb-line"
       },
       {
@@ -296,7 +300,7 @@
     "tank": "P2T4",
     "veiled": "P3T1",
     "gloamwing": "P3T1",
-    "nullveil": "P3T4"
+    "nullveil": "P3T2"
    }
   },
   {
@@ -350,9 +354,13 @@
         "bounce": {
          "op": "+",
          "v": 3
+        },
+        "husk": {
+         "op": "=",
+         "v": true
         }
        },
-       "text": "+3 bounces.",
+       "text": "+3 bounces. Her bolts bite Choir Husks as true damage.",
        "icon": "ember-bolt"
       },
       {
@@ -596,7 +604,7 @@
     "blastproof": "base",
     "rimed": "base",
     "brute": "base",
-    "nullveil": "P1T4",
+    "nullveil": "P1T2",
     "veiled": "P2T3",
     "gloamwing": "P2T3",
     "carrier": "P2T4"
@@ -923,9 +931,13 @@
         "pull": {
          "op": "=",
          "v": 30
+        },
+        "husk": {
+         "op": "=",
+         "v": true
         }
        },
-       "text": "Impacts pull enemies 30 px in.",
+       "text": "Impacts pull enemies 30 px in. Meteors hit Choir Husks as true damage.",
        "icon": "ember-pull"
       },
       {
@@ -1140,7 +1152,7 @@
     "blastproof": "base",
     "rimed": "base",
     "brute": "base",
-    "nullveil": "P1T4",
+    "nullveil": "P1T3",
     "carrier": "P1T5",
     "veiled": "P3T2",
     "gloamwing": "P3T2"

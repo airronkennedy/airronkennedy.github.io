@@ -1,13 +1,15 @@
 // Nessa Cinderlock, Bolt-Novice (Starcaller). Data: src/data/towers/starcallers.json. Package A (Airron Bot).
 import { registerKind, registerAbility } from '../../core/registry.js';
 import { aim, ready, every, fireProj, shock, boom, chain, addZone, zonesStep, predict } from '../../core/kitlib.js';
+import { installHusk } from './_husk.js';
 import { drawZones, pathGlyph } from '../../render/kits/airron.js';
 
 // Last Spark: ricocheting bolts. +1 damage in the last 25% of the track, +2 more while below half lives.
 // P1 Spent Wick: more ricochets. P2 Last Spark: exit defense. P3 Novice's Drill: fire rate and extra bolts.
 const TUNE = { exitAt: 0.75, exitBase: 1, lowLifeBase: 2, exitCarrierAt: 0.6 };
 registerKind('nessa', {
-  params: ['exitBonus', 'lowLifeBonus', 'exitRange', 'exitCarrier'],
+  params: ['exitBonus', 'lowLifeBonus', 'exitRange', 'exitCarrier', 'husk'],
+  init(t, ctx) { installHusk(ctx); },
   update(t, dt, ctx) {
     const e = t.eff; if (!ready(t, dt)) return;
     const b = e.exitRange ? ctx.targets(t, 'first', { range: e.range * 1.25 })[0] : ctx.target(t); if (!b) return;

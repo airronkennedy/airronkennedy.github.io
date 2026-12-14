@@ -1,6 +1,7 @@
 // Ismer Kaal, Exiled Chronicler (Starcaller). Data: src/data/towers/starcallers.json. Package A (Airron Bot).
 import { registerKind, registerAbility } from '../../core/registry.js';
 import { aim, ready, every, fireProj, shock, boom, chain, addZone, zonesStep, predict } from '../../core/kitlib.js';
+import { installHusk } from './_husk.js';
 import { drawZones, pathGlyph } from '../../render/kits/airron.js';
 
 // Read Tomorrow: seeking bolts that never miss, +10% vs carriers and bosses (carrierPct, core).
@@ -8,7 +9,8 @@ import { drawZones, pathGlyph } from '../../render/kits/airron.js';
 // P3 Tomorrow's Draft: Veiled sight, then predictive strikes on the lead enemy.
 const TUNE = { pageEvery: 6, pageR: 26, pageLife: 6, strikeEvery: 5, strikeR: 50 };
 registerKind('ismer', {
-  params: ['branch', 'branchDmg', 'page', 'pageDmg', 'pageCarrier', 'strike'],
+  params: ['branch', 'branchDmg', 'page', 'pageDmg', 'pageCarrier', 'strike', 'husk'],
+  init(t, ctx) { installHusk(ctx); },
   update(t, dt, ctx) {
     const e = t.eff; zonesStep(ctx, t, dt);
     if (ready(t, dt)) { const b = ctx.target(t); if (b) { t.cd = e.rate; aim(t, b); fireProj(ctx, t, b, { proj: 'orb', seek: true, hom: 40, life: 1.4 }); } }
