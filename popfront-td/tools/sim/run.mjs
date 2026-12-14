@@ -13,9 +13,9 @@ const C = await loadCore();
 const schemaIds = C.TOWERS.filter(t => t.schema).map(t => t.id);
 // Default plans: answers for every property using whatever towers are registered (Airron Bot's 8 to start).
 const PLANS = {
-  easy: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'wess', tiers: [3, 0, 2] }, { id: 'ismer', tiers: [2, 0, 3] }],
-  medium: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'liris', tiers: [4, 2, 0] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'adeyo', tiers: [3, 2, 0] }, { id: 'ismer', tiers: [2, 0, 4] }, { id: 'wenna', tiers: [2, 3, 0] }, { id: 'vessa', tiers: [2, 0, 4] }, { id: 'wess', tiers: [5, 0, 2] }],
-  hard: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'liris', tiers: [4, 2, 0] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'adeyo', tiers: [3, 2, 0] }, { id: 'ismer', tiers: [2, 0, 4] }, { id: 'wenna', tiers: [2, 3, 0] }, { id: 'vessa', tiers: [2, 0, 4] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'liris', tiers: [5, 0, 2] }, { id: 'adeyo', tiers: [2, 5, 0] }, { id: 'ismer', tiers: [5, 0, 2] }, { id: 'wess', tiers: [2, 0, 5] }],
+  easy: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'ismer', tiers: [2, 0, 3] }, { id: 'wenna', tiers: [4, 2, 0] }],
+  medium: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'ismer', tiers: [2, 0, 4] }, { id: 'liris', tiers: [4, 0, 2] }, { id: 'adeyo', tiers: [2, 4, 0] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'wenna', tiers: [4, 2, 0] }],
+  hard: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'wenna', tiers: [0, 3, 2] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'ismer', tiers: [2, 0, 4] }, { id: 'liris', tiers: [4, 0, 2] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'adeyo', tiers: [2, 4, 0] }, { id: 'ismer', tiers: [0, 2, 5] }, { id: 'iskera', tiers: [0, 5, 0] }, { id: 'liris', tiers: [0, 5, 2] }, { id: 'vessa', tiers: [5, 0, 2] }, { id: 'adeyo', tiers: [2, 5, 0] }, { id: 'wenna', tiers: [2, 5, 0] }, { id: 'liris', tiers: [0, 5, 2] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'ismer', tiers: [0, 2, 5] }, { id: 'nessa', tiers: [0, 5, 2] }, { id: 'vessa', tiers: [5, 0, 2] }],
 };
 function greedy({ diff, ids, seedN, maxRound }) {
   // Build a randomized plan from the pool: each tower gets a main path to tier 3-5 and a second path to 0-2.
@@ -25,7 +25,7 @@ function greedy({ diff, ids, seedN, maxRound }) {
     const id = ids[Math.floor(Math.random() * ids.length)], main = Math.floor(Math.random() * 3), sec = (main + 1 + Math.floor(Math.random() * 2)) % 3;
     const tiers = [0, 0, 0]; tiers[main] = i < 6 ? 3 : i < 12 ? 4 : 5; tiers[sec] = 2; plan.push({ id, tiers });
   }
-  return playGame(C, { diff, plan, seedN, maxRound });
+  return playGame(C, { diff, plan, seedN, maxRound, spend: 'cheapest' });
 }
 const report = { when: new Date().toISOString(), towers: schemaIds, games: [], greedy: {} };
 const diffs = args.diff ? [args.diff] : ['easy', 'medium', 'hard'];

@@ -84,9 +84,13 @@
         "pierce": {
          "op": "+",
          "v": 6
+        },
+        "carrier": {
+         "op": "+",
+         "v": 4
         }
        },
-       "text": "Branch 4 times.",
+       "text": "Branch 4 times. +4 vs carriers.",
        "icon": "needle-swarm"
       },
       {
@@ -188,9 +192,13 @@
         "pageCarrier": {
          "op": "=",
          "v": true
+        },
+        "pageDmg": {
+         "op": "=",
+         "v": 14
         }
        },
-       "text": "Ability: pages along the whole track.",
+       "text": "Ability: pages along the whole track. Pages hit for 14.",
        "icon": "sunforged-requiem"
       }
      ]
@@ -376,9 +384,13 @@
         "dmg": {
          "op": "+",
          "v": 1
+        },
+        "carrier": {
+         "op": "+",
+         "v": 3
         }
        },
-       "text": "Bolts hit every type. +1 damage.",
+       "text": "Bolts hit every type. +1 damage. +3 vs carriers.",
        "icon": "litany-coil"
       },
       {
@@ -397,9 +409,13 @@
         "rate": {
          "op": "*",
          "v": 0.5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 10
         }
        },
-       "text": "50 bounces, +3 damage, fires twice as fast.",
+       "text": "50 bounces, +3 damage, fires twice as fast. +10 vs carriers.",
        "icon": "uncounted-needles"
       }
      ]
@@ -458,10 +474,10 @@
        "stats": {
         "exitCarrier": {
          "op": "+",
-         "v": 30
+         "v": 50
         }
        },
-       "text": "+30 damage to carriers near the exit.",
+       "text": "+50 damage to carriers near the exit.",
        "icon": "final-strike"
       },
       {
@@ -472,9 +488,17 @@
         "ability": {
          "op": "=",
          "v": "laststand"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.6
         }
        },
-       "text": "Ability Last Stand: nothing can leak for 5s.",
+       "text": "Ability Last Stand: nothing can leak for 5s. +3 damage, fires much faster.",
        "icon": "second-wind"
       }
      ]
@@ -534,9 +558,13 @@
         "ability": {
          "op": "=",
          "v": "rain"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 3
         }
        },
-       "text": "Ability Bolt Rain: 20 damage to 60 foes.",
+       "text": "Ability Bolt Rain: 20 damage to 60 foes. +3 vs carriers.",
        "icon": "hundred-stars"
       },
       {
@@ -551,9 +579,13 @@
         "count": {
          "op": "=",
          "v": 3
+        },
+        "carrier": {
+         "op": "+",
+         "v": 8
         }
        },
-       "text": "3 bolts, 40% faster.",
+       "text": "3 bolts, 40% faster. +8 vs carriers.",
        "icon": "sovereign-tempest"
       }
      ]
@@ -658,10 +690,10 @@
         },
         "carrier": {
          "op": "+",
-         "v": 40
+         "v": 120
         }
        },
-       "text": "The zone can grow past 4x. +40 vs carriers.",
+       "text": "The silence covers far more track and deals +120 to carriers.",
        "icon": "astral-sovereign"
       }
      ]
@@ -720,10 +752,10 @@
         },
         "carrier": {
          "op": "+",
-         "v": 60
+         "v": 25
         }
        },
-       "text": "6 stars, +60 vs carriers.",
+       "text": "6 stars per cast, +25 vs carriers.",
        "icon": "orbital-lance"
       },
       {
@@ -805,9 +837,13 @@
         "ability": {
          "op": "=",
          "v": "silence"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 60
         }
        },
-       "text": "Ability Silence: every enemy on the map stops 4s.",
+       "text": "Ability Silence: every enemy on the map stops 4s. +60 vs carriers.",
        "icon": "time-stop"
       }
      ]
@@ -1000,9 +1036,13 @@
         "fleckCarrier": {
          "op": "=",
          "v": 0.6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 4
         }
        },
-       "text": "Ability: mire every foe on the map. Carriers slow 60%.",
+       "text": "Ability: mire every foe on the map. Carriers slow 60%. +4 damage.",
        "icon": "absolute-frostweaver"
       }
      ]
@@ -1062,9 +1102,13 @@
         "rate": {
          "op": "*",
          "v": 0.8
+        },
+        "carrier": {
+         "op": "+",
+         "v": 4
         }
        },
-       "text": "4 meteors, 20% faster.",
+       "text": "4 meteors, 20% faster. +4 vs carriers.",
        "icon": "hundred-stars"
       },
       {
@@ -1079,9 +1123,13 @@
         "count": {
          "op": "=",
          "v": 6
+        },
+        "carrier": {
+         "op": "+",
+         "v": 10
         }
        },
-       "text": "Ability Abbess of Stars: 60 meteors. 6 meteors per cast.",
+       "text": "Ability Abbess of Stars: 60 meteors. 6 meteors per cast. +10 vs carriers.",
        "icon": "collapsing-firmament"
       }
      ]

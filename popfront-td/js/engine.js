@@ -2,7 +2,7 @@
 import { MAPS, W, H, posAt, distToPath, distToSeg } from './maps.js';
 import { BT, rbe, regrowNext } from './bloons.js';
 import { TOWERS, HEROES, HERO_XP, heroLevelCost } from './towers.js';
-import { roundSpec, hpScale, speedScale } from './rounds.js';
+import { roundSpec, hpScale, speedScale, carrierHp, lateBonus } from './rounds.js';
 import { sfx } from './audio.js';
 import { profileOf, profileKey, deathFx } from './juice.js';
 import { CAT, loadM, grant, awardMedal } from './mastery.js';
@@ -194,6 +194,7 @@ function makeBloon(type, o, path, d) {
   const b = { id: uid++, type, code: def.code, hp, maxhp: hp, camo: !!o.camo || type === 'ddt', regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
   if (type === 'boss') { b.bossTier = o.bossTier || 1; b.hp = b.maxhp = BOSS_HP[b.bossTier - 1]; b.skulls = 0; b.vortex = !!o.vortex; b.phantom = !!o.phantom; if (b.phantom) b.camo = true; G.boss = b; sfx.bossIn(); }
   if (G.dblHp && def.moab && type !== 'boss') { b.hp *= 2; b.maxhp = b.hp; }
+  if (def.moab && !def.finale && type !== 'boss') { const cm = carrierHp(G.diff); if (cm !== 1) { b.hp = Math.max(1, Math.ceil(b.hp * cm)); b.maxhp = b.hp; } }
   const p = posAt(G.map.built[path], d); b.x = p[0]; b.y = p[1]; b.ang = p[2];
   return b;
 }
@@ -301,6 +302,7 @@ function endRound() {
   let bonus = 100 + G.round; const te = G.towers.some(t => t.base.tradeEmpire);
   for (const t of G.towers) { bonus += Math.round((t.base.bonus || 0) * (te && t.base.merchant && !t.base.tradeEmpire ? 1.25 : 1)); bonus += t.base.income || 0; if (t.base.kind === 'farm') for (const _ of t.coinQ) bonus += t.base.coinVal; t.coinQ = []; }
   if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
+  bonus += lateBonus(G.diff, G.round);
   if (G.M.supply) bonus += 50;
   if (G.chimps) bonus = 0;
   if (G.halfCash) bonus = Math.round(bonus / 2); if (G.defl || G.apop) bonus = 0; G.cash += bonus; G.cashEarned += bonus; G.roundsCleared = G.round;

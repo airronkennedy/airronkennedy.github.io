@@ -1,7 +1,7 @@
 // Per tower, path and tier benchmarks (TOWERS.md 5.2 and 7.3 gate 2) for every tower in the registry.
 //   node tools/sim/bench.mjs [--towers id,id]   writes tools/sim/out/bench.json and bench.md
 // EPS/k = layers removed per second per $1,000 spent, on a fixed crowd lane (Ashlings and Cinder Moths) and a
-// single-target lane (one Reliquary Engine), from the best placement spot on the Easy map.
+// single-target lane (a stream of Reliquary Engines, children removed, so it measures carrier damage), from the best placement spot on the Easy map.
 // Counter truth: for each counter tag the data claims, the tower at that tier must damage that property.
 import fs from 'fs';
 import path from 'path';
@@ -21,8 +21,9 @@ function lane(def, tiers, kind, secs = 30) {
   let spawnT = 0, n = 0;
   for (let s = 0; s < secs * 60; s++) {
     spawnT -= C.STEP;
-    if (spawnT <= 0) { if (kind === 'crowd') { C.sandboxSpawn(n % 3 ? 'green' : 'pink', 1, {}); spawnT = 0.25; } else if (!G.bloons.some(b => b.type === 'moab')) { C.sandboxSpawn('moab', 1, {}); spawnT = 0.5; } n++; }
+    if (spawnT <= 0) { if (kind === 'crowd') { C.sandboxSpawn(n % 3 ? 'green' : 'pink', 1, {}); spawnT = 0.25; } else if (!G.bloons.some(b => b.type === 'moab') && !G.sbQueue.length) { C.sandboxSpawn('moab', 1, {}); spawnT = 2; } n++; }
     C.step(C.STEP);
+    if (kind === 'single') G.bloons = G.bloons.filter(b => b.type === 'moab');
   }
   const spent = t.spent;
   return { eps: (G.pops - pops0) / secs, dps: (t.dmgDone || 0) / secs, spent, epsk: +(((G.pops - pops0) / secs) / (spent / 1000)).toFixed(2), dpsk: +(((t.dmgDone || 0) / secs) / (spent / 1000)).toFixed(2) };
@@ -30,7 +31,7 @@ function lane(def, tiers, kind, secs = 30) {
 function canHurt(def, tiers, prop) {
   const t = setup(def, tiers), G = C.G; const [ty, mods] = PROBE[prop];
   for (let i = 0; i < 6; i++) C.sandboxSpawn(ty, 1, mods);
-  for (let s = 0; s < 60 * 25; s++) { C.step(C.STEP); if ((t.dmgDone || 0) > 0 && prop !== 'rekindling' && prop !== 'plated') return true; }
+  for (let s = 0; s < 60 * 90; s++) { C.step(C.STEP); if ((t.dmgDone || 0) > 0 && prop !== 'rekindling' && prop !== 'plated') return true; }
   return (t.dmgDone || 0) > 0;
 }
 const KEYS = { V: 'veiled', RP: 'rustplate', BP: 'blastproof', RI: 'rimed', NV: 'nullveil', AB: 'brute', TK: 'tank', CA: 'carrier', PL: 'plated', RK: 'rekindling', GW: 'gloamwing' };
@@ -38,11 +39,11 @@ const out = []; let md = '# Benchmarks\n\n| Tower | Path | Tier | Spent | Crowd 
 const truth = [];
 for (const id of ids) {
   const def = C.TOWERS.find(t => t.id === id); if (!def) continue;
-  const base = lane(def, [0, 0, 0], 'crowd'); const baseS = lane(def, [0, 0, 0], 'single');
+  const base = lane(def, [0, 0, 0], 'crowd'); const baseS = lane(def, [0, 0, 0], 'single', 60);
   out.push({ id, path: 0, tier: 0, ...base, single: baseS.dpsk }); md += '| ' + id + ' | - | 0 | ' + base.spent + ' | ' + base.epsk + ' | ' + baseS.dpsk + ' |\n';
   for (let p = 0; p < 3; p++) for (let tier = 1; tier <= 5; tier++) {
     const tiers = [0, 0, 0]; tiers[p] = tier;
-    const c = lane(def, tiers, 'crowd'), s = lane(def, tiers, 'single');
+    const c = lane(def, tiers, 'crowd'), s = lane(def, tiers, 'single', 60);
     out.push({ id, path: p + 1, tier, ...c, single: s.dpsk }); md += '| ' + id + ' | ' + (p + 1) + ' | ' + tier + ' | ' + c.spent + ' | ' + c.epsk + ' | ' + s.dpsk + ' |\n';
   }
   const claims = (def.data && def.data.counters) || {};

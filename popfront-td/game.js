@@ -45,14 +45,15 @@
             mechanic: "Toll for the Lost: rings a shockwave every 3s. She gets +1 damage for every 25 lives lost this game (max +6). Towers in her bell range get +10% range.",
             base: {
               kind: "bell",
-              range: 110,
-              rate: 3,
+              range: 125,
+              rate: 2.5,
               dmg: 1,
               pierce: 40,
               dtype: "star",
-              buffR: 110,
+              buffR: 125,
               lostMax: 6,
-              lostEvery: 25
+              lostEvery: 25,
+              carrier: 2
             },
             paths: [
               {
@@ -113,10 +114,10 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 15
+                        v: 25
                       }
                     },
-                    text: "+5 damage, +15 vs carriers.",
+                    text: "+5 damage, +25 vs carriers.",
                     icon: "cathedral-breaker"
                   },
                   {
@@ -131,9 +132,13 @@
                       dmg: {
                         op: "+",
                         v: 15
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 60
                       }
                     },
-                    text: "Ability: a map-wide toll for 2000 damage. +15 damage.",
+                    text: "Ability: a map-wide toll for 2000 damage. +15 damage, +60 vs carriers.",
                     icon: "unending-vigil"
                   }
                 ]
@@ -176,9 +181,13 @@
                       buffCamo: {
                         op: "=",
                         v: true
+                      },
+                      camo: {
+                        op: "=",
+                        v: true
                       }
                     },
-                    text: "Nearby towers see Veiled.",
+                    text: "She and nearby towers see Veiled.",
                     icon: "clarion-gaze"
                   },
                   {
@@ -210,9 +219,13 @@
                       buffAtk: {
                         op: "+",
                         v: 0.2
+                      },
+                      buffDmg: {
+                        op: "+",
+                        v: 2
                       }
                     },
-                    text: "Ability Mercy: +100 lives.",
+                    text: "Ability Mercy: +100 lives. Nearby towers 20% faster and +2 damage.",
                     icon: "golden-bailout"
                   }
                 ]
@@ -281,9 +294,13 @@
                       lostMax: {
                         op: "+",
                         v: 20
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
                       }
                     },
-                    text: "Bonus from losses can reach +30.",
+                    text: "Bonus from losses can reach +30. +30 vs carriers.",
                     icon: "sunken-nave"
                   }
                 ]
@@ -473,9 +490,13 @@
                       carrierSlow: {
                         op: "=",
                         v: 0.5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 10
                       }
                     },
-                    text: "Ability Downpour: rain slows the whole map.",
+                    text: "Ability Downpour: rain slows the whole map. Her toll deals +10 to carriers.",
                     icon: "sovereign-tempest"
                   }
                 ]
@@ -663,9 +684,13 @@
                       camo: {
                         op: "=",
                         v: true
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
                       }
                     },
-                    text: "+30 jumps. Sees Veiled.",
+                    text: "+30 jumps. Sees Veiled. +30 vs carriers.",
                     icon: "tempest-diadem"
                   }
                 ]
@@ -932,14 +957,14 @@
                     stats: {
                       dmg: {
                         op: "+",
-                        v: 40
+                        v: 30
                       },
                       carrier: {
                         op: "+",
-                        v: 80
+                        v: 50
                       }
                     },
-                    text: "+40 damage, +80 vs carriers.",
+                    text: "+30 damage, +50 vs carriers.",
                     icon: "final-strike"
                   }
                 ]
@@ -1020,9 +1045,13 @@
                       chain: {
                         op: "+",
                         v: 20
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 20
                       }
                     },
-                    text: "Ability: 10s of double coils. +20 jumps.",
+                    text: "Ability: 10s of double coils. +20 jumps. +20 vs carriers.",
                     icon: "tempest-sovereign"
                   }
                 ]
@@ -1078,9 +1107,13 @@
                       ability: {
                         op: "=",
                         v: "duel"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 5
                       }
                     },
-                    text: "Ability Duel: 10 shots at the strongest foe.",
+                    text: "Ability Duel: 10 shots at the strongest foe. +5 vs carriers.",
                     icon: "first-strike"
                   },
                   {
@@ -1091,9 +1124,13 @@
                       rate: {
                         op: "*",
                         v: 0.4
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 15
                       }
                     },
-                    text: "Fires 2.5x as fast.",
+                    text: "Fires 2.5x as fast. +15 vs carriers.",
                     icon: "last-wager"
                   }
                 ]
@@ -1205,9 +1242,13 @@
                       pierce: {
                         op: "+",
                         v: 6
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 4
                       }
                     },
-                    text: "Branch 4 times.",
+                    text: "Branch 4 times. +4 vs carriers.",
                     icon: "needle-swarm"
                   },
                   {
@@ -1309,9 +1350,13 @@
                       pageCarrier: {
                         op: "=",
                         v: true
+                      },
+                      pageDmg: {
+                        op: "=",
+                        v: 14
                       }
                     },
-                    text: "Ability: pages along the whole track.",
+                    text: "Ability: pages along the whole track. Pages hit for 14.",
                     icon: "sunforged-requiem"
                   }
                 ]
@@ -1497,9 +1542,13 @@
                       dmg: {
                         op: "+",
                         v: 1
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 3
                       }
                     },
-                    text: "Bolts hit every type. +1 damage.",
+                    text: "Bolts hit every type. +1 damage. +3 vs carriers.",
                     icon: "litany-coil"
                   },
                   {
@@ -1518,9 +1567,13 @@
                       rate: {
                         op: "*",
                         v: 0.5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 10
                       }
                     },
-                    text: "50 bounces, +3 damage, fires twice as fast.",
+                    text: "50 bounces, +3 damage, fires twice as fast. +10 vs carriers.",
                     icon: "uncounted-needles"
                   }
                 ]
@@ -1579,10 +1632,10 @@
                     stats: {
                       exitCarrier: {
                         op: "+",
-                        v: 30
+                        v: 50
                       }
                     },
-                    text: "+30 damage to carriers near the exit.",
+                    text: "+50 damage to carriers near the exit.",
                     icon: "final-strike"
                   },
                   {
@@ -1593,9 +1646,17 @@
                       ability: {
                         op: "=",
                         v: "laststand"
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.6
                       }
                     },
-                    text: "Ability Last Stand: nothing can leak for 5s.",
+                    text: "Ability Last Stand: nothing can leak for 5s. +3 damage, fires much faster.",
                     icon: "second-wind"
                   }
                 ]
@@ -1655,9 +1716,13 @@
                       ability: {
                         op: "=",
                         v: "rain"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 3
                       }
                     },
-                    text: "Ability Bolt Rain: 20 damage to 60 foes.",
+                    text: "Ability Bolt Rain: 20 damage to 60 foes. +3 vs carriers.",
                     icon: "hundred-stars"
                   },
                   {
@@ -1672,9 +1737,13 @@
                       count: {
                         op: "=",
                         v: 3
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 8
                       }
                     },
-                    text: "3 bolts, 40% faster.",
+                    text: "3 bolts, 40% faster. +8 vs carriers.",
                     icon: "sovereign-tempest"
                   }
                 ]
@@ -1779,10 +1848,10 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 40
+                        v: 120
                       }
                     },
-                    text: "The zone can grow past 4x. +40 vs carriers.",
+                    text: "The silence covers far more track and deals +120 to carriers.",
                     icon: "astral-sovereign"
                   }
                 ]
@@ -1841,10 +1910,10 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 60
+                        v: 25
                       }
                     },
-                    text: "6 stars, +60 vs carriers.",
+                    text: "6 stars per cast, +25 vs carriers.",
                     icon: "orbital-lance"
                   },
                   {
@@ -1926,9 +1995,13 @@
                       ability: {
                         op: "=",
                         v: "silence"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 60
                       }
                     },
-                    text: "Ability Silence: every enemy on the map stops 4s.",
+                    text: "Ability Silence: every enemy on the map stops 4s. +60 vs carriers.",
                     icon: "time-stop"
                   }
                 ]
@@ -2121,9 +2194,13 @@
                       fleckCarrier: {
                         op: "=",
                         v: 0.6
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 4
                       }
                     },
-                    text: "Ability: mire every foe on the map. Carriers slow 60%.",
+                    text: "Ability: mire every foe on the map. Carriers slow 60%. +4 damage.",
                     icon: "absolute-frostweaver"
                   }
                 ]
@@ -2183,9 +2260,13 @@
                       rate: {
                         op: "*",
                         v: 0.8
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 4
                       }
                     },
-                    text: "4 meteors, 20% faster.",
+                    text: "4 meteors, 20% faster. +4 vs carriers.",
                     icon: "hundred-stars"
                   },
                   {
@@ -2200,9 +2281,13 @@
                       count: {
                         op: "=",
                         v: 6
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 10
                       }
                     },
-                    text: "Ability Abbess of Stars: 60 meteors. 6 meteors per cast.",
+                    text: "Ability Abbess of Stars: 60 meteors. 6 meteors per cast. +10 vs carriers.",
                     icon: "collapsing-firmament"
                   }
                 ]
@@ -3711,8 +3796,8 @@
         name: "The Unlit Regnant",
         bloon: "boss (Hard finale)",
         tier: 16,
-        hp: 6e4,
-        fhp: 6e4,
+        hp: 15e3,
+        fhp: 15e3,
         speed: 0.12,
         kids: [],
         boss: true,
@@ -3758,7 +3843,9 @@
         lives: 200,
         startCash: 650,
         costMult: 0.85,
-        mapId: "meadow"
+        mapId: "meadow",
+        carrierHp: 0.6,
+        lateBonus: 0
       },
       {
         slot: "medium",
@@ -3767,7 +3854,9 @@
         lives: 150,
         startCash: 650,
         costMult: 1,
-        mapId: "pond"
+        mapId: "pond",
+        carrierHp: 0.9,
+        lateBonus: 0
       },
       {
         slot: "hard",
@@ -3776,7 +3865,9 @@
         lives: 100,
         startCash: 650,
         costMult: 1.08,
-        mapId: "citadel"
+        mapId: "citadel",
+        carrierHp: 1,
+        lateBonus: 60
       }
     ],
     finales: {
@@ -7123,6 +7214,14 @@
   function speedScale(r) {
     return r <= 80 ? 1 : 1 + Math.min(0.6, (r - 80) * 0.02);
   }
+  function carrierHp(diff) {
+    const m = (enemies_default.maps || []).find((x) => x.slot === diff);
+    return m && m.carrierHp || 1;
+  }
+  function lateBonus(diff, round) {
+    const m = (enemies_default.maps || []).find((x) => x.slot === diff);
+    return m && m.lateBonus && round >= 40 ? Math.round(m.lateBonus * (round - 39)) : 0;
+  }
 
   // js/audio.js
   var ctx = null;
@@ -8237,7 +8336,7 @@
       },
       inRadius(x, y, r, camo = true) {
         const out2 = [];
-        for (const b of G2().bloons) if (!b.dead && (!b.camo || camo) && Math.hypot(b.x - x, b.y - y) <= r + BT[b.type].r * 0.6) out2.push(b);
+        for (const b of G2().bloons) if (!b.dead && (!b.camo || camo) && Math.hypot(b.x - x, b.y - y) <= r + BT[b.type].r) out2.push(b);
         return out2;
       },
       nearest: (x, y, r, skip, camo) => api2.nearestBloon(x, y, r, skip, camo),
@@ -8817,6 +8916,13 @@
       b.hp *= 2;
       b.maxhp = b.hp;
     }
+    if (def.moab && !def.finale && type !== "boss") {
+      const cm = carrierHp(G.diff);
+      if (cm !== 1) {
+        b.hp = Math.max(1, Math.ceil(b.hp * cm));
+        b.maxhp = b.hp;
+      }
+    }
     const p = posAt(G.map.built[path], d);
     b.x = p[0];
     b.y = p[1];
@@ -9053,6 +9159,7 @@
       t.coinQ = [];
     }
     if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
+    bonus += lateBonus(G.diff, G.round);
     if (G.M.supply) bonus += 50;
     if (G.chimps) bonus = 0;
     if (G.halfCash) bonus = Math.round(bonus / 2);

@@ -390,8 +390,8 @@
    "name": "The Unlit Regnant",
    "bloon": "boss (Hard finale)",
    "tier": 16,
-   "hp": 60000,
-   "fhp": 60000,
+   "hp": 15000,
+   "fhp": 15000,
    "speed": 0.12,
    "kids": [],
    "boss": true,
@@ -437,7 +437,9 @@
    "lives": 200,
    "startCash": 650,
    "costMult": 0.85,
-   "mapId": "meadow"
+   "mapId": "meadow",
+   "carrierHp": 0.6,
+   "lateBonus": 0
   },
   {
    "slot": "medium",
@@ -446,7 +448,9 @@
    "lives": 150,
    "startCash": 650,
    "costMult": 1,
-   "mapId": "pond"
+   "mapId": "pond",
+   "carrierHp": 0.9,
+   "lateBonus": 0
   },
   {
    "slot": "hard",
@@ -455,7 +459,9 @@
    "lives": 100,
    "startCash": 650,
    "costMult": 1.08,
-   "mapId": "citadel"
+   "mapId": "citadel",
+   "carrierHp": 1.0,
+   "lateBonus": 60
   }
  ],
  "finales": {
