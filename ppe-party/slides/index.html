@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PPE Slides</title>
+<title>Airron's Showcase · Slides</title><meta name="description" content="Airron's Showcase slideshow: present projects slide by slide."><meta name="theme-color" content="#07061a"><link rel="icon" href="../art/emblem.svg">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1b1b1b;overflow:hidden}
 #stage{position:fixed;inset:0;display:flex;flex-direction:column}
@@ -23,7 +23,10 @@ button svg{width:55%;height:55%}
 .prog{flex:1;height:.8vh;background:#e3efe8;margin:0 2vw;border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:#007440;transition:width .4s}
 .msg{margin:auto;font-size:clamp(20px,3vw,44px);color:#007440;text-align:center}
 @media (max-aspect-ratio:1/1){.slide{flex-direction:column;justify-content:center}.pic{flex:0 0 auto;max-height:38vh}.pic img{max-height:38vh}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="../showcase.css">
+</head>
+<body class="slides-theme">
 <div id="stage"><div class="bar"></div><div id="view" class="slide"><div class="msg">Loading slides</div></div>
 <footer><span id="num"></span><div class="prog"><i id="pg"></i></div><div class="ctl">
 <button id="prev" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -34,7 +37,7 @@ button svg{width:55%;height:55%}
 <script>
 var T=window.TRIVIA,S=[],i=0,v=document.getElementById('view');
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function show(){if(!S.length){v.innerHTML='<div class="msg">No slides saved yet</div>';return}
+function show(){if(!S.length){v.className='slide';v.innerHTML='<div class="empty"><img class="hero" src="../art/showcase-hero.webp" alt="A cosmic showcase hall with glowing exhibit frames around a crystal pedestal"><p class="kick">Airron\u2019s Showcase</p><h1>Your showcase is ready</h1><p>No slides yet. Add slides for your next project in Setup, then come back here to present them.</p><a href="../setup/">Add slides in Setup</a></div>';document.getElementById('num').textContent='';document.getElementById('pg').style.width='0';return}
  var s=S[i],lines=String(s.body||'').split(/\n+/).map(function(x){return x.replace(/^\s*[-*\u2022]\s*/,'').trim()}).filter(Boolean);
  var t='<div class="txt">'+(s.title?'<h1>'+esc(s.title.trim())+'</h1>':'')+(lines.length?'<ul>'+lines.map(function(l){return'<li>'+esc(l)+'</li>'}).join('')+'</ul>':'')+'</div>';
  var p=s.img?'<div class="pic"><img alt="" src="'+esc(s.img)+'"></div>':'';

@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Join</title><meta name="description" content="Join PPE Party from your phone: enter your name and play!"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007440' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A6 6 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A8 8 0 0 1 7 7.5V7zm12 0h-.1v.5a8 8 0 0 1-.2 2.3A2 2 0 0 0 18 8zM6 20h12v1.5H6z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="party.css">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Airron's Showcase · Join</title><meta name="description" content="Join Airron's Showcase from your phone: enter your name and play along with the presentation."><meta name="theme-color" content="#07061a"><link rel="icon" href="art/emblem.svg">
+<link rel="stylesheet" href="party.css"><link rel="stylesheet" href="showcase.css">
 <style>
 body{min-height:100vh}
 #app{position:relative;z-index:5;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px clamp(14px,4vw,28px) 24px;text-align:center;max-width:560px;margin:0 auto}
@@ -65,7 +65,7 @@ const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 
 function showJoin(msg) {
   clearAll(); clearInterval(watchT); joined = false; cur = '';
   if (location.search) history.replaceState(null, '', location.pathname);
-  const logo = h('p', 'logo', 'Welcome to'); const t = h('h1', 'title'); [['PPE', 0], ['PARTY', .15]].forEach(([x, d]) => { const s = h('span', null, x); s.style.animationDelay = d + 's'; t.append(s, ' '); });
+  const emb = h('img', 'sc-emblem'); emb.src = 'art/emblem.svg'; emb.alt = ''; emb.setAttribute('aria-hidden', 'true'); const logo = h('p', 'logo', 'Welcome to'); const t = h('h1', 'title'); t.setAttribute('aria-label', "Airron's Showcase"); [['Airron\u2019s', 'w1', 0], ['Showcase', 'w2', .15]].forEach(([x, c, d]) => { const s = h('span', c, x); s.style.animationDelay = d + 's'; t.append(s); });
     const card = h('form', 'card'); card.autocomplete = 'off';
   const l2 = h('label', null, 'Your name'); l2.htmlFor = 'nm'; const nm = h('input'); nm.id = 'nm'; nm.maxLength = 14; nm.placeholder = 'Name'; nm.value = (JSON.parse(localStorage.getItem(PKEY) || 'null') || {}).name || ''; nm.setAttribute('autocomplete', 'nickname');
   const err = h('div', 'err', msg || ''); err.id = 'err'; err.setAttribute('role', 'alert');
@@ -73,7 +73,7 @@ function showJoin(msg) {
   card.append(l2, nm, err, go);
   card.onsubmit = e => { e.preventDefault(); const n = nm.value.trim(); if (!n) { err.textContent = 'Type your name'; nm.focus(); return; } P.ctx(); joinGame(n); };
   const foot = h('p', 'small'); foot.innerHTML = 'Hosting? <a href="host/">Host the game</a> · <a href="solo/">Solo practice</a>';
-  screen(logo, t, card, foot);
+  screen(emb, logo, t, card, foot);
   nm.focus();
 }
 
