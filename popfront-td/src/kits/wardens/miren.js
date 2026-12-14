@@ -7,6 +7,8 @@ export const params = ["anchorMul","freeze","spread","spreadSize","freezeArmor",
 // Rumour: brands a glass sigil that bursts and freezes. Each burst seeds a smaller sigil further down the track
 // (spreads twice by default; Rumour path raises the generation count).
 export function init(t) { base(t, { sigils: [] }); }
+// A sigil bursts 0.6s after it is branded, so it is laid where the enemy will be then (carriers and fast enemies outrun a sigil at their feet).
+const lead = (ctx, e) => (e.carrier ? ahead(ctx, e, 0.6) : { x: e.x, y: e.y });
 export function seed(t, x, y, gen, size) { t.state.sigils.push({ x, y, gen, size, age: 0 }); }
 export function update(t, dt, ctx) {
   tick(t, dt); const s = S(t), st = t.state, list = all(t, ctx), gens = s.spread || 2;
@@ -17,10 +19,10 @@ export function update(t, dt, ctx) {
       if (s.brittle) stat(ctx, e, 'brittle', 3, { amt: s.brittle }); }
     fx(t, { type: 'shatter', x: g.x, y: g.y, r, life: 0.4 });
     if (g.gen < gens) { const ahead = list.filter(e => (e.d || 0) > (g.d || 0) && Math.hypot(e.x - g.x, e.y - g.y) < 140).sort((a, b) => (b.d || 0) - (a.d || 0))[0];
-      if (ahead) { const ng = { x: ahead.x, y: ahead.y, gen: g.gen + 1, size: g.size * (s.spreadSize ? 0.9 : 0.75), age: 0, d: ahead.d || 0 }; st.sigils.push(ng); } } }
+      if (ahead) { const at = lead(ctx, ahead), ng = { x: at.x, y: at.y, gen: g.gen + 1, size: g.size * (s.spreadSize ? 0.9 : 0.75), age: 0, d: ahead.d || 0 }; st.sigils.push(ng); } } }
   if (s.buffRange || s.buffAtk || s.buffCamo) buff(ctx, t, towersNear(t, ctx), { range: 1 + (s.buffRange || 0), rate: 1 - (s.buffAtk || 0), camo: !!s.buffCamo }, 0.5);
   if (st.cd > 0) return; const tg = first(t, ctx); if (!tg) return; st.cd = s.rate || 2; fired(t);
-  st.sigils.push({ x: tg.x, y: tg.y, gen: 0, size: 1, age: 0, d: tg.d || 0, tid: tg.id });
+  const at = lead(ctx, tg); st.sigils.push({ x: at.x, y: at.y, gen: 0, size: 1, age: 0, d: tg.d || 0, tid: tg.id });
 }
 export const abilities = { court(t, ctx) { buff(ctx, t, towersNear(t, ctx), { rate: 0.5 }, 10); } };
 

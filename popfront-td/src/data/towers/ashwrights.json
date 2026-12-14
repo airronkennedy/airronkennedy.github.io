@@ -15,12 +15,14 @@
    "base": {
     "kind": "pool",
     "range": 150,
-    "rate": 1.5,
-    "dmg": 1,
-    "pierce": 14,
+    "rate": 1.4,
+    "dmg": 2,
+    "pierce": 16,
     "dtype": "flame",
     "poolR": 30,
-    "poolDur": 2
+    "poolDur": 2,
+    "splash": 26,
+    "poolDmg": 2
    },
    "paths": [
     {
@@ -39,9 +41,13 @@
         "pierce": {
          "op": "+",
          "v": 8
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "Bigger burst."
+       "text": "Bigger burst: +12 radius, +8 pierce, +1 damage."
       },
       {
        "tier": 2,
@@ -51,9 +57,13 @@
         "dmg": {
          "op": "+",
          "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        },
-       "text": "+1 damage."
+       "text": "+1 damage and 10% faster."
       },
       {
        "tier": 3,
@@ -87,9 +97,13 @@
         "dmg": {
          "op": "+",
          "v": 1
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
         }
        },
-       "text": "Bursts stun 1s."
+       "text": "Bursts stun 1s. +1 damage, +30 vs carriers."
       },
       {
        "tier": 5,
@@ -107,9 +121,13 @@
         "stunCarrier": {
          "op": "=",
          "v": 0.5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 150
         }
        },
-       "text": "Massive burst, stuns carriers."
+       "text": "Massive burst (radius 130). +5 damage, +150 vs carriers, stuns carriers 0.5s."
       }
      ]
     },
@@ -125,9 +143,13 @@
         "poolDur": {
          "op": "+",
          "v": 2
+        },
+        "poolDmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "Pools last 4s."
+       "text": "Pools last 4s and burn for 3 a second."
       },
       {
        "tier": 2,
@@ -137,9 +159,13 @@
         "poolSlow": {
          "op": "=",
          "v": 0.3
+        },
+        "poolR": {
+         "op": "+",
+         "v": 8
         }
        },
-       "text": "Pools slow 30%."
+       "text": "Pools slow 30% and are 8 wider."
       },
       {
        "tier": 3,
@@ -152,10 +178,10 @@
         },
         "poolDmg": {
          "op": "=",
-         "v": 2
+         "v": 3
         }
        },
-       "text": "Bigger pools, 2 damage per tick."
+       "text": "Tar Lake: pools 25 wider, burning for 3 a second."
       },
       {
        "tier": 4,
@@ -199,9 +225,17 @@
         "range": {
          "op": "+",
          "v": 30
+        },
+        "pierce": {
+         "op": "+",
+         "v": 6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "+30 range."
+       "text": "+30 range, +6 pierce, +1 damage."
       },
       {
        "tier": 2,
@@ -211,9 +245,13 @@
         "aimAnywhere": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Aim anywhere you tap."
+       "text": "Aim anywhere you tap. 15% faster."
       },
       {
        "tier": 3,
@@ -282,11 +320,11 @@
    "base": {
     "kind": "ring-trap",
     "range": 130,
-    "rate": 3,
+    "rate": 1.8,
     "dmg": 3,
     "pierce": 20,
     "dtype": "flame",
-    "ringR": 40,
+    "ringR": 46,
     "hold": 1.2
    },
    "paths": [
@@ -302,9 +340,13 @@
         "rings": {
          "op": "=",
          "v": 2
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.95
         }
        },
-       "text": "2 rings."
+       "text": "2 rings. 5% faster."
       },
       {
        "tier": 2,
@@ -375,10 +417,14 @@
        "stats": {
         "dmg": {
          "op": "+",
-         "v": 2
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        },
-       "text": "+2 bite."
+       "text": "+3 bite, 10% faster."
       },
       {
        "tier": 2,
@@ -387,14 +433,18 @@
        "stats": {
         "pierce": {
          "op": "+",
-         "v": 30
+         "v": 20
         },
         "tank": {
          "op": "+",
          "v": 4
+        },
+        "ringR": {
+         "op": "+",
+         "v": 3
         }
        },
-       "text": "+4 vs tanks."
+       "text": "+20 pierce, +4 vs tanks, rings 3 wider."
       },
       {
        "tier": 3,
@@ -407,10 +457,14 @@
         },
         "dmg": {
          "op": "+",
-         "v": 4
+         "v": 6
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        },
-       "text": "Every type."
+       "text": "Bites hit every type. +6 damage, 10% faster."
       },
       {
        "tier": 4,
@@ -419,10 +473,10 @@
        "stats": {
         "carrier": {
          "op": "+",
-         "v": 30
+         "v": 80
         }
        },
-       "text": "+30 vs carriers."
+       "text": "+80 vs carriers."
       },
       {
        "tier": 5,
@@ -435,10 +489,10 @@
         },
         "carrier": {
          "op": "+",
-         "v": 120
+         "v": 250
         }
        },
-       "text": "Huge bite."
+       "text": "Huge bite: +30 damage, +250 vs carriers."
       }
      ]
     },
@@ -454,9 +508,13 @@
         "hold": {
          "op": "+",
          "v": 0.6
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.7
         }
        },
-       "text": "Hold 1.8s."
+       "text": "Hold 1.8s. Rings pack 30% faster."
       },
       {
        "tier": 2,
@@ -466,9 +524,21 @@
         "camo": {
          "op": "=",
          "v": true
+        },
+        "ringR": {
+         "op": "+",
+         "v": 14
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.65
+        },
+        "pierce": {
+         "op": "+",
+         "v": 10
         }
        },
-       "text": "Sees Veiled."
+       "text": "Sees Veiled. Rings 14 wider, +10 pierce, 35% faster."
       },
       {
        "tier": 3,
@@ -478,9 +548,17 @@
         "holdStop": {
          "op": "=",
          "v": true
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Held enemies stop fully."
+       "text": "Held enemies stop fully. +2 bite, 15% faster."
       },
       {
        "tier": 4,
@@ -1301,7 +1379,7 @@
    "base": {
     "kind": "swing",
     "range": 100,
-    "rate": 1.6,
+    "rate": 1.4,
     "dmg": 1,
     "pierce": 25,
     "dtype": "flame",
@@ -1321,9 +1399,13 @@
         "lantern": {
          "op": "+",
          "v": 40
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Lantern 160."
+       "text": "Lantern 160. 15% faster swings."
       },
       {
        "tier": 2,
@@ -1333,9 +1415,13 @@
         "lanternBuff": {
          "op": "=",
          "v": 0.1
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "Lit towers +10% range."
+       "text": "Lit towers attack 10% faster. +1 damage."
       },
       {
        "tier": 3,
@@ -1345,9 +1431,13 @@
         "unveilLit": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        },
-       "text": "Enemies in the light lose Veiled."
+       "text": "Enemies in the light lose Veiled. 10% faster."
       },
       {
        "tier": 4,
@@ -1415,9 +1505,13 @@
         "pierce": {
          "op": "+",
          "v": 30
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
         }
        },
-       "text": "Wider."
+       "text": "Wide swing: +30 range, +30 pierce, hits every type."
       },
       {
        "tier": 4,
@@ -1428,12 +1522,16 @@
          "op": "=",
          "v": 10
         },
-        "dtype": {
-         "op": "=",
-         "v": "true"
+        "dmg": {
+         "op": "+",
+         "v": 2
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
         }
        },
-       "text": "Shoves carriers."
+       "text": "Shoves carriers 10 px. +2 damage, +30 vs carriers."
       },
       {
        "tier": 5,
@@ -1447,9 +1545,13 @@
         "dmg": {
          "op": "+",
          "v": 8
+        },
+        "carrier": {
+         "op": "+",
+         "v": 150
         }
        },
-       "text": "Ability: sends everything in range back 300 px."
+       "text": "Ability: shoves everything in range back and hits it for 20. +8 damage, +150 vs carriers."
       }
      ]
     },
@@ -1465,9 +1567,13 @@
         "shieldLeak": {
          "op": "=",
          "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Blocks the first leak each round."
+       "text": "Blocks the first leak each round. 15% faster."
       },
       {
        "tier": 2,
@@ -1477,9 +1583,13 @@
         "reviveTower": {
          "op": "=",
          "v": true
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "Once per game a sold-to-zero tower is refunded fully."
+       "text": "Once per game a sold-to-zero tower is refunded fully. +1 damage."
       },
       {
        "tier": 3,
@@ -1489,9 +1599,13 @@
         "shieldLeak": {
          "op": "=",
          "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        },
-       "text": "Blocks 3 leaks."
+       "text": "Blocks 3 leaks. 10% faster."
       },
       {
        "tier": 4,
@@ -1527,7 +1641,7 @@
     "brute": "base",
     "veiled": "P1T3",
     "gloamwing": "P1T3",
-    "nullveil": "P2T4",
+    "nullveil": "P2T3",
     "carrier": "P2T4"
    }
   },
@@ -1544,12 +1658,13 @@
    "base": {
     "kind": "proj",
     "range": 140,
-    "rate": 1.3,
-    "dmg": 1,
-    "pierce": 4,
+    "rate": 0.9,
+    "dmg": 2,
+    "pierce": 6,
     "speed": 500,
     "dtype": "flame",
-    "ramp": true
+    "ramp": true,
+    "rampEvery": 0.7
    },
    "paths": [
     {
@@ -1564,9 +1679,17 @@
         "rampEvery": {
          "op": "*",
          "v": 0.8
+        },
+        "pierce": {
+         "op": "+",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Ramps every 8s."
+       "text": "Ramps every 5.6s. +3 pierce, 15% faster."
       },
       {
        "tier": 2,
@@ -1576,9 +1699,17 @@
         "rampMax": {
          "op": "+",
          "v": 4
+        },
+        "pierce": {
+         "op": "+",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Max +10."
+       "text": "Max ramp +10. +3 pierce, 15% faster."
       },
       {
        "tier": 3,
@@ -1592,9 +1723,13 @@
         "rampEvery": {
          "op": "*",
          "v": 0.7
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.8
         }
        },
-       "text": "Sees Veiled."
+       "text": "Sees Veiled. Ramps every 3.9s. 20% faster."
       },
       {
        "tier": 4,
@@ -1608,9 +1743,13 @@
         "rampCarrier": {
          "op": "=",
          "v": true
+        },
+        "carrier": {
+         "op": "+",
+         "v": 20
         }
        },
-       "text": "Bonus applies to carriers."
+       "text": "Max ramp +20, and the bonus applies to carriers. +20 vs carriers."
       },
       {
        "tier": 5,
@@ -1620,9 +1759,13 @@
         "ability": {
          "op": "=",
          "v": "light"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 100
         }
        },
-       "text": "Ability Light the Lantern: burst for 50x bonus."
+       "text": "Ability Light the Lantern: burst for 50x bonus. +100 vs carriers."
       }
      ]
     },
@@ -1638,9 +1781,21 @@
         "dtype": {
          "op": "=",
          "v": "true"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
         }
        },
-       "text": "Every type."
+       "text": "Hits every type. +1 damage, +2 pierce, 15% faster."
       },
       {
        "tier": 2,
@@ -1652,7 +1807,7 @@
          "v": 1
         }
        },
-       "text": "Hits strip 1 layer from tanks."
+       "text": "Hits rust the enemy for 3s: every hit on it deals +1, and pierce bites Rustplate."
       },
       {
        "tier": 3,
@@ -1662,9 +1817,13 @@
         "unplate": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.8
         }
        },
-       "text": "Strips Plated."
+       "text": "Strips Plated. 20% faster."
       },
       {
        "tier": 4,
@@ -1678,9 +1837,13 @@
         "tank": {
          "op": "+",
          "v": 8
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        },
-       "text": "Strip 3."
+       "text": "Rust deals +3 from every hit. +8 vs tanks, 10% faster."
       },
       {
        "tier": 5,
@@ -1693,10 +1856,10 @@
         },
         "carrier": {
          "op": "+",
-         "v": 25
+         "v": 60
         }
        },
-       "text": "Carriers take +25%."
+       "text": "Rust works on carriers. +60 vs carriers."
       }
      ]
     },
@@ -1712,9 +1875,13 @@
         "brew": {
          "op": "=",
          "v": 0.1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Nearby towers +10% attack speed for 8s every 15s."
+       "text": "Nearby towers +10% attack speed for 8s every 15s. Taren 15% faster."
       },
       {
        "tier": 2,
@@ -1724,9 +1891,13 @@
         "brewDmg": {
          "op": "=",
          "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Brew +1 damage."
+       "text": "Brew +1 damage. Taren 15% faster."
       },
       {
        "tier": 3,
@@ -1736,9 +1907,17 @@
         "brewTrue": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        },
+        "pierce": {
+         "op": "+",
+         "v": 4
         }
        },
-       "text": "Brew lets towers hit every type."
+       "text": "Brew lets towers hit every type. Taren 15% faster, +4 pierce."
       },
       {
        "tier": 4,

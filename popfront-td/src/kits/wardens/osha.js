@@ -8,7 +8,8 @@ export const params = ["bottle","bottleRate","bottleBetween","auraSlow","auraCar
 export function init(t) { base(t, { bottles: 0 }); }
 export function update(t, dt, ctx) {
   tick(t, dt); const s = S(t), st = t.state, list = all(t, ctx), cap = s.bottle || 5;
-  if (!list.length || s.bottleBetween) st.bottles = Math.min(cap, st.bottles + dt * (s.bottleRate || 1));
+  // Idle (or between rounds with Fen Cellar) she bottles at full rate; mid-fight she still fills 40% as fast, so the Bottles path pays off in a crowd.
+  st.bottles = Math.min(cap, st.bottles + dt * (s.bottleRate || 1) * (!list.length || s.bottleBetween ? 1 : 0.4));
   if (s.auraSlow) for (const e of list) stat(ctx, e, 'slow', 0.3, { amt: e.carrier ? (s.auraCarrier || 0) : s.auraSlow });
   if (st.cd > 0 || !list.length) return; st.cd = s.rate || 2; fired(t);
   const n = 1 + Math.floor(st.bottles); st.bottles -= Math.floor(st.bottles);
