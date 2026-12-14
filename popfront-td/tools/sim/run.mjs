@@ -13,9 +13,11 @@ const C = await loadCore();
 const schemaIds = C.TOWERS.filter(t => t.schema).map(t => t.id);
 // Default plans: answers for every property using whatever towers are registered (Airron Bot's 8 to start).
 const PLANS = {
-  easy: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'ismer', tiers: [2, 0, 3] }, { id: 'wenna', tiers: [4, 2, 0] }],
-  medium: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'ismer', tiers: [2, 0, 4] }, { id: 'liris', tiers: [4, 0, 2] }, { id: 'adeyo', tiers: [2, 4, 0] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'wenna', tiers: [4, 2, 0] }],
-  hard: [{ id: 'nessa', tiers: [0, 2, 3] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'iskera', tiers: [2, 0, 2] }, { id: 'wenna', tiers: [0, 3, 2] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'vessa', tiers: [3, 0, 2] }, { id: 'ismer', tiers: [2, 0, 4] }, { id: 'liris', tiers: [4, 0, 2] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'adeyo', tiers: [2, 4, 0] }, { id: 'ismer', tiers: [0, 2, 5] }, { id: 'iskera', tiers: [0, 5, 0] }, { id: 'liris', tiers: [0, 5, 2] }, { id: 'vessa', tiers: [5, 0, 2] }, { id: 'adeyo', tiers: [2, 5, 0] }, { id: 'wenna', tiers: [2, 5, 0] }, { id: 'liris', tiers: [0, 5, 2] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'ismer', tiers: [0, 2, 5] }, { id: 'nessa', tiers: [0, 5, 2] }, { id: 'vessa', tiers: [5, 0, 2] }],
+  // Full-roster builds a sensible player might make (heroes first, then a cheap opener, answers in time for the
+  // round 25 Choir Husks, the round 40 engines and the late Gloamwing and Warlord waves).
+  easy: [{ id: 'kaed', tiers: [0, 3, 2] }, { id: 'nessa', tiers: [0, 2, 3] }, { id: 'corvin', tiers: [0, 0, 0] }, { id: 'ondra', tiers: [3, 0, 2] }, { id: 'liris', tiers: [3, 2, 0] }, { id: 'orlan', tiers: [0, 2, 3] }, { id: 'wess', tiers: [4, 0, 2] }],
+  medium: [{ id: 'kaed', tiers: [0, 3, 2] }, { id: 'nessa', tiers: [0, 2, 3] }, { id: 'selka', tiers: [0, 0, 0] }, { id: 'ondra', tiers: [3, 0, 2] }, { id: 'syla', tiers: [0, 4, 2] }, { id: 'iskera', tiers: [2, 0, 3] }, { id: 'rhedan', tiers: [4, 2, 0] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'joryn', tiers: [0, 2, 4] }, { id: 'adeyo', tiers: [2, 4, 0] }, { id: 'orrin', tiers: [5, 2, 0] }],
+  hard: [{ id: 'kaed', tiers: [0, 3, 2] }, { id: 'nessa', tiers: [0, 2, 3] }, { id: 'edran', tiers: [0, 0, 0] }, { id: 'ondra', tiers: [3, 0, 2] }, { id: 'syla', tiers: [0, 4, 2] }, { id: 'wenna', tiers: [0, 3, 2] }, { id: 'rhedan', tiers: [4, 2, 0] }, { id: 'wess', tiers: [4, 0, 2] }, { id: 'drosk', tiers: [0, 2, 4] }, { id: 'adeyo', tiers: [2, 4, 0] }, { id: 'syla', tiers: [0, 5, 2] }, { id: 'ondra', tiers: [5, 0, 2] }, { id: 'wess', tiers: [5, 0, 2] }, { id: 'orrin', tiers: [5, 2, 0] }, { id: 'joryn', tiers: [0, 2, 5] }, { id: 'idra', tiers: [0, 2, 5] }, { id: 'adeyo', tiers: [2, 5, 0] }],
 };
 function greedy({ diff, ids, seedN, maxRound }) {
   // Build a randomized plan from the pool: each tower gets a main path to tier 3-5 and a second path to 0-2.
@@ -30,7 +32,7 @@ function greedy({ diff, ids, seedN, maxRound }) {
 const report = { when: new Date().toISOString(), towers: schemaIds, games: [], greedy: {} };
 const diffs = args.diff ? [args.diff] : ['easy', 'medium', 'hard'];
 for (const diff of diffs) {
-  const plan = args.plan ? JSON.parse(args.plan) : PLANS[diff].filter(p => schemaIds.includes(p.id));
+  const plan = args.plan ? JSON.parse(args.plan) : PLANS[diff].filter(p => schemaIds.includes(p.id) || C.HEROES.some(h => h.id === p.id));
   if (!args.greedy) {
     const res = playGame(C, { diff, plan, map: args.map, seedN: +(args.seed || 1), maxRound: args.rounds ? +args.rounds : undefined });
     console.log(summarize(res));

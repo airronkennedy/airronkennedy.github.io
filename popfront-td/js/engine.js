@@ -535,6 +535,9 @@ export function step(dt) {
   const sc = speedScale(G.round);
   for (const b of G.bloons) {
     if (b.dead) continue;
+    // Knockback budget: an enemy can be pushed back at most 2000 px in its life (carriers and bosses 450 px), so
+    // stacked pushes, drags and rewinds cannot pin a wave at the entrance forever.
+    if (b.lastD !== undefined && b.d < b.lastD) { const cap = BT[b.type].moab ? 450 : 2000, used = b.knocked || 0, back = b.lastD - b.d; if (used + back > cap) b.d = b.lastD - Math.max(0, cap - used); b.knocked = Math.min(cap, used + back); }
     if (b.frozen > 0) { b.frozen -= dt; if (b.frozen <= 0 && b.thawSlow) { b.slowT = b.thawDur; b.slowM = 1 - b.thawSlow; } }
     if (b.stun > 0) b.stun -= dt;
     if (b.slowT > 0) { b.slowT -= dt; if (b.slowT <= 0) b.slowM = 1; }
@@ -544,7 +547,7 @@ export function step(dt) {
     if (G.timeStop > G.time) v *= 0.3;
     if (b.speedMul) v *= b.speedMul;
     if ((b.frozen > 0 || b.stun > 0) && !BT[b.type].bad) v = 0;
-    b.d += v * dt;
+    b.d += v * dt; b.lastD = b.d;
     if (G.noLeakUntil > G.time && b.d >= G.map.built[b.path].length - 2) b.d = G.map.built[b.path].length - 2;
     const path = G.map.built[b.path];
     if (b.d >= path.length) { b.dead = true; b.leaked = true;

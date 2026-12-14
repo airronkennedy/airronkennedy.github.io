@@ -17808,7 +17808,7 @@
         tier: 12,
         hp: 400,
         fhp: 800,
-        speed: 2.75,
+        speed: 2.2,
         kids: [
           "kb",
           "kb",
@@ -24342,6 +24342,11 @@
     const sc = speedScale(G2.round);
     for (const b of G2.bloons) {
       if (b.dead) continue;
+      if (b.lastD !== void 0 && b.d < b.lastD) {
+        const cap2 = BT[b.type].moab ? 450 : 2e3, used = b.knocked || 0, back = b.lastD - b.d;
+        if (used + back > cap2) b.d = b.lastD - Math.max(0, cap2 - used);
+        b.knocked = Math.min(cap2, used + back);
+      }
       if (b.frozen > 0) {
         b.frozen -= dt;
         if (b.frozen <= 0 && b.thawSlow) {
@@ -24362,6 +24367,7 @@
       if (b.speedMul) v *= b.speedMul;
       if ((b.frozen > 0 || b.stun > 0) && !BT[b.type].bad) v = 0;
       b.d += v * dt;
+      b.lastD = b.d;
       if (G2.noLeakUntil > G2.time && b.d >= G2.map.built[b.path].length - 2) b.d = G2.map.built[b.path].length - 2;
       const path = G2.map.built[b.path];
       if (b.d >= path.length) {
