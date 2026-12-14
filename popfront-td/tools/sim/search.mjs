@@ -7,7 +7,7 @@ import { PLANS } from './plans.mjs';
 const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, all) => { if (v.startsWith('--')) a.push([v.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]); return a; }, []));
 const diff = args.diff, par = +(args.par || 7), gens = +(args.gens || 15);
 const POOL = String(args.pool || 'kaed,kerrig,nessa,pell,orlan,joryn,ylaen,iskera,liris,wess,ondra,syla,orrin,rhedan,drosk,sael,osha,miren,idra,ismer,vessa,bramwell,caldric,vellin,halvard,brae,wenna,adeyo').split(',');
-let best = JSON.parse(JSON.stringify(PLANS[diff][args.from])); let n = 0;
+let best = args.fromfile ? JSON.parse(fs.readFileSync(args.fromfile, 'utf8')) : JSON.parse(JSON.stringify(PLANS[diff][args.from])); let n = 0;
 const clone = p => JSON.parse(JSON.stringify(p));
 const fixTiers = t => { t = t.map(v => Math.max(0, Math.min(5, v))); const idx = [0, 1, 2].sort((a, b) => t[b] - t[a]); if (t[idx[1]] > 2) t[idx[1]] = 2; t[idx[2]] = 0; return t; };
 const refs = p => new Set(p.filter(e => e.up).map(e => e.up));

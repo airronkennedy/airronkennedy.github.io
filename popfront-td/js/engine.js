@@ -627,7 +627,7 @@ export function step(dt) {
   for (const p of G.projs) if (!p.dead) updateProj(p, dt);
   G.projs = G.projs.filter(p => !p.dead);
   G.bloons = G.bloons.filter(b => !b.dead);
-  for (const f of G.fx) f.life -= dt; G.fx = G.fx.filter(f => f.life > 0);
+  for (const f of G.fx) f.life -= dt; G.fx = G.fx.filter(f => f.life > 0); if (G.fx.length > 450) G.fx = G.fx.slice(G.fx.length - 450); // effect cull: heavy late rounds pushed 1300+ at once; keep the newest 450
   if (G.shake) G.shake = Math.max(0, G.shake - dt * 20);
   if (G.apop && G.running && !G.spawns.length && !G.over && G.round < G.maxRound && G.bloons.length) apopNext();
   if (G.running && !G.spawns.length && !G.bloons.length && !G.over) endRound();

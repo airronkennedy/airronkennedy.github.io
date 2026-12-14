@@ -48,12 +48,14 @@
             base: {
               kind: "pool",
               range: 150,
-              rate: 1.5,
-              dmg: 1,
-              pierce: 14,
+              rate: 1.4,
+              dmg: 2,
+              pierce: 16,
               dtype: "flame",
               poolR: 30,
-              poolDur: 2
+              poolDur: 2,
+              splash: 26,
+              poolDmg: 2
             },
             paths: [
               {
@@ -72,9 +74,13 @@
                       pierce: {
                         op: "+",
                         v: 8
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "Bigger burst."
+                    text: "Bigger burst: +12 radius, +8 pierce, +1 damage."
                   },
                   {
                     tier: 2,
@@ -84,9 +90,13 @@
                       dmg: {
                         op: "+",
                         v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     },
-                    text: "+1 damage."
+                    text: "+1 damage and 10% faster."
                   },
                   {
                     tier: 3,
@@ -120,9 +130,13 @@
                       dmg: {
                         op: "+",
                         v: 1
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
                       }
                     },
-                    text: "Bursts stun 1s."
+                    text: "Bursts stun 1s. +1 damage, +30 vs carriers."
                   },
                   {
                     tier: 5,
@@ -140,9 +154,13 @@
                       stunCarrier: {
                         op: "=",
                         v: 0.5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 150
                       }
                     },
-                    text: "Massive burst, stuns carriers."
+                    text: "Massive burst (radius 130). +5 damage, +150 vs carriers, stuns carriers 0.5s."
                   }
                 ]
               },
@@ -158,9 +176,13 @@
                       poolDur: {
                         op: "+",
                         v: 2
+                      },
+                      poolDmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "Pools last 4s."
+                    text: "Pools last 4s and burn for 3 a second."
                   },
                   {
                     tier: 2,
@@ -170,9 +192,13 @@
                       poolSlow: {
                         op: "=",
                         v: 0.3
+                      },
+                      poolR: {
+                        op: "+",
+                        v: 8
                       }
                     },
-                    text: "Pools slow 30%."
+                    text: "Pools slow 30% and are 8 wider."
                   },
                   {
                     tier: 3,
@@ -185,10 +211,10 @@
                       },
                       poolDmg: {
                         op: "=",
-                        v: 2
+                        v: 3
                       }
                     },
-                    text: "Bigger pools, 2 damage per tick."
+                    text: "Tar Lake: pools 25 wider, burning for 3 a second."
                   },
                   {
                     tier: 4,
@@ -232,9 +258,17 @@
                       range: {
                         op: "+",
                         v: 30
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 6
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "+30 range."
+                    text: "+30 range, +6 pierce, +1 damage."
                   },
                   {
                     tier: 2,
@@ -244,9 +278,13 @@
                       aimAnywhere: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Aim anywhere you tap."
+                    text: "Aim anywhere you tap. 15% faster."
                   },
                   {
                     tier: 3,
@@ -315,11 +353,11 @@
             base: {
               kind: "ring-trap",
               range: 130,
-              rate: 3,
+              rate: 1.8,
               dmg: 3,
               pierce: 20,
               dtype: "flame",
-              ringR: 40,
+              ringR: 46,
               hold: 1.2
             },
             paths: [
@@ -335,9 +373,13 @@
                       rings: {
                         op: "=",
                         v: 2
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.95
                       }
                     },
-                    text: "2 rings."
+                    text: "2 rings. 5% faster."
                   },
                   {
                     tier: 2,
@@ -408,10 +450,14 @@
                     stats: {
                       dmg: {
                         op: "+",
-                        v: 2
+                        v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     },
-                    text: "+2 bite."
+                    text: "+3 bite, 10% faster."
                   },
                   {
                     tier: 2,
@@ -420,14 +466,18 @@
                     stats: {
                       pierce: {
                         op: "+",
-                        v: 30
+                        v: 20
                       },
                       tank: {
                         op: "+",
                         v: 4
+                      },
+                      ringR: {
+                        op: "+",
+                        v: 3
                       }
                     },
-                    text: "+4 vs tanks."
+                    text: "+20 pierce, +4 vs tanks, rings 3 wider."
                   },
                   {
                     tier: 3,
@@ -440,10 +490,14 @@
                       },
                       dmg: {
                         op: "+",
-                        v: 4
+                        v: 6
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     },
-                    text: "Every type."
+                    text: "Bites hit every type. +6 damage, 10% faster."
                   },
                   {
                     tier: 4,
@@ -452,10 +506,10 @@
                     stats: {
                       carrier: {
                         op: "+",
-                        v: 30
+                        v: 80
                       }
                     },
-                    text: "+30 vs carriers."
+                    text: "+80 vs carriers."
                   },
                   {
                     tier: 5,
@@ -468,10 +522,10 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 120
+                        v: 250
                       }
                     },
-                    text: "Huge bite."
+                    text: "Huge bite: +30 damage, +250 vs carriers."
                   }
                 ]
               },
@@ -487,9 +541,13 @@
                       hold: {
                         op: "+",
                         v: 0.6
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.7
                       }
                     },
-                    text: "Hold 1.8s."
+                    text: "Hold 1.8s. Rings pack 30% faster."
                   },
                   {
                     tier: 2,
@@ -499,9 +557,21 @@
                       camo: {
                         op: "=",
                         v: true
+                      },
+                      ringR: {
+                        op: "+",
+                        v: 14
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.65
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 10
                       }
                     },
-                    text: "Sees Veiled."
+                    text: "Sees Veiled. Rings 14 wider, +10 pierce, 35% faster."
                   },
                   {
                     tier: 3,
@@ -511,9 +581,17 @@
                       holdStop: {
                         op: "=",
                         v: true
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Held enemies stop fully."
+                    text: "Held enemies stop fully. +2 bite, 15% faster."
                   },
                   {
                     tier: 4,
@@ -1334,7 +1412,7 @@
             base: {
               kind: "swing",
               range: 100,
-              rate: 1.6,
+              rate: 1.4,
               dmg: 1,
               pierce: 25,
               dtype: "flame",
@@ -1354,9 +1432,13 @@
                       lantern: {
                         op: "+",
                         v: 40
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Lantern 160."
+                    text: "Lantern 160. 15% faster swings."
                   },
                   {
                     tier: 2,
@@ -1366,9 +1448,13 @@
                       lanternBuff: {
                         op: "=",
                         v: 0.1
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "Lit towers +10% range."
+                    text: "Lit towers attack 10% faster. +1 damage."
                   },
                   {
                     tier: 3,
@@ -1378,9 +1464,13 @@
                       unveilLit: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     },
-                    text: "Enemies in the light lose Veiled."
+                    text: "Enemies in the light lose Veiled. 10% faster."
                   },
                   {
                     tier: 4,
@@ -1448,9 +1538,13 @@
                       pierce: {
                         op: "+",
                         v: 30
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
                       }
                     },
-                    text: "Wider."
+                    text: "Wide swing: +30 range, +30 pierce, hits every type."
                   },
                   {
                     tier: 4,
@@ -1461,12 +1555,16 @@
                         op: "=",
                         v: 10
                       },
-                      dtype: {
-                        op: "=",
-                        v: "true"
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
                       }
                     },
-                    text: "Shoves carriers."
+                    text: "Shoves carriers 10 px. +2 damage, +30 vs carriers."
                   },
                   {
                     tier: 5,
@@ -1480,9 +1578,13 @@
                       dmg: {
                         op: "+",
                         v: 8
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 150
                       }
                     },
-                    text: "Ability: sends everything in range back 300 px."
+                    text: "Ability: shoves everything in range back and hits it for 20. +8 damage, +150 vs carriers."
                   }
                 ]
               },
@@ -1498,9 +1600,13 @@
                       shieldLeak: {
                         op: "=",
                         v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Blocks the first leak each round."
+                    text: "Blocks the first leak each round. 15% faster."
                   },
                   {
                     tier: 2,
@@ -1510,9 +1616,13 @@
                       reviveTower: {
                         op: "=",
                         v: true
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "Once per game a sold-to-zero tower is refunded fully."
+                    text: "Once per game a sold-to-zero tower is refunded fully. +1 damage."
                   },
                   {
                     tier: 3,
@@ -1522,9 +1632,13 @@
                       shieldLeak: {
                         op: "=",
                         v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     },
-                    text: "Blocks 3 leaks."
+                    text: "Blocks 3 leaks. 10% faster."
                   },
                   {
                     tier: 4,
@@ -1560,7 +1674,7 @@
               brute: "base",
               veiled: "P1T3",
               gloamwing: "P1T3",
-              nullveil: "P2T4",
+              nullveil: "P2T3",
               carrier: "P2T4"
             }
           },
@@ -1577,12 +1691,13 @@
             base: {
               kind: "proj",
               range: 140,
-              rate: 1.3,
-              dmg: 1,
-              pierce: 4,
+              rate: 0.9,
+              dmg: 2,
+              pierce: 6,
               speed: 500,
               dtype: "flame",
-              ramp: true
+              ramp: true,
+              rampEvery: 0.7
             },
             paths: [
               {
@@ -1597,9 +1712,17 @@
                       rampEvery: {
                         op: "*",
                         v: 0.8
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Ramps every 8s."
+                    text: "Ramps every 5.6s. +3 pierce, 15% faster."
                   },
                   {
                     tier: 2,
@@ -1609,9 +1732,17 @@
                       rampMax: {
                         op: "+",
                         v: 4
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Max +10."
+                    text: "Max ramp +10. +3 pierce, 15% faster."
                   },
                   {
                     tier: 3,
@@ -1625,9 +1756,13 @@
                       rampEvery: {
                         op: "*",
                         v: 0.7
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.8
                       }
                     },
-                    text: "Sees Veiled."
+                    text: "Sees Veiled. Ramps every 3.9s. 20% faster."
                   },
                   {
                     tier: 4,
@@ -1641,9 +1776,13 @@
                       rampCarrier: {
                         op: "=",
                         v: true
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 20
                       }
                     },
-                    text: "Bonus applies to carriers."
+                    text: "Max ramp +20, and the bonus applies to carriers. +20 vs carriers."
                   },
                   {
                     tier: 5,
@@ -1653,9 +1792,13 @@
                       ability: {
                         op: "=",
                         v: "light"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 100
                       }
                     },
-                    text: "Ability Light the Lantern: burst for 50x bonus."
+                    text: "Ability Light the Lantern: burst for 50x bonus. +100 vs carriers."
                   }
                 ]
               },
@@ -1671,9 +1814,21 @@
                       dtype: {
                         op: "=",
                         v: "true"
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 2
                       }
                     },
-                    text: "Every type."
+                    text: "Hits every type. +1 damage, +2 pierce, 15% faster."
                   },
                   {
                     tier: 2,
@@ -1685,7 +1840,7 @@
                         v: 1
                       }
                     },
-                    text: "Hits strip 1 layer from tanks."
+                    text: "Hits rust the enemy for 3s: every hit on it deals +1, and pierce bites Rustplate."
                   },
                   {
                     tier: 3,
@@ -1695,9 +1850,13 @@
                       unplate: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.8
                       }
                     },
-                    text: "Strips Plated."
+                    text: "Strips Plated. 20% faster."
                   },
                   {
                     tier: 4,
@@ -1711,9 +1870,13 @@
                       tank: {
                         op: "+",
                         v: 8
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     },
-                    text: "Strip 3."
+                    text: "Rust deals +3 from every hit. +8 vs tanks, 10% faster."
                   },
                   {
                     tier: 5,
@@ -1726,10 +1889,10 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 25
+                        v: 60
                       }
                     },
-                    text: "Carriers take +25%."
+                    text: "Rust works on carriers. +60 vs carriers."
                   }
                 ]
               },
@@ -1745,9 +1908,13 @@
                       brew: {
                         op: "=",
                         v: 0.1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Nearby towers +10% attack speed for 8s every 15s."
+                    text: "Nearby towers +10% attack speed for 8s every 15s. Taren 15% faster."
                   },
                   {
                     tier: 2,
@@ -1757,9 +1924,13 @@
                       brewDmg: {
                         op: "=",
                         v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Brew +1 damage."
+                    text: "Brew +1 damage. Taren 15% faster."
                   },
                   {
                     tier: 3,
@@ -1769,9 +1940,17 @@
                       brewTrue: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 4
                       }
                     },
-                    text: "Brew lets towers hit every type."
+                    text: "Brew lets towers hit every type. Taren 15% faster, +4 pierce."
                   },
                   {
                     tier: 4,
@@ -2471,10 +2650,10 @@
                     stats: {
                       buffAtk: {
                         op: "+",
-                        v: 0.1
+                        v: 0.12
                       }
                     },
-                    text: "Nearby towers 10% faster.",
+                    text: "Nearby towers 12% faster.",
                     icon: "beacon-overdrive"
                   },
                   {
@@ -2489,9 +2668,13 @@
                       camo: {
                         op: "=",
                         v: true
+                      },
+                      ward: {
+                        op: "=",
+                        v: 6
                       }
                     },
-                    text: "She and nearby towers see Veiled.",
+                    text: "She and nearby towers see Veiled. Each round, the first 6 lives you lose are given back.",
                     icon: "clarion-gaze"
                   },
                   {
@@ -2501,14 +2684,18 @@
                     stats: {
                       lifeGain: {
                         op: "=",
-                        v: 10
+                        v: 5
                       },
                       buffDmg: {
                         op: "+",
                         v: 1
+                      },
+                      ward: {
+                        op: "=",
+                        v: 15
                       }
                     },
-                    text: "+10 lives.",
+                    text: "+5 lives every round. The first 15 lives you lose each round are given back. Nearby towers +1 damage.",
                     icon: "field-medkit"
                   },
                   {
@@ -2527,9 +2714,13 @@
                       buffDmg: {
                         op: "+",
                         v: 2
+                      },
+                      ward: {
+                        op: "=",
+                        v: 30
                       }
                     },
-                    text: "Ability Mercy: +100 lives. Nearby towers 20% faster and +2 damage.",
+                    text: "Ability Mercy: +100 lives. The first 30 lives lost each round are given back. Nearby towers 20% faster and +2 damage.",
                     icon: "golden-bailout"
                   }
                 ]
@@ -2816,10 +3007,14 @@
                     stats: {
                       buffAtk: {
                         op: "+",
-                        v: 0.08
+                        v: 0.1
+                      },
+                      range: {
+                        op: "+",
+                        v: 25
                       }
                     },
-                    text: "Nearby 8% faster.",
+                    text: "Nearby towers 10% faster. Her bell reaches 25 further.",
                     icon: "swift-feet"
                   },
                   {
@@ -2830,9 +3025,13 @@
                       lifeGain: {
                         op: "=",
                         v: 2
+                      },
+                      ward: {
+                        op: "=",
+                        v: 4
                       }
                     },
-                    text: "+2 lives each round.",
+                    text: "+2 lives each round. The first 4 lives you lose each round are given back.",
                     icon: "second-wind"
                   },
                   {
@@ -2842,10 +3041,10 @@
                     stats: {
                       buffPierce: {
                         op: "+",
-                        v: 1
+                        v: 2
                       }
                     },
-                    text: "Nearby towers +1 pierce.",
+                    text: "Nearby towers +2 pierce.",
                     icon: "prayer-knot"
                   },
                   {
@@ -2856,9 +3055,13 @@
                       buffDmg: {
                         op: "+",
                         v: 1
+                      },
+                      ward: {
+                        op: "=",
+                        v: 10
                       }
                     },
-                    text: "Nearby towers +1 damage.",
+                    text: "Nearby towers +1 damage. The first 10 lives you lose each round are given back.",
                     icon: "heavy-hits"
                   },
                   {
@@ -2873,9 +3076,13 @@
                       buffDmg: {
                         op: "+",
                         v: 2
+                      },
+                      ward: {
+                        op: "=",
+                        v: 20
                       }
                     },
-                    text: "Nearby towers 20% faster and +2 damage.",
+                    text: "Nearby towers 20% faster and +2 damage. The first 20 lives lost each round are given back.",
                     icon: "vesper-peal"
                   }
                 ]
@@ -3774,9 +3981,13 @@
                     name: "Clear Mark",
                     cost: 180,
                     icon: "grave-sigil",
-                    text: "Mark gives +2.",
+                    text: "Mark gives +2. +1 damage.",
                     stats: {
                       markDmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      dmg: {
                         op: "+",
                         v: 1
                       }
@@ -3787,11 +3998,15 @@
                     name: "Two Marks",
                     cost: 320,
                     icon: "prayer-knot",
-                    text: "Marks two enemies.",
+                    text: "Marks two enemies. 15% faster.",
                     stats: {
                       marks: {
                         op: "=",
                         v: 2
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     }
                   },
@@ -3800,11 +4015,19 @@
                     name: "Mark the Big Ones",
                     cost: 750,
                     icon: "moab-takedown",
-                    text: "Marked carriers take +15% from everything.",
+                    text: "Marked carriers take +25% from everything. +2 pierce. +1 damage.",
                     stats: {
                       markCarrier: {
                         op: "=",
-                        v: 0.15
+                        v: 0.25
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 2
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -3813,7 +4036,7 @@
                     name: "Captain's Order",
                     cost: 3300,
                     icon: "clarion-gaze",
-                    text: "Four marks, +5 per hit.",
+                    text: "Four marks, +5 per hit. +2 pierce. 25% faster.",
                     stats: {
                       marks: {
                         op: "=",
@@ -3822,6 +4045,14 @@
                       markDmg: {
                         op: "+",
                         v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.75
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 2
                       }
                     }
                   },
@@ -3830,15 +4061,23 @@
                     name: "The Last Rail",
                     cost: 3e4,
                     icon: "obliteration-beam",
-                    text: "Ability Rail Volley: every tower fires at the Mark.",
+                    text: "Marked carriers take +50% from everything. Ability Rail Volley: every tower fires at the Mark. +2 damage, +40 vs carriers.",
                     stats: {
                       markCarrier: {
                         op: "=",
-                        v: 0.35
+                        v: 0.5
                       },
                       ability: {
                         op: "=",
                         v: "volley"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 40
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
                       }
                     }
                   }
@@ -3940,10 +4179,14 @@
                     name: "Accounting",
                     cost: 160,
                     icon: "cash-drop",
-                    text: "Marked kills give +$1.",
+                    text: "Marked kills give +$1. +1 damage.",
                     stats: {
                       bounty: {
                         op: "=",
+                        v: 1
+                      },
+                      dmg: {
+                        op: "+",
                         v: 1
                       }
                     }
@@ -3953,11 +4196,15 @@
                     name: "Prize Money",
                     cost: 290,
                     icon: "golden-bailout",
-                    text: "Marked kills give +$5.",
+                    text: "Marked kills give +$5. 15% faster.",
                     stats: {
                       bounty: {
                         op: "=",
                         v: 5
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     }
                   },
@@ -3966,11 +4213,19 @@
                     name: "Fleet Ledger",
                     cost: 675,
                     icon: "banked-caldera",
-                    text: "+$60 at round end.",
+                    text: "+$60 at round end. +2 pierce. +1 damage.",
                     stats: {
                       roundBounty: {
                         op: "=",
                         v: 60
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 2
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -3979,11 +4234,19 @@
                     name: "Salvage Rights",
                     cost: 2970,
                     icon: "supply-drop",
-                    text: "Carriers popped while Marked pay +20%.",
+                    text: "Carriers popped while Marked pay +20%. +1 damage. 25% faster.",
                     stats: {
                       carrierBounty: {
                         op: "=",
                         v: 0.2
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.75
                       }
                     }
                   },
@@ -3992,11 +4255,19 @@
                     name: "The Rest Are Accounting",
                     cost: 27e3,
                     icon: "gilded-sovereign",
-                    text: "+$400 at round end.",
+                    text: "+$400 at round end. +2 damage, +40 vs carriers.",
                     stats: {
                       roundBounty: {
                         op: "=",
                         v: 400
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 40
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
                       }
                     }
                   }
@@ -4486,11 +4757,15 @@
                     name: "Compass Point",
                     cost: 160,
                     icon: "clarion-gaze",
-                    text: "+25 range.",
+                    text: "+25 range. +2 pierce.",
                     stats: {
                       range: {
                         op: "+",
                         v: 25
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 2
                       }
                     }
                   },
@@ -4499,11 +4774,15 @@
                     name: "Drawn Circle",
                     cost: 290,
                     icon: "waxen-vow",
-                    text: "Draws a circle that slows 25%.",
+                    text: "Draws a circle that slows 25%. 10% faster.",
                     stats: {
                       circleSlow: {
                         op: "=",
                         v: 0.25
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     }
                   },
@@ -4512,11 +4791,15 @@
                     name: "Compass Bind",
                     cost: 675,
                     icon: "time-stop",
-                    text: "Circle stuns on entry.",
+                    text: "Circle stuns on entry. +1 damage.",
                     stats: {
                       circleStun: {
                         op: "=",
                         v: 0.5
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -4525,11 +4808,19 @@
                     name: "True North",
                     cost: 2970,
                     icon: "myrrh-veil",
-                    text: "Circle slows carriers 30%.",
+                    text: "Circle slows carriers 30%. +6 pierce. 15% faster.",
                     stats: {
                       circleCarrier: {
                         op: "=",
                         v: 0.3
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 6
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     }
                   },
@@ -4538,11 +4829,23 @@
                     name: "Perfect Circle",
                     cost: 27e3,
                     icon: "votive-charge",
-                    text: "Ability Circle: holds everything in the circle 4s.",
+                    text: "Ability Circle: holds everything in the circle 4s. Three ruled lines. +2 damage, +40 vs carriers.",
                     stats: {
                       ability: {
                         op: "=",
                         v: "circle"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 40
+                      },
+                      lines: {
+                        op: "=",
+                        v: 3
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
                       }
                     }
                   }
@@ -4848,9 +5151,9 @@
             base: {
               kind: "boomer",
               range: 150,
-              rate: 1.1,
+              rate: 0.85,
               dmg: 1,
-              pierce: 5,
+              pierce: 6,
               dtype: "frost",
               returns: true
             },
@@ -4951,7 +5254,7 @@
                     name: "Cold Water",
                     cost: 200,
                     icon: "absolute-frostweaver",
-                    text: "Hits slow 30%.",
+                    text: "Hits slow 30% for 1.5s. +1 damage.",
                     stats: {
                       slow: {
                         op: "=",
@@ -4960,6 +5263,10 @@
                       slowDur: {
                         op: "=",
                         v: 1.5
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -4968,11 +5275,19 @@
                     name: "Undertow",
                     cost: 350,
                     icon: "undertow-covenant",
-                    text: "Push back.",
+                    text: "Pushes enemies back. +3 pierce. 10% faster.",
                     stats: {
                       knock: {
                         op: "+",
                         v: 6
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     }
                   },
@@ -4981,11 +5296,19 @@
                     name: "Brine Freeze",
                     cost: 825,
                     icon: "ice-age",
-                    text: "Hits freeze 0.6s.",
+                    text: "Hits freeze 0.8s. 2 shards. +1 damage.",
                     stats: {
                       freeze: {
                         op: "=",
-                        v: 0.6
+                        v: 0.8
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      count: {
+                        op: "=",
+                        v: 2
                       }
                     }
                   },
@@ -4994,11 +5317,19 @@
                     name: "Ebb",
                     cost: 3630,
                     icon: "myrrh-veil",
-                    text: "Slows carriers 40%.",
+                    text: "Slows carriers 50%. 3 shards. 10% faster.",
                     stats: {
                       carrierSlow: {
                         op: "=",
-                        v: 0.4
+                        v: 0.5
+                      },
+                      count: {
+                        op: "=",
+                        v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     }
                   },
@@ -5007,11 +5338,23 @@
                     name: "Low Tide",
                     cost: 33e3,
                     icon: "time-stop",
-                    text: "Ability Low Tide: all enemies frozen 3s.",
+                    text: "Ability Low Tide: all enemies frozen 3s. 4 shards. +2 damage, +20 vs carriers.",
                     stats: {
                       ability: {
                         op: "=",
                         v: "lowtide"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 20
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      },
+                      count: {
+                        op: "=",
+                        v: 4
                       }
                     }
                   }
@@ -5069,15 +5412,19 @@
                     name: "Wrack Record",
                     cost: 2970,
                     icon: "iron-bark",
-                    text: "Marks cut tanks.",
+                    text: "Marks cut tanks. Five marks at once. 10% faster.",
                     stats: {
                       glassMarks: {
                         op: "=",
-                        v: 4
+                        v: 5
                       },
                       glassTank: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     }
                   },
@@ -5138,7 +5485,7 @@
             base: {
               kind: "charge",
               range: 180,
-              rate: 2,
+              rate: 1.5,
               dmg: 2,
               pierce: 15,
               dtype: "star",
@@ -5157,9 +5504,13 @@
                       bottle: {
                         op: "+",
                         v: 5
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "10."
+                    text: "Holds 10 bottles, +1 damage. Bottles also fill at 40% speed mid-fight."
                   },
                   {
                     tier: 2,
@@ -5181,9 +5532,13 @@
                       bottle: {
                         op: "+",
                         v: 15
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     },
-                    text: "25."
+                    text: "Holds 25 bottles. 10% faster."
                   },
                   {
                     tier: 4,
@@ -5193,9 +5548,13 @@
                       bottleBetween: {
                         op: "=",
                         v: true
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
                       }
                     },
-                    text: "Bottles between rounds."
+                    text: "Bottles fill between rounds at full speed. +30 vs carriers."
                   },
                   {
                     tier: 5,
@@ -5209,9 +5568,13 @@
                       dmg: {
                         op: "+",
                         v: 5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 80
                       }
                     },
-                    text: "100."
+                    text: "Holds 100 bottles. +5 damage, +80 vs carriers."
                   }
                 ]
               },
@@ -5305,9 +5668,13 @@
                       auraSlow: {
                         op: "=",
                         v: 0.15
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "Slows 15%."
+                    text: "Slows 15%. +1 damage."
                   },
                   {
                     tier: 2,
@@ -5317,9 +5684,13 @@
                       camo: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Sees Veiled."
+                    text: "Sees Veiled. 15% faster."
                   },
                   {
                     tier: 3,
@@ -5329,9 +5700,13 @@
                       auraSlow: {
                         op: "=",
                         v: 0.3
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
                       }
                     },
-                    text: "30%."
+                    text: "Slows 30%. +2 damage."
                   },
                   {
                     tier: 4,
@@ -5341,9 +5716,13 @@
                       auraCarrier: {
                         op: "=",
                         v: 0.2
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
                       }
                     },
-                    text: "Carriers."
+                    text: "Slows carriers 20%. +30 vs carriers."
                   },
                   {
                     tier: 5,
@@ -5353,9 +5732,17 @@
                       ability: {
                         op: "=",
                         v: "still"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 100
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 4
                       }
                     },
-                    text: "Ability: everything stops 3s."
+                    text: "Ability: everything stops 3s. +4 damage, +100 vs carriers."
                   }
                 ]
               }
@@ -5385,8 +5772,8 @@
             base: {
               kind: "sigil",
               range: 150,
-              rate: 2,
-              dmg: 2,
+              rate: 1.3,
+              dmg: 3,
               pierce: 30,
               dtype: "frost",
               freeze: 1,
@@ -5405,9 +5792,13 @@
                       spread: {
                         op: "=",
                         v: 3
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "Spreads 3 times."
+                    text: "Spreads 3 times. +1 damage."
                   },
                   {
                     tier: 2,
@@ -5417,9 +5808,13 @@
                       spreadSize: {
                         op: "=",
                         v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Full size."
+                    text: "Full size spreads. 15% faster."
                   },
                   {
                     tier: 3,
@@ -5429,9 +5824,21 @@
                       spread: {
                         op: "=",
                         v: 6
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 10
                       }
                     },
-                    text: "6."
+                    text: "Spreads 6 times. +1 damage, +10 pierce, 10% faster."
                   },
                   {
                     tier: 4,
@@ -5445,9 +5852,13 @@
                       dmg: {
                         op: "+",
                         v: 3
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
                       }
                     },
-                    text: "Every type. +3 damage."
+                    text: "Every type. +3 damage, +30 vs carriers."
                   },
                   {
                     tier: 5,
@@ -5460,10 +5871,14 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 20
+                        v: 150
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 4
                       }
                     },
-                    text: "20."
+                    text: "Spreads 20 times. +4 damage, +150 vs carriers."
                   }
                 ]
               },
@@ -5479,9 +5894,13 @@
                       freeze: {
                         op: "+",
                         v: 0.5
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     },
-                    text: "1.5s."
+                    text: "Freeze 1.5s. +1 damage."
                   },
                   {
                     tier: 2,
@@ -5491,9 +5910,13 @@
                       freezeArmor: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Freezes Rustplate and Rimed."
+                    text: "Its freeze now takes Plated and shelled enemies. 15% faster."
                   },
                   {
                     tier: 3,
@@ -5503,9 +5926,17 @@
                       brittle: {
                         op: "=",
                         v: 1
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Frozen take +1."
+                    text: "Brittle: struck enemies take +1 from every hit for 3s. +1 damage, 15% faster."
                   },
                   {
                     tier: 4,
@@ -5519,9 +5950,13 @@
                       dmg: {
                         op: "+",
                         v: 3
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 25
                       }
                     },
-                    text: "Slows carriers. +3 damage."
+                    text: "Slows carriers 40%. +3 damage, +25 vs carriers."
                   },
                   {
                     tier: 5,
@@ -5539,9 +5974,13 @@
                       anchorMul: {
                         op: "=",
                         v: 5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 100
                       }
                     },
-                    text: "+5 brittle, +6 damage. The branded enemy takes 5x."
+                    text: "Brittle +5 for 3s. +6 damage, +100 vs carriers. The branded enemy takes 5x."
                   }
                 ]
               },
@@ -5557,9 +5996,17 @@
                       range: {
                         op: "+",
                         v: 30
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     },
-                    text: "+30."
+                    text: "+30 range, +1 damage, 10% faster."
                   },
                   {
                     tier: 2,
@@ -5569,9 +6016,13 @@
                       buffRange: {
                         op: "=",
                         v: 0.15
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     },
-                    text: "Nearby +15% range."
+                    text: "Nearby towers +15% range. 15% faster."
                   },
                   {
                     tier: 3,
@@ -5585,9 +6036,17 @@
                       buffCamo: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 10
                       }
                     },
-                    text: "Sees Veiled for all nearby."
+                    text: "Sees Veiled for all nearby. +10 pierce, 20% faster."
                   },
                   {
                     tier: 4,
@@ -5595,11 +6054,19 @@
                     cost: 2970,
                     stats: {
                       buffAtk: {
-                        op: "+",
+                        op: "=",
                         v: 0.15
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 15
                       }
                     },
-                    text: "15% faster."
+                    text: "Nearby towers attack 15% faster. +2 damage, +15 vs carriers."
                   },
                   {
                     tier: 5,
@@ -5613,9 +6080,17 @@
                       buffRange: {
                         op: "=",
                         v: 0.4
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 4
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 80
                       }
                     },
-                    text: "Ability: all towers +50% range 10s."
+                    text: "Ability: all towers attack twice as fast for 10s. Nearby +40% range. +4 damage, +80 vs carriers."
                   }
                 ]
               }
@@ -6373,9 +6848,13 @@
                       range: {
                         op: "+",
                         v: 30
+                      },
+                      husk: {
+                        op: "=",
+                        v: true
                       }
                     },
-                    text: "+30 range.",
+                    text: "+30 range. Reads a Choir Husk's next line: bolts hit it as true damage.",
                     icon: "plumb-line"
                   },
                   {
@@ -6441,7 +6920,7 @@
               tank: "P2T4",
               veiled: "P3T1",
               gloamwing: "P3T1",
-              nullveil: "P3T4"
+              nullveil: "P3T2"
             }
           },
           {
@@ -6495,9 +6974,13 @@
                       bounce: {
                         op: "+",
                         v: 3
+                      },
+                      husk: {
+                        op: "=",
+                        v: true
                       }
                     },
-                    text: "+3 bounces.",
+                    text: "+3 bounces. Her bolts bite Choir Husks as true damage.",
                     icon: "ember-bolt"
                   },
                   {
@@ -6741,7 +7224,7 @@
               blastproof: "base",
               rimed: "base",
               brute: "base",
-              nullveil: "P1T4",
+              nullveil: "P1T2",
               veiled: "P2T3",
               gloamwing: "P2T3",
               carrier: "P2T4"
@@ -7068,9 +7551,13 @@
                       pull: {
                         op: "=",
                         v: 30
+                      },
+                      husk: {
+                        op: "=",
+                        v: true
                       }
                     },
-                    text: "Impacts pull enemies 30 px in.",
+                    text: "Impacts pull enemies 30 px in. Meteors hit Choir Husks as true damage.",
                     icon: "ember-pull"
                   },
                   {
@@ -7285,7 +7772,7 @@
               blastproof: "base",
               rimed: "base",
               brute: "base",
-              nullveil: "P1T4",
+              nullveil: "P1T3",
               carrier: "P1T5",
               veiled: "P3T2",
               gloamwing: "P3T2"
@@ -8031,11 +8518,15 @@
                     name: "Owed",
                     cost: 200,
                     icon: "grave-sigil",
-                    text: "+3 vs tanks.",
+                    text: "+1 damage. +3 vs tanks.",
                     stats: {
                       tank: {
                         op: "+",
                         v: 3
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -8044,11 +8535,15 @@
                     name: "Debt Mark",
                     cost: 350,
                     icon: "last-wager",
-                    text: "Hit enemies take +15% from Vellin for 3s.",
+                    text: "Hit enemies take +50% from Vellin for 3s. 15% faster.",
                     stats: {
                       debtMark: {
                         op: "=",
-                        v: 0.15
+                        v: 0.5
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     }
                   },
@@ -8057,11 +8552,19 @@
                     name: "Collect in Full",
                     cost: 825,
                     icon: "moab-takedown",
-                    text: "+15 vs carriers.",
+                    text: "+30 vs carriers. Two lance lines, 10 degrees apart.",
                     stats: {
                       carrier: {
                         op: "+",
-                        v: 15
+                        v: 30
+                      },
+                      count: {
+                        op: "=",
+                        v: 2
+                      },
+                      spread: {
+                        op: "=",
+                        v: 10
                       }
                     }
                   },
@@ -8070,15 +8573,19 @@
                     name: "The Ground Owed Him",
                     cost: 3630,
                     icon: "colossal-hook",
-                    text: "+40 vs carriers.",
+                    text: "Debt +80%. +35 vs carriers. 8% faster.",
                     stats: {
                       debtMark: {
                         op: "=",
-                        v: 0.4
+                        v: 0.8
                       },
                       carrier: {
                         op: "+",
-                        v: 40
+                        v: 35
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.92
                       }
                     }
                   },
@@ -8087,7 +8594,7 @@
                     name: "Foreclosure",
                     cost: 33e3,
                     icon: "final-strike",
-                    text: "Ability Foreclose: 6000 damage to the strongest carrier.",
+                    text: "Ability Foreclose: 6000 damage to the strongest carrier. +200 vs carriers, 30% faster.",
                     stats: {
                       ability: {
                         op: "=",
@@ -8095,7 +8602,11 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 120
+                        v: 200
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.7
                       }
                     }
                   }
@@ -8110,11 +8621,15 @@
                     name: "Heavy Boots",
                     cost: 160,
                     icon: "primal-stomp",
-                    text: "Every thrust stomps: 0.4s stun around the lance tip.",
+                    text: "Every thrust stomps first: 0.6s stun around the target, then the lance lands for double. +1 damage.",
                     stats: {
                       stomp: {
                         op: "=",
-                        v: 0.4
+                        v: 0.6
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -8123,11 +8638,11 @@
                     name: "Slower Than Stories",
                     cost: 290,
                     icon: "swift-feet",
-                    text: "Sees Veiled. 15% faster.",
+                    text: "Sees Veiled. 30% faster.",
                     stats: {
                       rate: {
                         op: "*",
-                        v: 0.85
+                        v: 0.7
                       },
                       camo: {
                         op: "=",
@@ -8140,15 +8655,27 @@
                     name: "Quake Step",
                     cost: 675,
                     icon: "faultline",
-                    text: "Bigger, longer stomp.",
+                    text: "Bigger, longer stomp: 1s stun, 70 px. Two lance lines, 10 degrees apart. +1 damage.",
                     stats: {
                       stomp: {
                         op: "=",
-                        v: 0.8
+                        v: 1
                       },
                       stompR: {
                         op: "=",
-                        v: 50
+                        v: 70
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      count: {
+                        op: "=",
+                        v: 2
+                      },
+                      spread: {
+                        op: "=",
+                        v: 10
                       }
                     }
                   },
@@ -8157,11 +8684,19 @@
                     name: "Gate Did Not Hurry",
                     cost: 2970,
                     icon: "time-stop",
-                    text: "Stomps stun carriers 0.3s.",
+                    text: "Stomps stun carriers 0.5s. Wider lance line. 15% faster.",
                     stats: {
                       stompCarrier: {
                         op: "=",
-                        v: 0.3
+                        v: 0.5
+                      },
+                      lineW: {
+                        op: "=",
+                        v: 40
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     }
                   },
@@ -8170,7 +8705,7 @@
                     name: "Ashcourt March",
                     cost: 27e3,
                     icon: "ice-age",
-                    text: "Ability March: every enemy on the map slowed 60% for 6s.",
+                    text: "Ability March: every enemy on the map slowed 60% for 6s. Three lance lines. +50 vs carriers.",
                     stats: {
                       ability: {
                         op: "=",
@@ -8179,6 +8714,14 @@
                       stomp: {
                         op: "=",
                         v: 1.5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 50
+                      },
+                      count: {
+                        op: "=",
+                        v: 3
                       }
                     }
                   }
@@ -8397,11 +8940,15 @@
                     name: "Long Reach",
                     cost: 110,
                     icon: "clarion-gaze",
-                    text: "+35 range.",
+                    text: "+35 range. 10% faster.",
                     stats: {
                       range: {
                         op: "+",
                         v: 35
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.9
                       }
                     }
                   },
@@ -8410,7 +8957,7 @@
                     name: "Hedge Eyes",
                     cost: 180,
                     icon: "open-eye-sermon",
-                    text: "Sees Veiled. +25 range.",
+                    text: "Sees Veiled. +25 range. Throws 2 spears.",
                     stats: {
                       camo: {
                         op: "=",
@@ -8419,6 +8966,14 @@
                       range: {
                         op: "+",
                         v: 25
+                      },
+                      count: {
+                        op: "=",
+                        v: 2
+                      },
+                      spread: {
+                        op: "=",
+                        v: 8
                       }
                     }
                   },
@@ -8427,11 +8982,15 @@
                     name: "Finishing Thrust",
                     cost: 380,
                     icon: "thorn-pike",
-                    text: "+3 to Thorned enemies.",
+                    text: "+3 to Thorned enemies. 15% faster.",
                     stats: {
                       thornBonus: {
                         op: "=",
                         v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     }
                   },
@@ -8440,7 +8999,7 @@
                     name: "Rustpiercer",
                     cost: 1800,
                     icon: "first-strike",
-                    text: "Pierces Rustplate. +6 vs carriers.",
+                    text: "Pierces Rustplate. +1 damage. +15 vs carriers.",
                     stats: {
                       dtype: {
                         op: "=",
@@ -8448,7 +9007,11 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 6
+                        v: 15
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -8457,7 +9020,7 @@
                     name: "Last Thorn",
                     cost: 18e3,
                     icon: "final-strike",
-                    text: "+15 to Thorned enemies, +20 vs carriers.",
+                    text: "+15 to Thorned enemies, +30 vs carriers, +40 range. 20% faster.",
                     stats: {
                       thornBonus: {
                         op: "=",
@@ -8465,11 +9028,15 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 20
+                        v: 30
                       },
                       range: {
                         op: "+",
                         v: 40
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.8
                       }
                     }
                   }
@@ -8892,11 +9459,15 @@
                     name: "Red Flake",
                     cost: 200,
                     icon: "ash-thurible",
-                    text: "Rust lasts 6s.",
+                    text: "Rust lasts 6s. +1 damage.",
                     stats: {
                       rustDur: {
                         op: "+",
                         v: 3
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -8905,11 +9476,15 @@
                     name: "Oath-Breaker",
                     cost: 350,
                     icon: "armory-banish",
-                    text: "Faults strip Plated from enemies.",
+                    text: "Faults strip Plated from enemies. 15% faster.",
                     stats: {
                       unplate: {
                         op: "=",
                         v: true
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     }
                   },
@@ -8918,7 +9493,7 @@
                     name: "Anvil Strike",
                     cost: 825,
                     icon: "riven-anvil",
-                    text: "Hits every type. +6 vs tanks.",
+                    text: "Hits every type. +6 vs tanks. Longer faults (100 px). +1 damage.",
                     stats: {
                       tank: {
                         op: "+",
@@ -8927,6 +9502,14 @@
                       dtype: {
                         op: "=",
                         v: "true"
+                      },
+                      faultLen: {
+                        op: "=",
+                        v: 100
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -8935,11 +9518,15 @@
                     name: "Rust Bloom",
                     cost: 3630,
                     icon: "cinder-field",
-                    text: "All enemies near Halvard are Rusted.",
+                    text: "All enemies near Halvard are Rusted. Two faults per strike.",
                     stats: {
                       rustAura: {
                         op: "=",
                         v: 120
+                      },
+                      faults: {
+                        op: "=",
+                        v: 2
                       }
                     }
                   },
@@ -8948,7 +9535,7 @@
                     name: "Last of the Barons",
                     cost: 33e3,
                     icon: "tsar-bomba",
-                    text: "Rusted carriers take +25% from all towers.",
+                    text: "Rusted carriers take +25% from all towers. Three faults per strike. +50 vs carriers.",
                     stats: {
                       rustCarrier: {
                         op: "=",
@@ -8960,7 +9547,11 @@
                       },
                       carrier: {
                         op: "+",
-                        v: 25
+                        v: 50
+                      },
+                      faults: {
+                        op: "=",
+                        v: 3
                       }
                     }
                   }
@@ -8975,11 +9566,15 @@
                     name: "Old Hide",
                     cost: 160,
                     icon: "iron-bark",
-                    text: "Nearby towers ignore boss disables 50% of the time.",
+                    text: "Nearby towers ignore boss disables 50% of the time. +1 damage.",
                     stats: {
                       resistR: {
                         op: "=",
                         v: 120
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
                       }
                     }
                   },
@@ -8988,11 +9583,15 @@
                     name: "Baron's Resolve",
                     cost: 290,
                     icon: "last-vow",
-                    text: "Nearby towers immune to boss disables.",
+                    text: "Nearby towers immune to boss disables. 15% faster.",
                     stats: {
                       resolve: {
                         op: "=",
                         v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.85
                       }
                     }
                   },
@@ -9001,7 +9600,7 @@
                     name: "Anvil Oath",
                     cost: 675,
                     icon: "tower-boost",
-                    text: "Sees Veiled. Nearby towers +2 pierce.",
+                    text: "Sees Veiled. Nearby towers +2 pierce. Longer faults (100 px).",
                     stats: {
                       buffPierce: {
                         op: "+",
@@ -9010,6 +9609,10 @@
                       camo: {
                         op: "=",
                         v: true
+                      },
+                      faultLen: {
+                        op: "=",
+                        v: 100
                       }
                     }
                   },
@@ -9018,9 +9621,17 @@
                     name: "Outlived the Oath",
                     cost: 2970,
                     icon: "heavy-hits",
-                    text: "Nearby towers +1 damage.",
+                    text: "Nearby towers +1 damage. Two faults per strike. +1 damage.",
                     stats: {
                       buffDmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      faults: {
+                        op: "=",
+                        v: 2
+                      },
+                      dmg: {
                         op: "+",
                         v: 1
                       }
@@ -9031,7 +9642,7 @@
                     name: "Did Not Outlive the Anvil",
                     cost: 27e3,
                     icon: "riven-anvil",
-                    text: "Ability Anvil: nearby towers deal double damage for 8s.",
+                    text: "Ability Anvil: nearby towers deal double damage for 8s. Three faults per strike. +90 vs carriers.",
                     stats: {
                       ability: {
                         op: "=",
@@ -9040,6 +9651,14 @@
                       buffDmg: {
                         op: "+",
                         v: 2
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 90
+                      },
+                      faults: {
+                        op: "=",
+                        v: 3
                       }
                     }
                   }
@@ -9438,11 +10057,8 @@
       // Without the engine (unit-test mocks), fall back to the old approximations.
       case "rust":
         if (!ctx4.G) return ctx4.damage(e, p.layers || 1, "true", p.tower);
-        {
-          const src = ctx4.src && p.tower ? ctx4.src(p.tower, { noHook: true }) : p.tower;
-          ctx4.status(e, "rust", dur || 3, { amt: 1, carriers: p.carriers });
-          return p.layers ? ctx4.damage(e, p.layers, "true", src) : false;
-        }
+        return ctx4.status(e, "rust", dur || 3, { amt: p.layers || 1, carriers: p.carriers });
+      // real Rust: every hit on it takes +amt, and pierce bites through Rustplate
       case "decay":
         if (!ctx4.G) return ctx4.status(e, "burn", dur, { dps: Math.max(1, Math.round((p.amt || 0.1) * 10)) });
         return ctx4.status(e, "decay", dur, { amt: p.amt || 0.1, src: ctx4.src && p.tower ? ctx4.src(p.tower, { noHook: true }) : void 0 });
@@ -15065,7 +15681,7 @@
           const st2 = k(t);
           if (!ready(t, dt, ctx4)) return;
           let chain3 = 0;
-          while (chain3 < 8) {
+          while (chain3 < 3) {
             const e = target(t, ctx4);
             if (!e) {
               if (!chain3) st2.cd = 0;
@@ -15455,6 +16071,26 @@
     }
   });
 
+  // src/kits/starcallers/_husk.js
+  var husk_exports = {};
+  __export(husk_exports, {
+    installHusk: () => installHusk
+  });
+  function installHusk(ctx4) {
+    const on = ctx4.G.kitOn;
+    if (on.huskOn) return;
+    on.huskOn = true;
+    ctx4.on("preHit", (b, src) => {
+      const tw = src && src.tower;
+      if (!tw || !tw.eff || !tw.eff.husk || src.dtype === "true" || ctx4.code(b) !== "ch") return src;
+      return Object.assign({}, src, { dtype: "true" });
+    });
+  }
+  var init_husk = __esm({
+    "src/kits/starcallers/_husk.js"() {
+    }
+  });
+
   // src/core/kitlib.js
   function every(t, key, period, dt, first2) {
     const k2 = t.kt || (t.kt = {});
@@ -15754,10 +16390,14 @@
     "src/kits/starcallers/ismer.js"() {
       init_registry();
       init_kitlib();
+      init_husk();
       init_airron();
       TUNE2 = { pageEvery: 6, pageR: 26, pageLife: 6, strikeEvery: 5, strikeR: 50 };
       registerKind("ismer", {
-        params: ["branch", "branchDmg", "page", "pageDmg", "pageCarrier", "strike"],
+        params: ["branch", "branchDmg", "page", "pageDmg", "pageCarrier", "strike", "husk"],
+        init(t, ctx4) {
+          installHusk(ctx4);
+        },
         update(t, dt, ctx4) {
           const e = t.eff;
           zonesStep(ctx4, t, dt);
@@ -15777,9 +16417,9 @@
             }
           }
           if (e.strike && every(t, "strike", TUNE2.strikeEvery, dt, 1.5)) {
-            const lead = ctx4.targets(t, "first", { range: 2e3 });
-            for (let i = 0; i < e.strike && i < Math.max(1, lead.length); i++) {
-              const b = lead[i % lead.length];
+            const lead2 = ctx4.targets(t, "first", { range: 2e3 });
+            for (let i = 0; i < e.strike && i < Math.max(1, lead2.length); i++) {
+              const b = lead2[i % lead2.length];
               if (!b) break;
               const q = predict(ctx4, b, 0.25);
               ctx4.fx({ k: "bolt", x: q.x, y: -20, x2: q.x, y2: q.y, life: 0.35, max: 0.35, col: "#ffd27a" });
@@ -15833,10 +16473,14 @@
     "src/kits/starcallers/nessa.js"() {
       init_registry();
       init_kitlib();
+      init_husk();
       init_airron();
       TUNE3 = { exitAt: 0.75, exitBase: 1, lowLifeBase: 2, exitCarrierAt: 0.6 };
       registerKind("nessa", {
-        params: ["exitBonus", "lowLifeBonus", "exitRange", "exitCarrier"],
+        params: ["exitBonus", "lowLifeBonus", "exitRange", "exitCarrier", "husk"],
+        init(t, ctx4) {
+          installHusk(ctx4);
+        },
         update(t, dt, ctx4) {
           const e = t.eff;
           if (!ready2(t, dt)) return;
@@ -15898,10 +16542,14 @@
     "src/kits/starcallers/vessa.js"() {
       init_registry();
       init_kitlib();
+      init_husk();
       init_airron();
       TUNE4 = { wider: 1.2, fleckSlow: 0.3, fleckDur: 2 };
       registerKind("vessa", {
-        params: ["pull", "fleckSlow", "fleckDur", "fleckStun", "fleckCarrier"],
+        params: ["pull", "fleckSlow", "fleckDur", "fleckStun", "fleckCarrier", "husk"],
+        init(t, ctx4) {
+          installHusk(ctx4);
+        },
         update(t, dt, ctx4) {
           const e = t.eff;
           zonesStep(ctx4, t, dt);
@@ -16512,13 +17160,6 @@
             k(t).cd = 0;
             return;
           }
-          const a0 = Math.atan2(e.y - (t.y - 10), e.x - t.x), n = s.count || 1, L5 = s.lineInfinite ? 2400 : range(t, ctx4);
-          for (let i = 0; i < n; i++) {
-            const a = a0 + (i - (n - 1) / 2) * (s.spread || 0) * Math.PI / 180;
-            const list = inLine(ctx4, t.x, t.y - 10, a, L5, s.lineW / 2).slice(0, pierce(t, ctx4));
-            for (const o of list) strike(t, o, ctx4, kit17, { mul: kit17.mulFor(t, o, ctx4) });
-            ctx4.fx({ k: "line", x: t.x, y: t.y - 10, a, len: L5, w: s.lineW, col: "#bfe3ff", life: 0.25 });
-          }
           if (s.stomp) {
             ctx4.fx({ k: "ring", x: e.x, y: e.y, r: 6, R: s.stompR, col: "#d8c9a8", life: 0.3 });
             for (const o of ctx4.near(e.x, e.y, s.stompR)) {
@@ -16528,6 +17169,13 @@
                 if (s.stompCarrier) ctx4.status(o, "stun", s.stompCarrier);
               } else ctx4.status(o, "stun", s.stomp);
             }
+          }
+          const a0 = Math.atan2(e.y - (t.y - 10), e.x - t.x), n = s.count || 1, L5 = s.lineInfinite ? 2400 : range(t, ctx4);
+          for (let i = 0; i < n; i++) {
+            const a = a0 + (i - (n - 1) / 2) * (s.spread || 0) * Math.PI / 180;
+            const list = inLine(ctx4, t.x, t.y - 10, a, L5, s.lineW / 2).slice(0, pierce(t, ctx4));
+            for (const o of list) strike(t, o, ctx4, kit17, { mul: kit17.mulFor(t, o, ctx4) });
+            ctx4.fx({ k: "line", x: t.x, y: t.y - 10, a, len: L5, w: s.lineW, col: "#bfe3ff", life: 0.25 });
           }
           t.anim = 1;
         },
@@ -16565,6 +17213,34 @@
       };
       registerGB(kit17);
       vellin_default = kit17;
+    }
+  });
+
+  // src/kits/wardens/_mercy.js
+  var mercy_exports = {};
+  __export(mercy_exports, {
+    installMercy: () => installMercy
+  });
+  function installMercy(ctx4) {
+    const on = ctx4.G.kitOn;
+    if (on.mercyOn) return;
+    on.mercyOn = true;
+    ctx4.on("roundStart", () => {
+      const G3 = ctx4.G;
+      G3.mercyLeft = G3.towers.reduce((m, t) => Math.max(m, t.eff && t.eff.ward || 0), 0);
+    });
+    ctx4.on("leak", (b, l) => {
+      const G3 = ctx4.G;
+      if (!(G3.mercyLeft > 0) || !(l > 0)) return;
+      const back = Math.min(G3.mercyLeft, l);
+      G3.mercyLeft -= back;
+      G3.lives += back;
+      G3.livesLost = Math.max(0, (G3.livesLost || 0) - back);
+      ctx4.fx({ k: "text", x: b.x, y: b.y - 20, txt: "+" + back + " mercy", col: "#9dff9a", life: 1.1, max: 1.1 });
+    });
+  }
+  var init_mercy = __esm({
+    "src/kits/wardens/_mercy.js"() {
     }
   });
 
@@ -16706,11 +17382,13 @@
     "src/kits/wardens/iskera.js"() {
       init_registry();
       init_kitlib();
+      init_mercy();
       init_airron();
       TUNE5 = { wetRange: 170 };
       registerKind("iskera", {
-        params: ["unveilCarrier", "lifeGain"],
+        params: ["unveilCarrier", "lifeGain", "ward"],
         init(t, ctx4) {
+          installMercy(ctx4);
           const m = ctx4.G.map;
           t.wet = m.id === "pond" || (m.obstacles || []).some((o) => (o.k === "water" || o.k === "canal" || o.k === "river") && o.c && Math.hypot(o.c[0] - t.x, o.c[1] - t.y) < TUNE5.wetRange + o.c[2]);
         },
@@ -16861,7 +17539,7 @@
       if (g2.gen < gens) {
         const ahead2 = list.filter((e) => (e.d || 0) > (g2.d || 0) && Math.hypot(e.x - g2.x, e.y - g2.y) < 140).sort((a, b) => (b.d || 0) - (a.d || 0))[0];
         if (ahead2) {
-          const ng = { x: ahead2.x, y: ahead2.y, gen: g2.gen + 1, size: g2.size * (s.spreadSize ? 0.9 : 0.75), age: 0, d: ahead2.d || 0 };
+          const at2 = lead(ctx4, ahead2), ng = { x: at2.x, y: at2.y, gen: g2.gen + 1, size: g2.size * (s.spreadSize ? 0.9 : 0.75), age: 0, d: ahead2.d || 0 };
           st2.sigils.push(ng);
         }
       }
@@ -16872,9 +17550,10 @@
     if (!tg) return;
     st2.cd = s.rate || 2;
     fired(t);
-    st2.sigils.push({ x: tg.x, y: tg.y, gen: 0, size: 1, age: 0, d: tg.d || 0, tid: tg.id });
+    const at = lead(ctx4, tg);
+    st2.sigils.push({ x: at.x, y: at.y, gen: 0, size: 1, age: 0, d: tg.d || 0, tid: tg.id });
   }
-  var id15, kind15, params15, abilities14, impl15, miren_default;
+  var id15, kind15, params15, lead, abilities14, impl15, miren_default;
   var init_miren = __esm({
     "src/kits/wardens/miren.js"() {
       init_util();
@@ -16882,6 +17561,7 @@
       id15 = "miren";
       kind15 = "sigil";
       params15 = ["anchorMul", "freeze", "spread", "spreadSize", "freezeArmor", "brittle", "carrierSlow", "buffRange", "buffCamo", "buffAtk", "ability"];
+      lead = (ctx4, e) => e.carrier ? ahead(ctx4, e, 0.6) : { x: e.x, y: e.y };
       abilities14 = { court(t, ctx4) {
         buff(ctx4, t, towersNear(t, ctx4), { rate: 0.5 }, 10);
       } };
@@ -16908,7 +17588,7 @@
   function update16(t, dt, ctx4) {
     tick(t, dt);
     const s = S(t), st2 = t.state, list = all(t, ctx4), cap2 = s.bottle || 5;
-    if (!list.length || s.bottleBetween) st2.bottles = Math.min(cap2, st2.bottles + dt * (s.bottleRate || 1));
+    st2.bottles = Math.min(cap2, st2.bottles + dt * (s.bottleRate || 1) * (!list.length || s.bottleBetween ? 1 : 0.4));
     if (s.auraSlow) for (const e of list) stat(ctx4, e, "slow", 0.3, { amt: e.carrier ? s.auraCarrier || 0 : s.auraSlow });
     if (st2.cd > 0 || !list.length) return;
     st2.cd = s.rate || 2;
@@ -17021,9 +17701,13 @@
     "src/kits/wardens/wenna.js"() {
       init_registry();
       init_kitlib();
+      init_mercy();
       init_airron();
       registerKind("wenna", {
-        params: ["lifeGain", "lostMax", "lostEvery", "lostCarrier"],
+        params: ["lifeGain", "lostMax", "lostEvery", "lostCarrier", "ward"],
+        init(t, ctx4) {
+          installMercy(ctx4);
+        },
         update(t, dt, ctx4) {
           const e = t.eff;
           if (!ready2(t, dt)) return;
@@ -17138,6 +17822,7 @@
         "../kits/marksmen/rhedan.js": () => (init_rhedan(), __toCommonJS(rhedan_exports)),
         "../kits/marksmen/sael.js": () => (init_sael(), __toCommonJS(sael_exports)),
         "../kits/marksmen/syla.js": () => (init_syla(), __toCommonJS(syla_exports)),
+        "../kits/starcallers/_husk.js": () => (init_husk(), __toCommonJS(husk_exports)),
         "../kits/starcallers/adeyo.js": () => (init_adeyo(), __toCommonJS(adeyo_exports)),
         "../kits/starcallers/ismer.js": () => (init_ismer(), __toCommonJS(ismer_exports)),
         "../kits/starcallers/nessa.js": () => (init_nessa(), __toCommonJS(nessa_exports)),
@@ -17151,6 +17836,7 @@
         "../kits/vanguard/kaed.js": () => (init_kaed(), __toCommonJS(kaed_exports)),
         "../kits/vanguard/kerrig.js": () => (init_kerrig(), __toCommonJS(kerrig_exports)),
         "../kits/vanguard/vellin.js": () => (init_vellin(), __toCommonJS(vellin_exports)),
+        "../kits/wardens/_mercy.js": () => (init_mercy(), __toCommonJS(mercy_exports)),
         "../kits/wardens/idra.js": () => (init_idra(), __toCommonJS(idra_exports)),
         "../kits/wardens/iskera.js": () => (init_iskera(), __toCommonJS(iskera_exports)),
         "../kits/wardens/liris.js": () => (init_liris(), __toCommonJS(liris_exports)),
@@ -17808,7 +18494,7 @@
         tier: 12,
         hp: 400,
         fhp: 800,
-        speed: 2.2,
+        speed: 2.4,
         kids: [
           "kb",
           "kb",
@@ -17973,7 +18659,7 @@
         costMult: 1.08,
         mapId: "citadel",
         carrierHp: 1,
-        lateBonus: 60
+        lateBonus: 130
       }
     ],
     finales: {
@@ -24790,6 +25476,7 @@
     G2.bloons = G2.bloons.filter((b) => !b.dead);
     for (const f of G2.fx) f.life -= dt;
     G2.fx = G2.fx.filter((f) => f.life > 0);
+    if (G2.fx.length > 450) G2.fx = G2.fx.slice(G2.fx.length - 450);
     if (G2.shake) G2.shake = Math.max(0, G2.shake - dt * 20);
     if (G2.apop && G2.running && !G2.spawns.length && !G2.over && G2.round < G2.maxRound && G2.bloons.length) apopNext();
     if (G2.running && !G2.spawns.length && !G2.bloons.length && !G2.over) endRound();
@@ -24872,9 +25559,9 @@
     } else if (m === 2) {
       p = pts.reduce((a, b) => b.prog > a.prog ? b : a);
     } else if (m === 3 || e.smart) {
-      let lead = null;
-      for (const b of G2.bloons) if (!b.dead && (!lead || b.d / G2.map.built[b.path].length > lead.d / G2.map.built[lead.path].length)) lead = b;
-      const ahead2 = lead ? pts.filter((q) => q.pi === lead.path && q.d > lead.d) : [];
+      let lead2 = null;
+      for (const b of G2.bloons) if (!b.dead && (!lead2 || b.d / G2.map.built[b.path].length > lead2.d / G2.map.built[lead2.path].length)) lead2 = b;
+      const ahead2 = lead2 ? pts.filter((q) => q.pi === lead2.path && q.d > lead2.d) : [];
       p = ahead2.length ? ahead2.reduce((a, b) => b.d < a.d ? b : a) : pts.reduce((a, b) => b.prog > a.prog ? b : a);
     } else p = pts[Math.floor(Math.random() * pts.length)];
     t.anim = 1;
@@ -24900,13 +25587,13 @@
     for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < m.r) hit2(b, m.dmg, s, null);
   }
   function darkshift(t) {
-    let lead = null;
-    for (const b of G2.bloons) if (!b.dead && (!lead || b.d / G2.map.built[b.path].length > lead.d / G2.map.built[lead.path].length)) lead = b;
-    if (!lead) return false;
-    const p = G2.map.built[lead.path], tx2 = t.x, ty2 = t.y;
+    let lead2 = null;
+    for (const b of G2.bloons) if (!b.dead && (!lead2 || b.d / G2.map.built[b.path].length > lead2.d / G2.map.built[lead2.path].length)) lead2 = b;
+    if (!lead2) return false;
+    const p = G2.map.built[lead2.path], tx2 = t.x, ty2 = t.y;
     G2.towers = G2.towers.filter((o) => o !== t);
     for (let k2 = 0; k2 < 200; k2++) {
-      const q = posAt(p, Math.min(p.length - 20, lead.d + 60 + Math.random() * 120));
+      const q = posAt(p, Math.min(p.length - 20, lead2.d + 60 + Math.random() * 120));
       const a = Math.random() * 6.283, r = G2.map.trackW / 2 + t.def.foot + 6 + Math.random() * 30;
       const x = q[0] + Math.cos(a) * r, y = q[1] + Math.sin(a) * r;
       if (canPlace(t.def, x, y)) {
@@ -25101,9 +25788,9 @@
       t.chy = t.y;
     }
     if ((t.mode || 0) % 3 === 2) {
-      let lead = null;
-      for (const b of G2.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
-      const tx2 = lead ? lead.x : t.x, ty2 = lead ? lead.y : t.y, k2 = Math.min(1, dt * 2.2);
+      let lead2 = null;
+      for (const b of G2.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead2 || progress(b) > progress(lead2))) lead2 = b;
+      const tx2 = lead2 ? lead2.x : t.x, ty2 = lead2 ? lead2.y : t.y, k2 = Math.min(1, dt * 2.2);
       t.chx += (tx2 - t.chx) * k2;
       t.chy += (ty2 - t.chy) * k2;
     }
@@ -25456,11 +26143,11 @@
     const m = (t.mode || 0) % 3;
     if (m === 2 && t.lockX !== void 0) return [t.lockX, t.lockY];
     if (m === 1 && G2.hover && G2.time - (G2.hoverT ?? -99) < 3) return G2.hover;
-    let lead = null;
-    for (const b of G2.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
-    if (lead) {
-      const p = G2.map.built[lead.path];
-      const q = posAt(p, Math.max(0, lead.d - (e.track ? 15 : 55)));
+    let lead2 = null;
+    for (const b of G2.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead2 || progress(b) > progress(lead2))) lead2 = b;
+    if (lead2) {
+      const p = G2.map.built[lead2.path];
+      const q = posAt(p, Math.max(0, lead2.d - (e.track ? 15 : 55)));
       return [q[0], q[1] - 8];
     }
     return [t.x, t.y - 40];

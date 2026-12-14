@@ -296,7 +296,7 @@
    "tier": 12,
    "hp": 400,
    "fhp": 800,
-   "speed": 2.2,
+   "speed": 2.4,
    "kids": [
     "kb",
     "kb",
@@ -461,7 +461,7 @@
    "costMult": 1.08,
    "mapId": "citadel",
    "carrierHp": 1.0,
-   "lateBonus": 60
+   "lateBonus": 130
   }
  ],
  "finales": {
