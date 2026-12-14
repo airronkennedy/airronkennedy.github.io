@@ -1,4 +1,3141 @@
 (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __glob = (map) => (path) => {
+    var fn = map[path];
+    if (fn) return fn();
+    throw new Error("Module not found in bundle: " + path);
+  };
+  var __esm = (fn, res) => function __init() {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  };
+  var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/data/towers/bells.json
+  var require_bells = __commonJS({
+    "src/data/towers/bells.json"(exports, module) {
+      module.exports = {
+        version: 1,
+        owner: "Airron Bot",
+        note: "Liris and Wess may get fuller designs from Airron later. Their numbers live here; behaviour lives in src/kits/wardens/liris.js and wess.js, with the tunables at the top of each file.",
+        towers: [
+          {
+            id: "wenna",
+            name: "Sister Wenna Varrow",
+            role: "Mendicant",
+            group: "wardens",
+            status: "existing:wenna",
+            cost: 800,
+            source: "heroes.ts:319",
+            sprite: "assets/chars/wenna.png",
+            original: "Mendicant of the Quiet Bell; bellstroke (shockwave); Quiet Bell Mercy: every 4 levels heal 35% and shockwave. Rings once for every wanderer who did not come home.",
+            mechanic: "Toll for the Lost: rings a shockwave every 3s. She gets +1 damage for every 25 lives lost this game (max +6). Towers in her bell range get +10% range.",
+            base: {
+              kind: "bell",
+              range: 110,
+              rate: 3,
+              dmg: 1,
+              pierce: 40,
+              dtype: "star",
+              buffR: 110,
+              lostMax: 6,
+              lostEvery: 25
+            },
+            paths: [
+              {
+                name: "Quiet Bell",
+                identity: "Bigger shockwave.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Bronze Clapper",
+                    cost: 260,
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "+1 damage.",
+                    icon: "bellstroke"
+                  },
+                  {
+                    tier: 2,
+                    name: "Long Toll",
+                    cost: 480,
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 30
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 30
+                      }
+                    },
+                    text: "+30 range, +30 pierce.",
+                    icon: "vesper-peal"
+                  },
+                  {
+                    tier: 3,
+                    name: "Shock Toll",
+                    cost: 1200,
+                    stats: {
+                      stun: {
+                        op: "=",
+                        v: 0.5
+                      }
+                    },
+                    text: "The toll stuns for 0.5s.",
+                    icon: "pop-and-awe"
+                  },
+                  {
+                    tier: 4,
+                    name: "Great Bell",
+                    cost: 5200,
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 15
+                      }
+                    },
+                    text: "+5 damage, +15 vs carriers.",
+                    icon: "cathedral-breaker"
+                  },
+                  {
+                    tier: 5,
+                    name: "The Shockwave Is Not Small",
+                    cost: 45e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "toll"
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 15
+                      }
+                    },
+                    text: "Ability: a map-wide toll for 2000 damage. +15 damage.",
+                    icon: "unending-vigil"
+                  }
+                ]
+              },
+              {
+                name: "Mercy",
+                identity: "Lives and buffs.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Small Mercy",
+                    cost: 285,
+                    stats: {
+                      lifeGain: {
+                        op: "=",
+                        v: 2
+                      }
+                    },
+                    text: "+2 lives per round.",
+                    icon: "vital-spark"
+                  },
+                  {
+                    tier: 2,
+                    name: "Mercy Mends",
+                    cost: 530,
+                    stats: {
+                      buffAtk: {
+                        op: "+",
+                        v: 0.1
+                      }
+                    },
+                    text: "Nearby towers 10% faster.",
+                    icon: "beacon-overdrive"
+                  },
+                  {
+                    tier: 3,
+                    name: "Bell Sight",
+                    cost: 1320,
+                    stats: {
+                      buffCamo: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Nearby towers see Veiled.",
+                    icon: "clarion-gaze"
+                  },
+                  {
+                    tier: 4,
+                    name: "Quiet Mercy",
+                    cost: 5720,
+                    stats: {
+                      lifeGain: {
+                        op: "=",
+                        v: 10
+                      },
+                      buffDmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "+10 lives.",
+                    icon: "field-medkit"
+                  },
+                  {
+                    tier: 5,
+                    name: "Every Wanderer",
+                    cost: 49500,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "mercy"
+                      },
+                      buffAtk: {
+                        op: "+",
+                        v: 0.2
+                      }
+                    },
+                    text: "Ability Mercy: +100 lives.",
+                    icon: "golden-bailout"
+                  }
+                ]
+              },
+              {
+                name: "Toll for the Lost",
+                identity: "Grows from losses.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Remember",
+                    cost: 235,
+                    stats: {
+                      lostMax: {
+                        op: "+",
+                        v: 4
+                      }
+                    },
+                    text: "Bonus from losses can reach +10.",
+                    icon: "prayer-knot"
+                  },
+                  {
+                    tier: 2,
+                    name: "Lost Count",
+                    cost: 430,
+                    stats: {
+                      lostEvery: {
+                        op: "*",
+                        v: 0.6
+                      }
+                    },
+                    text: "Gains +1 for every 15 lives lost.",
+                    icon: "waxen-vow"
+                  },
+                  {
+                    tier: 3,
+                    name: "Wanderer's Toll",
+                    cost: 1080,
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    },
+                    text: "The toll hits every type.",
+                    icon: "endless-litany"
+                  },
+                  {
+                    tier: 4,
+                    name: "Did Not Come Home",
+                    cost: 4680,
+                    stats: {
+                      lostCarrier: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Bonus vs carriers doubled.",
+                    icon: "last-vow"
+                  },
+                  {
+                    tier: 5,
+                    name: "The Last Bell",
+                    cost: 40500,
+                    stats: {
+                      lostMax: {
+                        op: "+",
+                        v: 20
+                      }
+                    },
+                    text: "Bonus from losses can reach +30.",
+                    icon: "sunken-nave"
+                  }
+                ]
+              }
+            ],
+            counters: {
+              rustplate: "base",
+              blastproof: "base",
+              rimed: "base",
+              brute: "base",
+              carrier: "P1T4",
+              veiled: "P2T3",
+              gloamwing: "P2T3",
+              nullveil: "P3T3"
+            }
+          },
+          {
+            id: "iskera",
+            name: "Iskera Dene",
+            role: "Bell-Sister",
+            group: "wardens",
+            status: "new",
+            cost: 350,
+            source: "newKeepers.ts:91",
+            sprite: "assets/chars/iskera.png",
+            original: 'Bell-sister of the Damp Clapper; bellstroke; Soft Clapper: every 4 levels shockwave + heal 22%. "A wet bell tells the truth. A dry one only shows off."',
+            mechanic: "Wet Bell Tells the Truth: her bell strips Veiled from every enemy it hits, for good. Rings harder (+1 damage) in wet weather: on maps with water near her.",
+            base: {
+              kind: "bell",
+              range: 100,
+              rate: 2.5,
+              dmg: 1,
+              pierce: 20,
+              dtype: "frost",
+              camo: true,
+              unveil: true
+            },
+            paths: [
+              {
+                name: "Damp Clapper",
+                identity: "Truth.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Truth Ring",
+                    cost: 180,
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 20
+                      }
+                    },
+                    text: "+20 range.",
+                    icon: "bellstroke"
+                  },
+                  {
+                    tier: 2,
+                    name: "Hard Truth",
+                    cost: 320,
+                    stats: {
+                      unplate: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Strips Plated.",
+                    icon: "riven-anvil"
+                  },
+                  {
+                    tier: 3,
+                    name: "Truth for All",
+                    cost: 750,
+                    stats: {
+                      unregrow: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Strips Rekindling.",
+                    icon: "ember-aegis"
+                  },
+                  {
+                    tier: 4,
+                    name: "Truth Toll",
+                    cost: 3300,
+                    stats: {
+                      unveilCarrier: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Strips Veiled from carriers.",
+                    icon: "myrrh-veil"
+                  },
+                  {
+                    tier: 5,
+                    name: "Nothing Hidden",
+                    cost: 3e4,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "truth"
+                      },
+                      range: {
+                        op: "+",
+                        v: 80
+                      }
+                    },
+                    text: "Ability Truth: strip Veiled, Plated and Rekindling from every foe. +80 range.",
+                    icon: "open-eye-sermon"
+                  }
+                ]
+              },
+              {
+                name: "Rain Walk",
+                identity: "Rain slow.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Drizzle",
+                    cost: 200,
+                    stats: {
+                      slow: {
+                        op: "=",
+                        v: 0.25
+                      },
+                      slowDur: {
+                        op: "=",
+                        v: 2
+                      }
+                    },
+                    text: "Her bell slows foes 25%.",
+                    icon: "tide-shards"
+                  },
+                  {
+                    tier: 2,
+                    name: "Rain",
+                    cost: 350,
+                    stats: {
+                      slow: {
+                        op: "=",
+                        v: 0.5
+                      }
+                    },
+                    text: "Slows 50%.",
+                    icon: "undertow-covenant"
+                  },
+                  {
+                    tier: 3,
+                    name: "Cold Rain",
+                    cost: 825,
+                    stats: {
+                      freeze: {
+                        op: "=",
+                        v: 0.5
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "frost"
+                      }
+                    },
+                    text: "The bell freezes foes for 0.5s.",
+                    icon: "ice-age"
+                  },
+                  {
+                    tier: 4,
+                    name: "Storm Walk",
+                    cost: 3630,
+                    stats: {
+                      carrierSlow: {
+                        op: "=",
+                        v: 0.3
+                      }
+                    },
+                    text: "Slows carriers 30%.",
+                    icon: "absolute-frostweaver"
+                  },
+                  {
+                    tier: 5,
+                    name: "Downpour",
+                    cost: 33e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "rain"
+                      },
+                      carrierSlow: {
+                        op: "=",
+                        v: 0.5
+                      }
+                    },
+                    text: "Ability Downpour: rain slows the whole map.",
+                    icon: "sovereign-tempest"
+                  }
+                ]
+              },
+              {
+                name: "For the Living",
+                identity: "Heal and buff.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Living First",
+                    cost: 160,
+                    stats: {
+                      buffAtk: {
+                        op: "+",
+                        v: 0.08
+                      }
+                    },
+                    text: "Nearby 8% faster.",
+                    icon: "swift-feet"
+                  },
+                  {
+                    tier: 2,
+                    name: "Rung Back",
+                    cost: 290,
+                    stats: {
+                      lifeGain: {
+                        op: "=",
+                        v: 2
+                      }
+                    },
+                    text: "+2 lives each round.",
+                    icon: "second-wind"
+                  },
+                  {
+                    tier: 3,
+                    name: "Living Bell",
+                    cost: 675,
+                    stats: {
+                      buffPierce: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "Nearby towers +1 pierce.",
+                    icon: "prayer-knot"
+                  },
+                  {
+                    tier: 4,
+                    name: "Wet Season",
+                    cost: 2970,
+                    stats: {
+                      buffDmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "Nearby towers +1 damage.",
+                    icon: "heavy-hits"
+                  },
+                  {
+                    tier: 5,
+                    name: "Rings for the Living",
+                    cost: 27e3,
+                    stats: {
+                      buffAtk: {
+                        op: "+",
+                        v: 0.2
+                      },
+                      buffDmg: {
+                        op: "+",
+                        v: 2
+                      }
+                    },
+                    text: "Nearby towers 20% faster and +2 damage.",
+                    icon: "vesper-peal"
+                  }
+                ]
+              }
+            ],
+            counters: {
+              veiled: "base",
+              blastproof: "base",
+              nullveil: "base",
+              gloamwing: "base",
+              plated: "P1T2",
+              rekindling: "P1T3",
+              carrier: "P1T4"
+            }
+          },
+          {
+            id: "liris",
+            name: "Liris Candleward",
+            role: "Night-Bell",
+            group: "wardens",
+            status: "new",
+            cost: 400,
+            source: "newKeepers.ts:322",
+            sprite: "assets/chars/liris.png",
+            original: "Night-bell of the Candleward; litany-coil (light leaps foe to foe); Measured Toll: every 5 levels reroll, heal, shockwave. Bells at her wrists; when something large falls, she takes a breath.",
+            mechanic: "Breath: chain light leaps 5 enemies. When a tank or carrier dies in range, she gains a Breath. At 3 Breaths her next attack chains through 40 enemies for triple damage.",
+            base: {
+              kind: "chain",
+              range: 140,
+              rate: 1.2,
+              dmg: 1,
+              pierce: 5,
+              dtype: "star",
+              chain: 5
+            },
+            paths: [
+              {
+                name: "Wrist Bells",
+                identity: "Longer chains.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Little Bells",
+                    cost: 180,
+                    stats: {
+                      chain: {
+                        op: "+",
+                        v: 2
+                      }
+                    },
+                    text: "+2 jumps.",
+                    icon: "litany-coil"
+                  },
+                  {
+                    tier: 2,
+                    name: "Ringing Chain",
+                    cost: 320,
+                    stats: {
+                      chain: {
+                        op: "+",
+                        v: 4
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "+4 jumps, +1 damage.",
+                    icon: "chain-spark"
+                  },
+                  {
+                    tier: 3,
+                    name: "Bell Rope",
+                    cost: 750,
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    },
+                    text: "Chains hit every type.",
+                    icon: "endless-litany"
+                  },
+                  {
+                    tier: 4,
+                    name: "Bell Choir",
+                    cost: 3300,
+                    stats: {
+                      chain: {
+                        op: "+",
+                        v: 10
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 8
+                      }
+                    },
+                    text: "+10 jumps, +8 vs carriers.",
+                    icon: "vesper-peal"
+                  },
+                  {
+                    tier: 5,
+                    name: "Cannot Sneak Up",
+                    cost: 3e4,
+                    stats: {
+                      chain: {
+                        op: "+",
+                        v: 30
+                      },
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "+30 jumps. Sees Veiled.",
+                    icon: "tempest-diadem"
+                  }
+                ]
+              },
+              {
+                name: "Measured Toll",
+                identity: "Rhythm.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Count",
+                    cost: 200,
+                    stats: {
+                      tollEvery: {
+                        op: "=",
+                        v: 4
+                      },
+                      tollDmg: {
+                        op: "=",
+                        v: 4
+                      }
+                    },
+                    text: "Every 4th attack hits for 4.",
+                    icon: "plumb-line"
+                  },
+                  {
+                    tier: 2,
+                    name: "Measure",
+                    cost: 350,
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    },
+                    text: "Attacks 20% faster.",
+                    icon: "swift-feet"
+                  },
+                  {
+                    tier: 3,
+                    name: "Toll",
+                    cost: 825,
+                    stats: {
+                      tollEvery: {
+                        op: "=",
+                        v: 3
+                      },
+                      tollDmg: {
+                        op: "=",
+                        v: 12
+                      }
+                    },
+                    text: "Every 3rd attack hits for 12.",
+                    icon: "bellstroke"
+                  },
+                  {
+                    tier: 4,
+                    name: "Heavy Toll",
+                    cost: 3630,
+                    stats: {
+                      tollStun: {
+                        op: "=",
+                        v: 0.6
+                      }
+                    },
+                    text: "Tolls stun.",
+                    icon: "pop-and-awe"
+                  },
+                  {
+                    tier: 5,
+                    name: "Measured Night",
+                    cost: 33e3,
+                    stats: {
+                      tollEvery: {
+                        op: "=",
+                        v: 2
+                      },
+                      tollDmg: {
+                        op: "=",
+                        v: 60
+                      }
+                    },
+                    text: "Every 2nd attack hits for 60.",
+                    icon: "unending-vigil"
+                  }
+                ]
+              },
+              {
+                name: "Deep Breath",
+                identity: "Breath bursts.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Easy Breath",
+                    cost: 160,
+                    stats: {
+                      breathNeed: {
+                        op: "=",
+                        v: 2
+                      }
+                    },
+                    text: "Needs only 2 Breaths.",
+                    icon: "second-wind"
+                  },
+                  {
+                    tier: 2,
+                    name: "Any Breath",
+                    cost: 290,
+                    stats: {
+                      breathAny: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Any foe defeated in range counts as 1/20 of a Breath.",
+                    icon: "vital-spark"
+                  },
+                  {
+                    tier: 3,
+                    name: "Night Air",
+                    cost: 675,
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      breathDmg: {
+                        op: "=",
+                        v: 5
+                      }
+                    },
+                    text: "Sees Veiled.",
+                    icon: "bright-mind"
+                  },
+                  {
+                    tier: 4,
+                    name: "Held Breath",
+                    cost: 2970,
+                    stats: {
+                      breathCarrier: {
+                        op: "+",
+                        v: 50
+                      }
+                    },
+                    text: "Breath attacks deal +50 to carriers.",
+                    icon: "moab-takedown"
+                  },
+                  {
+                    tier: 5,
+                    name: "A Breath She Did Not Have",
+                    cost: 27e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "breath"
+                      }
+                    },
+                    text: "Ability: gain a full set of Breaths at once.",
+                    icon: "spirit-surge"
+                  }
+                ]
+              }
+            ],
+            counters: {
+              rustplate: "base",
+              blastproof: "base",
+              rimed: "base",
+              brute: "base",
+              nullveil: "P1T3",
+              carrier: "P1T4",
+              veiled: "P1T5",
+              gloamwing: "P1T5"
+            }
+          },
+          {
+            id: "wess",
+            name: "Wess Coil",
+            role: "Barrel-Duelist",
+            group: "wardens",
+            status: "new",
+            cost: 475,
+            source: "newKeepers.ts:581",
+            sprite: "assets/chars/wess.png",
+            original: 'Barrel-duelist of the Coil; litany-coil; Second Barrel: every 4 levels shockwave + heal. "The second barrel is not a secret. It is a habit."',
+            mechanic: "Second Barrel: fires a heavy shot. If it kills, the second barrel fires instantly as a chain coil (4 jumps). Alternate habit: you can swap which barrel leads.",
+            base: {
+              kind: "twin",
+              range: 150,
+              rate: 1,
+              dmg: 2,
+              pierce: 1,
+              dtype: "star",
+              secondBarrel: true
+            },
+            paths: [
+              {
+                name: "First Barrel",
+                identity: "Heavy shot.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Heavy Coil",
+                    cost: 180,
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      }
+                    },
+                    text: "+2 damage.",
+                    icon: "brass-thunder"
+                  },
+                  {
+                    tier: 2,
+                    name: "Long Barrel",
+                    cost: 320,
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 40
+                      }
+                    },
+                    text: "+40 range.",
+                    icon: "plumb-line"
+                  },
+                  {
+                    tier: 3,
+                    name: "Brass Slug",
+                    cost: 750,
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      },
+                      tank: {
+                        op: "+",
+                        v: 5
+                      }
+                    },
+                    text: "Shots hit every type. +5 vs tanks.",
+                    icon: "riven-anvil"
+                  },
+                  {
+                    tier: 4,
+                    name: "Coil Slug",
+                    cost: 3300,
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 8
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 15
+                      }
+                    },
+                    text: "+8 damage, +15 vs carriers.",
+                    icon: "heavy-hits"
+                  },
+                  {
+                    tier: 5,
+                    name: "First and Last",
+                    cost: 3e4,
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 40
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 80
+                      }
+                    },
+                    text: "+40 damage, +80 vs carriers.",
+                    icon: "final-strike"
+                  }
+                ]
+              },
+              {
+                name: "Second Barrel",
+                identity: "Chains.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Habit",
+                    cost: 200,
+                    stats: {
+                      chain: {
+                        op: "+",
+                        v: 2
+                      }
+                    },
+                    text: "The coil jumps 2 more times.",
+                    icon: "litany-coil"
+                  },
+                  {
+                    tier: 2,
+                    name: "Double Habit",
+                    cost: 350,
+                    stats: {
+                      secondAlways: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Second barrel fires every shot.",
+                    icon: "chain-spark"
+                  },
+                  {
+                    tier: 3,
+                    name: "Coil Storm",
+                    cost: 825,
+                    stats: {
+                      chain: {
+                        op: "+",
+                        v: 6
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "+6 jumps, +1 damage.",
+                    icon: "endless-litany"
+                  },
+                  {
+                    tier: 4,
+                    name: "Lucky Coil",
+                    cost: 3630,
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      chain: {
+                        op: "+",
+                        v: 10
+                      }
+                    },
+                    text: "Sees Veiled. +10 jumps.",
+                    icon: "lucky-star"
+                  },
+                  {
+                    tier: 5,
+                    name: "Not Only for Luck",
+                    cost: 33e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "coilstorm"
+                      },
+                      chain: {
+                        op: "+",
+                        v: 20
+                      }
+                    },
+                    text: "Ability: 10s of double coils. +20 jumps.",
+                    icon: "tempest-sovereign"
+                  }
+                ]
+              },
+              {
+                name: "Quick Draw",
+                identity: "Speed.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Quick",
+                    cost: 160,
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    },
+                    text: "Fires 20% faster.",
+                    icon: "swift-feet"
+                  },
+                  {
+                    tier: 2,
+                    name: "Quicker",
+                    cost: 290,
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    },
+                    text: "Fires 20% faster again.",
+                    icon: "rapid-fire"
+                  },
+                  {
+                    tier: 3,
+                    name: "Fan",
+                    cost: 675,
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 3
+                      }
+                    },
+                    text: "Fires at 3 foes at once.",
+                    icon: "armory-projectiles"
+                  },
+                  {
+                    tier: 4,
+                    name: "Duel",
+                    cost: 2970,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "duel"
+                      }
+                    },
+                    text: "Ability Duel: 10 shots at the strongest foe.",
+                    icon: "first-strike"
+                  },
+                  {
+                    tier: 5,
+                    name: "Fastest Coil",
+                    cost: 27e3,
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.4
+                      }
+                    },
+                    text: "Fires 2.5x as fast.",
+                    icon: "last-wager"
+                  }
+                ]
+              }
+            ],
+            counters: {
+              rustplate: "base",
+              blastproof: "base",
+              rimed: "base",
+              brute: "base",
+              nullveil: "P1T3",
+              tank: "P1T3",
+              carrier: "P1T4",
+              veiled: "P2T4",
+              gloamwing: "P2T4"
+            }
+          }
+        ]
+      };
+    }
+  });
+
+  // src/data/towers/starcallers.json
+  var require_starcallers = __commonJS({
+    "src/data/towers/starcallers.json"(exports, module) {
+      module.exports = {
+        version: 1,
+        owner: "Airron Bot",
+        towers: [
+          {
+            id: "ismer",
+            name: "Ismer Kaal",
+            role: "Exiled Chronicler",
+            group: "starcallers",
+            status: "existing:ismer",
+            cost: 400,
+            source: "heroes.ts:368",
+            sprite: "assets/chars/ismer.png",
+            original: 'Exiled Chronicler of the Ninth Spire; ember-bolt (seeking spark); Branching Hours: XP +1.2%/level, +10% vs elites/bosses. "I have read tomorrow twice."',
+            mechanic: "Read Tomorrow: bolts aim where the enemy will be, so they never miss. +10% damage to carriers and bosses.",
+            base: {
+              kind: "proj",
+              range: 140,
+              rate: 1.1,
+              dmg: 1,
+              pierce: 3,
+              speed: 520,
+              dtype: "star",
+              seek: true,
+              carrierPct: 0.1
+            },
+            paths: [
+              {
+                name: "Branching Hours",
+                identity: "Bolts that branch.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Fork",
+                    cost: 180,
+                    stats: {
+                      branch: {
+                        op: "=",
+                        v: 1
+                      }
+                    },
+                    text: "Bolts branch once on hit.",
+                    icon: "ember-bolt"
+                  },
+                  {
+                    tier: 2,
+                    name: "Two Drafts",
+                    cost: 320,
+                    stats: {
+                      branch: {
+                        op: "=",
+                        v: 2
+                      }
+                    },
+                    text: "Branch twice.",
+                    icon: "chain-spark"
+                  },
+                  {
+                    tier: 3,
+                    name: "Branching Ember",
+                    cost: 750,
+                    stats: {
+                      branchDmg: {
+                        op: "=",
+                        v: 1
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "Branches deal full damage. +1 damage.",
+                    icon: "uncounted-coals"
+                  },
+                  {
+                    tier: 4,
+                    name: "Every Tomorrow",
+                    cost: 3300,
+                    stats: {
+                      branch: {
+                        op: "=",
+                        v: 4
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 6
+                      }
+                    },
+                    text: "Branch 4 times.",
+                    icon: "needle-swarm"
+                  },
+                  {
+                    tier: 5,
+                    name: "Both Drafts",
+                    cost: 3e4,
+                    stats: {
+                      branch: {
+                        op: "=",
+                        v: 8
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 4
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 10
+                      }
+                    },
+                    text: "Bolts branch 8 times. +4 damage, +10 vs carriers.",
+                    icon: "uncounted-needles"
+                  }
+                ]
+              },
+              {
+                name: "Smouldering Codex",
+                identity: "Fire pages.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Burning Margin",
+                    cost: 200,
+                    stats: {
+                      burn: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "Bolts set foes alight.",
+                    icon: "cinder-field"
+                  },
+                  {
+                    tier: 2,
+                    name: "Fire Page",
+                    cost: 350,
+                    stats: {
+                      page: {
+                        op: "=",
+                        v: 1
+                      }
+                    },
+                    text: "Drops a burning page on the track every 6s.",
+                    icon: "molten-well"
+                  },
+                  {
+                    tier: 3,
+                    name: "Codex Wall",
+                    cost: 825,
+                    stats: {
+                      page: {
+                        op: "=",
+                        v: 3
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "flame"
+                      }
+                    },
+                    text: "3 pages.",
+                    icon: "banked-caldera"
+                  },
+                  {
+                    tier: 4,
+                    name: "Spire Fire",
+                    cost: 3630,
+                    stats: {
+                      pageDmg: {
+                        op: "=",
+                        v: 6
+                      },
+                      tank: {
+                        op: "+",
+                        v: 6
+                      }
+                    },
+                    text: "Pages burn hotter: 6 damage, +6 vs tanks.",
+                    icon: "cinder-mantle"
+                  },
+                  {
+                    tier: 5,
+                    name: "The Ninth Spire Burns",
+                    cost: 33e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "firestorm"
+                      },
+                      pageCarrier: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Ability: pages along the whole track.",
+                    icon: "sunforged-requiem"
+                  }
+                ]
+              },
+              {
+                name: "Tomorrow's Draft",
+                identity: "Precognition.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Foresight",
+                    cost: 160,
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Sees Veiled.",
+                    icon: "bright-mind"
+                  },
+                  {
+                    tier: 2,
+                    name: "Next Line",
+                    cost: 290,
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 30
+                      }
+                    },
+                    text: "+30 range.",
+                    icon: "plumb-line"
+                  },
+                  {
+                    tier: 3,
+                    name: "Written Before",
+                    cost: 675,
+                    stats: {
+                      strike: {
+                        op: "=",
+                        v: 1
+                      }
+                    },
+                    text: "Every 5s, a strike lands where the lead enemy will be.",
+                    icon: "clarion-gaze"
+                  },
+                  {
+                    tier: 4,
+                    name: "Branching Prophecy",
+                    cost: 2970,
+                    stats: {
+                      strike: {
+                        op: "=",
+                        v: 3
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    },
+                    text: "3 strikes, every type.",
+                    icon: "open-eye-sermon"
+                  },
+                  {
+                    tier: 5,
+                    name: "Tomorrow Happened",
+                    cost: 27e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "rewrite"
+                      },
+                      strike: {
+                        op: "=",
+                        v: 6
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
+                      }
+                    },
+                    text: "Ability Rewrite: rewinds all enemies 3 seconds.",
+                    icon: "time-stop"
+                  }
+                ]
+              }
+            ],
+            counters: {
+              rustplate: "base",
+              blastproof: "base",
+              rimed: "base",
+              brute: "base",
+              carrier: "P1T5",
+              tank: "P2T4",
+              veiled: "P3T1",
+              gloamwing: "P3T1",
+              nullveil: "P3T4"
+            }
+          },
+          {
+            id: "nessa",
+            name: "Nessa Cinderlock",
+            role: "Bolt-Novice",
+            group: "starcallers",
+            status: "existing:nessa",
+            cost: 325,
+            source: "newKeepers.ts:230",
+            sprite: "assets/chars/nessa.png",
+            original: 'Bolt-novice of the Spent Wick; ember-bolt; Last Spark: +1.4% attack speed/level. "I aim better when I should not still be standing." Sharper when the fire is nearly out.',
+            mechanic: "Last Spark: bolts ricochet. They deal +1 damage to enemies in the last 25% of the track, and +2 more when you are below half lives.",
+            base: {
+              kind: "proj",
+              range: 170,
+              rate: 1.1,
+              dmg: 1,
+              pierce: 4,
+              speed: 560,
+              dtype: "star",
+              bounce: 3
+            },
+            paths: [
+              {
+                name: "Spent Wick",
+                identity: "Ricochets.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Split Bolt",
+                    cost: 180,
+                    stats: {
+                      bounce: {
+                        op: "+",
+                        v: 1
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 2
+                      }
+                    },
+                    text: "+1 bounce, +2 pierce.",
+                    icon: "chain-spark"
+                  },
+                  {
+                    tier: 2,
+                    name: "Chain Bolt",
+                    cost: 320,
+                    stats: {
+                      bounce: {
+                        op: "+",
+                        v: 3
+                      }
+                    },
+                    text: "+3 bounces.",
+                    icon: "ember-bolt"
+                  },
+                  {
+                    tier: 3,
+                    name: "Seeking Ricochet",
+                    cost: 750,
+                    stats: {
+                      seek: {
+                        op: "=",
+                        v: true
+                      },
+                      bounce: {
+                        op: "=",
+                        v: 12
+                      }
+                    },
+                    text: "Bolts seek and bounce 12 times.",
+                    icon: "endless-litany"
+                  },
+                  {
+                    tier: 4,
+                    name: "Arc Bolt",
+                    cost: 3300,
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "Bolts hit every type. +1 damage.",
+                    icon: "litany-coil"
+                  },
+                  {
+                    tier: 5,
+                    name: "Endless Ricochet",
+                    cost: 3e4,
+                    stats: {
+                      bounce: {
+                        op: "=",
+                        v: 50
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.5
+                      }
+                    },
+                    text: "50 bounces, +3 damage, fires twice as fast.",
+                    icon: "uncounted-needles"
+                  }
+                ]
+              },
+              {
+                name: "Last Spark",
+                identity: "Exit defense.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Late Aim",
+                    cost: 200,
+                    stats: {
+                      exitBonus: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "+2 damage near the exit.",
+                    icon: "critical-ash"
+                  },
+                  {
+                    tier: 2,
+                    name: "Should Not Be Standing",
+                    cost: 350,
+                    stats: {
+                      lowLifeBonus: {
+                        op: "+",
+                        v: 3
+                      }
+                    },
+                    text: "+5 damage while you are below half lives.",
+                    icon: "last-vow"
+                  },
+                  {
+                    tier: 3,
+                    name: "Exit Watch",
+                    cost: 825,
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      exitRange: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Sees Veiled, prioritizes the exit.",
+                    icon: "bright-mind"
+                  },
+                  {
+                    tier: 4,
+                    name: "Final Spark",
+                    cost: 3630,
+                    stats: {
+                      exitCarrier: {
+                        op: "+",
+                        v: 30
+                      }
+                    },
+                    text: "+30 damage to carriers near the exit.",
+                    icon: "final-strike"
+                  },
+                  {
+                    tier: 5,
+                    name: "Wick Nearly Out",
+                    cost: 33e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "laststand"
+                      }
+                    },
+                    text: "Ability Last Stand: nothing can leak for 5s.",
+                    icon: "second-wind"
+                  }
+                ]
+              },
+              {
+                name: "Novice's Drill",
+                identity: "Fire rate.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Fast Draw",
+                    cost: 160,
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    },
+                    text: "Fires 20% faster.",
+                    icon: "swift-feet"
+                  },
+                  {
+                    tier: 2,
+                    name: "Repeater",
+                    cost: 290,
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 2
+                      }
+                    },
+                    text: "Fires 2 bolts.",
+                    icon: "rapid-fire"
+                  },
+                  {
+                    tier: 3,
+                    name: "Heavy Repeater",
+                    cost: 675,
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.6
+                      }
+                    },
+                    text: "+1 damage and 40% faster.",
+                    icon: "armory-projectiles"
+                  },
+                  {
+                    tier: 4,
+                    name: "Bolt Rain",
+                    cost: 2970,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "rain"
+                      }
+                    },
+                    text: "Ability Bolt Rain: 20 damage to 60 foes.",
+                    icon: "hundred-stars"
+                  },
+                  {
+                    tier: 5,
+                    name: "Storm of Bolts",
+                    cost: 27e3,
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.6
+                      },
+                      count: {
+                        op: "=",
+                        v: 3
+                      }
+                    },
+                    text: "3 bolts, 40% faster.",
+                    icon: "sovereign-tempest"
+                  }
+                ]
+              }
+            ],
+            counters: {
+              rustplate: "base",
+              blastproof: "base",
+              rimed: "base",
+              brute: "base",
+              nullveil: "P1T4",
+              veiled: "P2T3",
+              gloamwing: "P2T3",
+              carrier: "P2T4"
+            }
+          },
+          {
+            id: "adeyo",
+            name: "Abbess Adeyo Venn",
+            role: "Null Abbess",
+            group: "starcallers",
+            status: "existing:adeyo",
+            cost: 2200,
+            source: "heroes.ts:442",
+            sprite: "assets/chars/adeyo.png",
+            original: 'Abbess of the Null Choir; starfall (falling star bursts where enemies gather); Widening Silence shockwave. "She makes room for the dark, and the room keeps getting wider."',
+            mechanic: "Widening Silence: a silence zone on the track. Enemies inside take damage 4 times a second. The zone grows 5% each second it holds an enemy, and shrinks back when empty.",
+            base: {
+              kind: "zone",
+              range: 120,
+              rate: 0.25,
+              dmg: 1,
+              pierce: 999,
+              dtype: "star",
+              zoneGrow: true
+            },
+            paths: [
+              {
+                name: "Widening Silence",
+                identity: "Bigger room.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Wider Rest",
+                    cost: 400,
+                    stats: {
+                      zoneMax: {
+                        op: "+",
+                        v: 0.5
+                      }
+                    },
+                    text: "The zone can grow to 1.75x.",
+                    icon: "eclipse-shift"
+                  },
+                  {
+                    tier: 2,
+                    name: "Long Rest",
+                    cost: 800,
+                    stats: {
+                      zoneMax: {
+                        op: "+",
+                        v: 1
+                      }
+                    },
+                    text: "The zone can grow to 2.75x.",
+                    icon: "prayer-knot"
+                  },
+                  {
+                    tier: 3,
+                    name: "Null Room",
+                    cost: 2e3,
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    },
+                    text: "Silence hits every type.",
+                    icon: "myrrh-veil"
+                  },
+                  {
+                    tier: 4,
+                    name: "Silence Waits",
+                    cost: 8e3,
+                    stats: {
+                      zoneSlow: {
+                        op: "=",
+                        v: 0.4
+                      }
+                    },
+                    text: "Foes in the zone are slowed 40%.",
+                    icon: "primordial-mire"
+                  },
+                  {
+                    tier: 5,
+                    name: "The Room Keeps Getting Wider",
+                    cost: 6e4,
+                    stats: {
+                      zoneMax: {
+                        op: "+",
+                        v: 1.5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 40
+                      }
+                    },
+                    text: "The zone can grow past 4x. +40 vs carriers.",
+                    icon: "astral-sovereign"
+                  }
+                ]
+              },
+              {
+                name: "Starfall",
+                identity: "Falling stars.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "First Star",
+                    cost: 440,
+                    stats: {
+                      star: {
+                        op: "=",
+                        v: 1
+                      }
+                    },
+                    text: "A star falls on the densest group every 4s.",
+                    icon: "starfall"
+                  },
+                  {
+                    tier: 2,
+                    name: "Star Choir",
+                    cost: 880,
+                    stats: {
+                      star: {
+                        op: "=",
+                        v: 3
+                      }
+                    },
+                    text: "3 stars at a time.",
+                    icon: "hundred-stars"
+                  },
+                  {
+                    tier: 3,
+                    name: "Collapsing Star",
+                    cost: 2200,
+                    stats: {
+                      starPull: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Stars pull enemies in.",
+                    icon: "collapsing-firmament"
+                  },
+                  {
+                    tier: 4,
+                    name: "Firmament",
+                    cost: 8800,
+                    stats: {
+                      star: {
+                        op: "=",
+                        v: 6
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 60
+                      }
+                    },
+                    text: "6 stars, +60 vs carriers.",
+                    icon: "orbital-lance"
+                  },
+                  {
+                    tier: 5,
+                    name: "Collapsing Firmament",
+                    cost: 66e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "firmament"
+                      }
+                    },
+                    text: "Ability: 40 singularities.",
+                    icon: "orbital-cataclysm"
+                  }
+                ]
+              },
+              {
+                name: "Rests",
+                identity: "Pause the world.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Rest",
+                    cost: 360,
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Sees Veiled.",
+                    icon: "bright-mind"
+                  },
+                  {
+                    tier: 2,
+                    name: "Breath Rest",
+                    cost: 720,
+                    stats: {
+                      restStun: {
+                        op: "=",
+                        v: 0.5
+                      }
+                    },
+                    text: "Every 8s, all in zone stop 0.5s.",
+                    icon: "waxen-vow"
+                  },
+                  {
+                    tier: 3,
+                    name: "Measure Rest",
+                    cost: 1800,
+                    stats: {
+                      restStun: {
+                        op: "=",
+                        v: 1.2
+                      }
+                    },
+                    text: "Rests hold foes for 1.2s.",
+                    icon: "votive-charge"
+                  },
+                  {
+                    tier: 4,
+                    name: "Whole Rest",
+                    cost: 7200,
+                    stats: {
+                      restCarrier: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Rests also hold carriers.",
+                    icon: "unending-vigil"
+                  },
+                  {
+                    tier: 5,
+                    name: "Null Choir",
+                    cost: 54e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "silence"
+                      }
+                    },
+                    text: "Ability Silence: every enemy on the map stops 4s.",
+                    icon: "time-stop"
+                  }
+                ]
+              }
+            ],
+            counters: {
+              rustplate: "base",
+              blastproof: "base",
+              rimed: "base",
+              brute: "base",
+              nullveil: "P1T3",
+              carrier: "P1T5",
+              veiled: "P3T1",
+              gloamwing: "P3T1"
+            }
+          },
+          {
+            id: "vessa",
+            name: "Vessa Nyxil",
+            role: "Star-Abbess",
+            group: "starcallers",
+            status: "existing:vessa",
+            cost: 450,
+            source: "newKeepers.ts:392",
+            sprite: "assets/chars/vessa.png",
+            original: 'Star-abbess of the Nyxil Choir; starfall; Dark Choir: area +1.4%/level, +16% damage. "The choir does not need a hymn. It needs room."',
+            mechanic: "Star-Flecks: calls a meteor on the biggest cluster in range. Each impact leaves star-flecks that slow 30% for 2s. Her blast is 20% wider than it looks.",
+            base: {
+              kind: "meteor",
+              range: 200,
+              rate: 2,
+              dmg: 2,
+              pierce: 25,
+              dtype: "star",
+              splash: 45
+            },
+            paths: [
+              {
+                name: "Dark Choir",
+                identity: "Wider meteors.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Room",
+                    cost: 180,
+                    stats: {
+                      splash: {
+                        op: "+",
+                        v: 15
+                      }
+                    },
+                    text: "Wider meteors.",
+                    icon: "starfall"
+                  },
+                  {
+                    tier: 2,
+                    name: "More Room",
+                    cost: 320,
+                    stats: {
+                      splash: {
+                        op: "+",
+                        v: 20
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 15
+                      }
+                    },
+                    text: "Wider meteors, +15 pierce.",
+                    icon: "solar-cataclysm"
+                  },
+                  {
+                    tier: 3,
+                    name: "Choir Gravity",
+                    cost: 750,
+                    stats: {
+                      pull: {
+                        op: "=",
+                        v: 30
+                      }
+                    },
+                    text: "Impacts pull enemies 30 px in.",
+                    icon: "ember-pull"
+                  },
+                  {
+                    tier: 4,
+                    name: "Silent Choir",
+                    cost: 3300,
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 4
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    },
+                    text: "Meteors hit every type. +4 damage.",
+                    icon: "supernova"
+                  },
+                  {
+                    tier: 5,
+                    name: "It Needs Room",
+                    cost: 3e4,
+                    stats: {
+                      splash: {
+                        op: "=",
+                        v: 160
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 10
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
+                      }
+                    },
+                    text: "Huge meteors. +10 damage, +30 vs carriers.",
+                    icon: "cataclysm-battery"
+                  }
+                ]
+              },
+              {
+                name: "Starfleck Mire",
+                identity: "Slows.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Fleck Dust",
+                    cost: 200,
+                    stats: {
+                      fleckSlow: {
+                        op: "=",
+                        v: 0.45
+                      }
+                    },
+                    text: "Star-flecks slow 45%.",
+                    icon: "mire-cataclysm"
+                  },
+                  {
+                    tier: 2,
+                    name: "Long Dust",
+                    cost: 350,
+                    stats: {
+                      fleckDur: {
+                        op: "=",
+                        v: 4
+                      }
+                    },
+                    text: "Star-flecks last 4s.",
+                    icon: "primordial-mire"
+                  },
+                  {
+                    tier: 3,
+                    name: "Fleck Bind",
+                    cost: 825,
+                    stats: {
+                      fleckStun: {
+                        op: "=",
+                        v: 0.4
+                      }
+                    },
+                    text: "Impacts stun for 0.4s.",
+                    icon: "ice-age"
+                  },
+                  {
+                    tier: 4,
+                    name: "Gravity Mire",
+                    cost: 3630,
+                    stats: {
+                      fleckCarrier: {
+                        op: "=",
+                        v: 0.3
+                      }
+                    },
+                    text: "Star-flecks slow carriers 30%.",
+                    icon: "faultline"
+                  },
+                  {
+                    tier: 5,
+                    name: "Star Mire",
+                    cost: 33e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "mire"
+                      },
+                      fleckCarrier: {
+                        op: "=",
+                        v: 0.6
+                      }
+                    },
+                    text: "Ability: mire every foe on the map. Carriers slow 60%.",
+                    icon: "absolute-frostweaver"
+                  }
+                ]
+              },
+              {
+                name: "Shaved Head",
+                identity: "Fast casting.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Nothing to Catch",
+                    cost: 160,
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    },
+                    text: "Casts 20% faster.",
+                    icon: "swift-feet"
+                  },
+                  {
+                    tier: 2,
+                    name: "Star Sight",
+                    cost: 290,
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    },
+                    text: "Sees Veiled.",
+                    icon: "bright-mind"
+                  },
+                  {
+                    tier: 3,
+                    name: "Twin Fall",
+                    cost: 675,
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 2
+                      }
+                    },
+                    text: "2 meteors.",
+                    icon: "starglass-rosary"
+                  },
+                  {
+                    tier: 4,
+                    name: "Rain of Stars",
+                    cost: 2970,
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 4
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    },
+                    text: "4 meteors, 20% faster.",
+                    icon: "hundred-stars"
+                  },
+                  {
+                    tier: 5,
+                    name: "Abbess of Stars",
+                    cost: 27e3,
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "starrain"
+                      },
+                      count: {
+                        op: "=",
+                        v: 6
+                      }
+                    },
+                    text: "Ability Abbess of Stars: 60 meteors. 6 meteors per cast.",
+                    icon: "collapsing-firmament"
+                  }
+                ]
+              }
+            ],
+            counters: {
+              rustplate: "base",
+              blastproof: "base",
+              rimed: "base",
+              brute: "base",
+              nullveil: "P1T4",
+              carrier: "P1T5",
+              veiled: "P3T2",
+              gloamwing: "P3T2"
+            }
+          }
+        ]
+      };
+    }
+  });
+
+  // require("../data/towers/**/*.json") in src/core/registry.js
+  var globRequire_data_towers_json;
+  var init_ = __esm({
+    'require("../data/towers/**/*.json") in src/core/registry.js'() {
+      globRequire_data_towers_json = __glob({
+        "../data/towers/bells.json": () => require_bells(),
+        "../data/towers/starcallers.json": () => require_starcallers()
+      });
+    }
+  });
+
+  // src/core/kitlib.js
+  function every(t, key, period, dt, first) {
+    const k = t.kt || (t.kt = {});
+    k[key] = (k[key] ?? (first ?? period)) - dt;
+    if (k[key] <= 0) {
+      k[key] = period;
+      return true;
+    }
+    return false;
+  }
+  function ready(t, dt) {
+    t.cd -= dt;
+    return t.cd <= 0;
+  }
+  function fireProj(ctx3, t, b, extra2 = {}) {
+    const e = t.eff, n = extra2.count ?? e.count ?? 1, sp = (extra2.spread ?? e.spread ?? 12) * Math.PI / 180;
+    const ang = Math.atan2(b.y - (t.y - 14), b.x - t.x), out2 = [];
+    for (let i = 0; i < n; i++) out2.push(ctx3.project(t, b, Object.assign({ proj: e.proj || "bolt", life: Math.max(0.6, e.range / (e.speed || 500) * 1.4) }, extra2, { ang: ang + (n > 1 ? (i - (n - 1) / 2) * sp : 0) })));
+    return out2;
+  }
+  function shock(ctx3, x, y, r, dmg, src, pierce = 999, col = "#ffe6a8", seeVeiled) {
+    const hit2 = [];
+    let n = pierce;
+    for (const e of ctx3.inRadius(x, y, r, seeVeiled ?? !!src.camo)) {
+      if (n-- <= 0) break;
+      ctx3.damage(e, dmg, null, src);
+      hit2.push(e);
+    }
+    ctx3.fx({ k: "ring", x, y: y - 6, r: 8, R: r, life: 0.4, max: 0.4, col });
+    return hit2;
+  }
+  function boom(ctx3, x, y, r, dmg, src, pierce = 999, col) {
+    ctx3.fx({ k: "boom", x, y, r, life: 0.35, max: 0.35, col });
+    const out2 = [];
+    let n = pierce;
+    for (const e of ctx3.inRadius(x, y, r, true)) {
+      if (n-- <= 0) break;
+      ctx3.damage(e, dmg, null, src);
+      out2.push(e);
+    }
+    return out2;
+  }
+  function chain(ctx3, t, first, jumps, dmg, src, o = {}) {
+    const seen = /* @__PURE__ */ new Set([first.id]), hit2 = [first], col = o.col || "#bfe8ff";
+    ctx3.fx({ k: "bolt", x: o.x ?? t.x, y: o.y ?? t.y - 30, x2: first.x, y2: first.y, life: 0.2, max: 0.2, col });
+    ctx3.damage(first, dmg, null, src);
+    let cur = first;
+    for (let i = 0; i < jumps; i++) {
+      const nb = ctx3.nearest(cur.x, cur.y, o.jump || 120, seen, !!src.camo);
+      if (!nb) break;
+      seen.add(nb.id);
+      if (o.fx !== false && i < 24) ctx3.fx({ k: "bolt", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.2, max: 0.2, col });
+      ctx3.damage(nb, dmg, null, src);
+      hit2.push(nb);
+      cur = nb;
+    }
+    return hit2;
+  }
+  function addZone(t, z) {
+    (t.zones || (t.zones = [])).push(Object.assign({ tick: 0, max: z.life }, z));
+  }
+  function zonesStep(ctx3, t, dt) {
+    if (!t.zones || !t.zones.length) return;
+    for (const z of t.zones) {
+      z.life -= dt;
+      z.tick -= dt;
+      if (z.tick <= 0) {
+        z.tick = z.every || 0.25;
+        z.fn(z, ctx3);
+      }
+    }
+    t.zones = t.zones.filter((z) => z.life > 0);
+  }
+  function predict(ctx3, b, sec) {
+    const p = ctx3.posAt(b.path, b.d + ctx3.def(b).speed * 72 * sec);
+    return { x: p[0], y: p[1] };
+  }
+  var aim;
+  var init_kitlib = __esm({
+    "src/core/kitlib.js"() {
+      aim = (t, b) => {
+        t.ang = Math.atan2(b.y - t.y, b.x - t.x);
+        t.face = b.x < t.x ? -1 : 1;
+        t.anim = 1;
+      };
+    }
+  });
+
+  // src/render/kits/airron.js
+  function drawZones(g2, t, time) {
+    if (!t.zones) return;
+    for (const z of t.zones) {
+      const a = Math.min(1, z.life / Math.min(1, z.max || 1));
+      g2.save();
+      g2.globalAlpha = 0.85 * a;
+      g2.translate(z.x, z.y);
+      if (z.look === "page") {
+        g2.rotate(Math.sin(time * 2 + z.x) * 0.2);
+        const rg = g2.createRadialGradient(0, 0, 2, 0, 0, z.r);
+        rg.addColorStop(0, "rgba(255,190,90,.55)");
+        rg.addColorStop(1, "rgba(255,90,20,0)");
+        g2.fillStyle = rg;
+        g2.beginPath();
+        g2.arc(0, 0, z.r, 0, 7);
+        g2.fill();
+        g2.fillStyle = "#f3e3c0";
+        g2.strokeStyle = "#5a3a1a";
+        g2.lineWidth = 1;
+        g2.fillRect(-7, -9, 14, 18);
+        g2.strokeRect(-7, -9, 14, 18);
+        g2.strokeStyle = "rgba(90,60,30,.6)";
+        for (let i = 0; i < 4; i++) {
+          g2.beginPath();
+          g2.moveTo(-5, -5 + i * 4);
+          g2.lineTo(5, -5 + i * 4);
+          g2.stroke();
+        }
+        g2.fillStyle = "rgba(255,120,30," + (0.6 + 0.3 * Math.sin(time * 12 + z.y)) + ")";
+        g2.beginPath();
+        g2.moveTo(-7, 9);
+        g2.quadraticCurveTo(0, -2 - 4 * Math.sin(time * 9), 7, 9);
+        g2.fill();
+      } else if (z.look === "fleck") {
+        g2.fillStyle = "rgba(160,200,255,.12)";
+        g2.beginPath();
+        g2.arc(0, 0, z.r, 0, 7);
+        g2.fill();
+        for (let i = 0; i < 9; i++) {
+          const an = i * 2.4 + z.x, rr = i * 37 % 100 / 100 * z.r;
+          const tw = 0.5 + 0.5 * Math.sin(time * 6 + i);
+          g2.fillStyle = "rgba(255,245,200," + tw + ")";
+          g2.fillRect(Math.cos(an) * rr - 1, Math.sin(an) * rr * 0.6 - 1, 2, 2);
+        }
+      }
+      g2.restore();
+    }
+  }
+  function pathGlyph(g2, t, time, cols) {
+    const tiers = t.tiers || [0, 0, 0];
+    for (let p = 0; p < 3; p++) {
+      const tr = tiers[p];
+      if (tr < 3) continue;
+      const big = tr >= 5, col = cols[p];
+      g2.save();
+      g2.translate(t.x, t.y + 6);
+      g2.strokeStyle = col;
+      g2.globalAlpha = 0.55 + 0.25 * Math.sin(time * 3 + p);
+      g2.lineWidth = big ? 2.5 : 1.5;
+      g2.beginPath();
+      g2.ellipse(0, 0, 26 + p * 3, 10 + p, 0, 0, 7);
+      g2.stroke();
+      if (big) {
+        g2.setLineDash([4, 5]);
+        g2.lineDashOffset = -time * 30;
+        g2.beginPath();
+        g2.ellipse(0, 0, 34 + p * 3, 13 + p, 0, 0, 7);
+        g2.stroke();
+        g2.setLineDash([]);
+      }
+      const n = big ? 3 : 1;
+      for (let i = 0; i < n; i++) {
+        const a = time * (big ? 1.6 : 1) + i * 2.094 + p;
+        g2.save();
+        g2.translate(Math.cos(a) * (28 + p * 3), Math.sin(a) * (11 + p) - 18);
+        g2.rotate(a);
+        g2.fillStyle = col;
+        g2.globalAlpha = 0.9;
+        GLY[p](g2, big ? 5 : 4);
+        g2.fill();
+        g2.restore();
+      }
+      g2.restore();
+    }
+  }
+  var GLY;
+  var init_airron = __esm({
+    "src/render/kits/airron.js"() {
+      GLY = [
+        (g2, s) => {
+          g2.beginPath();
+          for (let i = 0; i < 3; i++) {
+            const a = -Math.PI / 2 + i * 2.094;
+            g2.lineTo(Math.cos(a) * s, Math.sin(a) * s);
+          }
+          g2.closePath();
+        },
+        (g2, s) => {
+          g2.beginPath();
+          g2.moveTo(0, -s);
+          g2.quadraticCurveTo(s, 0, 0, s);
+          g2.quadraticCurveTo(-s, 0, 0, -s);
+        },
+        (g2, s) => {
+          g2.beginPath();
+          g2.ellipse(0, 0, s, s * 0.55, 0, 0, 7);
+        }
+      ];
+    }
+  });
+
+  // src/kits/starcallers/adeyo.js
+  var adeyo_exports = {};
+  var TUNE, R;
+  var init_adeyo = __esm({
+    "src/kits/starcallers/adeyo.js"() {
+      init_registry();
+      init_kitlib();
+      init_airron();
+      TUNE = { grow: 0.05, shrink: 0.12, baseMax: 1.25, starEvery: 4, starR: 46, restEvery: 8 };
+      R = (t) => t.eff.range * (t.zs || 1);
+      registerKind("adeyo", {
+        params: ["zoneGrow", "zoneMax", "zoneSlow", "star", "starPull", "restStun", "restCarrier"],
+        update(t, dt, ctx3) {
+          const e = t.eff;
+          t.zs = t.zs || 1;
+          const inside = ctx3.inRadius(t.x, t.y, R(t), !!e.camo);
+          const max = TUNE.baseMax + (e.zoneMax || 0);
+          t.zs = inside.length ? Math.min(max, t.zs * (1 + TUNE.grow * dt)) : Math.max(1, t.zs - TUNE.shrink * dt);
+          if (ready(t, dt)) {
+            t.cd = e.rate;
+            let n = e.pierce;
+            const s = ctx3.src(t);
+            for (const b of inside) {
+              if (n-- <= 0) break;
+              ctx3.damage(b, e.dmg, null, s);
+              if (e.zoneSlow) ctx3.status(b, "slow", 0.4, { amt: e.zoneSlow });
+            }
+          }
+          if (e.star && every(t, "star", TUNE.starEvery, dt, 1)) {
+            const used = [];
+            for (let i = 0; i < e.star; i++) {
+              const list = ctx3.targets(t, "strong", { range: R(t) * 1.6 }).filter((b) => used.every((u) => Math.hypot(u.x - b.x, u.y - b.y) > TUNE.starR));
+              const c = list[0];
+              if (!c) break;
+              used.push(c);
+              ctx3.fx({ k: "meteor", x: c.x, y: c.y, r: TUNE.starR, life: 0.5, max: 0.5 });
+              const hit2 = boom(ctx3, c.x, c.y, TUNE.starR, 3 + e.dmg * 3, ctx3.src(t, { noHook: true }), 40, "#c8b0ff");
+              if (e.starPull) for (const b of hit2) ctx3.status(b, "knock", 0, { amt: 14 });
+            }
+          }
+          if (e.restStun && every(t, "rest", TUNE.restEvery, dt, 2) && inside.length) {
+            for (const b of inside) ctx3.status(b, e.restCarrier ? "hold" : "stun", e.restStun, { carriers: !!e.restCarrier });
+            ctx3.fx({ k: "nova", x: t.x, y: t.y, r: R(t), life: 0.4, max: 0.4, col: "#e6dcff" });
+          }
+        },
+        drawUnder(t, g2, time) {
+          const r = R(t);
+          g2.save();
+          g2.globalAlpha = 0.16 + 0.05 * Math.sin(time * 2);
+          g2.fillStyle = "#5a3aa0";
+          g2.beginPath();
+          g2.arc(t.x, t.y, r, 0, 7);
+          g2.fill();
+          g2.globalAlpha = 0.5;
+          g2.strokeStyle = "#c8b0ff";
+          g2.lineWidth = 2;
+          g2.setLineDash([6, 8]);
+          g2.lineDashOffset = -time * 20;
+          g2.beginPath();
+          g2.arc(t.x, t.y, r, 0, 7);
+          g2.stroke();
+          g2.restore();
+        },
+        draw(t, g2, time) {
+          pathGlyph(g2, t, time, ["#c8b0ff", "#fff0b0", "#e6dcff"]);
+        }
+      });
+      registerAbility("adeyo:firmament", { name: "Collapsing Firmament", icon: "collapsing-firmament", cd: 75, run(t, a, ctx3) {
+        const s = ctx3.src(t, { noHook: true, dtype: "true" });
+        const list = ctx3.enemies();
+        for (let i = 0; i < 40 && list.length; i++) {
+          const b = list[Math.floor(ctx3.rng() * list.length)];
+          boom(ctx3, b.x, b.y, 60, 150, s, 999, "#8a6aff");
+        }
+        ctx3.fx({ k: "flash", col: "rgba(40,20,90,.45)", life: 0.7, max: 0.7 });
+      } });
+      registerAbility("adeyo:silence", { name: "Silence", icon: "time-stop", cd: 90, run(t, a, ctx3) {
+        for (const b of ctx3.enemies()) ctx3.status(b, "hold", 4, { carriers: true });
+        ctx3.fx({ k: "flash", col: "rgba(230,220,255,.5)", life: 0.8, max: 0.8 });
+      } });
+    }
+  });
+
+  // src/kits/starcallers/ismer.js
+  var ismer_exports = {};
+  function dropPage(t, ctx3, x, y, life, dmg) {
+    addZone(t, { x, y, r: TUNE2.pageR, life, every: 0.4, look: "page", fn: (z, ctx4) => {
+      const e = t.eff, s = ctx4.src(t, { noHook: true, dtype: "flame", burn: 0 });
+      for (const en of ctx4.inRadius(z.x, z.y, z.r, true)) {
+        if (!e.pageCarrier && ctx4.isCarrier(en)) continue;
+        ctx4.damage(en, dmg, null, s);
+      }
+    } });
+  }
+  var TUNE2;
+  var init_ismer = __esm({
+    "src/kits/starcallers/ismer.js"() {
+      init_registry();
+      init_kitlib();
+      init_airron();
+      TUNE2 = { pageEvery: 6, pageR: 26, pageLife: 6, strikeEvery: 5, strikeR: 50 };
+      registerKind("ismer", {
+        params: ["branch", "branchDmg", "page", "pageDmg", "pageCarrier", "strike"],
+        update(t, dt, ctx3) {
+          const e = t.eff;
+          zonesStep(ctx3, t, dt);
+          if (ready(t, dt)) {
+            const b = ctx3.target(t);
+            if (b) {
+              t.cd = e.rate;
+              aim(t, b);
+              fireProj(ctx3, t, b, { proj: "orb", seek: true, hom: 40, life: 1.4 });
+            }
+          }
+          if (e.page && every(t, "page", TUNE2.pageEvery, dt, 1) && ctx3.enemies().length) {
+            const pts = ctx3.trackPoints(t, e.range);
+            for (let i = 0; i < e.page && pts.length; i++) {
+              const p = pts[Math.floor(ctx3.rng() * pts.length)];
+              dropPage(t, ctx3, p.x, p.y, TUNE2.pageLife, e.pageDmg || 2);
+            }
+          }
+          if (e.strike && every(t, "strike", TUNE2.strikeEvery, dt, 1.5)) {
+            const lead = ctx3.targets(t, "first", { range: 2e3 });
+            for (let i = 0; i < e.strike && i < Math.max(1, lead.length); i++) {
+              const b = lead[i % lead.length];
+              if (!b) break;
+              const q = predict(ctx3, b, 0.25);
+              ctx3.fx({ k: "bolt", x: q.x, y: -20, x2: q.x, y2: q.y, life: 0.35, max: 0.35, col: "#ffd27a" });
+              boom(ctx3, q.x, q.y, TUNE2.strikeR, 4 + e.dmg * 2, ctx3.src(t, { noHook: true }), 30, "#ffd27a");
+            }
+          }
+        },
+        onHit(t, b, ctx3, info) {
+          const e = t.eff;
+          if (!e.branch || !info.proj || info.proj.branchKid) return;
+          const seen = new Set(info.proj.hitSet);
+          seen.add(b.id);
+          for (let i = 0; i < e.branch; i++) {
+            const nb = ctx3.nearest(b.x, b.y, 140, seen, !!e.camo);
+            if (!nb) break;
+            seen.add(nb.id);
+            const p = ctx3.project(t, nb, { x: b.x, y: b.y, noHook: true, dmg: e.branchDmg ? e.dmg : 1, pierce: 1, seek: true, hom: 40, life: 0.6, proj: "orb", burn: e.burn });
+            if (p) p.branchKid = true;
+          }
+        },
+        drawUnder(t, g2, time) {
+          drawZones(g2, t, time);
+        },
+        draw(t, g2, time) {
+          pathGlyph(g2, t, time, ["#ffb35a", "#ff6a2a", "#9fd8ff"]);
+        }
+      });
+      registerAbility("ismer:firestorm", { name: "The Ninth Spire Burns", icon: "sunforged-requiem", cd: 60, run(t, a, ctx3) {
+        ctx3.paths().forEach((p, pi) => {
+          for (let d = 30; d < p.length; d += 50) {
+            const q = ctx3.posAt(pi, d);
+            dropPage(t, ctx3, q[0], q[1], 8, (t.eff.pageDmg || 2) * 2);
+          }
+        });
+        ctx3.fx({ k: "flash", col: "rgba(255,120,40,.35)", life: 0.6, max: 0.6 });
+      } });
+      registerAbility("ismer:rewrite", { name: "Rewrite", icon: "time-stop", cd: 70, run(t, a, ctx3) {
+        for (const b of ctx3.enemies()) {
+          if (ctx3.isBoss(b)) continue;
+          b.d = Math.max(0, b.d - ctx3.def(b).speed * 72 * 3);
+        }
+        ctx3.fx({ k: "flash", col: "rgba(160,200,255,.45)", life: 0.7, max: 0.7 });
+      } });
+    }
+  });
+
+  // src/kits/starcallers/nessa.js
+  var nessa_exports = {};
+  var TUNE3;
+  var init_nessa = __esm({
+    "src/kits/starcallers/nessa.js"() {
+      init_registry();
+      init_kitlib();
+      init_airron();
+      TUNE3 = { exitAt: 0.75, exitBase: 1, lowLifeBase: 2, exitCarrierAt: 0.6 };
+      registerKind("nessa", {
+        params: ["exitBonus", "lowLifeBonus", "exitRange", "exitCarrier"],
+        update(t, dt, ctx3) {
+          const e = t.eff;
+          if (!ready(t, dt)) return;
+          const b = e.exitRange ? ctx3.targets(t, "first", { range: e.range * 1.25 })[0] : ctx3.target(t);
+          if (!b) return;
+          t.cd = e.rate;
+          aim(t, b);
+          fireProj(ctx3, t, b, { proj: "arc", spread: 10 });
+        },
+        modDmg(t, b, total, ctx3) {
+          const e = t.eff, p = ctx3.progress(b);
+          let add2 = 0;
+          if (p > TUNE3.exitAt) add2 += TUNE3.exitBase + (e.exitBonus || 0);
+          if (ctx3.G.lives < (ctx3.G.startLives || 150) / 2) add2 += TUNE3.lowLifeBase + (e.lowLifeBonus || 0);
+          if (e.exitCarrier && p > TUNE3.exitCarrierAt && ctx3.isCarrier(b)) add2 += e.exitCarrier;
+          return total + add2;
+        },
+        draw(t, g2, time) {
+          pathGlyph(g2, t, time, ["#7fe3ff", "#ffd23a", "#ff9a5a"]);
+        }
+      });
+      registerAbility("nessa:laststand", { name: "Last Stand", icon: "second-wind", cd: 75, run(t, a, ctx3) {
+        ctx3.G.noLeakUntil = ctx3.time + 5;
+        ctx3.fx({ k: "flash", col: "rgba(255,220,120,.35)", life: 0.6, max: 0.6 });
+      } });
+      registerAbility("nessa:rain", { name: "Bolt Rain", icon: "hundred-stars", cd: 45, run(t, a, ctx3) {
+        const s = ctx3.src(t, { noHook: true, dtype: "true" });
+        const list = ctx3.enemies().filter((b) => !b.camo || t.eff.camo).sort(() => ctx3.rng() - 0.5).slice(0, 60);
+        for (const b of list) {
+          ctx3.fx({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
+          ctx3.damage(b, 20, null, s);
+        }
+      } });
+    }
+  });
+
+  // src/kits/starcallers/vessa.js
+  var vessa_exports = {};
+  function impact(t, ctx3, x, y, r, dmg, pierce) {
+    const e = t.eff, slow = e.fleckSlow || TUNE4.fleckSlow, dur = e.fleckDur || TUNE4.fleckDur;
+    ctx3.fx({ k: "meteor", x, y, r, life: 0.5, max: 0.5 });
+    const hit2 = boom(ctx3, x, y, r, dmg, ctx3.src(t), pierce, "#ffe6a8");
+    for (const b of hit2) {
+      if (ctx3.isCarrier(b)) {
+        if (e.fleckCarrier) ctx3.status(b, "slow", dur, { amt: e.fleckCarrier, carriers: true });
+      } else {
+        ctx3.status(b, "slow", dur, { amt: slow });
+        if (e.fleckStun) ctx3.status(b, "stun", e.fleckStun);
+        if (e.pull) ctx3.status(b, "knock", 0, { amt: e.pull * 0.5 });
+      }
+    }
+    addZone(t, { x, y, r: r * 0.8, life: dur, every: 0.25, look: "fleck", fn: (z, ctx4) => {
+      for (const b of ctx4.inRadius(z.x, z.y, z.r, true)) if (!ctx4.isCarrier(b)) ctx4.status(b, "slow", 0.3, { amt: slow });
+      else if (e.fleckCarrier) ctx4.status(b, "slow", 0.3, { amt: e.fleckCarrier, carriers: true });
+    } });
+  }
+  var TUNE4;
+  var init_vessa = __esm({
+    "src/kits/starcallers/vessa.js"() {
+      init_registry();
+      init_kitlib();
+      init_airron();
+      TUNE4 = { wider: 1.2, fleckSlow: 0.3, fleckDur: 2 };
+      registerKind("vessa", {
+        params: ["pull", "fleckSlow", "fleckDur", "fleckStun", "fleckCarrier"],
+        update(t, dt, ctx3) {
+          const e = t.eff;
+          zonesStep(ctx3, t, dt);
+          if (!ready(t, dt)) return;
+          const r = (e.splash || 45) * TUNE4.wider, used = [];
+          for (let i = 0; i < (e.count || 1); i++) {
+            const list = ctx3.targets(t, "first", {}).filter((b) => used.every((u) => Math.hypot(u.x - b.x, u.y - b.y) > r));
+            let best = null, bn = 0;
+            for (const a of list.slice(0, 40)) {
+              let n = 0;
+              for (const b of list) if (Math.hypot(b.x - a.x, b.y - a.y) < r) n++;
+              if (n > bn) {
+                bn = n;
+                best = a;
+              }
+            }
+            if (!best) break;
+            used.push(best);
+          }
+          if (!used.length) return;
+          t.cd = e.rate;
+          t.anim = 1;
+          for (const c of used) impact(t, ctx3, c.x, c.y, r, e.dmg, e.pierce);
+        },
+        drawUnder(t, g2, time) {
+          drawZones(g2, t, time);
+        },
+        draw(t, g2, time) {
+          pathGlyph(g2, t, time, ["#fff0b0", "#9fd8ff", "#c8b0ff"]);
+        }
+      });
+      registerAbility("vessa:mire", { name: "Star Mire", icon: "mire-cataclysm", cd: 60, run(t, a, ctx3) {
+        for (const b of ctx3.enemies()) ctx3.status(b, "slow", 8, ctx3.isCarrier(b) ? { amt: t.eff.fleckCarrier || 0.3, carriers: true } : { amt: 0.5 });
+        ctx3.fx({ k: "flash", col: "rgba(160,200,255,.35)", life: 0.6, max: 0.6 });
+      } });
+      registerAbility("vessa:starrain", { name: "Abbess of Stars", icon: "collapsing-firmament", cd: 70, run(t, a, ctx3) {
+        const list = ctx3.enemies();
+        for (let i = 0; i < 60 && list.length; i++) {
+          const b = list[Math.floor(ctx3.rng() * list.length)];
+          impact(t, ctx3, b.x, b.y, 50, 6 + t.eff.dmg * 2, 40);
+        }
+      } });
+    }
+  });
+
+  // src/kits/wardens/iskera.js
+  var iskera_exports = {};
+  var TUNE5;
+  var init_iskera = __esm({
+    "src/kits/wardens/iskera.js"() {
+      init_registry();
+      init_kitlib();
+      init_airron();
+      TUNE5 = { wetRange: 170 };
+      registerKind("iskera", {
+        params: ["unveilCarrier", "lifeGain"],
+        init(t, ctx3) {
+          const m = ctx3.G.map;
+          t.wet = m.id === "pond" || (m.obstacles || []).some((o) => (o.k === "water" || o.k === "canal" || o.k === "river") && o.c && Math.hypot(o.c[0] - t.x, o.c[1] - t.y) < TUNE5.wetRange + o.c[2]);
+        },
+        update(t, dt, ctx3) {
+          const e = t.eff;
+          if (!ready(t, dt)) return;
+          const near2 = ctx3.inRadius(t.x, t.y, e.range, true);
+          if (!near2.length) return;
+          t.cd = e.rate;
+          t.anim = 1;
+          for (const b of near2) {
+            if (e.unveil) ctx3.status(b, "unveil", 0, { carriers: !!e.unveilCarrier });
+            if (e.unplate) ctx3.status(b, "unplate", 0);
+            if (e.unregrow) ctx3.status(b, "unregrow", 0);
+            if (ctx3.isCarrier(b)) {
+              if (e.carrierSlow) ctx3.status(b, "slow", e.slowDur || 2, { amt: e.carrierSlow, carriers: true });
+            } else {
+              if (e.slow) ctx3.status(b, "slow", e.slowDur || 2, { amt: e.slow });
+              if (e.freeze) ctx3.status(b, "freeze", e.freeze);
+            }
+          }
+          shock(ctx3, t.x, t.y, e.range, e.dmg + (t.wet ? 1 : 0), ctx3.src(t, { slow: 0, freeze: 0 }), e.pierce, "#9fe3ff", true);
+        },
+        onRoundEnd(t, ctx3) {
+          if (t.eff.lifeGain) ctx3.lives(t.eff.lifeGain);
+        },
+        draw(t, g2, time) {
+          pathGlyph(g2, t, time, ["#9fe3ff", "#6fb0ff", "#9dff9a"]);
+        }
+      });
+      registerAbility("iskera:truth", { name: "Nothing Hidden", icon: "open-eye-sermon", cd: 60, run(t, a, ctx3) {
+        for (const b of ctx3.enemies()) {
+          ctx3.status(b, "unveil", 0, { carriers: true });
+          ctx3.status(b, "unplate", 0, { carriers: true });
+          ctx3.status(b, "unregrow", 0);
+        }
+        ctx3.fx({ k: "flash", col: "rgba(200,240,255,.45)", life: 0.6, max: 0.6 });
+      } });
+      registerAbility("iskera:rain", { name: "Downpour", icon: "sovereign-tempest", cd: 60, run(t, a, ctx3) {
+        for (const b of ctx3.enemies()) {
+          if (ctx3.isCarrier(b)) ctx3.status(b, "slow", 8, { amt: t.eff.carrierSlow || 0.3, carriers: true });
+          else {
+            ctx3.status(b, "slow", 8, { amt: 0.5 });
+            ctx3.status(b, "freeze", 1);
+          }
+        }
+        ctx3.fx({ k: "flash", col: "rgba(120,180,255,.35)", life: 0.8, max: 0.8 });
+      } });
+    }
+  });
+
+  // src/kits/wardens/liris.js
+  var liris_exports = {};
+  var TUNE6;
+  var init_liris = __esm({
+    "src/kits/wardens/liris.js"() {
+      init_registry();
+      init_kitlib();
+      init_airron();
+      TUNE6 = { jump: 115, breathNeed: 3, breathChain: 40, breathMult: 3, anyFrac: 1 / 20 };
+      registerKind("liris", {
+        params: ["chain", "tollEvery", "tollDmg", "tollStun", "breathNeed", "breathAny", "breathDmg", "breathCarrier"],
+        init(t, ctx3) {
+          t.breath = 0;
+          ctx3.on("kill", (b, tw, ctx4) => {
+            if (!ctx4.G.towers.includes(t) || !t.eff || Math.hypot(b.x - t.x, b.y - t.y) > t.eff.range + 20) return;
+            const need = t.eff.breathNeed || TUNE6.breathNeed;
+            if (ctx4.isTank(b) || ctx4.isCarrier(b)) t.breath = Math.min(need, t.breath + 1);
+            else if (t.eff.breathAny) t.breath = Math.min(need, t.breath + TUNE6.anyFrac);
+          });
+        },
+        update(t, dt, ctx3) {
+          const e = t.eff;
+          if (!ready(t, dt)) return;
+          const b = ctx3.target(t);
+          if (!b) return;
+          t.cd = e.rate;
+          aim(t, b);
+          t.shots = (t.shots || 0) + 1;
+          const need = e.breathNeed || TUNE6.breathNeed;
+          if (t.breath >= need) {
+            t.breath -= need;
+            chain(ctx3, t, b, TUNE6.breathChain, e.dmg * TUNE6.breathMult + (e.breathDmg || 0), ctx3.src(t, { breath: true }), { jump: TUNE6.jump * 1.3, col: "#fff3b0" });
+            ctx3.fx({ k: "ring", x: t.x, y: t.y - 10, r: 6, R: 60, life: 0.4, max: 0.4, col: "#fff3b0" });
+          } else if (e.tollEvery && t.shots % e.tollEvery === 0) chain(ctx3, t, b, e.chain || 5, e.tollDmg || e.dmg, ctx3.src(t, { stun: e.tollStun || 0 }), { jump: TUNE6.jump, col: "#ffd27a" });
+          else chain(ctx3, t, b, e.chain || 5, e.dmg, ctx3.src(t), { jump: TUNE6.jump });
+        },
+        modDmg(t, b, total, ctx3, src) {
+          return src.breath && t.eff.breathCarrier && ctx3.isCarrier(b) ? total + t.eff.breathCarrier : total;
+        },
+        draw(t, g2, time) {
+          pathGlyph(g2, t, time, ["#bfe8ff", "#ffd27a", "#fff3b0"]);
+          const need = t.eff && t.eff.breathNeed || TUNE6.breathNeed;
+          g2.save();
+          for (let i = 0; i < need; i++) {
+            const on = t.breath >= i + 1;
+            g2.fillStyle = on ? "#fff3b0" : "rgba(255,255,255,.18)";
+            g2.beginPath();
+            g2.arc(t.x - (need - 1) * 5 + i * 10, t.y + 16, 3, 0, 7);
+            g2.fill();
+          }
+          g2.restore();
+        }
+      });
+      registerAbility("liris:breath", { name: "A Breath She Did Not Have", icon: "spirit-surge", cd: 40, run(t, a, ctx3) {
+        t.breath = t.eff.breathNeed || TUNE6.breathNeed;
+      } });
+    }
+  });
+
+  // src/kits/wardens/wenna.js
+  var wenna_exports = {};
+  function lostBonus(t, ctx3) {
+    const e = t.eff;
+    return Math.min(e.lostMax || 6, Math.floor((ctx3.G.livesLost || 0) / (e.lostEvery || 25)));
+  }
+  function bellAura(g2, t, time, col) {
+    if (!t.eff || !t.eff.support) return;
+    g2.save();
+    g2.globalAlpha = 0.07;
+    g2.fillStyle = col;
+    g2.beginPath();
+    g2.arc(t.x, t.y, t.eff.range, 0, 7);
+    g2.fill();
+    g2.restore();
+  }
+  var init_wenna = __esm({
+    "src/kits/wardens/wenna.js"() {
+      init_registry();
+      init_kitlib();
+      init_airron();
+      registerKind("wenna", {
+        params: ["lifeGain", "lostMax", "lostEvery", "lostCarrier"],
+        update(t, dt, ctx3) {
+          const e = t.eff;
+          if (!ready(t, dt)) return;
+          if (!ctx3.targets(t).length) return;
+          t.cd = e.rate;
+          t.anim = 1;
+          shock(ctx3, t.x, t.y, e.range, e.dmg + lostBonus(t, ctx3), ctx3.src(t), e.pierce, "#ffd27a");
+        },
+        modDmg(t, b, total, ctx3) {
+          return t.eff.lostCarrier && ctx3.isCarrier(b) ? total + lostBonus(t, ctx3) : total;
+        },
+        onRoundEnd(t, ctx3) {
+          if (t.eff.lifeGain) ctx3.lives(t.eff.lifeGain);
+        },
+        drawUnder(t, g2, time) {
+          bellAura(g2, t, time, "#ffd27a");
+        },
+        draw(t, g2, time) {
+          pathGlyph(g2, t, time, ["#ffd27a", "#9dff9a", "#c8b0ff"]);
+        }
+      });
+      registerAbility("wenna:toll", { name: "The Shockwave Is Not Small", icon: "unending-vigil", cd: 90, run(t, a, ctx3) {
+        const s = ctx3.src(t, { noHook: true, dtype: "true" });
+        for (const b of ctx3.enemies()) ctx3.damage(b, 2e3, null, s, true);
+        ctx3.fx({ k: "nova", x: t.x, y: t.y, r: 1400, life: 0.9, max: 0.9, col: "#ffe9a8" });
+      } });
+      registerAbility("wenna:mercy", { name: "Mercy", icon: "golden-bailout", cd: 120, run(t, a, ctx3) {
+        ctx3.lives(100);
+        ctx3.fx({ k: "text", x: t.x, y: t.y - 40, txt: "+100 lives", col: "#9dff9a", life: 1.4, max: 1.4 });
+      } });
+    }
+  });
+
+  // src/kits/wardens/wess.js
+  var wess_exports = {};
+  function shoot(t, ctx3, b, dmg) {
+    const e = t.eff;
+    ctx3.fx({ k: "tracer", x: t.x, y: t.y - 16, x2: b.x, y2: b.y, life: 0.12, max: 0.12 });
+    const bx = b.x, by = b.y, killed = ctx3.damage(b, dmg, null, ctx3.src(t));
+    const storm = (t.storm || 0) > ctx3.time;
+    if (killed || e.secondAlways || storm) {
+      for (let k = 0; k < (storm ? 2 : 1); k++) {
+        const start2 = b.dead ? ctx3.nearest(bx, by, TUNE7.coilJump, null, !!e.camo) : b;
+        if (!start2) return;
+        chain(ctx3, t, start2, TUNE7.coilJumps + (e.chain || 0), Math.max(1, Math.ceil(e.dmg / 2)), ctx3.src(t, { noHook: true }), { x: bx, y: by, jump: TUNE7.coilJump, col: "#ffe08a" });
+      }
+    }
+  }
+  var TUNE7;
+  var init_wess = __esm({
+    "src/kits/wardens/wess.js"() {
+      init_registry();
+      init_kitlib();
+      init_airron();
+      TUNE7 = { coilJumps: 4, coilJump: 120, duelShots: 10, duelMult: 3 };
+      registerKind("wess", {
+        params: ["secondBarrel", "secondAlways", "chain"],
+        update(t, dt, ctx3) {
+          const e = t.eff;
+          if (!ready(t, dt)) return;
+          const list = ctx3.targets(t);
+          if (!list.length) return;
+          t.cd = e.rate;
+          aim(t, list[0]);
+          for (const b of list.slice(0, e.count || 1)) shoot(t, ctx3, b, e.dmg);
+        },
+        draw(t, g2, time) {
+          pathGlyph(g2, t, time, ["#ffd27a", "#bfe8ff", "#ff9a5a"]);
+        }
+      });
+      registerAbility("wess:coilstorm", { name: "Not Only for Luck", icon: "tempest-sovereign", cd: 50, run(t, a, ctx3) {
+        t.storm = ctx3.time + 10;
+      } });
+      registerAbility("wess:duel", { name: "Duel", icon: "first-strike", cd: 35, run(t, a, ctx3) {
+        for (let i = 0; i < TUNE7.duelShots; i++) {
+          const b = ctx3.targets(t, "strong", { range: t.eff.range * 1.5 })[0];
+          if (!b) break;
+          shoot(t, ctx3, b, t.eff.dmg * TUNE7.duelMult);
+        }
+      } });
+    }
+  });
+
+  // require("../kits/**/*/**/*.js") in src/core/registry.js
+  var globRequire_kits_js;
+  var init_2 = __esm({
+    'require("../kits/**/*/**/*.js") in src/core/registry.js'() {
+      globRequire_kits_js = __glob({
+        "../kits/starcallers/adeyo.js": () => (init_adeyo(), __toCommonJS(adeyo_exports)),
+        "../kits/starcallers/ismer.js": () => (init_ismer(), __toCommonJS(ismer_exports)),
+        "../kits/starcallers/nessa.js": () => (init_nessa(), __toCommonJS(nessa_exports)),
+        "../kits/starcallers/vessa.js": () => (init_vessa(), __toCommonJS(vessa_exports)),
+        "../kits/wardens/iskera.js": () => (init_iskera(), __toCommonJS(iskera_exports)),
+        "../kits/wardens/liris.js": () => (init_liris(), __toCommonJS(liris_exports)),
+        "../kits/wardens/wenna.js": () => (init_wenna(), __toCommonJS(wenna_exports)),
+        "../kits/wardens/wess.js": () => (init_wess(), __toCommonJS(wess_exports))
+      });
+    }
+  });
+
+  // src/core/kinds.js
+  var kinds_exports = {};
+  var init_kinds = __esm({
+    "src/core/kinds.js"() {
+      init_registry();
+      init_kitlib();
+      registerKind("proj", { params: ["proj", "hom", "life"], update(t, dt, ctx3) {
+        if (!ready(t, dt)) return;
+        const b = ctx3.target(t);
+        if (!b) return;
+        t.cd = t.eff.rate;
+        aim(t, b);
+        fireProj(ctx3, t, b);
+      } });
+      registerKind("bell", { params: [], update(t, dt, ctx3) {
+        if (!ready(t, dt)) return;
+        const e = t.eff;
+        if (!ctx3.targets(t).length) return;
+        t.cd = e.rate;
+        t.anim = 1;
+        shock(ctx3, t.x, t.y, e.range, e.dmg, ctx3.src(t), e.pierce);
+      } });
+      registerKind("chain", { params: ["chain"], update(t, dt, ctx3) {
+        if (!ready(t, dt)) return;
+        const b = ctx3.target(t);
+        if (!b) return;
+        t.cd = t.eff.rate;
+        aim(t, b);
+        chain(ctx3, t, b, t.eff.chain || 3, t.eff.dmg, ctx3.src(t));
+      } });
+      registerKind("zone", { params: [], update(t, dt, ctx3) {
+        if (!ready(t, dt)) return;
+        t.cd = t.eff.rate;
+        shock(ctx3, t.x, t.y, t.eff.range, t.eff.dmg, ctx3.src(t), t.eff.pierce, "rgba(160,120,255,.6)");
+      } });
+      registerKind("meteor", { params: [], update(t, dt, ctx3) {
+        if (!ready(t, dt)) return;
+        const c = ctx3.densest(t, t.eff.range, t.eff.splash || 40);
+        if (!c) return;
+        t.cd = t.eff.rate;
+        t.anim = 1;
+        ctx3.fx({ k: "meteor", x: c.x, y: c.y, r: t.eff.splash || 40, life: 0.5, max: 0.5 });
+        boom(ctx3, c.x, c.y, t.eff.splash || 40, t.eff.dmg, ctx3.src(t), t.eff.pierce);
+      } });
+    }
+  });
+
+  // src/core/registry.js
+  function registerKind(kind, impl) {
+    KINDS[kind] = Object.assign({ params: [] }, impl);
+    return KINDS[kind];
+  }
+  function registerAbility(id, impl) {
+    ABILS[id] = impl;
+    return impl;
+  }
+  function kindFor(t) {
+    const d = t.def || t;
+    return KINDS[d.id] || KINDS[t.eff && t.eff.kind || d.base && d.base.kind];
+  }
+  function abilityFor(towerId, id) {
+    return ABILS[towerId + ":" + id] || ABILS[id] || null;
+  }
+  function applyOps(s, stats) {
+    for (const [k, o] of Object.entries(stats || {})) {
+      const op = o && typeof o === "object" && "op" in o ? o : { op: "=", v: o };
+      if (k === "ability") {
+        (s._abil || (s._abil = [])).push(op.v);
+        continue;
+      }
+      const cur = s[k];
+      if (op.op === "+") s[k] = (typeof cur === "number" ? cur : 0) + op.v;
+      else if (op.op === "-") s[k] = (typeof cur === "number" ? cur : 0) - op.v;
+      else if (op.op === "*") s[k] = (typeof cur === "number" ? cur : k === "rate" ? 1 : 0) * op.v;
+      else s[k] = op.v;
+    }
+    return s;
+  }
+  function finalizeStats(def, s) {
+    s.moab = (s.moab || 0) + (s.carrier || 0);
+    s.cer = (s.cer || 0) + (s.tank || 0);
+    if (s.buffAtk || s.buffDmg || s.buffPierce || s.buffCamo || s.buffRange || s.buffR) {
+      s.support = { range: 1 + (s.buffRange || (s.buffR ? 0.1 : 0)), rate: 1 - Math.min(0.6, s.buffAtk || 0), dmg: s.buffDmg || 0, pierce: s.buffPierce || 0, camo: !!s.buffCamo, radius: s.buffR || 0 };
+    }
+    if (s._abil) {
+      s.abils = s._abil.map((id) => {
+        const A = abilityFor(def.id, id) || {};
+        return { id: def.id + ":" + id, kit: id, name: A.name || id, icon: A.icon || "starfall", cd: A.cd || 60, dur: A.dur || 0, type: "kit" };
+      });
+      delete s._abil;
+    }
+    return s;
+  }
+  function adaptTower(d, key) {
+    const paths = d.paths.map((p, pi) => p.ups.map((u, i) => [u.name, u.cost, u.icon || p.icons && p.icons[i] || ICON_DEFAULT[(pi * 2 + i) % ICON_DEFAULT.length], u.text, (s) => applyOps(s, u.stats)]));
+    const base = Object.assign({ dtype: "true" }, d.base);
+    return {
+      id: d.id,
+      schema: true,
+      group: d.group,
+      name: d.name.split(" ")[0] === "Ser" || d.name.split(" ")[0] === "Sister" || d.name.split(" ")[0] === "Abbess" || d.name.split(" ")[0] === "Magister" || d.name.split(" ")[0] === "Old" ? d.name : d.name.split(" ")[0],
+      fullName: d.name,
+      role: d.role,
+      cost: d.cost,
+      sprite: (d.sprite || "").split("/").pop().replace(".png", "") || d.id,
+      key: key || "",
+      foot: d.foot || 19,
+      fx: d.fx || "spark",
+      desc: d.mechanic,
+      mechanic: d.mechanic,
+      original: d.original,
+      base,
+      paths,
+      pathNames: d.paths.map((p) => p.name),
+      pathIdentity: d.paths.map((p) => p.identity),
+      counters: d.counters || {},
+      data: d
+    };
+  }
+  function loadJson(name) {
+    try {
+      return globRequire_data_towers_json("../data/towers/" + name + ".json");
+    } catch (e) {
+      return null;
+    }
+  }
+  function loadKit(group, id) {
+    try {
+      globRequire_kits_js("../kits/" + group + "/" + id + ".js");
+      return true;
+    } catch (e) {
+      if (!/Could not resolve|Cannot find|Unknown|unknown/i.test(String(e && e.message))) throw e;
+      return false;
+    }
+  }
+  function schemaDefs() {
+    return SCHEMA_TOWERS.filter((d) => KINDS[d.id] || KINDS[d.base.kind]).map((d) => adaptTower(d));
+  }
+  var KINDS, ABILS, LEGACY_DT, normDtype, ICON_DEFAULT, TOWER_FILES, SCHEMA_TOWERS, SCHEMA_HEROES;
+  var init_registry = __esm({
+    "src/core/registry.js"() {
+      init_();
+      init_2();
+      KINDS = {};
+      ABILS = {};
+      LEGACY_DT = { sharp: "pierce", cold: "frost", magic: "star", energy: "star", plasma: "star", fire: "flame", normal: "true", coldplus: "true" };
+      normDtype = (dt) => LEGACY_DT[dt] || dt || "true";
+      ICON_DEFAULT = ["hundred-stars", "starfall", "bright-mind", "swift-feet", "heavy-hits"];
+      TOWER_FILES = ["vanguard", "marksmen", "ashwrights", "sigils", "starcallers", "bells"];
+      init_kinds();
+      SCHEMA_TOWERS = [];
+      SCHEMA_HEROES = [];
+      for (const f of TOWER_FILES) {
+        const j = loadJson(f);
+        if (!j) continue;
+        for (const d of j.towers || []) {
+          loadKit(d.group, d.id);
+          SCHEMA_TOWERS.push(d);
+        }
+        for (const h of j.heroes || []) SCHEMA_HEROES.push(h);
+      }
+    }
+  });
+
   // js/maps.js
   var W = 1280;
   var H = 720;
@@ -181,27 +3318,1450 @@
   }
   MAPS.forEach(prepareMap);
 
-  // js/bloons.js
-  var BT = {
-    red: { rbe: 1, speed: 1, col: "#e8333b", r: 11, kids: [], tier: 1 },
-    blue: { speed: 1.4, col: "#2f8fe8", r: 11.5, kids: ["red"], tier: 2 },
-    green: { speed: 1.8, col: "#43c043", r: 12, kids: ["blue"], tier: 3 },
-    yellow: { speed: 3.2, col: "#f5d22c", r: 12.5, kids: ["green"], tier: 4 },
-    pink: { speed: 3.5, col: "#ff7fb6", r: 13, kids: ["yellow"], tier: 5 },
-    black: { speed: 1.8, col: "#24252b", r: 9, kids: ["pink", "pink"], imm: ["blast"], tier: 6 },
-    white: { speed: 2, col: "#f1f3f6", r: 9, kids: ["pink", "pink"], imm: ["cold"], tier: 6 },
-    purple: { speed: 3, col: "#8b3fd9", r: 12.5, kids: ["pink", "pink"], imm: ["magic", "energy", "fire", "plasma"], tier: 6, sheen: "#ff5ce1" },
-    lead: { speed: 1, col: "#8c96a3", r: 13.5, kids: ["black", "black"], imm: ["sharp", "cold"], hp: 1, fhp: 4, tier: 7 },
-    zebra: { speed: 1.8, col: "#f1f3f6", r: 13, kids: ["black", "white"], imm: ["blast", "cold"], tier: 8 },
-    rainbow: { speed: 2.2, col: "#ff9933", r: 14, kids: ["zebra", "zebra"], tier: 9 },
-    ceramic: { speed: 2.5, col: "#b5713a", r: 15, kids: ["rainbow", "rainbow"], hp: 10, fhp: 20, tier: 10 },
-    moab: { speed: 1, col: "#3d7fd6", r: 34, kids: ["ceramic", "ceramic", "ceramic", "ceramic"], hp: 200, fhp: 400, tier: 11, moab: 1, len: 78 },
-    bfb: { speed: 0.25, col: "#d23a32", r: 44, kids: ["moab", "moab", "moab", "moab"], hp: 700, fhp: 1400, tier: 12, moab: 1, len: 100 },
-    zomg: { speed: 0.18, col: "#2c3b2a", r: 52, kids: ["bfb", "bfb", "bfb", "bfb"], hp: 4e3, fhp: 8e3, tier: 13, moab: 1, len: 124 },
-    boss: { speed: 0.13, col: "#2c2e3a", r: 78, kids: [], hp: 2e4, fhp: 2e4, tier: 15, moab: 1, bad: 1, boss: 1, len: 210 },
-    bad: { speed: 0.18, col: "#4b2a6e", r: 60, kids: ["zomg", "zomg", "ddt", "ddt", "ddt"], hp: 2e4, fhp: 4e4, tier: 14, moab: 1, bad: 1, len: 150 },
-    ddt: { speed: 2.75, col: "#3b3f46", r: 30, kids: ["ceramic", "ceramic", "ceramic", "ceramic"], hp: 400, fhp: 800, tier: 12, moab: 1, len: 70, imm: ["sharp", "blast"], camo: 1 }
+  // src/data/enemies.json
+  var enemies_default = {
+    version: "2026-12-14-design-1",
+    types: {
+      gn: {
+        id: "ember-gnat",
+        name: "Ember Gnat",
+        bloon: "red",
+        tier: 1,
+        hp: 1,
+        speed: 1,
+        kids: [],
+        imm: [],
+        src: "foes/roster.ts:366",
+        sprite: "arena/foes/foe-gnat.png",
+        art: "exists",
+        rbe: 1,
+        rbeFortified: 1,
+        code: "gn"
+      },
+      mi: {
+        id: "soot-mite",
+        name: "Soot Mite",
+        bloon: "blue",
+        tier: 2,
+        hp: 1,
+        speed: 1.4,
+        kids: [
+          "gn"
+        ],
+        imm: [],
+        src: "foes/roster.ts:111",
+        sprite: "arena/foes/foe-mote.png",
+        art: "exists",
+        rbe: 2,
+        rbeFortified: 2,
+        code: "mi"
+      },
+      as: {
+        id: "ashling",
+        name: "Ashling",
+        bloon: "green",
+        tier: 3,
+        hp: 1,
+        speed: 1.8,
+        kids: [
+          "mi"
+        ],
+        imm: [],
+        src: "enemySprites.ts:11 (stock kind ashling)",
+        sprite: "arena/ashling.webp",
+        art: "exists",
+        rbe: 3,
+        rbeFortified: 3,
+        code: "as"
+      },
+      mo: {
+        id: "gloam-moth",
+        name: "Gloam Moth",
+        bloon: "yellow",
+        tier: 4,
+        hp: 1,
+        speed: 3.2,
+        kids: [
+          "as"
+        ],
+        imm: [],
+        src: "foes/roster.ts:195",
+        sprite: "arena/foes/foe-moth.png",
+        art: "exists",
+        rbe: 4,
+        rbeFortified: 4,
+        code: "mo"
+      },
+      cm: {
+        id: "cinder-moth",
+        name: "Cinder Moth",
+        bloon: "pink",
+        tier: 5,
+        hp: 1,
+        speed: 3.5,
+        kids: [
+          "mo"
+        ],
+        imm: [],
+        src: "new (ember recolor of Gloam Moth)",
+        sprite: "NEW cinder-moth.png",
+        art: "new: recolor of foe-moth (ember orange, glowing wings)",
+        rbe: 5,
+        rbeFortified: 5,
+        code: "cm"
+      },
+      pp: {
+        id: "pyre-pilgrim",
+        name: "Pyre Pilgrim",
+        bloon: "black",
+        tier: 6,
+        hp: 1,
+        speed: 1.8,
+        kids: [
+          "cm",
+          "cm"
+        ],
+        imm: [
+          "blast"
+        ],
+        prop: "Blastproof (its fire-cracks swallow blasts)",
+        src: "foes/roster.ts:174 (Rust Pilgrim)",
+        sprite: "arena/foes/foe-pilgrim.png",
+        art: "exists",
+        rbe: 11,
+        rbeFortified: 11,
+        code: "pp"
+      },
+      rh: {
+        id: "rime-husk",
+        name: "Rime Husk",
+        bloon: "white",
+        tier: 6,
+        hp: 1,
+        speed: 2,
+        kids: [
+          "cm",
+          "cm"
+        ],
+        imm: [
+          "frost"
+        ],
+        prop: "Rimed (frost-immune)",
+        src: "new (Rime/Thael frost theme, newKeepers.ts:465)",
+        sprite: "NEW rime-husk.png",
+        art: "new: frost-blue ashling variant with rime crust",
+        rbe: 11,
+        rbeFortified: 11,
+        code: "rh"
+      },
+      ch: {
+        id: "choir-husk",
+        name: "Choir Husk",
+        bloon: "purple",
+        tier: 6,
+        hp: 1,
+        speed: 3,
+        kids: [
+          "cm",
+          "cm"
+        ],
+        imm: [
+          "flame",
+          "star"
+        ],
+        prop: "Null-veiled (immune to flame and star)",
+        src: "foes/roster.ts:132",
+        sprite: "arena/foes/foe-chanter.png",
+        art: "exists",
+        rbe: 11,
+        rbeFortified: 11,
+        code: "ch"
+      },
+      gl: {
+        id: "grave-lancer",
+        name: "Grave Lancer",
+        bloon: "lead",
+        tier: 7,
+        hp: 1,
+        fhp: 4,
+        speed: 1,
+        kids: [
+          "pp",
+          "pp"
+        ],
+        imm: [
+          "pierce",
+          "frost"
+        ],
+        prop: "Rustplate (immune to pierce and frost)",
+        src: "foes/roster.ts:153",
+        sprite: "arena/foes/foe-lancer.png",
+        art: "exists",
+        rbe: 23,
+        rbeFortified: 26,
+        code: "gl"
+      },
+      ab: {
+        id: "ash-brute",
+        name: "Ash Brute",
+        bloon: "zebra",
+        tier: 8,
+        hp: 1,
+        speed: 1.8,
+        kids: [
+          "pp",
+          "rh"
+        ],
+        imm: [
+          "blast",
+          "frost"
+        ],
+        prop: "Blastproof + Rimed",
+        src: "enemySprites.ts:11 (stock kind brute)",
+        sprite: "arena/ash-brute.webp",
+        art: "exists",
+        rbe: 23,
+        rbeFortified: 23,
+        code: "ab"
+      },
+      tc: {
+        id: "tithe-collector",
+        name: "Tithe Collector",
+        bloon: "rainbow",
+        tier: 9,
+        hp: 1,
+        speed: 2.2,
+        kids: [
+          "ab",
+          "ab"
+        ],
+        imm: [],
+        src: "foes/roster.ts:258",
+        sprite: "arena/foes/foe-tithe.png",
+        art: "exists",
+        rbe: 47,
+        rbeFortified: 47,
+        code: "tc"
+      },
+      kb: {
+        id: "knellbearer",
+        name: "Knellbearer",
+        bloon: "ceramic",
+        tier: 10,
+        hp: 10,
+        fhp: 20,
+        speed: 2.5,
+        kids: [
+          "tc",
+          "tc"
+        ],
+        imm: [],
+        prop: "Tank (bronze bell shell)",
+        src: "foes/roster.ts:216",
+        sprite: "arena/foes/foe-knell.png",
+        art: "exists; needs 2 cracked-bell damage states",
+        rbe: 104,
+        rbeFortified: 114,
+        code: "kb"
+      },
+      re: {
+        id: "reliquary-engine",
+        name: "Reliquary Engine",
+        bloon: "MOAB",
+        tier: 11,
+        hp: 200,
+        fhp: 400,
+        speed: 1,
+        kids: [
+          "kb",
+          "kb",
+          "kb",
+          "kb"
+        ],
+        imm: [],
+        carrier: true,
+        src: "foes/roster.ts:237",
+        sprite: "arena/foes/foe-engine.png",
+        art: "exists; needs 4 damage states",
+        rbe: 616,
+        rbeFortified: 856,
+        code: "re"
+      },
+      cc: {
+        id: "charnel-colossus",
+        name: "Charnel Colossus",
+        bloon: "BFB",
+        tier: 12,
+        hp: 700,
+        fhp: 1400,
+        speed: 0.25,
+        kids: [
+          "re",
+          "re",
+          "re",
+          "re"
+        ],
+        imm: [],
+        carrier: true,
+        src: "foes/roster.ts:279 (Charnel Leaper)",
+        sprite: "arena/foes/foe-leaper.png",
+        art: "exists at small scale; needs a large hi-res render + 4 damage states",
+        rbe: 3164,
+        rbeFortified: 4824,
+        code: "cc"
+      },
+      gw: {
+        id: "gloamwing",
+        name: "Gloamwing",
+        bloon: "DDT",
+        tier: 12,
+        hp: 400,
+        fhp: 800,
+        speed: 2.75,
+        kids: [
+          "kb",
+          "kb",
+          "kb",
+          "kb"
+        ],
+        imm: [
+          "pierce",
+          "blast"
+        ],
+        veiled: true,
+        carrier: true,
+        src: "new (giant Gloam Moth, foes/roster.ts:195)",
+        sprite: "NEW gloamwing.png",
+        art: "new: huge dark moth carrier, veiled shimmer, 3 damage states",
+        rbe: 816,
+        rbeFortified: 1256,
+        code: "gw"
+      },
+      aw: {
+        id: "ashen-warlord",
+        name: "Ashen Warlord",
+        bloon: "ZOMG",
+        tier: 13,
+        hp: 4e3,
+        fhp: 8e3,
+        speed: 0.18,
+        kids: [
+          "cc",
+          "cc",
+          "cc",
+          "cc"
+        ],
+        imm: [],
+        carrier: true,
+        src: "enemySprites.ts:11 (stock kind elite)",
+        sprite: "arena/ash-elite.webp",
+        art: "exists; needs large render + 4 damage states",
+        rbe: 16656,
+        rbeFortified: 27296,
+        code: "aw"
+      },
+      mc: {
+        id: "matron-of-cinders",
+        name: "Matron of Cinders",
+        bloon: "BAD",
+        tier: 14,
+        hp: 2e4,
+        fhp: 4e4,
+        speed: 0.18,
+        kids: [
+          "aw",
+          "aw",
+          "gw",
+          "gw",
+          "gw"
+        ],
+        imm: [],
+        carrier: true,
+        noStun: true,
+        trait: "Burning Gown: sheds a Cinder Moth every 2s while below 50% hp.",
+        src: "foes/roster.ts:300",
+        sprite: "arena/foes/foe-matron.png",
+        art: "exists; needs large render + 4 damage states + gown ember VFX",
+        rbe: 55760,
+        rbeFortified: 98360,
+        code: "mc"
+      },
+      dc: {
+        id: "drowned-cardinal",
+        name: "The Drowned Cardinal",
+        bloon: "boss (Medium finale)",
+        tier: 15,
+        hp: 9e3,
+        fhp: 9e3,
+        speed: 0.2,
+        kids: [],
+        boss: true,
+        noStun: true,
+        trait: "Tidecall: at 75/50/25% hp spawns 6 Knellbearers. Crozier Light: every 15s disables the 3 nearest towers for 2s (Halvard Boar Hide resists).",
+        src: "foes/roster.ts:322",
+        sprite: "arena/foes/foe-cardinal.png",
+        art: "exists; needs large render, crozier glow, 3 phase states",
+        imm: [],
+        rbe: 9e3,
+        rbeFortified: 9e3,
+        code: "dc"
+      },
+      ur: {
+        id: "unlit-regnant",
+        name: "The Unlit Regnant",
+        bloon: "boss (Hard finale)",
+        tier: 16,
+        hp: 6e4,
+        fhp: 6e4,
+        speed: 0.12,
+        kids: [],
+        boss: true,
+        noStun: true,
+        trait: "Phase 1 Dark Between Stars: towers within 200 px lose 20% range. Phase 2 (66%): summons 4 Gloamwings every 20s. Phase 3 (33%): moves 2x speed, becomes Veiled every 10s for 3s.",
+        src: "foes/roster.ts:344",
+        sprite: "arena/foes/foe-regent.png + arena/final-boss.png",
+        art: "exists; needs large render + 3 phase states + dark aura VFX",
+        imm: [],
+        rbe: 6e4,
+        rbeFortified: 6e4,
+        code: "ur"
+      }
+    },
+    modifiers: {
+      v: {
+        name: "Veiled",
+        bloon: "camo",
+        rule: "Only towers with Veiled sight (camo) can target it. Unveil effects strip it.",
+        art: "runtime shader: ash-haze dither + 40% alpha",
+        src: "AF gloam/veil theme (Talvek Veil, Gloam Moth)"
+      },
+      r: {
+        name: "Rekindling",
+        bloon: "regrow",
+        rule: "Regains one layer every 3s up to its spawn type. Unregrow / Maera Lv20 snuff it.",
+        art: "runtime: ember pulse overlay + small flame icon",
+        src: "AF Pell / Maera rekindle theme"
+      },
+      p: {
+        name: "Plated",
+        bloon: "fortified",
+        rule: "Lancer armor x4, tank shell x2, carriers x2 hp. Unplate strips it.",
+        art: "NEW overlay: rusted plate pieces per size (small, tank, carrier)",
+        src: "AF Rust Barons (heroes.ts:394)"
+      }
+    },
+    maps: [
+      {
+        slot: "easy",
+        area: "Stillmoss Cloister",
+        rounds: 40,
+        lives: 200,
+        startCash: 650,
+        costMult: 0.85,
+        mapId: "meadow"
+      },
+      {
+        slot: "medium",
+        area: "Saltglass Fen",
+        rounds: 60,
+        lives: 150,
+        startCash: 650,
+        costMult: 1,
+        mapId: "pond"
+      },
+      {
+        slot: "hard",
+        area: "Vespergate Sanctum",
+        rounds: 80,
+        lives: 100,
+        startCash: 650,
+        costMult: 1.08,
+        mapId: "citadel"
+      }
+    ],
+    finales: {
+      easy: {
+        round: 40,
+        src: "2 re 3 0|8 kb .8 4",
+        name: "The Engines Arrive"
+      },
+      medium: {
+        round: 60,
+        src: "1 dc 1 0|6 re 2 6",
+        name: "The Drowned Cardinal"
+      },
+      hard: {
+        round: 80,
+        src: "1 ur 1 0|8 gw 3 10",
+        name: "Throne of the Unlit Sky"
+      }
+    },
+    roundSets: {
+      easy: [
+        {
+          round: 1,
+          groups: "20 gn .9 0",
+          rbe: 20
+        },
+        {
+          round: 2,
+          groups: "35 gn .6 0",
+          rbe: 35
+        },
+        {
+          round: 3,
+          groups: "25 gn .6 0|5 mi .8 6",
+          rbe: 35
+        },
+        {
+          round: 4,
+          groups: "35 gn .5 0|18 mi .6 4",
+          rbe: 71
+        },
+        {
+          round: 5,
+          groups: "5 gn .8 0|27 mi .5 2",
+          rbe: 59
+        },
+        {
+          round: 6,
+          groups: "15 gn .5 0|15 mi .5 3|4 as .9 8",
+          rbe: 57
+        },
+        {
+          round: 7,
+          groups: "20 gn .5 0|20 mi .5 3|5 as .8 9",
+          rbe: 75
+        },
+        {
+          round: 8,
+          groups: "10 gn .5 0|20 mi .45 2|14 as .6 8",
+          rbe: 92
+        },
+        {
+          round: 9,
+          groups: "30 as .5 0",
+          rbe: 90
+        },
+        {
+          round: 10,
+          groups: "102 mi .25 0",
+          rbe: 204
+        },
+        {
+          round: 11,
+          groups: "10 gn .5 0|10 mi .5 2|12 as .5 6|2 mo .9 12",
+          rbe: 74
+        },
+        {
+          round: 12,
+          groups: "15 mi .4 0|10 as .5 4|5 mo .7 9",
+          rbe: 80
+        },
+        {
+          round: 13,
+          groups: "50 mi .3 0|23 as .4 6",
+          rbe: 169
+        },
+        {
+          round: 14,
+          groups: "49 gn .25 0|15 mi .4 4|10 as .5 8|9 mo .6 12|3 cm .8 16",
+          rbe: 160
+        },
+        {
+          round: 15,
+          groups: "20 gn .4 0|15 as .5 4|12 mo .5 8|5 cm .7 12",
+          rbe: 138
+        },
+        {
+          round: 16,
+          groups: "20 as .4 0|8 mo .5 4|10 cm .5 8",
+          rbe: 142
+        },
+        {
+          round: 17,
+          groups: "8 mo.r .5 0|6 cm .5 4",
+          rbe: 62
+        },
+        {
+          round: 18,
+          groups: "80 as .2 0",
+          rbe: 240
+        },
+        {
+          round: 19,
+          groups: "10 as .4 0|4 mo .5 3|5 mo.r .5 6|7 cm .5 9",
+          rbe: 101
+        },
+        {
+          round: 20,
+          groups: "6 pp .8 0|10 cm .5 4",
+          rbe: 116
+        },
+        {
+          round: 21,
+          groups: "14 cm .4 0|10 mo .4 4|4 pp .8 9",
+          rbe: 154
+        },
+        {
+          round: 22,
+          groups: "16 rh .6 0|8 cm .5 6",
+          rbe: 216
+        },
+        {
+          round: 23,
+          groups: "7 pp .6 0|7 rh .6 3",
+          rbe: 154
+        },
+        {
+          round: 24,
+          groups: "1 as.v 1 0|20 mi .4 2|4 as.v 1.2 8",
+          rbe: 55
+        },
+        {
+          round: 25,
+          groups: "10 ch .6 0|20 mo.r .4 3",
+          rbe: 190
+        },
+        {
+          round: 26,
+          groups: "23 cm .35 0|4 ab .9 6",
+          rbe: 207
+        },
+        {
+          round: 27,
+          groups: "100 gn .1 0|60 mi .12 4|45 as .15 8|45 mo .18 12",
+          rbe: 535
+        },
+        {
+          round: 28,
+          groups: "6 gl 1 0|10 cm .4 4",
+          rbe: 188
+        },
+        {
+          round: 29,
+          groups: "65 mo .25 0|12 cm.r .4 8",
+          rbe: 320
+        },
+        {
+          round: 30,
+          groups: "9 gl .8 0|8 pp .5 5",
+          rbe: 295
+        },
+        {
+          round: 31,
+          groups: "8 ab .7 0|2 ab.r .8 5",
+          rbe: 230
+        },
+        {
+          round: 32,
+          groups: "25 pp .4 0|28 rh .4 4|8 ch .5 9",
+          rbe: 671
+        },
+        {
+          round: 33,
+          groups: "20 mo.v .3 0|13 cm .4 4",
+          rbe: 145
+        },
+        {
+          round: 34,
+          groups: "160 mo .12 0|6 ab .7 10",
+          rbe: 778
+        },
+        {
+          round: 35,
+          groups: "35 cm .3 0|30 pp .35 5|25 rh .35 10|5 tc 1 14",
+          rbe: 1015
+        },
+        {
+          round: 36,
+          groups: "81 cm .18 0|6 gl .6 10",
+          rbe: 543
+        },
+        {
+          round: 37,
+          groups: "7 tc .8 0|20 pp.v .4 4|10 gl .6 9",
+          rbe: 779
+        },
+        {
+          round: 38,
+          groups: "42 cm .2 0|17 rh .4 5|10 ab .6 9|2 kb 1.2 14",
+          rbe: 835
+        },
+        {
+          round: 39,
+          groups: "10 pp .4 0|10 rh .4 3|20 ab .4 6|10 tc .6 10|18 ab.r .5 13",
+          rbe: 1564
+        },
+        {
+          round: 40,
+          groups: "2 re 3 0|8 kb .8 4",
+          rbe: 2064
+        }
+      ],
+      medium: [
+        {
+          round: 1,
+          groups: "20 gn .9 0",
+          rbe: 20
+        },
+        {
+          round: 2,
+          groups: "35 gn .6 0",
+          rbe: 35
+        },
+        {
+          round: 3,
+          groups: "25 gn .6 0|5 mi .8 6",
+          rbe: 35
+        },
+        {
+          round: 4,
+          groups: "35 gn .5 0|18 mi .6 4",
+          rbe: 71
+        },
+        {
+          round: 5,
+          groups: "5 gn .8 0|27 mi .5 2",
+          rbe: 59
+        },
+        {
+          round: 6,
+          groups: "15 gn .5 0|15 mi .5 3|4 as .9 8",
+          rbe: 57
+        },
+        {
+          round: 7,
+          groups: "20 gn .5 0|20 mi .5 3|5 as .8 9",
+          rbe: 75
+        },
+        {
+          round: 8,
+          groups: "10 gn .5 0|20 mi .45 2|14 as .6 8",
+          rbe: 92
+        },
+        {
+          round: 9,
+          groups: "30 as .5 0",
+          rbe: 90
+        },
+        {
+          round: 10,
+          groups: "102 mi .25 0",
+          rbe: 204
+        },
+        {
+          round: 11,
+          groups: "10 gn .5 0|10 mi .5 2|12 as .5 6|2 mo .9 12",
+          rbe: 74
+        },
+        {
+          round: 12,
+          groups: "15 mi .4 0|10 as .5 4|5 mo .7 9",
+          rbe: 80
+        },
+        {
+          round: 13,
+          groups: "50 mi .3 0|23 as .4 6",
+          rbe: 169
+        },
+        {
+          round: 14,
+          groups: "49 gn .25 0|15 mi .4 4|10 as .5 8|9 mo .6 12|3 cm .8 16",
+          rbe: 160
+        },
+        {
+          round: 15,
+          groups: "20 gn .4 0|15 as .5 4|12 mo .5 8|5 cm .7 12",
+          rbe: 138
+        },
+        {
+          round: 16,
+          groups: "20 as .4 0|8 mo .5 4|10 cm .5 8",
+          rbe: 142
+        },
+        {
+          round: 17,
+          groups: "8 mo.r .5 0|6 cm .5 4",
+          rbe: 62
+        },
+        {
+          round: 18,
+          groups: "80 as .2 0",
+          rbe: 240
+        },
+        {
+          round: 19,
+          groups: "10 as .4 0|4 mo .5 3|5 mo.r .5 6|7 cm .5 9",
+          rbe: 101
+        },
+        {
+          round: 20,
+          groups: "6 pp .8 0|10 cm .5 4",
+          rbe: 116
+        },
+        {
+          round: 21,
+          groups: "14 cm .4 0|10 mo .4 4|4 pp .8 9",
+          rbe: 154
+        },
+        {
+          round: 22,
+          groups: "16 rh .6 0|8 cm .5 6",
+          rbe: 216
+        },
+        {
+          round: 23,
+          groups: "7 pp .6 0|7 rh .6 3",
+          rbe: 154
+        },
+        {
+          round: 24,
+          groups: "1 as.v 1 0|20 mi .4 2|4 as.v 1.2 8",
+          rbe: 55
+        },
+        {
+          round: 25,
+          groups: "10 ch .6 0|20 mo.r .4 3",
+          rbe: 190
+        },
+        {
+          round: 26,
+          groups: "23 cm .35 0|4 ab .9 6",
+          rbe: 207
+        },
+        {
+          round: 27,
+          groups: "100 gn .1 0|60 mi .12 4|45 as .15 8|45 mo .18 12",
+          rbe: 535
+        },
+        {
+          round: 28,
+          groups: "6 gl 1 0|10 cm .4 4",
+          rbe: 188
+        },
+        {
+          round: 29,
+          groups: "65 mo .25 0|12 cm.r .4 8",
+          rbe: 320
+        },
+        {
+          round: 30,
+          groups: "9 gl .8 0|8 pp .5 5",
+          rbe: 295
+        },
+        {
+          round: 31,
+          groups: "8 ab .7 0|2 ab.r .8 5",
+          rbe: 230
+        },
+        {
+          round: 32,
+          groups: "25 pp .4 0|28 rh .4 4|8 ch .5 9",
+          rbe: 671
+        },
+        {
+          round: 33,
+          groups: "20 mo.v .3 0|13 cm .4 4",
+          rbe: 145
+        },
+        {
+          round: 34,
+          groups: "160 mo .12 0|6 ab .7 10",
+          rbe: 778
+        },
+        {
+          round: 35,
+          groups: "35 cm .3 0|30 pp .35 5|25 rh .35 10|5 tc 1 14",
+          rbe: 1015
+        },
+        {
+          round: 36,
+          groups: "81 cm .18 0|6 gl .6 10",
+          rbe: 543
+        },
+        {
+          round: 37,
+          groups: "7 tc .8 0|20 pp.v .4 4|10 gl .6 9",
+          rbe: 779
+        },
+        {
+          round: 38,
+          groups: "42 cm .2 0|17 rh .4 5|10 ab .6 9|2 kb 1.2 14",
+          rbe: 835
+        },
+        {
+          round: 39,
+          groups: "10 pp .4 0|10 rh .4 3|20 ab .4 6|10 tc .6 10|18 ab.r .5 13",
+          rbe: 1564
+        },
+        {
+          round: 40,
+          groups: "1 re 1 0|4 kb 1.5 3",
+          rbe: 1032
+        },
+        {
+          round: 41,
+          groups: "60 pp .25 0|60 ab .25 6",
+          rbe: 2040
+        },
+        {
+          round: 42,
+          groups: "6 tc.r .6 0|1 re 1 4",
+          rbe: 898
+        },
+        {
+          round: 43,
+          groups: "10 tc .5 0|7 kb .7 4",
+          rbe: 1198
+        },
+        {
+          round: 44,
+          groups: "50 ab .25 0|10 ch .4 8",
+          rbe: 1260
+        },
+        {
+          round: 45,
+          groups: "200 mo .07 0|8 cm.v .35 10",
+          rbe: 840
+        },
+        {
+          round: 46,
+          groups: "1 re 1 0|35 ch .3 3",
+          rbe: 1001
+        },
+        {
+          round: 47,
+          groups: "70 cm.v .15 0|12 kb .6 8",
+          rbe: 1598
+        },
+        {
+          round: 48,
+          groups: "120 mo.r .1 0|50 tc .25 8",
+          rbe: 2830
+        },
+        {
+          round: 49,
+          groups: "343 as .05 0|20 tc .25 10|28 kb .45 14",
+          rbe: 4881
+        },
+        {
+          round: 50,
+          groups: "8 kb .5 0|20 tc .25 3|2 re 2 8",
+          rbe: 3004
+        },
+        {
+          round: 51,
+          groups: "10 gl.p .6 0|20 tc .3 4",
+          rbe: 1200
+        },
+        {
+          round: 52,
+          groups: "25 tc.v .3 0|2 re 2 6",
+          rbe: 2407
+        },
+        {
+          round: 53,
+          groups: "80 cm.v .1 0|3 re 1.5 6",
+          rbe: 2248
+        },
+        {
+          round: 54,
+          groups: "35 kb .35 0|2 re 2 8",
+          rbe: 4872
+        },
+        {
+          round: 55,
+          groups: "45 kb.r .3 0|1 re 1 10",
+          rbe: 5296
+        },
+        {
+          round: 56,
+          groups: "40 tc.v .25 0|2 re 1.5 6",
+          rbe: 3112
+        },
+        {
+          round: 57,
+          groups: "1 cc 1 0|20 kb .4 3",
+          rbe: 5244
+        },
+        {
+          round: 58,
+          groups: "30 kb .3 0|3 re 1.2 6",
+          rbe: 4968
+        },
+        {
+          round: 59,
+          groups: "25 kb.r .3 0|1 cc 1 5|2 re 1.5 8",
+          rbe: 6996
+        },
+        {
+          round: 60,
+          groups: "1 dc 1 0|6 re 2 6",
+          rbe: 12696
+        }
+      ],
+      hard: [
+        {
+          round: 1,
+          groups: "20 gn .9 0",
+          rbe: 20
+        },
+        {
+          round: 2,
+          groups: "35 gn .6 0",
+          rbe: 35
+        },
+        {
+          round: 3,
+          groups: "25 gn .6 0|5 mi .8 6",
+          rbe: 35
+        },
+        {
+          round: 4,
+          groups: "35 gn .5 0|18 mi .6 4",
+          rbe: 71
+        },
+        {
+          round: 5,
+          groups: "5 gn .8 0|27 mi .5 2",
+          rbe: 59
+        },
+        {
+          round: 6,
+          groups: "15 gn .5 0|15 mi .5 3|4 as .9 8",
+          rbe: 57
+        },
+        {
+          round: 7,
+          groups: "20 gn .5 0|20 mi .5 3|5 as .8 9",
+          rbe: 75
+        },
+        {
+          round: 8,
+          groups: "10 gn .5 0|20 mi .45 2|14 as .6 8",
+          rbe: 92
+        },
+        {
+          round: 9,
+          groups: "30 as .5 0",
+          rbe: 90
+        },
+        {
+          round: 10,
+          groups: "102 mi .25 0",
+          rbe: 204
+        },
+        {
+          round: 11,
+          groups: "10 gn .5 0|10 mi .5 2|12 as .5 6|2 mo .9 12",
+          rbe: 74
+        },
+        {
+          round: 12,
+          groups: "15 mi .4 0|10 as .5 4|5 mo .7 9",
+          rbe: 80
+        },
+        {
+          round: 13,
+          groups: "50 mi .3 0|23 as .4 6",
+          rbe: 169
+        },
+        {
+          round: 14,
+          groups: "49 gn .25 0|15 mi .4 4|10 as .5 8|9 mo .6 12|3 cm .8 16",
+          rbe: 160
+        },
+        {
+          round: 15,
+          groups: "20 gn .4 0|15 as .5 4|12 mo .5 8|5 cm .7 12",
+          rbe: 138
+        },
+        {
+          round: 16,
+          groups: "20 as .4 0|8 mo .5 4|10 cm .5 8",
+          rbe: 142
+        },
+        {
+          round: 17,
+          groups: "8 mo.r .5 0|6 cm .5 4",
+          rbe: 62
+        },
+        {
+          round: 18,
+          groups: "80 as .2 0",
+          rbe: 240
+        },
+        {
+          round: 19,
+          groups: "10 as .4 0|4 mo .5 3|5 mo.r .5 6|7 cm .5 9",
+          rbe: 101
+        },
+        {
+          round: 20,
+          groups: "6 pp .8 0|10 cm .5 4",
+          rbe: 116
+        },
+        {
+          round: 21,
+          groups: "14 cm .4 0|10 mo .4 4|4 pp .8 9",
+          rbe: 154
+        },
+        {
+          round: 22,
+          groups: "16 rh .6 0|8 cm .5 6",
+          rbe: 216
+        },
+        {
+          round: 23,
+          groups: "7 pp .6 0|7 rh .6 3",
+          rbe: 154
+        },
+        {
+          round: 24,
+          groups: "1 as.v 1 0|20 mi .4 2|4 as.v 1.2 8",
+          rbe: 55
+        },
+        {
+          round: 25,
+          groups: "10 ch .6 0|20 mo.r .4 3",
+          rbe: 190
+        },
+        {
+          round: 26,
+          groups: "23 cm .35 0|4 ab .9 6",
+          rbe: 207
+        },
+        {
+          round: 27,
+          groups: "100 gn .1 0|60 mi .12 4|45 as .15 8|45 mo .18 12",
+          rbe: 535
+        },
+        {
+          round: 28,
+          groups: "6 gl 1 0|10 cm .4 4",
+          rbe: 188
+        },
+        {
+          round: 29,
+          groups: "65 mo .25 0|12 cm.r .4 8",
+          rbe: 320
+        },
+        {
+          round: 30,
+          groups: "9 gl .8 0|8 pp .5 5",
+          rbe: 295
+        },
+        {
+          round: 31,
+          groups: "8 ab .7 0|2 ab.r .8 5",
+          rbe: 230
+        },
+        {
+          round: 32,
+          groups: "25 pp .4 0|28 rh .4 4|8 ch .5 9",
+          rbe: 671
+        },
+        {
+          round: 33,
+          groups: "20 mo.v .3 0|13 cm .4 4",
+          rbe: 145
+        },
+        {
+          round: 34,
+          groups: "160 mo .12 0|6 ab .7 10",
+          rbe: 778
+        },
+        {
+          round: 35,
+          groups: "35 cm .3 0|30 pp .35 5|25 rh .35 10|5 tc 1 14",
+          rbe: 1015
+        },
+        {
+          round: 36,
+          groups: "81 cm .18 0|6 gl .6 10",
+          rbe: 543
+        },
+        {
+          round: 37,
+          groups: "7 tc .8 0|20 pp.v .4 4|10 gl .6 9",
+          rbe: 779
+        },
+        {
+          round: 38,
+          groups: "42 cm .2 0|17 rh .4 5|10 ab .6 9|2 kb 1.2 14",
+          rbe: 835
+        },
+        {
+          round: 39,
+          groups: "10 pp .4 0|10 rh .4 3|20 ab .4 6|10 tc .6 10|18 ab.r .5 13",
+          rbe: 1564
+        },
+        {
+          round: 40,
+          groups: "1 re 1 0|4 kb 1.5 3",
+          rbe: 1032
+        },
+        {
+          round: 41,
+          groups: "60 pp .25 0|60 ab .25 6",
+          rbe: 2040
+        },
+        {
+          round: 42,
+          groups: "6 tc.r .6 0|1 re 1 4",
+          rbe: 898
+        },
+        {
+          round: 43,
+          groups: "10 tc .5 0|7 kb .7 4",
+          rbe: 1198
+        },
+        {
+          round: 44,
+          groups: "50 ab .25 0|10 ch .4 8",
+          rbe: 1260
+        },
+        {
+          round: 45,
+          groups: "200 mo .07 0|8 cm.v .35 10",
+          rbe: 840
+        },
+        {
+          round: 46,
+          groups: "1 re 1 0|35 ch .3 3",
+          rbe: 1001
+        },
+        {
+          round: 47,
+          groups: "70 cm.v .15 0|12 kb .6 8",
+          rbe: 1598
+        },
+        {
+          round: 48,
+          groups: "120 mo.r .1 0|50 tc .25 8",
+          rbe: 2830
+        },
+        {
+          round: 49,
+          groups: "343 as .05 0|20 tc .25 10|28 kb .45 14",
+          rbe: 4881
+        },
+        {
+          round: 50,
+          groups: "8 kb .5 0|20 tc .25 3|2 re 2 8",
+          rbe: 3004
+        },
+        {
+          round: 51,
+          groups: "10 gl.p .6 0|20 tc .3 4",
+          rbe: 1200
+        },
+        {
+          round: 52,
+          groups: "25 tc.v .3 0|2 re 2 6",
+          rbe: 2407
+        },
+        {
+          round: 53,
+          groups: "80 cm.v .1 0|3 re 1.5 6",
+          rbe: 2248
+        },
+        {
+          round: 54,
+          groups: "35 kb .35 0|2 re 2 8",
+          rbe: 4872
+        },
+        {
+          round: 55,
+          groups: "45 kb.r .3 0|1 re 1 10",
+          rbe: 5296
+        },
+        {
+          round: 56,
+          groups: "40 tc.v .25 0|2 re 1.5 6",
+          rbe: 3112
+        },
+        {
+          round: 57,
+          groups: "1 cc 1 0|20 kb .4 3",
+          rbe: 5244
+        },
+        {
+          round: 58,
+          groups: "30 kb .3 0|3 re 1.2 6",
+          rbe: 4968
+        },
+        {
+          round: 59,
+          groups: "25 kb.r .3 0|1 cc 1 5|2 re 1.5 8",
+          rbe: 6996
+        },
+        {
+          round: 60,
+          groups: "1 cc 1 0|4 re 1.5 4|30 tc.p .3 8",
+          rbe: 7038
+        },
+        {
+          round: 61,
+          groups: "150 cm.v .05 0|5 re .8 8",
+          rbe: 3830
+        },
+        {
+          round: 62,
+          groups: "2 cc 2 0|40 kb .25 4",
+          rbe: 10488
+        },
+        {
+          round: 63,
+          groups: "75 kb .12 0|40 kb.r .15 8",
+          rbe: 11960
+        },
+        {
+          round: 64,
+          groups: "8 re .6 0|3 gl.p .5 3",
+          rbe: 5006
+        },
+        {
+          round: 65,
+          groups: "1 aw 1 0|10 kb.p .4 4",
+          rbe: 17796
+        },
+        {
+          round: 66,
+          groups: "4 cc 1.5 0|20 kb.p .3 6",
+          rbe: 14936
+        },
+        {
+          round: 67,
+          groups: "10 re .5 0|60 tc .15 5",
+          rbe: 8980
+        },
+        {
+          round: 68,
+          groups: "3 cc 1 0|10 re.p .5 3",
+          rbe: 18052
+        },
+        {
+          round: 69,
+          groups: "1 aw 1 0|8 re .6 4",
+          rbe: 21584
+        },
+        {
+          round: 70,
+          groups: "6 gw .8 0|20 kb .3 5",
+          rbe: 6976
+        },
+        {
+          round: 71,
+          groups: "2 aw 3 0|20 kb.p .2 5",
+          rbe: 35592
+        },
+        {
+          round: 72,
+          groups: "10 re.p .4 0|4 cc.p 1 5",
+          rbe: 27856
+        },
+        {
+          round: 73,
+          groups: "10 gw .5 0|2 aw 3 6",
+          rbe: 41472
+        },
+        {
+          round: 74,
+          groups: "6 cc .8 0|120 kb .08 5",
+          rbe: 31464
+        },
+        {
+          round: 75,
+          groups: "3 aw 2 0|10 gw .5 6",
+          rbe: 58128
+        },
+        {
+          round: 76,
+          groups: "1 mc 1 0|10 kb.p .3 6",
+          rbe: 56900
+        },
+        {
+          round: 77,
+          groups: "30 kb.p .1 0|12 gw .35 4|8 cc .6 8",
+          rbe: 38524
+        },
+        {
+          round: 78,
+          groups: "4 aw 1.5 0|12 re.p .3 4|15 gw .3 9",
+          rbe: 89136
+        },
+        {
+          round: 79,
+          groups: "1 mc 1 0|10 gw .4 5",
+          rbe: 63920
+        },
+        {
+          round: 80,
+          groups: "1 ur 1 0|8 gw 3 10",
+          rbe: 66528
+        }
+      ]
+    }
   };
+
+  // js/bloons.js
+  var KEY2CODE = { red: "gn", blue: "mi", green: "as", yellow: "mo", pink: "cm", black: "pp", white: "rh", purple: "ch", lead: "gl", zebra: "ab", rainbow: "tc", ceramic: "kb", moab: "re", bfb: "cc", ddt: "gw", zomg: "aw", bad: "mc", dc: "dc", ur: "ur", boss: "bs" };
+  var CODE2KEY = Object.fromEntries(Object.entries(KEY2CODE).map(([k, c]) => [c, k]));
+  var VIS = {
+    red: { col: "#e8742b", r: 11, h: 24 },
+    blue: { col: "#6b6f7a", r: 11.5, h: 26 },
+    green: { col: "#7a8a6a", r: 12, h: 34 },
+    yellow: { col: "#6a5aa0", r: 12.5, h: 32 },
+    pink: { col: "#ff8a3a", r: 13, h: 34 },
+    black: { col: "#8a4a2a", r: 11, h: 36 },
+    white: { col: "#bfe6ff", r: 11, h: 36 },
+    purple: { col: "#a070ff", r: 12.5, h: 36 },
+    lead: { col: "#8c96a3", r: 13.5, h: 36 },
+    zebra: { col: "#3a3a44", r: 13, h: 38 },
+    rainbow: { col: "#d9a04a", r: 14, h: 44 },
+    ceramic: { col: "#b5713a", r: 15, h: 48 },
+    moab: { col: "#6a5a4a", r: 34, len: 78, h: 84 },
+    bfb: { col: "#7a3a32", r: 44, len: 100, h: 104 },
+    zomg: { col: "#c9a24a", r: 52, len: 124, h: 120 },
+    ddt: { col: "#3b2a5a", r: 30, len: 70, h: 74 },
+    bad: { col: "#ff7a2a", r: 60, len: 150, h: 150 },
+    dc: { col: "#5ab0c0", r: 64, len: 150, h: 160 },
+    ur: { col: "#2a2440", r: 72, len: 170, h: 184 },
+    boss: { col: "#2c2e3a", r: 78, len: 210, h: 210 }
+  };
+  var FINALE = { dc: 1, ur: 1 };
+  var BT = {};
+  for (const [code, t] of Object.entries(enemies_default.types)) {
+    const key = CODE2KEY[code];
+    if (!key) continue;
+    const v = VIS[key] || { col: "#888", r: 12, h: 30 };
+    const carrier = !!(t.carrier || key === "moab" || key === "bfb" || key === "zomg" || key === "ddt" || key === "bad" || FINALE[key]);
+    const e = Object.assign({}, v, { code, name: t.name, tier: t.tier, speed: t.speed, kids: (t.kids || []).map((c) => CODE2KEY[c]), imm: (t.imm || []).slice() });
+    if (t.hp > 1 || carrier || key === "lead") {
+      e.hp = t.hp;
+      e.fhp = t.hpFortified || t.fhp || (key === "lead" ? 4 : carrier ? t.hp * 2 : key === "ceramic" ? t.hp * 2 : t.hp);
+    }
+    if (carrier) {
+      e.moab = 1;
+      e.carrier = 1;
+    }
+    if (key === "ceramic") e.tank = 1;
+    if (key === "ddt") {
+      e.camo = 1;
+      e.veiled = 1;
+    }
+    if (key === "bad" || FINALE[key]) e.bad = 1;
+    if (FINALE[key]) {
+      e.finale = 1;
+      e.fhp = e.hp;
+      e.fxProfile = "boss";
+    }
+    BT[key] = e;
+  }
+  BT.boss = Object.assign({}, VIS.boss, { code: "bs", name: "The Ash Sovereign", tier: 15, speed: 0.13, kids: [], imm: [], hp: 2e4, fhp: 2e4, moab: 1, carrier: 1, bad: 1, boss: 1, fxProfile: "boss" });
+  BT.red.rbe = 1;
   var rbeMemo = {};
   function rbe(t, fort) {
     const k = t + (fort ? "f" : "");
@@ -223,205 +4783,121 @@
     ceramic: ["black", "zebra", "rainbow", "ceramic"]
   };
   function regrowNext(cur, origin) {
-    const chain = REGROW_CHAIN.base.concat(REGROW_CHAIN[origin] || []);
-    const i = chain.indexOf(cur), o = chain.indexOf(origin);
+    const chain2 = REGROW_CHAIN.base.concat(REGROW_CHAIN[origin] || []);
+    const i = chain2.indexOf(cur), o = chain2.indexOf(origin);
     if (i < 0 || o < 0 || i >= o) return null;
-    return chain[i + 1];
+    return chain2[i + 1];
   }
+  var EIMG = {};
+  function setEnemyImages(m) {
+    EIMG = m || {};
+    cache.clear();
+  }
+  var ENEMY_ART = Object.keys(KEY2CODE).map((k) => KEY2CODE[k]);
+  var PLACEHOLDER = { cm: ["mo", "#ff7a1a", 0.55], rh: ["as", "#9fe3ff", 0.55], gw: ["mo", "#2a1640", 0.62] };
   var cache = /* @__PURE__ */ new Map();
-  function balloonBody(g2, t, r, d) {
-    const grd = g2.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r * 1.25);
-    if (t === "rainbow") {
-      const lg = g2.createLinearGradient(-r, -r, r, r);
-      ["#ff3b3b", "#ff9a2e", "#ffe23a", "#45d44a", "#3aa0ff", "#9a4dff"].forEach((c, i, a) => lg.addColorStop(i / (a.length - 1), c));
-      g2.fillStyle = lg;
-    } else {
-      const base = d.col;
-      grd.addColorStop(0, "rgba(255,255,255,.9)");
-      grd.addColorStop(0.18, base);
-      grd.addColorStop(1, shade(base, -0.45));
-      g2.fillStyle = grd;
-    }
-    g2.beginPath();
-    g2.ellipse(0, 0, r * 0.88, r, 0, 0, Math.PI * 2);
-    g2.fill();
-    if (d.sheen) {
-      g2.save();
-      g2.strokeStyle = d.sheen;
-      g2.globalAlpha = 0.85;
-      g2.lineWidth = r * 0.2;
-      g2.lineCap = "round";
-      g2.beginPath();
-      g2.arc(-r * 0.05, 0, r * 0.62, 3.5, 4.8);
-      g2.stroke();
-      g2.globalAlpha = 0.5;
-      g2.lineWidth = r * 0.1;
-      g2.beginPath();
-      g2.arc(0, 0, r * 0.7, 0.3, 1.2);
-      g2.stroke();
-      g2.restore();
-    }
-    if (t === "zebra") {
-      g2.save();
-      g2.clip();
-      g2.fillStyle = "#1d1e22";
-      for (let i = -3; i <= 3; i++) {
-        g2.beginPath();
-        g2.ellipse(i * r * 0.34, 0, r * 0.08, r * 1.2, 0.35, 0, 7);
-        g2.fill();
-      }
-      g2.restore();
-    }
-    if (t === "lead") {
-      g2.save();
-      g2.clip();
-      g2.fillStyle = "rgba(255,255,255,.35)";
-      g2.fillRect(-r * 0.5, -r, r * 0.16, r * 2);
-      g2.restore();
-    }
-    if (t === "ceramic") {
-      g2.save();
-      g2.clip();
-      g2.strokeStyle = "rgba(80,40,10,.55)";
-      g2.lineWidth = 1.4;
-      for (let i = 0; i < 4; i++) {
-        g2.beginPath();
-        g2.ellipse(0, 0, r * 0.88, r * (0.25 + i * 0.2), 0, 0, 7);
-        g2.stroke();
-      }
-      g2.restore();
-    }
-    g2.lineWidth = 1.6;
-    g2.strokeStyle = "rgba(0,0,0,.55)";
-    g2.beginPath();
-    g2.ellipse(0, 0, r * 0.88, r, 0, 0, Math.PI * 2);
-    g2.stroke();
-    g2.fillStyle = "rgba(255,255,255,.75)";
-    g2.beginPath();
-    g2.ellipse(-r * 0.35, -r * 0.45, r * 0.18, r * 0.28, -0.5, 0, 7);
-    g2.fill();
-    g2.fillStyle = shade(t === "rainbow" ? "#9a4dff" : d.col, -0.3);
-    g2.beginPath();
-    g2.moveTo(-3, r - 1);
-    g2.lineTo(3, r - 1);
-    g2.lineTo(0, r + 4);
-    g2.closePath();
-    g2.fill();
-    g2.stroke();
+  function enemyImage(code) {
+    if (EIMG["en_" + code]) return { img: EIMG["en_" + code] };
+    const ph = PLACEHOLDER[code];
+    if (ph && EIMG["en_" + ph[0]]) return { img: EIMG["en_" + ph[0]], tint: ph[1], k: ph[2] };
+    return null;
   }
-  function blimp(g2, t, d) {
-    const L = d.len, h = d.r * 0.9;
-    const lg = g2.createLinearGradient(0, -h, 0, h);
-    const c = d.col;
-    lg.addColorStop(0, shade(c, 0.35));
-    lg.addColorStop(0.5, c);
-    lg.addColorStop(1, shade(c, -0.5));
-    g2.fillStyle = lg;
-    g2.strokeStyle = "rgba(0,0,0,.7)";
-    g2.lineWidth = 2.5;
-    g2.beginPath();
-    g2.ellipse(0, 0, L / 2, h, 0, 0, 7);
-    g2.fill();
-    g2.stroke();
-    g2.fillStyle = shade(c, -0.25);
-    for (const s of [-1, 1]) {
-      g2.beginPath();
-      g2.moveTo(-L * 0.32, s * h * 0.5);
-      g2.lineTo(-L * 0.55, s * h * 1.05);
-      g2.lineTo(-L * 0.5, s * h * 0.2);
-      g2.closePath();
-      g2.fill();
-      g2.stroke();
-    }
-    g2.fillStyle = "rgba(255,255,255,.18)";
-    g2.fillRect(-L * 0.1, -h, L * 0.06, h * 2);
-    g2.fillStyle = t === "zomg" ? "#7fe36b" : t === "ddt" ? "#111" : t === "bad" ? "#ff3355" : "rgba(255,255,255,.85)";
-    g2.beginPath();
-    g2.arc(L * 0.16, 0, h * 0.32, 0, 7);
-    g2.fill();
-    g2.fillStyle = shade(c, -0.4);
-    g2.beginPath();
-    g2.arc(L * 0.16, 0, h * 0.16, 0, 7);
-    g2.fill();
-    g2.fillStyle = "rgba(255,255,255,.35)";
-    g2.beginPath();
-    g2.ellipse(L * 0.05, -h * 0.55, L * 0.3, h * 0.14, 0, 0, 7);
-    g2.fill();
+  function tinted(img, col, k) {
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const g2 = c.getContext("2d");
+    g2.imageSmoothingEnabled = false;
+    g2.drawImage(img, 0, 0);
+    g2.globalCompositeOperation = "source-atop";
+    g2.globalAlpha = k;
+    g2.fillStyle = col;
+    g2.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+  function rnd7() {
+    let s = 7;
+    return () => (s = (s * 9301 + 49297) % 233280) / 233280;
   }
   function sprite(t, camo, regrow, fort) {
     const key = t + (camo ? "c" : "") + (regrow ? "r" : "") + (fort ? "f" : "");
     if (cache.has(key)) return cache.get(key);
     const d = BT[t];
-    const S2 = d.moab ? Math.ceil(d.len * 1.3 + 8) : Math.ceil(d.r * 2.6 + 12);
+    const h = d.h || d.r * 2.6;
+    const S2 = Math.ceil(Math.max(h, d.len || 0) * 1.25 + 14);
     const c = document.createElement("canvas");
     c.width = c.height = S2 * 2;
     const g2 = c.getContext("2d");
     g2.scale(2, 2);
     g2.translate(S2 / 2, S2 / 2);
-    if (d.moab) blimp(g2, t, d);
-    else {
-      balloonBody(g2, t, d.r, d);
-      gloss14(g2, t, d.r);
-    }
-    const rr = d.moab ? d.r * 0.9 : d.r;
-    if (camo || t === "ddt") {
-      g2.save();
+    g2.imageSmoothingEnabled = false;
+    const im = enemyImage(d.code);
+    let w = h, top = -h / 2;
+    if (im) {
+      const src = im.tint ? tinted(im.img, im.tint, im.k) : im.img;
+      w = h * src.width / src.height;
+      top = -h * 0.55;
+      if (camo || t === "ddt") g2.globalAlpha = 0.55;
+      g2.drawImage(src, -w / 2, top, w, h);
+      g2.globalAlpha = 1;
+    } else {
+      g2.fillStyle = "rgba(20,14,18,.92)";
       g2.beginPath();
-      if (d.moab) g2.ellipse(0, 0, d.len / 2, rr, 0, 0, 7);
-      else g2.ellipse(0, 0, rr * 0.88, rr, 0, 0, 7);
-      g2.clip();
-      const cols = ["rgba(60,90,40,.55)", "rgba(120,140,70,.5)", "rgba(35,55,30,.55)"];
-      let s = 7;
-      const rnd3 = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-      g2.strokeStyle = "rgba(30,50,20,.55)";
-      g2.lineWidth = d.moab ? 3 : 1.6;
-      for (let i = -4; i <= 4; i++) {
-        const yy = i * rr * 0.42;
-        g2.beginPath();
-        g2.moveTo(-rr * 2, yy + rr * 0.25);
-        g2.lineTo(0, yy - rr * 0.1);
-        g2.lineTo(rr * 2, yy + rr * 0.25);
-        g2.stroke();
+      g2.ellipse(0, 0, d.r * 0.9, h * 0.45, 0, 0, 7);
+      g2.fill();
+      g2.fillStyle = d.col;
+      g2.beginPath();
+      g2.arc(0, -h * 0.08, d.r * 0.35, 0, 7);
+      g2.fill();
+      g2.strokeStyle = "rgba(0,0,0,.7)";
+      g2.lineWidth = 1.5;
+      g2.beginPath();
+      g2.ellipse(0, 0, d.r * 0.9, h * 0.45, 0, 0, 7);
+      g2.stroke();
+    }
+    if (camo || t === "ddt") {
+      const rr = rnd7();
+      g2.fillStyle = "rgba(200,190,220,.28)";
+      for (let i = 0; i < 26; i++) {
+        const x = (rr() - 0.5) * w, y = top + rr() * h;
+        g2.fillRect(Math.round(x), Math.round(y), 2, 2);
       }
-      for (let i = 0; i < 16; i++) {
-        g2.fillStyle = cols[i % 3];
-        g2.beginPath();
-        g2.ellipse((rnd3() - 0.5) * (d.moab ? d.len : rr * 2), (rnd3() - 0.5) * rr * 2, 3 + rnd3() * rr * 0.4, 2 + rnd3() * rr * 0.3, rnd3() * 3, 0, 7);
-        g2.fill();
-      }
-      g2.restore();
+      g2.strokeStyle = "rgba(180,160,255,.45)";
+      g2.lineWidth = 1;
+      g2.setLineDash([3, 3]);
+      g2.beginPath();
+      g2.ellipse(0, top + h / 2, w * 0.55, h * 0.55, 0, 0, 7);
+      g2.stroke();
+      g2.setLineDash([]);
     }
     if (fort) {
-      g2.strokeStyle = "#c9ccd2";
-      g2.lineWidth = d.moab ? 5 : 3;
-      g2.beginPath();
-      if (d.moab) {
-        g2.moveTo(-d.len * 0.3, -rr * 0.95);
-        g2.lineTo(-d.len * 0.3, rr * 0.95);
-        g2.moveTo(d.len * 0.32, -rr * 0.8);
-        g2.lineTo(d.len * 0.32, rr * 0.8);
-      } else {
-        g2.ellipse(0, 0, rr * 0.9, rr * 0.3, 0, 0, 7);
-      }
-      g2.stroke();
-      g2.fillStyle = "#e8eaee";
-      for (const a of [-0.6, 0, 0.6]) {
-        g2.beginPath();
-        g2.arc(Math.sin(a) * rr * 0.8, Math.cos(a) * rr * 0.28, 1.4, 0, 7);
-        g2.fill();
+      const bw = Math.max(10, w * 0.7), y1 = top + h * 0.42, th = Math.max(3, h * 0.09);
+      for (const yy of d.moab ? [y1 - h * 0.18, y1 + h * 0.14] : [y1]) {
+        g2.fillStyle = "#7a4a2a";
+        g2.strokeStyle = "#2a1608";
+        g2.lineWidth = 1.2;
+        g2.fillRect(-bw / 2, yy, bw, th);
+        g2.strokeRect(-bw / 2, yy, bw, th);
+        g2.fillStyle = "#c98a4a";
+        for (let i = 0; i < 4; i++) g2.fillRect(-bw / 2 + (i + 0.5) * bw / 4 - 1, yy + th / 2 - 1, 2, 2);
       }
     }
     if (regrow) {
-      const hx = d.moab ? 0 : rr * 0.55, hy = d.moab ? -rr * 0.2 : -rr * 0.05, s2 = d.moab ? 9 : 5;
-      g2.fillStyle = "#ff3d6e";
-      g2.strokeStyle = "#fff";
-      g2.lineWidth = 1.2;
+      const hx = w * 0.32, hy = top + h * 0.15, s2 = d.moab ? 8 : 5;
+      g2.fillStyle = "#ff7a1a";
+      g2.strokeStyle = "#3a1200";
+      g2.lineWidth = 1;
       g2.beginPath();
-      g2.moveTo(hx, hy + s2 * 0.9);
-      g2.bezierCurveTo(hx - s2 * 1.4, hy - s2 * 0.2, hx - s2 * 0.6, hy - s2 * 1.2, hx, hy - s2 * 0.4);
-      g2.bezierCurveTo(hx + s2 * 0.6, hy - s2 * 1.2, hx + s2 * 1.4, hy - s2 * 0.2, hx, hy + s2 * 0.9);
+      g2.moveTo(hx, hy - s2 * 1.6);
+      g2.quadraticCurveTo(hx + s2, hy - s2 * 0.2, hx + s2 * 0.6, hy + s2 * 0.6);
+      g2.quadraticCurveTo(hx, hy + s2, hx - s2 * 0.6, hy + s2 * 0.6);
+      g2.quadraticCurveTo(hx - s2, hy - s2 * 0.2, hx, hy - s2 * 1.6);
       g2.fill();
       g2.stroke();
+      g2.fillStyle = "#ffe27a";
+      g2.beginPath();
+      g2.arc(hx, hy + s2 * 0.15, s2 * 0.35, 0, 7);
+      g2.fill();
     }
     const out2 = { c, S: S2 };
     cache.set(key, out2);
@@ -433,44 +4909,9 @@
     const f = (v) => Math.round(p < 0 ? v * (1 + p) : v + (255 - v) * p);
     return "rgb(" + f(r) + "," + f(g2) + "," + f(b) + ")";
   }
-  function gloss14(g2, t, r) {
-    g2.save();
-    g2.beginPath();
-    g2.ellipse(0, 0, r * 0.88, r, 0, 0, 7);
-    g2.clip();
-    const bl = g2.createLinearGradient(0, r * 0.2, 0, r);
-    bl.addColorStop(0, "rgba(255,180,90,0)");
-    bl.addColorStop(1, "rgba(255,190,110,.28)");
-    g2.fillStyle = bl;
-    g2.fillRect(-r, 0, r * 2, r);
-    if (t === "lead") {
-      const ml = g2.createLinearGradient(-r, -r, r, r);
-      ml.addColorStop(0.3, "rgba(255,255,255,0)");
-      ml.addColorStop(0.45, "rgba(255,255,255,.45)");
-      ml.addColorStop(0.55, "rgba(255,255,255,0)");
-      g2.fillStyle = ml;
-      g2.fillRect(-r, -r, r * 2, r * 2);
-    }
-    if (t === "purple") {
-      const ir = g2.createLinearGradient(-r, r, r, -r);
-      ir.addColorStop(0, "rgba(80,255,240,.25)");
-      ir.addColorStop(0.5, "rgba(255,120,240,.1)");
-      ir.addColorStop(1, "rgba(255,240,120,.28)");
-      g2.fillStyle = ir;
-      g2.fillRect(-r, -r, r * 2, r * 2);
-    }
-    g2.restore();
-    g2.fillStyle = "rgba(255,255,255,.82)";
-    g2.beginPath();
-    g2.ellipse(-r * 0.36, -r * 0.48, r * 0.2, r * 0.12, -0.6, 0, 7);
-    g2.fill();
-    g2.fillStyle = "rgba(255,255,255,.5)";
-    g2.beginPath();
-    g2.arc(-r * 0.12, -r * 0.66, r * 0.06, 0, 7);
-    g2.fill();
-  }
 
   // js/towers.js
+  init_registry();
   var mul = (s, k, v) => {
     s[k] *= v;
   };
@@ -2312,6 +6753,18 @@
       ]
     }
   ];
+  for (const d of schemaDefs()) {
+    const st = d.data && d.data.status && String(d.data.status).startsWith("existing:") ? String(d.data.status).slice(9) : d.id;
+    const i = TOWERS.findIndex((x) => x.id === d.id || x.id === st);
+    if (i >= 0) {
+      const o = TOWERS[i];
+      d.key = o.key;
+      d.foot = d.data.foot || o.foot;
+      if (!d.data.fx) d.fx = o.fx;
+      if (o.id !== d.id) d.legacyId = o.id;
+      TOWERS[i] = d;
+    } else TOWERS.push(d);
+  }
   var HEROES = [
     {
       id: "corvin",
@@ -2639,119 +7092,23 @@
   for (const t of TOWERS) if (PARAGONS[t.id]) t.paragon = PARAGONS[t.id];
 
   // js/rounds.js
-  var T = { r: "red", b: "blue", g: "green", y: "yellow", p: "pink", k: "black", w: "white", u: "purple", l: "lead", z: "zebra", n: "rainbow", c: "ceramic", M: "moab", B: "bfb", Z: "zomg", D: "ddt", X: "bad" };
-  var R = [
-    "20 r .9 0",
-    "35 r .6 0",
-    "25 r .6 0|5 b .8 6",
-    "35 r .5 0|18 b .6 4",
-    "5 r .8 0|27 b .5 2",
-    "15 r .5 0|15 b .5 3|4 g .9 8",
-    "20 r .4 0|25 b .4 3|5 g .8 10",
-    "10 r .4 0|20 b .4 2|14 g .5 7",
-    "30 g .4 0",
-    "102 b .18 0",
-    "10 r .5 0|20 b .4 1|12 g .5 4|3 y 1 9",
-    "15 b .4 0|10 g .5 3|5 y .8 6",
-    "50 b .3 0|23 g .35 5",
-    "49 r .25 0|15 b .3 4|10 g .4 7|9 y .5 10",
-    "20 r .3 0|15 g .4 3|12 y .45 7|5 p .6 11",
-    "20 g .3 0|8 y .4 5",
-    "12 y+ .5 0",
-    "80 g .22 0",
-    "10 g .4 0|4 y .5 4|5 y+ .6 7|7 p .5 10",
-    "6 k .7 0",
-    "14 y .4 0|8 p .4 4",
-    "16 w .6 0",
-    "7 k .6 0|7 w .6 4",
-    "1 g~ 1 0|20 b .4 1",
-    "10 u .6 0|31 y+ .3 3",
-    "23 p .35 0|4 z 1 6",
-    "100 r .1 0|60 b .12 3|45 g .15 6|45 y .15 9",
-    "6 l 1.2 0",
-    "25 y+ .3 0|12 p .4 5",
-    "9 l .9 0",
-    "8 z .8 0|4 k+ .6 4|4 w+ .6 6",
-    "25 k .4 0|20 w .4 3|5 u .6 7",
-    "20 y~ .35 0|13 r~ .3 4",
-    "160 y .1 0|6 z .9 8",
-    "35 p .3 0|30 k .3 4|25 w .3 7|5 n 1.2 11",
-    "140 p .12 0|10 g~ .4 6",
-    "25 k .3 0|20 w .3 3|7 l+ .8 6|15 z~ .5 9",
-    "42 p .2 0|17 w .4 3|11 l .7 6|10 z .6 9|2 c 1.5 12",
-    "10 k .4 0|10 w .4 2|20 z .4 5|18 n .5 9",
-    "1 M 1 0",
-    "60 k .2 0|60 z .2 4",
-    "6 n+ .8 0|6 c 1 4",
-    "10 n .5 0|7 c .9 3",
-    "50 z .2 0",
-    "200 p .06 0|8 c 1 6|14 u .3 3",
-    "2 M 1.6 0|20 n~ .3 4",
-    "70 p~ .15 0|12 c+ .7 6|20 u .25 2",
-    "120 p .08 0|50 c .35 4",
-    "343 g .03 0|20 z .3 6|20 n .3 9|10 c+ 1 12",
-    "20 l .5 0|8 c# .9 4|2 M 2 9",
-    "10 n .5 0|28 c .5 3",
-    "25 n+ .3 0|10 c 1 3|2 M 2 8",
-    "80 p~ .1 0|3 M 2 5",
-    "35 c .3 0|2 M 2 6",
-    "45 c .25 0",
-    "40 n+ .3 0|1 B 1 6",
-    "40 n .2 0|10 c+ .5 3|1 B 1 8",
-    "20 n .3 0|5 M .8 4|29 c .3 6",
-    "50 l# .25 0|35 c .3 5",
-    "28 n~+ .2 0|8 M .7 4",
-    "20 c+ .3 0|5 M .6 4",
-    "3 B 1.6 0|30 c .2 3|30 u .15 1",
-    "76 l .12 0|25 c# .3 6",
-    "9 M .5 0",
-    "3 B 1 0|60 c .15 3",
-    "1 Z 1 0",
-    "15 c# .3 0|8 M .6 3",
-    "29 n~ .2 0|4 B 1 4",
-    "60 c .1 0|20 c~ .3 4",
-    "200 n .05 0|4 M .8 6",
-    "10 M# .5 0",
-    "7 B .8 0",
-    "1 Z 1 0|8 D .6 4",
-    "10 M .5 0|4 B .8 3|2 Z 2 6",
-    "5 D .6 0|30 c# .2 3|3 B 1 6",
-    "50 c~+ .1 0|8 B .6 4|40 u .1 2",
-    "3 Z 1.5 0|8 D .5 4",
-    "6 B# .6 0|1 Z 1 4|12 D .4 6",
-    "2 Z# 2 0|6 D .4 4|10 B .5 6",
-    "6 Z 1.2 0|14 D .3 4|20 c# .2 8",
-    "12 M# .4 0|6 B .7 3",
-    "40 c#+ .1 0|4 Z 1.2 3",
-    "8 B# .5 0|10 D .3 4",
-    "20 M# .25 0|3 Z# 1.5 4",
-    "60 c~#+ .08 0|10 B .4 3",
-    "5 Z .9 0|12 M# .3 4",
-    "18 D .25 0|6 B# .5 4",
-    "30 M# .2 0|5 Z# 1 3",
-    "10 B# .3 0|4 Z# 1 3|30 c# .1 6",
-    "30 D .15 0|4 Z 1 4",
-    "12 Z .6 0",
-    "20 B# .3 0|8 Z# .8 4",
-    "45 D .1 0|6 Z# .8 4",
-    "50 M# .1 0|10 Z .5 4",
-    "60 D .08 0|4 B# .5 4",
-    "14 Z# .5 0|20 B# .2 4",
-    "25 Z .35 0|40 D .1 6",
-    "40 B# .15 0|16 Z# .4 4|60 u .08 2",
-    "80 D .06 0|10 Z# .5 4",
-    "1 X 1 0|20 D .3 8|6 Z# 1 12"
-  ];
-  function parse(src) {
+  function parseGroups(src) {
     return src.split("|").map((g2) => {
       const [n, code, sp, st] = g2.trim().split(/\s+/);
-      return { n: +n, type: T[code[0]], camo: code.includes("~"), regrow: code.includes("+"), fort: code.includes("#"), spacing: +sp, start: +st };
+      const [c, mods = ""] = code.split(".");
+      const type = CODE2KEY[c];
+      if (!type) throw new Error("Unknown enemy code " + c);
+      return { n: +n, type, code: c, camo: mods.includes("v"), regrow: mods.includes("r"), fort: mods.includes("p"), spacing: +sp, start: +st };
     });
   }
-  var ROUNDS = R.map(parse);
-  function roundSpec(r) {
-    if (r <= ROUNDS.length) return ROUNDS[r - 1];
-    const k = r - 80, out2 = [];
+  var SETS = {};
+  for (const k of Object.keys(enemies_default.roundSets)) SETS[k] = enemies_default.roundSets[k].map((r) => parseGroups(r.groups));
+  var setFor = (diff) => SETS[diff] || (diff === "easy" || diff === "medium" ? SETS[diff] : SETS.hard);
+  var ROUNDS = SETS.hard;
+  function roundSpec(r, diff) {
+    const set = setFor(diff || "hard");
+    if (r <= set.length) return set[r - 1];
+    const k = r - set.length, out2 = [];
     if (r % 20 === 0) out2.push({ n: Math.floor(r / 100) + 1, type: "bad", fort: r > 120, spacing: 3, start: 6 });
     out2.push({ n: 10 + k, type: "ceramic", fort: true, regrow: true, camo: k % 2 === 0, spacing: 0.2, start: 0 });
     out2.push({ n: 2 + Math.floor(k / 2), type: "bfb", fort: k > 4, spacing: 0.6, start: 3 });
@@ -2759,6 +7116,7 @@
     out2.push({ n: 4 + k, type: "ddt", spacing: 0.4, start: 8 });
     return out2;
   }
+  var FINALES = enemies_default.finales;
   function hpScale(r) {
     return r <= 80 ? 1 : r <= 100 ? 1 + (r - 80) * 0.02 : 1.4 + (r - 100) * 0.05;
   }
@@ -3654,8 +8012,8 @@
         const a = Math.random() * 6.283, sp = 140 + Math.random() * 160;
         add({ k: "plate", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 70, grav: 600, drag: 0.85, rot: a, spin: (Math.random() - 0.5) * 24, life: 0.45 + Math.random() * 0.2, max: 0.65, col: i % 3 ? "#9aa1ab" : dark(col, 0.8), s: 3 + Math.random() * 3 });
       }
-      impact(x, y, "#fff2c0");
-      impact(x, y, "#ffd27a");
+      impact2(x, y, "#fff2c0");
+      impact2(x, y, "#ffd27a");
       add({ k: "ring", x, y, vx: 0, vy: 0, rot: 0, life: 0.2, max: 0.2, s: r * 2, col: "#e8eef8" });
     } else if (P2.deathFx === "dissolve") {
       for (let i = 0; i < 10; i++) {
@@ -3685,10 +8043,10 @@
         const a = Math.random() * 6.283, sp = 50 + Math.random() * 60;
         add({ k: "drop", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, grav: 500, drag: 0.85, rot: 0, life: 0.2, max: 0.2, col: P2.ichor, s: 1.6 });
       }
-    } else if (P2.hitFx === "spark") impact(x, y, "#ffe9a8");
+    } else if (P2.hitFx === "spark") impact2(x, y, "#ffe9a8");
     else if (P2.hitFx === "wisp") add({ k: "wisp", x, y, vx: 0, vy: -30, drag: 0.8, rot: 0, spin: 3, life: 0.3, max: 0.3, col: "#c9a4ff", s: 2.5 });
   }
-  function impact(x, y, col) {
+  function impact2(x, y, col) {
     for (let i = 0; i < 3; i++) {
       const a = Math.random() * 6.283, sp = 90 + Math.random() * 90;
       add({ k: "spark", x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, drag: 0.7, rot: a, life: 0.14 + Math.random() * 0.08, max: 0.22, col: col || "#fff6d0", s: 1.6 });
@@ -3862,7 +8220,7 @@
       if (f.k === "pop") {
         if (pops++ < 10) deathFx(f.x, f.y, f.col || "#888888", f.r, f.pf || "creature");
       } else if (f.k === "hit") {
-        if (!f.pf) impact(f.x, f.y, f.col);
+        if (!f.pf) impact2(f.x, f.y, f.col);
       } else if (f.k === "boom") {
         blast(f.x, f.y, f.r || 40, f.col);
         if ((f.r || 0) >= 70) kick(Math.min(8, f.r / 14));
@@ -3993,6 +8351,230 @@
   var ABIL_ICON = { jstorm: "tempest-diadem", legion: "hundred-stars", btemp: "greatsword-slash", estorm: "orbit-cinders", brain: "starglass-rosary", btempest: "needle-swarm", payload: "spire-lance", payload2: "starfall", snow: "tide-shards", azero: "clarion-gaze", phoenix: "second-wind", phoenix2: "sunforged-requiem", cache: "chest", covert: "lucky-star", cta: "vesper-peal", vigil: "banked-caldera", tax: "armory-pickup", mono: "armory-gold", tonic: "myrrh-veil", ttrans: "collapsing-firmament", sabo: "undertow-covenant", gsabo: "waxen-vow", quick: "brass-thunder", deadeye: "critical-ash", rally: "bellstroke", judge: "last-vow", snare: "iron-bark", vstorm: "litany-coil", sstorm: "uncounted-needles", carpet: "cinder-field", annih: "cathedral-breaker", annih2: "unending-vigil", dshift: "grave-sigil", dshift2: "sunken-nave", mstrike: "ash-thurible", mstorm: "uncounted-coals", bounty: "field-medkit", apex: "armory-banish", meteor: "prayer-knot", carpetB: "dread-barrage", orbital: "orbital-lance", solar: "solar-cataclysm", bastion: "bastion-storm", overclk: "overclock-core", siphon: "siphon-surge" };
 
   // js/engine.js
+  init_registry();
+
+  // src/core/kitctx.js
+  function makeCtx(api2) {
+    const G2 = () => api2.G();
+    const alive = () => G2().bloons.filter((b) => !b.dead);
+    const progress2 = (b) => b.d / G2().map.built[b.path].length;
+    const MODES2 = ["first", "last", "close", "strong"];
+    const ctx3 = {
+      get G() {
+        return G2();
+      },
+      get time() {
+        return G2().time;
+      },
+      sfx: api2.sfx,
+      BT,
+      enemies: alive,
+      def: (e) => BT[e.type],
+      code: (e) => BT[e.type].code,
+      isCarrier: (e) => !!BT[e.type].moab,
+      isTank: (e) => !!BT[e.type].tank,
+      isBoss: (e) => !!(BT[e.type].finale || BT[e.type].boss),
+      progress: progress2,
+      // enemies a tower can see in range, best first (mode: 'first' | 'last' | 'close' | 'strong', default = the tower's own mode)
+      targets(t, mode, o = {}) {
+        const x = o.x ?? t.x, y = o.y ?? t.y, r = o.range ?? t.eff.range, camo = o.camo ?? t.eff.camo;
+        const m = mode || MODES2[t.mode || 0];
+        const out2 = [];
+        for (const b of G2().bloons) {
+          if (b.dead || b.camo && !camo) continue;
+          const d = Math.hypot(b.x - x, b.y - y);
+          if (d > r + BT[b.type].r) continue;
+          out2.push([b, m === "first" ? progress2(b) : m === "last" ? -progress2(b) : m === "close" ? -d : BT[b.type].tier * 10 + progress2(b) + (b.hp || 0) * 1e-4]);
+        }
+        out2.sort((a, b) => b[1] - a[1]);
+        return out2.map((p) => p[0]);
+      },
+      target(t, o) {
+        return api2.pickTarget(t, o ? Object.assign({}, t.eff, o) : t.eff);
+      },
+      inRadius(x, y, r, camo = true) {
+        const out2 = [];
+        for (const b of G2().bloons) if (!b.dead && (!b.camo || camo) && Math.hypot(b.x - x, b.y - y) <= r + BT[b.type].r * 0.6) out2.push(b);
+        return out2;
+      },
+      nearest: (x, y, r, skip, camo) => api2.nearestBloon(x, y, r, skip, camo),
+      // center of the densest group of visible enemies within range (for meteors, stars and the like)
+      densest(t, range, r = 50) {
+        const list = ctx3.targets(t, "first", { range });
+        let best = null, bn = 0;
+        for (const a of list.slice(0, 60)) {
+          let n = 0;
+          for (const b of list) if (Math.abs(b.x - a.x) < r && Math.hypot(b.x - a.x, b.y - a.y) < r) n++;
+          if (n > bn) {
+            bn = n;
+            best = a;
+          }
+        }
+        return best ? { x: best.x, y: best.y, n: bn, e: best } : null;
+      },
+      src: (t, extra2) => api2.srcOf(t, t.eff, extra2),
+      // damage one enemy; returns true when that hit defeated it
+      damage(e, amt, dtype, src, raw) {
+        if (!e || e.dead) return false;
+        api2.hit(e, amt, dtype ? Object.assign({}, src, { dtype }) : src, null, raw);
+        return !!e.dead;
+      },
+      project(t, target, o = {}) {
+        const s = api2.srcOf(t, t.eff, o);
+        const x = o.x ?? t.x, y = o.y ?? t.y - 14;
+        const ang = o.ang ?? Math.atan2(target.y - y, target.x - x);
+        api2.spawnProj(s, x, y, ang, target);
+        return api2.lastProj();
+      },
+      status(e, id, dur, p = {}) {
+        if (!e || e.dead) return;
+        const d = BT[e.type], g2 = G2();
+        if (id === "slow") {
+          if (d.bad) return;
+          if (d.moab && !p.carriers) return;
+          e.slowT = Math.max(e.slowT, dur);
+          e.slowM = Math.min(e.slowM, 1 - (p.amt ?? 0.3));
+        } else if (id === "stun" || id === "hold") {
+          if (d.bad) return;
+          if (d.moab && !p.carriers && id !== "hold") return;
+          e.stun = Math.max(e.stun, dur);
+        } else if (id === "freeze") {
+          if (d.moab || d.imm.includes("frost")) return;
+          e.frozen = Math.max(e.frozen, dur);
+        } else if (id === "burn") {
+          e.burnDps = Math.max(e.burnDps, p.dps || 1);
+          e.burnT = Math.max(e.burnT, dur);
+          e.burnSrc = p.src || {};
+        } else if (id === "unveil") {
+          if (e.type === "ddt" && !p.carriers) return;
+          if (d.finale) return;
+          e.camo = false;
+        } else if (id === "unplate") {
+          if (e.fort && (!d.moab || p.carriers)) {
+            e.fort = false;
+            if (e.hp) {
+              e.hp = Math.ceil(e.hp / 2);
+              e.maxhp = Math.ceil(e.maxhp / 2);
+            }
+          }
+        } else if (id === "unregrow") {
+          e.regrow = false;
+        } else if (id === "knock") {
+          if (d.bad) return;
+          if (d.moab && !p.carriers) return;
+          e.d = Math.max(0, e.d - (p.amt || 10));
+        } else if (id === "mark") {
+          e.marks = e.marks || {};
+          e.marks[p.key || "mark"] = g2.time + dur;
+        }
+      },
+      towersNear(x, y, r, except) {
+        return G2().towers.filter((o) => o !== except && Math.hypot(o.x - x, o.y - y) <= r);
+      },
+      // timed buff on other towers: mods = { rate (multiplier, 0.8 = 20% faster), dmg, pierce, range (multiplier), camo }
+      buff(towers, mods, dur) {
+        const g2 = G2();
+        for (const o of towers) {
+          o.kbuf = o.kbuf || {};
+          o.kbuf[mods.id || "k"] = Object.assign({ until: g2.time + dur }, mods);
+        }
+        g2.dirty = true;
+      },
+      cash(n) {
+        if (G2().chimps) return;
+        api2.earn(n);
+      },
+      lives(n) {
+        const g2 = G2();
+        if (g2.chimps && n > 0) return;
+        g2.lives += n;
+      },
+      fx(o) {
+        const g2 = G2();
+        if (g2.fx.length < 430 || o.k === "banner" || o.k === "callout") g2.fx.push(o);
+      },
+      on(ev, fn) {
+        const g2 = G2();
+        (g2.kitOn[ev] || (g2.kitOn[ev] = [])).push(fn);
+      },
+      spawnAlly(a) {
+        const g2 = G2();
+        a.life = a.life ?? 1e9;
+        g2.allies.push(a);
+        return a;
+      },
+      trackPoints: (t, range) => api2.trackPts(t, range),
+      posAt: (path, d) => api2.posAt(G2().map.built[path], d),
+      paths: () => G2().map.built,
+      rng: () => Math.random()
+    };
+    return ctx3;
+  }
+
+  // src/core/bosses.js
+  function bossTick(b, dt, G2, api2) {
+    const frac = b.maxhp ? b.hp / b.maxhp : 1;
+    const spawn = (type, n, gap, mods) => {
+      for (let i = 0; i < n; i++) {
+        const c = api2.makeBloon(type, mods || {}, b.path, Math.max(0, b.d - 20 - i * gap));
+        G2.bloons.push(c);
+      }
+    };
+    if (b.type === "dc") {
+      b.tide = b.tide ?? 0;
+      const th = [0.75, 0.5, 0.25];
+      while (b.tide < 3 && frac <= th[b.tide]) {
+        b.tide++;
+        spawn("ceramic", 6, 10);
+        G2.fx.push({ k: "banner", txt: "Tidecall", life: 1.4, max: 1.4 });
+        G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 20, R: 160, life: 0.8, max: 0.8, col: "#5ad0e0" });
+        api2.sfx && api2.sfx.horn && api2.sfx.horn();
+      }
+      b.croz = (b.croz ?? 8) - dt;
+      if (b.croz <= 0) {
+        b.croz = 15;
+        const near2 = G2.towers.filter((t) => !t.def.hero || true).filter((t) => !(t.base && t.base.boarHide)).sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, 3);
+        for (const t of near2) {
+          t.stunT = G2.time + 2;
+          G2.fx.push({ k: "bolt", x: b.x, y: b.y - 40, x2: t.x, y2: t.y - 20, life: 0.4, max: 0.4 });
+        }
+        G2.crozier = (G2.crozier || 0) + 1;
+      }
+    } else if (b.type === "ur") {
+      G2.regnant = b;
+      const ph = frac > 0.66 ? 1 : frac > 0.33 ? 2 : 3;
+      if (ph !== b.phase) {
+        b.phase = ph;
+        if (ph > 1) {
+          G2.fx.push({ k: "banner", txt: ph === 2 ? "The Regnant calls the Gloamwings" : "The Regnant moves", life: 1.8, max: 1.8 });
+          api2.sfx && api2.sfx.horn && api2.sfx.horn();
+        }
+      }
+      if (ph >= 2) {
+        b.summ = (b.summ ?? 2) - dt;
+        if (b.summ <= 0) {
+          b.summ = 20;
+          spawn("ddt", 4, 24);
+        }
+      }
+      if (ph === 3) {
+        b.speedMul = 2;
+        b.veilT = (b.veilT ?? 10) - dt;
+        if (b.veilT <= 0) b.veilT = 10;
+        b.camo = b.veilT > 7;
+      } else b.speedMul = 1;
+    } else if (b.type === "bad") {
+      if (frac < 0.5) {
+        b.gown = (b.gown ?? 0) - dt;
+        if (b.gown <= 0) {
+          b.gown = 2;
+          spawn("pink", 1, 0);
+        }
+      }
+    }
+  }
+
+  // js/engine.js
   var STEP = 1 / 60;
   var BASE_SPEED = 72;
   var MODES = ["First", "Last", "Close", "Strong"];
@@ -4011,6 +8593,11 @@
     G.totems = [];
     G.guards = [];
     G.shards = [];
+    G.kitOn = {};
+    G.allies = [];
+    G.startLives = d.lives;
+    G.noLeakUntil = 0;
+    G.regnant = null;
     G.halfCash = !!d.half;
     G.dblHp = !!d.dbl;
     G.apop = !!d.apop;
@@ -4024,7 +8611,7 @@
     G.events.push({ type, ...data });
   }
   function defOf(id) {
-    return HEROES.find((h) => h.id === id) || TOWERS.find((t) => t.id === id);
+    return HEROES.find((h) => h.id === id) || TOWERS.find((t) => t.id === id) || TOWERS.find((t) => t.legacyId === id);
   }
   function earn(n) {
     if (G.defl) {
@@ -4047,6 +8634,7 @@
       return s;
     }
     for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (t.tiers[p] >= tier) t.def.paths[p][tier - 1][4](s);
+    if (t.def.schema) finalizeStats(t.def, s);
     return s;
   }
   function abilitiesOf(t) {
@@ -4173,8 +8761,8 @@
     const same = G.towers.filter((o) => o.def.id === t.def.id && !o.paragon);
     const has = [0, 1, 2].map((p) => same.some((o) => o.tiers[p] >= 5));
     const cost = G.sandbox ? 0 : price(P2.cost);
-    const ready = has.every(Boolean);
-    return { ready, has, cost, ok: ready && G.cash >= cost, P: P2, same, degree: paragonDegree(same) };
+    const ready2 = has.every(Boolean);
+    return { ready: ready2, has, cost, ok: ready2 && G.cash >= cost, P: P2, same, degree: paragonDegree(same) };
   }
   function paragonDegree(list) {
     let pops = 0, spent = 0, tiers = 0;
@@ -4352,13 +8940,26 @@
         e.pierce += 3;
         e.pileLife *= 1.5;
       }
+      if (t.kbuf) for (const k in t.kbuf) {
+        const kb = t.kbuf[k];
+        if (kb.until <= G.time) {
+          delete t.kbuf[k];
+          continue;
+        }
+        if (kb.rate) e.rate *= kb.rate;
+        if (kb.dmg) e.dmg += kb.dmg;
+        if (kb.pierce) e.pierce += kb.pierce;
+        if (kb.range && e.range < 1e3) e.range *= kb.range;
+        if (kb.camo) e.camo = true;
+      }
+      if (G.regnant && !G.regnant.dead && e.range < 1e3 && Math.hypot(G.regnant.x - t.x, G.regnant.y - t.y) < 200) e.range *= 0.8;
       t.eff = e;
     }
   }
   function makeBloon(type, o, path, d) {
     const def = BT[type], fort = !!o.fort && !!def.hp;
     const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G.round) * (G.sabotage > 0 ? G.sabWeaken : 1) : 1)) : 0;
-    const b = { id: uid++, type, hp, maxhp: hp, camo: !!o.camo || type === "ddt", regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
+    const b = { id: uid++, type, code: def.code, hp, maxhp: hp, camo: !!o.camo || type === "ddt", regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
     if (type === "boss") {
       b.bossTier = o.bossTier || 1;
       b.hp = b.maxhp = BOSS_HP[b.bossTier - 1];
@@ -4382,22 +8983,21 @@
   var popCash = () => G.round <= 50 ? 1 : G.round <= 60 ? 0.5 : G.round <= 85 ? 0.2 : G.round <= 100 ? 0.1 : 0.05;
   var ENERGY = ["fireball", "plasma", "laser", "arc", "sunbeam", "flame", "orb"];
   function immune(b, src) {
-    if (b.type === "purple") {
-      if (src.boss || src.allTypes) return false;
-      if (["magic", "energy", "fire", "plasma"].includes(src.dtype) || ENERGY.includes(src.proj)) {
-        G.purpleBlocks = (G.purpleBlocks || 0) + 1;
-        if (G.fx.length < 400) G.fx.push({ k: "spark", x: b.x, y: b.y - 6, vx: (Math.random() - 0.5) * 80, vy: -90, col: "#ff5ce1", life: 0.3, max: 0.3 });
-        return true;
-      }
-      return false;
-    }
-    const dt = src.dtype;
-    if (dt === "normal") return false;
     const imm = BT[b.type].imm;
-    if (!imm) return false;
-    if (dt === "coldplus") return false;
-    if (dt === "sharp" && src.lead && imm.includes("sharp") && b.type === "lead") return false;
-    return imm.includes(dt);
+    if (!imm || !imm.length || src.allTypes) return false;
+    const dt = normDtype(src.dtype);
+    if (imm.includes("star") && !(src.tower && src.tower.def && src.tower.def.schema) && ENERGY.includes(src.proj) && dt !== "true") {
+      G.purpleBlocks = (G.purpleBlocks || 0) + 1;
+      return true;
+    }
+    if (dt === "true") return false;
+    if (dt === "pierce" && src.lead && b.type === "lead") return false;
+    if (imm.includes(dt)) {
+      if ((dt === "star" || dt === "flame") && G.fx.length < 400) G.fx.push({ k: "spark", x: b.x, y: b.y - 6, vx: (Math.random() - 0.5) * 80, vy: -90, col: "#c9a8ff", life: 0.3, max: 0.3 });
+      G.immBlocks = (G.immBlocks || 0) + 1;
+      return true;
+    }
+    return false;
   }
   function hit(b, dmg, src, proj, raw) {
     if (dmg >= 1500 && b.type !== void 0 && G.fx.length < 430 && (G.critT || 0) < G.time) {
@@ -4440,6 +9040,9 @@
       if (b.shockT > G.time) total += 1;
       if (src.shock) b.shockT = G.time + 1;
     }
+    if (def.moab && src.carrierPct) total *= 1 + src.carrierPct;
+    const kt = src.tower && src.tower.def && src.tower.def.schema && !src.noHook ? src.tower : null, kk = kt && kt.eff ? kindFor(kt) : null;
+    if (kk && kk.modDmg) total = kk.modDmg(kt, b, total, kctx, src);
     if (def.bad && src.boss) total *= src.boss;
     if (b.frozen > 0 && src.shatter) {
       total *= src.shatter;
@@ -4450,6 +9053,7 @@
       return;
     }
     if (src.tower) src.tower.dmgDone = (src.tower.dmgDone || 0) + total;
+    if (kk && kk.onHit) kk.onHit(kt, b, kctx, { dmg: total, proj, src });
     if (b.hp > 0) {
       b.hp -= total;
       if (b.type === "boss" && b.hp > 0) bossCheck(b);
@@ -4515,6 +9119,11 @@
     if (src.popPuddle && Math.random() < src.popPuddle && G.fields.length < 150) G.fields.push({ fk: "acid", x: b.x, y: b.y, r: 22, dmg: 2, life: 3, max: 3, tick: 0, tickRate: 0.3, pierce: 12, src: Object.assign({}, src, { popPuddle: 0, popStun: 0, dtype: "normal", burn: 0 }) });
     const tw = src.tower;
     if (tw) tw.pops++;
+    if (tw && tw.def && tw.def.schema && tw.eff && !src.noHook) {
+      const k = kindFor(tw);
+      if (k && k.onKill) k.onKill(tw, b, kctx);
+    }
+    if (G.kitOn.kill) for (const fn of G.kitOn.kill) fn(b, tw, kctx);
     earn((G.siphon > G.time ? 2 : 1) * popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
     if (b.unstable) {
       const R2 = 90;
@@ -4563,7 +9172,7 @@
     G.running = true;
     G.rtime = 0;
     if ([40, 60, 80, 100, 120].includes(G.round)) sfx.horn();
-    const spec = roundSpec(G.round), npaths = G.map.built.length;
+    const spec = roundSpec(G.round, G.diff), npaths = G.map.built.length;
     let k = 0;
     G.spawns = [];
     for (const g2 of spec) for (let i = 0; i < g2.n; i++) G.spawns.push({ t: g2.start + i * g2.spacing, type: g2.type, camo: g2.camo, regrow: g2.regrow, fort: g2.fort, path: npaths > 1 ? k++ % npaths : 0 });
@@ -4578,11 +9187,15 @@
       t.coinQ = [];
       for (let i = 0; i < t.base.coins; i++) t.coinQ.push(1 + i * (9 / t.base.coins));
     }
+    kitEach("onRoundStart");
+    fire("roundStart");
     sfx.start();
     emit("roundStart", {});
     return true;
   }
   function endRound() {
+    kitEach("onRoundEnd");
+    fire("roundEnd");
     for (const t of G.towers) if (t.base && t.base.selfOc) {
       t.selfStacks = Math.min(10, (t.selfStacks || 0) + 1);
       G.dirty = true;
@@ -5044,6 +9657,15 @@
     t.acd[a.id] = a.cd * (G.M.overclock ? 0.85 : 1);
     if (a.dur) t.aact[a.id] = a.dur;
     const src = srcOf(t, t.eff, { dtype: "normal", moab: 0, cer: 0 });
+    if (a.type === "kit") {
+      const A = abilityFor(t.def.id, a.kit);
+      if (A && A.run) A.run(t, a, kctx);
+      G.fx.push({ k: "banner", txt: a.name, life: 1.4, max: 1.4 });
+      sfx.ability();
+      emit("ability", { t, a });
+      G.dirty = true;
+      return true;
+    }
     if (a.type === "rain") {
       const list = G.bloons.filter((b) => !b.dead).sort(() => Math.random() - 0.5).slice(0, a.n);
       for (const b of list) {
@@ -5465,8 +10087,10 @@
       if (b.vortex) v *= 1.7;
       if (b.wind > G.time) v *= 1.5;
       if (G.timeStop > G.time) v *= 0.3;
+      if (b.speedMul) v *= b.speedMul;
       if ((b.frozen > 0 || b.stun > 0) && !BT[b.type].bad) v = 0;
       b.d += v * dt;
+      if (G.noLeakUntil > G.time && b.d >= G.map.built[b.path].length - 2) b.d = G.map.built[b.path].length - 2;
       const path = G.map.built[b.path];
       if (b.d >= path.length) {
         b.dead = true;
@@ -5500,6 +10124,7 @@
         G.livesLost += l;
         sfx.leak();
         emit("leak", { l });
+        if (G.kitOn.leak) for (const fn of G.kitOn.leak) fn(b, l, kctx);
         if (G.lives <= 0) {
           G.lives = 0;
           G.over = true;
@@ -5512,6 +10137,7 @@
       b.x = p[0];
       b.y = p[1];
       b.ang = p[2];
+      if (BT[b.type].bad && b.type !== "boss") bossTick(b, dt, G, bossApi);
       if (b.regrow && !BT[b.type].moab) {
         b.rgT += dt;
         if (b.rgT >= 3) {
@@ -5669,6 +10295,17 @@
         continue;
       }
       t.stunned = false;
+      if (t.def.schema) {
+        const k = kindFor(t);
+        if (k && k.update) {
+          if (!t.kinit && k.init) {
+            t.kinit = 1;
+            k.init(t, kctx);
+          }
+          k.update(t, dt, kctx);
+        }
+        continue;
+      }
       if (e.kind === "ace") {
         aceStep(t, e, dt);
         continue;
@@ -5834,6 +10471,13 @@
           else t.altT[a.id] = 0.1;
         }
       }
+    }
+    if (G.allies && G.allies.length) {
+      for (const a of G.allies) {
+        a.life -= dt;
+        if (a.update) a.update(a, dt, kctx);
+      }
+      G.allies = G.allies.filter((a) => a.life > 0);
     }
     if (G.sentries && G.sentries.length) sentryStep(dt);
     if (G.totems && G.totems.length) totemTick(dt);
@@ -6321,26 +10965,26 @@
       t.lockX = q[0];
       t.lockY = q[1];
     }
-    let aim = null, tg = null;
+    let aim2 = null, tg = null;
     if (auto) {
       tg = gunTargets(t, e, e.barrels || 1);
-      if (tg.length) aim = [tg[0].x, tg[0].y];
-    } else aim = gunAim(t, e);
-    t.aimPt = aim;
-    if (aim) {
-      const want = Math.atan2(aim[1] - my, aim[0] - t.x);
+      if (tg.length) aim2 = [tg[0].x, tg[0].y];
+    } else aim2 = gunAim(t, e);
+    t.aimPt = aim2;
+    if (aim2) {
+      const want = Math.atan2(aim2[1] - my, aim2[0] - t.x);
       t.gang = turn(t.gang ?? want, want, (e.swivel || 4) * dt);
     }
-    if (e.beam && aim && G.bloons.length) {
+    if (e.beam && aim2 && G.bloons.length) {
       t.bT = (t.bT || 0) - dt;
       if (t.bT <= 0) {
         t.bT = 0.05;
-        const len = e.beam.len === "aim" ? Math.max(60, Math.hypot(aim[0] - t.x, aim[1] - my)) : e.beam.len;
+        const len = e.beam.len === "aim" ? Math.max(60, Math.hypot(aim2[0] - t.x, aim2[1] - my)) : e.beam.len;
         beamHit(t, e, t.gang, len);
       }
     }
     t.cd -= dt;
-    if (t.cd <= 0 && aim && G.bloons.length) {
+    if (t.cd <= 0 && aim2 && G.bloons.length) {
       const n = e.barrels || 1;
       if (auto && tg.length) {
         t.cd = e.rate;
@@ -6362,7 +11006,7 @@
     for (const a of e.alts || []) {
       t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
       if (t.altT[a.id] <= 0) {
-        if (aim && G.bloons.length) {
+        if (aim2 && G.bloons.length) {
           t.altT[a.id] = a.every;
           const mad = a.kind === "mad";
           const s = srcOf(t, e, { proj: "missile", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: mad ? 520 : 700, life: 2, dtype: "normal", seek: mad, hom: mad ? 6 : 0, size: mad ? 2.2 : 1, knock: 0, camo: true });
@@ -6777,20 +11421,20 @@
     return [t.lockX, t.lockY];
   }
   function mortarStep(t, e, dt) {
-    const aim = mortarAim(t);
-    t.gang = Math.atan2(aim[1] - (t.y - 20), aim[0] - t.x);
+    const aim2 = mortarAim(t);
+    t.gang = Math.atan2(aim2[1] - (t.y - 20), aim2[0] - t.x);
     t.cd -= dt;
     if (t.cd <= 0 && G.bloons.length) {
       t.cd = e.rate;
       t.anim = 1;
       t.shots++;
-      for (let i = 0; i < (e.count || 1); i++) fireShell(t, e, aim, i);
+      for (let i = 0; i < (e.count || 1); i++) fireShell(t, e, aim2, i);
     }
     for (const a of e.alts || []) if (a.kind === "cinder") {
       t.altT[a.id] = (t.altT[a.id] ?? 0.4) - dt;
       if (t.altT[a.id] <= 0 && G.bloons.length) {
         t.altT[a.id] = a.every;
-        G.fields.push({ fk: "mfire", x: aim[0] + (Math.random() - 0.5) * 30, y: aim[1] + (Math.random() - 0.5) * 20, r: a.r, life: a.dur, max: a.dur, dps: a.dps, moab: a.moab, tick: 0, src: srcOf(t, e, { dtype: "normal", knock: 0, stun: 0, moabStun: 0, burn: 0, decamoHit: false }), shatter: !!e.shatter });
+        G.fields.push({ fk: "mfire", x: aim2[0] + (Math.random() - 0.5) * 30, y: aim2[1] + (Math.random() - 0.5) * 20, r: a.r, life: a.dur, max: a.dur, dps: a.dps, moab: a.moab, tick: 0, src: srcOf(t, e, { dtype: "normal", knock: 0, stun: 0, moabStun: 0, burn: 0, decamoHit: false }), shatter: !!e.shatter });
         G.firePools = (G.firePools || 0) + 1;
       }
     }
@@ -6804,8 +11448,8 @@
       }
     }
   }
-  function fireShell(t, e, aim, i) {
-    const a = Math.random() * 6.283, r = Math.random() * (e.acc ?? 34), x = aim[0] + Math.cos(a) * r, y = aim[1] + Math.sin(a) * r * 0.7;
+  function fireShell(t, e, aim2, i) {
+    const a = Math.random() * 6.283, r = Math.random() * (e.acc ?? 34), x = aim2[0] + Math.cos(a) * r, y = aim2[1] + Math.sin(a) * r * 0.7;
     const x0 = t.x + Math.cos(t.gang) * 20 + (i - ((e.count || 1) - 1) / 2) * 12, y0 = t.y - 26;
     G.shells = G.shells || [];
     G.shells.push({ t, x0, y0, x, y, p: -i * 0.08, dur: 0.45 + Math.hypot(x - x0, y - y0) / 1800, big: !!e.nuke });
@@ -6922,7 +11566,7 @@
       }
       B.lv = lv;
       B.act = Math.max(0, B.act - dt);
-      const T3 = BEAST[kind], R2 = T3.r[lv];
+      const T2 = BEAST[kind], R2 = T2.r[lv];
       if (kind === "sky" && B.carry) {
         const b = B.carry;
         if (b.dead || !G.bloons.includes(b)) {
@@ -6942,7 +11586,7 @@
           if (B.carryT <= 0) {
             b.carriedBy = null;
             B.carry = null;
-            hit(b, Math.round(T3.dmg[lv] * k), src, null, true);
+            hit(b, Math.round(T2.dmg[lv] * k), src, null, true);
             G.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: 40, life: 0.4, max: 0.4, col: "#ffe08a" });
           }
           continue;
@@ -6966,7 +11610,7 @@
       if (kind === "sky") {
         const b = beastPick(t, R2, (x) => x.type !== "boss" && (!x.camo || e.camo || lv >= 5));
         if (!b) continue;
-        B.cd = T3.cd[lv];
+        B.cd = T2.cd[lv];
         B.tx = b.x;
         B.ty = b.y - 20;
         B.act = 0.35;
@@ -6980,7 +11624,7 @@
             b.d = Math.max(0, b.d - kb);
             G.knockbacks = (G.knockbacks || 0) + 1;
           }
-          hit(b, Math.round(T3.dmg[lv] * k * (lv >= 5 ? 3 : 1)), src, null, true);
+          hit(b, Math.round(T2.dmg[lv] * k * (lv >= 5 ? 3 : 1)), src, null, true);
           if (lv >= 5) {
             G.rocHits = (G.rocHits || 0) + 1;
             G.fx.push({ k: "ring", x: b.x, y: b.y, r: 10, R: 80, life: 0.5, max: 0.5, col: "#ffd27a" });
@@ -6992,18 +11636,18 @@
           G.carried = (G.carried || 0) + 1;
           if (big) G.carriedMoab = (G.carriedMoab || 0) + 1;
           G.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 30, life: 0.3, max: 0.3, col: "#ffffff" });
-        } else hit(b, Math.round(T3.dmg[lv] * k), src, null, true);
+        } else hit(b, Math.round(T2.dmg[lv] * k), src, null, true);
       } else if (kind === "sea") {
         const b = beastPick(t, R2, (x) => !x.camo || e.camo || lv >= 4);
         if (!b) continue;
-        B.cd = T3.cd[lv];
+        B.cd = T2.cd[lv];
         B.tx = b.x;
         B.ty = b.y + 6;
         B.act = 0.45;
         B.x += (b.x - B.x) * 0.7;
         B.y += (b.y - B.y) * 0.7;
         G.seaChomps = (G.seaChomps || 0) + 1;
-        let d = T3.dmg[lv] * k;
+        let d = T2.dmg[lv] * k;
         const big = isBlimp(b);
         if (big && lv >= 4) {
           d *= lv >= 5 ? 3 : 2.5;
@@ -7028,16 +11672,16 @@
       } else {
         const b = beastPick(t, R2, (x) => !x.camo || e.camo || lv >= 5);
         if (!b) continue;
-        B.cd = T3.cd[lv];
+        B.cd = T2.cd[lv];
         B.tx = b.x;
         B.ty = b.y + 10;
         B.act = 0.3;
         B.x += (b.x - B.x) * 0.5;
         B.y += (b.y - B.y) * 0.5;
-        const A = T3.aoe[lv];
+        const A = T2.aoe[lv];
         let n = 0;
         for (const o of G.bloons.slice()) if (!o.dead && Math.hypot(o.x - b.x, o.y - b.y) < A + BT[o.type].r * 0.5) {
-          hit(o, Math.round(T3.dmg[lv] * k * (isBlimp(o) && lv >= 3 ? 3 : 1)), src, null, true);
+          hit(o, Math.round(T2.dmg[lv] * k * (isBlimp(o) && lv >= 3 ? 3 : 1)), src, null, true);
           n++;
           if (n > 40) break;
         }
@@ -7200,6 +11844,18 @@
     sfx.boom();
     return true;
   }
+  var kctx = makeCtx({ G: () => G, hit, spawnProj, lastProj: () => G.projs[G.projs.length - 1], srcOf, pickTarget, nearestBloon, trackPts, posAt, earn, sfx });
+  var bossApi = { makeBloon, sfx };
+  function kitEach(hook2) {
+    for (const t of G.towers) if (t.def.schema && t.eff) {
+      const k = kindFor(t);
+      if (k && k[hook2]) k[hook2](t, kctx);
+    }
+  }
+  function fire(ev) {
+    const l = G.kitOn && G.kitOn[ev];
+    if (l) for (const fn of l) fn(kctx);
+  }
 
   // js/scenery.js
   var PROP = { brazier: 0, disc: 1, pit: 2, crystals: 3, stakes: 4, pool: 5, coal: 6, pick: 7, slab: 8, candles: 9, gallows: 10, bones: 11, stump: 12, fruit: 13, bramble: 14, ore: 15, roof: 16, shards: 17, urn: 18, head: 19, moss: 20, cart: 21, barricade: 22, coalbits: 23, bell: 24, sticks: 25, voidcrack: 26, obsidian: 27, legs: 28, puddle: 29 };
@@ -7339,23 +11995,23 @@
     g2.restore();
   }
   function drawSceneryBg(map, w = W, h = H) {
-    const T3 = THEMES[map.id];
-    if (!T3) return null;
+    const T2 = THEMES[map.id];
+    if (!T2) return null;
     const key = map.id + ":" + w;
     if (cache2.has(key)) return cache2.get(key);
     const c = mk(w, h), g2 = c.getContext("2d");
     g2.scale(w / W, h / H);
-    const R2 = rnd(T3.seed);
-    groundLayer(g2, map, T3, R2);
-    if (T3.vista) vistaLayer(g2, map, T3);
-    if (map.id === "pond") fenWater(g2, map, T3, R2);
-    floorDetail(g2, map, T3, R2);
+    const R2 = rnd(T2.seed);
+    groundLayer(g2, map, T2, R2);
+    if (T2.vista) vistaLayer(g2, map, T2);
+    if (map.id === "pond") fenWater(g2, map, T2, R2);
+    floorDetail(g2, map, T2, R2);
     const taken = [];
-    scatterLayer(g2, map, T3, R2, taken);
-    statueLayer(g2, map, T3, R2, taken);
-    trackLayer(g2, map, T3, R2);
-    obstacleLayer(g2, map, T3, R2);
-    lightLayer(g2, map, T3);
+    scatterLayer(g2, map, T2, R2, taken);
+    statueLayer(g2, map, T2, R2, taken);
+    trackLayer(g2, map, T2, R2);
+    obstacleLayer(g2, map, T2, R2);
+    lightLayer(g2, map, T2);
     for (const p of map.built) {
       arrow(g2, p, 30, "#ffffff");
       arrow(g2, p, p.length - 40, "#ffdd55");
@@ -7381,31 +12037,31 @@
     g2.stroke();
     g2.restore();
   }
-  function groundLayer(g2, map, T3, R2) {
+  function groundLayer(g2, map, T2, R2) {
     const lg = g2.createLinearGradient(0, 0, W * 0.3, H);
-    lg.addColorStop(0, T3.ground[0]);
-    lg.addColorStop(1, T3.ground[1]);
+    lg.addColorStop(0, T2.ground[0]);
+    lg.addColorStop(1, T2.ground[1]);
     g2.fillStyle = lg;
     g2.fillRect(0, 0, W, H);
-    const tex = IMG["af_" + T3.area + "_g"];
+    const tex = IMG["af_" + T2.area + "_g"];
     if (tex) {
       g2.save();
       g2.imageSmoothingEnabled = false;
       const pat = g2.createPattern(tex, "repeat");
       if (pat.setTransform && typeof DOMMatrix !== "undefined") pat.setTransform(new DOMMatrix().scale(2));
-      g2.globalAlpha = T3.groundTex;
+      g2.globalAlpha = T2.groundTex;
       g2.globalCompositeOperation = "overlay";
       g2.fillStyle = pat;
       g2.fillRect(0, 0, W, H);
       g2.globalCompositeOperation = "source-over";
-      g2.globalAlpha = T3.groundTex * 0.35;
+      g2.globalAlpha = T2.groundTex * 0.35;
       g2.fillRect(0, 0, W, H);
       g2.restore();
     }
     for (let i = 0; i < 26; i++) {
       const x = R2() * W, y = R2() * H, r = 60 + R2() * 150;
       const rg = g2.createRadialGradient(x, y, 2, x, y, r);
-      rg.addColorStop(0, T3.blotch[i % 2]);
+      rg.addColorStop(0, T2.blotch[i % 2]);
       rg.addColorStop(1, "rgba(0,0,0,0)");
       g2.fillStyle = rg;
       g2.beginPath();
@@ -7413,16 +12069,16 @@
       g2.fill();
     }
   }
-  function vistaLayer(g2, map, T3) {
-    const img = IMG["af_" + T3.area + "_b"];
+  function vistaLayer(g2, map, T2) {
+    const img = IMG["af_" + T2.area + "_b"];
     if (!img) return;
-    const V = T3.vista, vh = V.h, band = mk(W, vh), b = band.getContext("2d");
+    const V = T2.vista, vh = V.h, band = mk(W, vh), b = band.getContext("2d");
     b.imageSmoothingEnabled = false;
     const sh = img.height * 0.62, sw = img.width;
     b.drawImage(img, 0, img.height * 0.05, sw, sh, 0, -vh * 0.25, W, vh * 1.25);
     const hz = b.createLinearGradient(0, 0, 0, vh);
     hz.addColorStop(0, "rgba(0,0,0,0)");
-    hz.addColorStop(1, T3.ground[0]);
+    hz.addColorStop(1, T2.ground[0]);
     b.globalAlpha = 0.55;
     b.fillStyle = hz;
     b.fillRect(0, 0, W, vh);
@@ -7476,8 +12132,8 @@
       b.globalAlpha = 1;
     }
   }
-  function floorDetail(g2, map, T3, R2) {
-    const F = T3.floor;
+  function floorDetail(g2, map, T2, R2) {
+    const F = T2.floor;
     if (F.kind === "flagstones") {
       for (let k = 0; k < 9; k++) {
         const cx = R2() * W, cy = 120 + R2() * (H - 140), n = 6 + (R2() * 10 | 0);
@@ -7593,11 +12249,11 @@
       }
     }
   }
-  function scatterLayer(g2, map, T3, R2, taken) {
-    for (const [name, n, s] of T3.scatter) for (const [x, y] of freeSpots(map, R2, n, 38, taken)) prop(g2, PROP[name], x, y, s * (0.85 + R2() * 0.3));
+  function scatterLayer(g2, map, T2, R2, taken) {
+    for (const [name, n, s] of T2.scatter) for (const [x, y] of freeSpots(map, R2, n, 38, taken)) prop(g2, PROP[name], x, y, s * (0.85 + R2() * 0.3));
   }
-  function statueLayer(g2, map, T3, R2, taken) {
-    for (const id of T3.statues) {
+  function statueLayer(g2, map, T2, R2, taken) {
+    for (const id of T2.statues) {
       const img = IMG[id];
       if (!img) continue;
       const sp = freeSpots(map, R2, 1, 52, taken)[0];
@@ -7629,8 +12285,8 @@
       g2.drawImage(sc, x - w / 2, y - 6 - h);
     }
   }
-  function trackLayer(g2, map, T3, R2) {
-    const tw = map.trackW, K = T3.track;
+  function trackLayer(g2, map, T2, R2) {
+    const tw = map.trackW, K = T2.track;
     g2.save();
     g2.translate(6, 9);
     for (const p of map.built) stroke(g2, p.points, tw + 22, "rgba(0,0,0,.14)");
@@ -7782,7 +12438,7 @@
       g2.restore();
     }
   }
-  function obstacleLayer(g2, map, T3, R2) {
+  function obstacleLayer(g2, map, T2, R2) {
     if (map.id === "meadow") for (const o of map.obstacles) {
       if (o.k === "tree") mossTree(g2, o.c[0], o.c[1], o.c[2], R2);
       else if (o.k === "rock") columnDrum(g2, o.c[0], o.c[1], o.c[2], R2);
@@ -7890,7 +12546,7 @@
       g2.fill();
     }
   }
-  function fenWater(g2, map, T3, R2) {
+  function fenWater(g2, map, T2, R2) {
     const pools = map.obstacles.filter((o) => o.k === "water");
     const union = () => {
       g2.beginPath();
@@ -7933,7 +12589,7 @@
     wg.addColorStop(1, "#0e3a40");
     g2.fillStyle = wg;
     g2.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
-    const img = IMG["af_" + T3.area + "_b"];
+    const img = IMG["af_" + T2.area + "_b"];
     if (img) {
       g2.save();
       g2.globalAlpha = 0.45;
@@ -8174,8 +12830,8 @@
     g2.arc(x, y, r * 0.66, 0, 7);
     g2.fill();
   }
-  function lightLayer(g2, map, T3) {
-    const L = T3.light;
+  function lightLayer(g2, map, T2) {
+    const L = T2.light;
     const lg = g2.createLinearGradient(0, 0, W, H);
     lg.addColorStop(0, L.warm);
     lg.addColorStop(0.55, "rgba(0,0,0,0)");
@@ -8256,14 +12912,14 @@
   }
   var RM2 = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)");
   function drawSceneryAmbient(g2, map, tm, low2) {
-    const T3 = THEMES[map.id];
-    if (!T3) return false;
-    const A = T3.ambient, n = low2 ? 0.4 : 1, slow = RM2 && RM2.matches ? 0.35 : 1, t = tm * slow;
+    const T2 = THEMES[map.id];
+    if (!T2) return false;
+    const A = T2.ambient, n = low2 ? 0.4 : 1, slow = RM2 && RM2.matches ? 0.35 : 1, t = tm * slow;
     const fogA = A.fogA * (low2 ? 0.6 : 1);
     if (fogA > 0) {
       g2.save();
       for (let L = 0; L < (low2 ? 1 : 2); L++) {
-        const tex = fogTex(A.fog, T3.seed + L * 31), sp = L ? 9 : 4, ox = -(t * sp % 1280);
+        const tex = fogTex(A.fog, T2.seed + L * 31), sp = L ? 9 : 4, ox = -(t * sp % 1280);
         g2.globalAlpha = fogA * (L ? 0.7 : 1);
         g2.drawImage(tex, ox, L ? 80 : 300, 1280, 720 * (L ? 0.55 : 0.6));
         g2.drawImage(tex, ox + 1280, L ? 80 : 300, 1280, 720 * (L ? 0.55 : 0.6));
@@ -12980,6 +17636,9 @@
     }
   }
 
+  // js/ui.js
+  init_registry();
+
   // js/playmaps.js
   var PLAY_MAPS = [{ id: "meadow", label: "Easy" }, { id: "pond", label: "Medium" }, { id: "citadel", label: "Hard" }];
   function playIdx() {
@@ -13039,7 +17698,7 @@
   var api;
   var raf = 0;
   var last3 = 0;
-  var T2 = 0;
+  var T = 0;
   var VW = 0;
   var VH = 0;
   var DPR = 1;
@@ -13616,13 +18275,13 @@
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now2 - last3) / 1e3);
     last3 = now2;
-    T2 += dt;
+    T += dt;
     tx += (px - tx) * Math.min(1, dt * 3);
     ty += (py - ty) * Math.min(1, dt * 3);
-    FL = 0.86 + Math.sin(T2 * 11) * 0.06 + Math.sin(T2 * 23.7 + 1) * 0.04 + Math.sin(T2 * 5.3) * 0.05;
+    FL = 0.86 + Math.sin(T * 11) * 0.06 + Math.sin(T * 23.7 + 1) * 0.04 + Math.sin(T * 5.3) * 0.05;
     el.style.setProperty("--fl", FL.toFixed(3));
     if (!layers) return;
-    campAudio.tick(T2);
+    campAudio.tick(T);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
     const L = (c, k, ky) => (g.setTransform(1, 0, 0, 1, 0, 0), g.drawImage(c, Math.round((-PAD - tx * k) * DPR), Math.round(-ty * (ky || 0) * DPR)));
@@ -13630,7 +18289,7 @@
     g.setTransform(DPR, 0, 0, DPR, (OX - tx * 6) * DPR, (OY - ty * 3) * DPR);
     g.scale(S, S);
     for (const s of stars) {
-      const a = 0.4 + 0.6 * Math.abs(Math.sin(T2 * (0.8 + s.z) + s.p));
+      const a = 0.4 + 0.6 * Math.abs(Math.sin(T * (0.8 + s.z) + s.p));
       g.fillStyle = "rgba(255,250,255," + a.toFixed(2) + ")";
       g.fillRect(s.x - 0.5, s.y - 2, 1.5, 5);
       g.fillRect(s.x - 2, s.y - 0.5, 5, 1.5);
@@ -13653,7 +18312,7 @@
     g.fill();
     g.restore();
     for (const [x, y, h] of [[120, 640, 120], [1480, 630, 110], [600, 880, 160]]) {
-      const a = 0.45 + 0.35 * Math.sin(T2 * 1.6 + x);
+      const a = 0.45 + 0.35 * Math.sin(T * 1.6 + x);
       g.strokeStyle = "rgba(94,230,255," + a.toFixed(2) + ")";
       g.lineWidth = 3;
       g.shadowColor = "#5ee6ff";
@@ -13684,7 +18343,7 @@
         embers.splice(i, 1);
         continue;
       }
-      e.x += (e.vx + Math.sin(T2 * 2 + e.p) * 26) * dt;
+      e.x += (e.vx + Math.sin(T * 2 + e.p) * 26) * dt;
       e.y += e.vy * dt;
       const a = Math.min(1, e.l / 1.2);
       g.fillStyle = "rgba(255," + (120 + Math.floor(a * 100)) + ",50," + a.toFixed(2) + ")";
@@ -13693,7 +18352,7 @@
       g.fill();
     }
     for (const w of wisps) {
-      const x = w.x + Math.sin(T2 * w.sp + w.p) * 40, y = w.y + Math.cos(T2 * w.sp * 1.3 + w.p) * 18, a = 0.25 + 0.25 * Math.sin(T2 * 2 + w.p);
+      const x = w.x + Math.sin(T * w.sp + w.p) * 40, y = w.y + Math.cos(T * w.sp * 1.3 + w.p) * 18, a = 0.25 + 0.25 * Math.sin(T * 2 + w.p);
       q = g.createRadialGradient(x, y, 0, x, y, 14);
       q.addColorStop(0, "rgba(120,240,255," + a.toFixed(2) + ")");
       q.addColorStop(1, "rgba(120,240,255,0)");
@@ -13766,7 +18425,7 @@
     const LAY = [["255,70,20", 0.6, 62, 150], ["255,140,40", 0.6, 46, 122], ["255,210,110", 0.6, 30, 88], ["255,246,214", 0.55, 14, 52]];
     LAY.forEach(([col, al, hw, H2], li) => {
       for (let k = -3; k <= 3; k++) {
-        const h = H2 * (0.62 + 0.38 * Math.abs(Math.sin(T2 * (2.6 + li * 0.7) + k * 2.3 + li))) * (1 - Math.abs(k) * 0.17), x = FX + k * hw * 0.36, sw = Math.sin(T2 * 4.6 + k * 1.3 + li) * (10 - li * 2), w = hw * (1 - Math.abs(k) * 0.15), b = FY - 8;
+        const h = H2 * (0.62 + 0.38 * Math.abs(Math.sin(T * (2.6 + li * 0.7) + k * 2.3 + li))) * (1 - Math.abs(k) * 0.17), x = FX + k * hw * 0.36, sw = Math.sin(T * 4.6 + k * 1.3 + li) * (10 - li * 2), w = hw * (1 - Math.abs(k) * 0.15), b = FY - 8;
         g.fillStyle = "rgba(" + col + "," + (al * (0.75 + 0.25 * FL)).toFixed(3) + ")";
         g.beginPath();
         g.moveTo(x - w / 2, b);
@@ -15294,7 +19953,12 @@
       if (t.def.stance) drawStance(g2, t, tm, G.time);
       if (t.def.mortar) drawCarriage(g2, t, tm);
       if (t.paragon) drawParagonAura(g2, t, tm);
-      drawTower(g2, t, t === selected, tm);
+      {
+        const KD = t.def.schema ? kindFor(t) : null;
+        if (KD && KD.drawUnder) KD.drawUnder(t, g2, tm, kctx);
+        drawTower(g2, t, t === selected, tm);
+        if (KD && KD.draw) KD.draw(t, g2, tm, kctx);
+      }
       if (t.def.gun) drawGun(g2, t, tm);
       if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g2, t, tm, G.time);
       if (t.stunT > G.time) drawShock(g2, t, tm);
@@ -15528,7 +20192,7 @@
   }
   var ACH = [["first", "First Victory", "Win any game."], ["explorer", "Map Explorer", "Play 3 different maps."], ["paragon", "Paragon Architect", "Fuse any Paragon."], ["boss", "Boss Slayer", "Defeat any Boss."], ["storm", "Storm Tamer", "Defeat the Vortex."], ["shadow", "Shadow Hunter", "Defeat the Phantom."], ["chimps", "CHIMPS Champion", "Win a CHIMPS game."], ["daily", "Daily Streaker", "Clear a Daily Challenge."], ["odyssey", "Odyssey Conqueror", "Clear all 3 Odyssey stages."], ["million", "Pop Millionaire", "Defeat 1,000,000 foes in total."], ["engineer", "Master Engineer", "Reach 10 Ultraboost stacks or fuse the Master Builder."], ["roster", "Full Roster", "Place 10 different tower types in one game."]];
   var COSM = [["neon", "Neon Pop Bursts", "Cyan, magenta and gold ring bursts on pops.", null], ["gold", "Golden Pedestals", "Gilded rings under Tier 4 and Tier 5 towers.", "first"], ["star", "Starlight Projectiles", "Shimmering star trails on darts and bolts.", "paragon"], ["royal", "Royal Blimps", "Gold trim and crowns on MOAB-class blimps.", "boss"]];
-  var GLY = ["M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z", "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", "M3 8l4 4 5-7 5 7 4-4-2 11H5z", "M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z"];
+  var GLY2 = ["M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z", "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", "M3 8l4 4 5-7 5 7 4-4-2 11H5z", "M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z"];
   function lsj(k, d) {
     try {
       return JSON.parse(localStorage.getItem(k)) || d;
@@ -15620,7 +20284,7 @@
     let h = '<div class="tbox mast ach"><h2>Achievements</h2>' + achTabs("ach") + '<p class="pts"><b>' + n + '</b> of 12 unlocked</p><div class="achg">';
     ACH.forEach(([id, name, desc], i) => {
       const g2 = !!A.got[id];
-      h += '<div class="achb' + (g2 ? " got" : "") + '" data-id="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + GLY[i % 4] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><b>' + name + "</b><span>" + desc + "</span>" + (g2 ? "<em>Unlocked</em>" : prog[id] ? '<em class="pr">' + prog[id] + "</em>" : "") + "</div></div>";
+      h += '<div class="achb' + (g2 ? " got" : "") + '" data-id="' + id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + GLY2[i % 4] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><b>' + name + "</b><span>" + desc + "</span>" + (g2 ? "<em>Unlocked</em>" : prog[id] ? '<em class="pr">' + prog[id] + "</em>" : "") + "</div></div>";
     });
     h += '</div><h3 class="sect">Cosmetics</h3><div class="cosg">';
     for (const [id, name, desc, req] of COSM) {
@@ -15953,6 +20617,11 @@
   // js/main.js
   var AF_AREAS = ["stillmoss-cloister", "saltglass-fen", "vespergate-sanctum"];
   var afImgs = [["af_props", "assets/af/area-props.png"]].concat(AF_AREAS.flatMap((a) => [["af_" + a + "_g", "assets/af/area-" + a + "-ground.png"], ["af_" + a + "_b", "assets/af/area-" + a + "-backdrop.png"]]));
-  var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]], afImgs);
-  loadImages(imgs).then(boot);
+  var WEBP = { as: 1, ab: 1, aw: 1 };
+  var enemyImgs = ENEMY_ART.map((c) => ["en_" + c, "assets/enemies/" + c + (WEBP[c] ? ".webp" : ".png")]);
+  var imgs = ALL.map((d) => [d.sprite, "assets/chars/" + d.sprite + ".png"]).concat([["g_quarry", "assets/ground/quarry.png"], ["g_fen", "assets/ground/fen.png"], ["g_cloister", "assets/ground/cloister.png"], ["g_strand", "assets/ground/strand.png"]], afImgs, enemyImgs);
+  loadImages(imgs).then(() => {
+    setEnemyImages(IMG);
+    boot();
+  });
 })();

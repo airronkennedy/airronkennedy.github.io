@@ -1,0 +1,1086 @@
+{
+ "version": 1,
+ "owner": "Airron Bot",
+ "note": "Liris and Wess may get fuller designs from Airron later. Their numbers live here; behaviour lives in src/kits/wardens/liris.js and wess.js, with the tunables at the top of each file.",
+ "towers": [
+  {
+   "id": "wenna",
+   "name": "Sister Wenna Varrow",
+   "role": "Mendicant",
+   "group": "wardens",
+   "status": "existing:wenna",
+   "cost": 800,
+   "source": "heroes.ts:319",
+   "sprite": "assets/chars/wenna.png",
+   "original": "Mendicant of the Quiet Bell; bellstroke (shockwave); Quiet Bell Mercy: every 4 levels heal 35% and shockwave. Rings once for every wanderer who did not come home.",
+   "mechanic": "Toll for the Lost: rings a shockwave every 3s. She gets +1 damage for every 25 lives lost this game (max +6). Towers in her bell range get +10% range.",
+   "base": {
+    "kind": "bell",
+    "range": 110,
+    "rate": 3,
+    "dmg": 1,
+    "pierce": 40,
+    "dtype": "star",
+    "buffR": 110,
+    "lostMax": 6,
+    "lostEvery": 25
+   },
+   "paths": [
+    {
+     "name": "Quiet Bell",
+     "identity": "Bigger shockwave.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Bronze Clapper",
+       "cost": 260,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+1 damage.",
+       "icon": "bellstroke"
+      },
+      {
+       "tier": 2,
+       "name": "Long Toll",
+       "cost": 480,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 30
+        },
+        "pierce": {
+         "op": "+",
+         "v": 30
+        }
+       },
+       "text": "+30 range, +30 pierce.",
+       "icon": "vesper-peal"
+      },
+      {
+       "tier": 3,
+       "name": "Shock Toll",
+       "cost": 1200,
+       "stats": {
+        "stun": {
+         "op": "=",
+         "v": 0.5
+        }
+       },
+       "text": "The toll stuns for 0.5s.",
+       "icon": "pop-and-awe"
+      },
+      {
+       "tier": 4,
+       "name": "Great Bell",
+       "cost": 5200,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 15
+        }
+       },
+       "text": "+5 damage, +15 vs carriers.",
+       "icon": "cathedral-breaker"
+      },
+      {
+       "tier": 5,
+       "name": "The Shockwave Is Not Small",
+       "cost": 45000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "toll"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 15
+        }
+       },
+       "text": "Ability: a map-wide toll for 2000 damage. +15 damage.",
+       "icon": "unending-vigil"
+      }
+     ]
+    },
+    {
+     "name": "Mercy",
+     "identity": "Lives and buffs.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Small Mercy",
+       "cost": 285,
+       "stats": {
+        "lifeGain": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "+2 lives per round.",
+       "icon": "vital-spark"
+      },
+      {
+       "tier": 2,
+       "name": "Mercy Mends",
+       "cost": 530,
+       "stats": {
+        "buffAtk": {
+         "op": "+",
+         "v": 0.1
+        }
+       },
+       "text": "Nearby towers 10% faster.",
+       "icon": "beacon-overdrive"
+      },
+      {
+       "tier": 3,
+       "name": "Bell Sight",
+       "cost": 1320,
+       "stats": {
+        "buffCamo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Nearby towers see Veiled.",
+       "icon": "clarion-gaze"
+      },
+      {
+       "tier": 4,
+       "name": "Quiet Mercy",
+       "cost": 5720,
+       "stats": {
+        "lifeGain": {
+         "op": "=",
+         "v": 10
+        },
+        "buffDmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+10 lives.",
+       "icon": "field-medkit"
+      },
+      {
+       "tier": 5,
+       "name": "Every Wanderer",
+       "cost": 49500,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "mercy"
+        },
+        "buffAtk": {
+         "op": "+",
+         "v": 0.2
+        }
+       },
+       "text": "Ability Mercy: +100 lives.",
+       "icon": "golden-bailout"
+      }
+     ]
+    },
+    {
+     "name": "Toll for the Lost",
+     "identity": "Grows from losses.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Remember",
+       "cost": 235,
+       "stats": {
+        "lostMax": {
+         "op": "+",
+         "v": 4
+        }
+       },
+       "text": "Bonus from losses can reach +10.",
+       "icon": "prayer-knot"
+      },
+      {
+       "tier": 2,
+       "name": "Lost Count",
+       "cost": 430,
+       "stats": {
+        "lostEvery": {
+         "op": "*",
+         "v": 0.6
+        }
+       },
+       "text": "Gains +1 for every 15 lives lost.",
+       "icon": "waxen-vow"
+      },
+      {
+       "tier": 3,
+       "name": "Wanderer's Toll",
+       "cost": 1080,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "The toll hits every type.",
+       "icon": "endless-litany"
+      },
+      {
+       "tier": 4,
+       "name": "Did Not Come Home",
+       "cost": 4680,
+       "stats": {
+        "lostCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Bonus vs carriers doubled.",
+       "icon": "last-vow"
+      },
+      {
+       "tier": 5,
+       "name": "The Last Bell",
+       "cost": 40500,
+       "stats": {
+        "lostMax": {
+         "op": "+",
+         "v": 20
+        }
+       },
+       "text": "Bonus from losses can reach +30.",
+       "icon": "sunken-nave"
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "carrier": "P1T4",
+    "veiled": "P2T3",
+    "gloamwing": "P2T3",
+    "nullveil": "P3T3"
+   }
+  },
+  {
+   "id": "iskera",
+   "name": "Iskera Dene",
+   "role": "Bell-Sister",
+   "group": "wardens",
+   "status": "new",
+   "cost": 350,
+   "source": "newKeepers.ts:91",
+   "sprite": "assets/chars/iskera.png",
+   "original": "Bell-sister of the Damp Clapper; bellstroke; Soft Clapper: every 4 levels shockwave + heal 22%. \"A wet bell tells the truth. A dry one only shows off.\"",
+   "mechanic": "Wet Bell Tells the Truth: her bell strips Veiled from every enemy it hits, for good. Rings harder (+1 damage) in wet weather: on maps with water near her.",
+   "base": {
+    "kind": "bell",
+    "range": 100,
+    "rate": 2.5,
+    "dmg": 1,
+    "pierce": 20,
+    "dtype": "frost",
+    "camo": true,
+    "unveil": true
+   },
+   "paths": [
+    {
+     "name": "Damp Clapper",
+     "identity": "Truth.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Truth Ring",
+       "cost": 180,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 20
+        }
+       },
+       "text": "+20 range.",
+       "icon": "bellstroke"
+      },
+      {
+       "tier": 2,
+       "name": "Hard Truth",
+       "cost": 320,
+       "stats": {
+        "unplate": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Strips Plated.",
+       "icon": "riven-anvil"
+      },
+      {
+       "tier": 3,
+       "name": "Truth for All",
+       "cost": 750,
+       "stats": {
+        "unregrow": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Strips Rekindling.",
+       "icon": "ember-aegis"
+      },
+      {
+       "tier": 4,
+       "name": "Truth Toll",
+       "cost": 3300,
+       "stats": {
+        "unveilCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Strips Veiled from carriers.",
+       "icon": "myrrh-veil"
+      },
+      {
+       "tier": 5,
+       "name": "Nothing Hidden",
+       "cost": 30000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "truth"
+        },
+        "range": {
+         "op": "+",
+         "v": 80
+        }
+       },
+       "text": "Ability Truth: strip Veiled, Plated and Rekindling from every foe. +80 range.",
+       "icon": "open-eye-sermon"
+      }
+     ]
+    },
+    {
+     "name": "Rain Walk",
+     "identity": "Rain slow.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Drizzle",
+       "cost": 200,
+       "stats": {
+        "slow": {
+         "op": "=",
+         "v": 0.25
+        },
+        "slowDur": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "Her bell slows foes 25%.",
+       "icon": "tide-shards"
+      },
+      {
+       "tier": 2,
+       "name": "Rain",
+       "cost": 350,
+       "stats": {
+        "slow": {
+         "op": "=",
+         "v": 0.5
+        }
+       },
+       "text": "Slows 50%.",
+       "icon": "undertow-covenant"
+      },
+      {
+       "tier": 3,
+       "name": "Cold Rain",
+       "cost": 825,
+       "stats": {
+        "freeze": {
+         "op": "=",
+         "v": 0.5
+        },
+        "dtype": {
+         "op": "=",
+         "v": "frost"
+        }
+       },
+       "text": "The bell freezes foes for 0.5s.",
+       "icon": "ice-age"
+      },
+      {
+       "tier": 4,
+       "name": "Storm Walk",
+       "cost": 3630,
+       "stats": {
+        "carrierSlow": {
+         "op": "=",
+         "v": 0.3
+        }
+       },
+       "text": "Slows carriers 30%.",
+       "icon": "absolute-frostweaver"
+      },
+      {
+       "tier": 5,
+       "name": "Downpour",
+       "cost": 33000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "rain"
+        },
+        "carrierSlow": {
+         "op": "=",
+         "v": 0.5
+        }
+       },
+       "text": "Ability Downpour: rain slows the whole map.",
+       "icon": "sovereign-tempest"
+      }
+     ]
+    },
+    {
+     "name": "For the Living",
+     "identity": "Heal and buff.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Living First",
+       "cost": 160,
+       "stats": {
+        "buffAtk": {
+         "op": "+",
+         "v": 0.08
+        }
+       },
+       "text": "Nearby 8% faster.",
+       "icon": "swift-feet"
+      },
+      {
+       "tier": 2,
+       "name": "Rung Back",
+       "cost": 290,
+       "stats": {
+        "lifeGain": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "+2 lives each round.",
+       "icon": "second-wind"
+      },
+      {
+       "tier": 3,
+       "name": "Living Bell",
+       "cost": 675,
+       "stats": {
+        "buffPierce": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "Nearby towers +1 pierce.",
+       "icon": "prayer-knot"
+      },
+      {
+       "tier": 4,
+       "name": "Wet Season",
+       "cost": 2970,
+       "stats": {
+        "buffDmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "Nearby towers +1 damage.",
+       "icon": "heavy-hits"
+      },
+      {
+       "tier": 5,
+       "name": "Rings for the Living",
+       "cost": 27000,
+       "stats": {
+        "buffAtk": {
+         "op": "+",
+         "v": 0.2
+        },
+        "buffDmg": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "Nearby towers 20% faster and +2 damage.",
+       "icon": "vesper-peal"
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "veiled": "base",
+    "blastproof": "base",
+    "nullveil": "base",
+    "gloamwing": "base",
+    "plated": "P1T2",
+    "rekindling": "P1T3",
+    "carrier": "P1T4"
+   }
+  },
+  {
+   "id": "liris",
+   "name": "Liris Candleward",
+   "role": "Night-Bell",
+   "group": "wardens",
+   "status": "new",
+   "cost": 400,
+   "source": "newKeepers.ts:322",
+   "sprite": "assets/chars/liris.png",
+   "original": "Night-bell of the Candleward; litany-coil (light leaps foe to foe); Measured Toll: every 5 levels reroll, heal, shockwave. Bells at her wrists; when something large falls, she takes a breath.",
+   "mechanic": "Breath: chain light leaps 5 enemies. When a tank or carrier dies in range, she gains a Breath. At 3 Breaths her next attack chains through 40 enemies for triple damage.",
+   "base": {
+    "kind": "chain",
+    "range": 140,
+    "rate": 1.2,
+    "dmg": 1,
+    "pierce": 5,
+    "dtype": "star",
+    "chain": 5
+   },
+   "paths": [
+    {
+     "name": "Wrist Bells",
+     "identity": "Longer chains.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Little Bells",
+       "cost": 180,
+       "stats": {
+        "chain": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "+2 jumps.",
+       "icon": "litany-coil"
+      },
+      {
+       "tier": 2,
+       "name": "Ringing Chain",
+       "cost": 320,
+       "stats": {
+        "chain": {
+         "op": "+",
+         "v": 4
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+4 jumps, +1 damage.",
+       "icon": "chain-spark"
+      },
+      {
+       "tier": 3,
+       "name": "Bell Rope",
+       "cost": 750,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "Chains hit every type.",
+       "icon": "endless-litany"
+      },
+      {
+       "tier": 4,
+       "name": "Bell Choir",
+       "cost": 3300,
+       "stats": {
+        "chain": {
+         "op": "+",
+         "v": 10
+        },
+        "carrier": {
+         "op": "+",
+         "v": 8
+        }
+       },
+       "text": "+10 jumps, +8 vs carriers.",
+       "icon": "vesper-peal"
+      },
+      {
+       "tier": 5,
+       "name": "Cannot Sneak Up",
+       "cost": 30000,
+       "stats": {
+        "chain": {
+         "op": "+",
+         "v": 30
+        },
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "+30 jumps. Sees Veiled.",
+       "icon": "tempest-diadem"
+      }
+     ]
+    },
+    {
+     "name": "Measured Toll",
+     "identity": "Rhythm.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Count",
+       "cost": 200,
+       "stats": {
+        "tollEvery": {
+         "op": "=",
+         "v": 4
+        },
+        "tollDmg": {
+         "op": "=",
+         "v": 4
+        }
+       },
+       "text": "Every 4th attack hits for 4.",
+       "icon": "plumb-line"
+      },
+      {
+       "tier": 2,
+       "name": "Measure",
+       "cost": 350,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       },
+       "text": "Attacks 20% faster.",
+       "icon": "swift-feet"
+      },
+      {
+       "tier": 3,
+       "name": "Toll",
+       "cost": 825,
+       "stats": {
+        "tollEvery": {
+         "op": "=",
+         "v": 3
+        },
+        "tollDmg": {
+         "op": "=",
+         "v": 12
+        }
+       },
+       "text": "Every 3rd attack hits for 12.",
+       "icon": "bellstroke"
+      },
+      {
+       "tier": 4,
+       "name": "Heavy Toll",
+       "cost": 3630,
+       "stats": {
+        "tollStun": {
+         "op": "=",
+         "v": 0.6
+        }
+       },
+       "text": "Tolls stun.",
+       "icon": "pop-and-awe"
+      },
+      {
+       "tier": 5,
+       "name": "Measured Night",
+       "cost": 33000,
+       "stats": {
+        "tollEvery": {
+         "op": "=",
+         "v": 2
+        },
+        "tollDmg": {
+         "op": "=",
+         "v": 60
+        }
+       },
+       "text": "Every 2nd attack hits for 60.",
+       "icon": "unending-vigil"
+      }
+     ]
+    },
+    {
+     "name": "Deep Breath",
+     "identity": "Breath bursts.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Easy Breath",
+       "cost": 160,
+       "stats": {
+        "breathNeed": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "Needs only 2 Breaths.",
+       "icon": "second-wind"
+      },
+      {
+       "tier": 2,
+       "name": "Any Breath",
+       "cost": 290,
+       "stats": {
+        "breathAny": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Any foe defeated in range counts as 1/20 of a Breath.",
+       "icon": "vital-spark"
+      },
+      {
+       "tier": 3,
+       "name": "Night Air",
+       "cost": 675,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "breathDmg": {
+         "op": "=",
+         "v": 5
+        }
+       },
+       "text": "Sees Veiled.",
+       "icon": "bright-mind"
+      },
+      {
+       "tier": 4,
+       "name": "Held Breath",
+       "cost": 2970,
+       "stats": {
+        "breathCarrier": {
+         "op": "+",
+         "v": 50
+        }
+       },
+       "text": "Breath attacks deal +50 to carriers.",
+       "icon": "moab-takedown"
+      },
+      {
+       "tier": 5,
+       "name": "A Breath She Did Not Have",
+       "cost": 27000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "breath"
+        }
+       },
+       "text": "Ability: gain a full set of Breaths at once.",
+       "icon": "spirit-surge"
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "nullveil": "P1T3",
+    "carrier": "P1T4",
+    "veiled": "P1T5",
+    "gloamwing": "P1T5"
+   }
+  },
+  {
+   "id": "wess",
+   "name": "Wess Coil",
+   "role": "Barrel-Duelist",
+   "group": "wardens",
+   "status": "new",
+   "cost": 475,
+   "source": "newKeepers.ts:581",
+   "sprite": "assets/chars/wess.png",
+   "original": "Barrel-duelist of the Coil; litany-coil; Second Barrel: every 4 levels shockwave + heal. \"The second barrel is not a secret. It is a habit.\"",
+   "mechanic": "Second Barrel: fires a heavy shot. If it kills, the second barrel fires instantly as a chain coil (4 jumps). Alternate habit: you can swap which barrel leads.",
+   "base": {
+    "kind": "twin",
+    "range": 150,
+    "rate": 1,
+    "dmg": 2,
+    "pierce": 1,
+    "dtype": "star",
+    "secondBarrel": true
+   },
+   "paths": [
+    {
+     "name": "First Barrel",
+     "identity": "Heavy shot.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Heavy Coil",
+       "cost": 180,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "+2 damage.",
+       "icon": "brass-thunder"
+      },
+      {
+       "tier": 2,
+       "name": "Long Barrel",
+       "cost": 320,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 40
+        }
+       },
+       "text": "+40 range.",
+       "icon": "plumb-line"
+      },
+      {
+       "tier": 3,
+       "name": "Brass Slug",
+       "cost": 750,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "tank": {
+         "op": "+",
+         "v": 5
+        }
+       },
+       "text": "Shots hit every type. +5 vs tanks.",
+       "icon": "riven-anvil"
+      },
+      {
+       "tier": 4,
+       "name": "Coil Slug",
+       "cost": 3300,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 8
+        },
+        "carrier": {
+         "op": "+",
+         "v": 15
+        }
+       },
+       "text": "+8 damage, +15 vs carriers.",
+       "icon": "heavy-hits"
+      },
+      {
+       "tier": 5,
+       "name": "First and Last",
+       "cost": 30000,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 40
+        },
+        "carrier": {
+         "op": "+",
+         "v": 80
+        }
+       },
+       "text": "+40 damage, +80 vs carriers.",
+       "icon": "final-strike"
+      }
+     ]
+    },
+    {
+     "name": "Second Barrel",
+     "identity": "Chains.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Habit",
+       "cost": 200,
+       "stats": {
+        "chain": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "The coil jumps 2 more times.",
+       "icon": "litany-coil"
+      },
+      {
+       "tier": 2,
+       "name": "Double Habit",
+       "cost": 350,
+       "stats": {
+        "secondAlways": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Second barrel fires every shot.",
+       "icon": "chain-spark"
+      },
+      {
+       "tier": 3,
+       "name": "Coil Storm",
+       "cost": 825,
+       "stats": {
+        "chain": {
+         "op": "+",
+         "v": 6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+6 jumps, +1 damage.",
+       "icon": "endless-litany"
+      },
+      {
+       "tier": 4,
+       "name": "Lucky Coil",
+       "cost": 3630,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "chain": {
+         "op": "+",
+         "v": 10
+        }
+       },
+       "text": "Sees Veiled. +10 jumps.",
+       "icon": "lucky-star"
+      },
+      {
+       "tier": 5,
+       "name": "Not Only for Luck",
+       "cost": 33000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "coilstorm"
+        },
+        "chain": {
+         "op": "+",
+         "v": 20
+        }
+       },
+       "text": "Ability: 10s of double coils. +20 jumps.",
+       "icon": "tempest-sovereign"
+      }
+     ]
+    },
+    {
+     "name": "Quick Draw",
+     "identity": "Speed.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Quick",
+       "cost": 160,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       },
+       "text": "Fires 20% faster.",
+       "icon": "swift-feet"
+      },
+      {
+       "tier": 2,
+       "name": "Quicker",
+       "cost": 290,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       },
+       "text": "Fires 20% faster again.",
+       "icon": "rapid-fire"
+      },
+      {
+       "tier": 3,
+       "name": "Fan",
+       "cost": 675,
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 3
+        }
+       },
+       "text": "Fires at 3 foes at once.",
+       "icon": "armory-projectiles"
+      },
+      {
+       "tier": 4,
+       "name": "Duel",
+       "cost": 2970,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "duel"
+        }
+       },
+       "text": "Ability Duel: 10 shots at the strongest foe.",
+       "icon": "first-strike"
+      },
+      {
+       "tier": 5,
+       "name": "Fastest Coil",
+       "cost": 27000,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.4
+        }
+       },
+       "text": "Fires 2.5x as fast.",
+       "icon": "last-wager"
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "nullveil": "P1T3",
+    "tank": "P1T3",
+    "carrier": "P1T4",
+    "veiled": "P2T4",
+    "gloamwing": "P2T4"
+   }
+  }
+ ]
+}

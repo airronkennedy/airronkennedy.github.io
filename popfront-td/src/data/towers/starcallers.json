@@ -1,0 +1,1102 @@
+{
+ "version": 1,
+ "owner": "Airron Bot",
+ "towers": [
+  {
+   "id": "ismer",
+   "name": "Ismer Kaal",
+   "role": "Exiled Chronicler",
+   "group": "starcallers",
+   "status": "existing:ismer",
+   "cost": 400,
+   "source": "heroes.ts:368",
+   "sprite": "assets/chars/ismer.png",
+   "original": "Exiled Chronicler of the Ninth Spire; ember-bolt (seeking spark); Branching Hours: XP +1.2%/level, +10% vs elites/bosses. \"I have read tomorrow twice.\"",
+   "mechanic": "Read Tomorrow: bolts aim where the enemy will be, so they never miss. +10% damage to carriers and bosses.",
+   "base": {
+    "kind": "proj",
+    "range": 140,
+    "rate": 1.1,
+    "dmg": 1,
+    "pierce": 3,
+    "speed": 520,
+    "dtype": "star",
+    "seek": true,
+    "carrierPct": 0.1
+   },
+   "paths": [
+    {
+     "name": "Branching Hours",
+     "identity": "Bolts that branch.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Fork",
+       "cost": 180,
+       "stats": {
+        "branch": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Bolts branch once on hit.",
+       "icon": "ember-bolt"
+      },
+      {
+       "tier": 2,
+       "name": "Two Drafts",
+       "cost": 320,
+       "stats": {
+        "branch": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "Branch twice.",
+       "icon": "chain-spark"
+      },
+      {
+       "tier": 3,
+       "name": "Branching Ember",
+       "cost": 750,
+       "stats": {
+        "branchDmg": {
+         "op": "=",
+         "v": 1
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "Branches deal full damage. +1 damage.",
+       "icon": "uncounted-coals"
+      },
+      {
+       "tier": 4,
+       "name": "Every Tomorrow",
+       "cost": 3300,
+       "stats": {
+        "branch": {
+         "op": "=",
+         "v": 4
+        },
+        "pierce": {
+         "op": "+",
+         "v": 6
+        }
+       },
+       "text": "Branch 4 times.",
+       "icon": "needle-swarm"
+      },
+      {
+       "tier": 5,
+       "name": "Both Drafts",
+       "cost": 30000,
+       "stats": {
+        "branch": {
+         "op": "=",
+         "v": 8
+        },
+        "dmg": {
+         "op": "+",
+         "v": 4
+        },
+        "carrier": {
+         "op": "+",
+         "v": 10
+        }
+       },
+       "text": "Bolts branch 8 times. +4 damage, +10 vs carriers.",
+       "icon": "uncounted-needles"
+      }
+     ]
+    },
+    {
+     "name": "Smouldering Codex",
+     "identity": "Fire pages.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Burning Margin",
+       "cost": 200,
+       "stats": {
+        "burn": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "Bolts set foes alight.",
+       "icon": "cinder-field"
+      },
+      {
+       "tier": 2,
+       "name": "Fire Page",
+       "cost": 350,
+       "stats": {
+        "page": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Drops a burning page on the track every 6s.",
+       "icon": "molten-well"
+      },
+      {
+       "tier": 3,
+       "name": "Codex Wall",
+       "cost": 825,
+       "stats": {
+        "page": {
+         "op": "=",
+         "v": 3
+        },
+        "dtype": {
+         "op": "=",
+         "v": "flame"
+        }
+       },
+       "text": "3 pages.",
+       "icon": "banked-caldera"
+      },
+      {
+       "tier": 4,
+       "name": "Spire Fire",
+       "cost": 3630,
+       "stats": {
+        "pageDmg": {
+         "op": "=",
+         "v": 6
+        },
+        "tank": {
+         "op": "+",
+         "v": 6
+        }
+       },
+       "text": "Pages burn hotter: 6 damage, +6 vs tanks.",
+       "icon": "cinder-mantle"
+      },
+      {
+       "tier": 5,
+       "name": "The Ninth Spire Burns",
+       "cost": 33000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "firestorm"
+        },
+        "pageCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Ability: pages along the whole track.",
+       "icon": "sunforged-requiem"
+      }
+     ]
+    },
+    {
+     "name": "Tomorrow's Draft",
+     "identity": "Precognition.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Foresight",
+       "cost": 160,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Sees Veiled.",
+       "icon": "bright-mind"
+      },
+      {
+       "tier": 2,
+       "name": "Next Line",
+       "cost": 290,
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 30
+        }
+       },
+       "text": "+30 range.",
+       "icon": "plumb-line"
+      },
+      {
+       "tier": 3,
+       "name": "Written Before",
+       "cost": 675,
+       "stats": {
+        "strike": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "Every 5s, a strike lands where the lead enemy will be.",
+       "icon": "clarion-gaze"
+      },
+      {
+       "tier": 4,
+       "name": "Branching Prophecy",
+       "cost": 2970,
+       "stats": {
+        "strike": {
+         "op": "=",
+         "v": 3
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "3 strikes, every type.",
+       "icon": "open-eye-sermon"
+      },
+      {
+       "tier": 5,
+       "name": "Tomorrow Happened",
+       "cost": 27000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "rewrite"
+        },
+        "strike": {
+         "op": "=",
+         "v": 6
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
+        }
+       },
+       "text": "Ability Rewrite: rewinds all enemies 3 seconds.",
+       "icon": "time-stop"
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "carrier": "P1T5",
+    "tank": "P2T4",
+    "veiled": "P3T1",
+    "gloamwing": "P3T1",
+    "nullveil": "P3T4"
+   }
+  },
+  {
+   "id": "nessa",
+   "name": "Nessa Cinderlock",
+   "role": "Bolt-Novice",
+   "group": "starcallers",
+   "status": "existing:nessa",
+   "cost": 325,
+   "source": "newKeepers.ts:230",
+   "sprite": "assets/chars/nessa.png",
+   "original": "Bolt-novice of the Spent Wick; ember-bolt; Last Spark: +1.4% attack speed/level. \"I aim better when I should not still be standing.\" Sharper when the fire is nearly out.",
+   "mechanic": "Last Spark: bolts ricochet. They deal +1 damage to enemies in the last 25% of the track, and +2 more when you are below half lives.",
+   "base": {
+    "kind": "proj",
+    "range": 170,
+    "rate": 1.1,
+    "dmg": 1,
+    "pierce": 4,
+    "speed": 560,
+    "dtype": "star",
+    "bounce": 3
+   },
+   "paths": [
+    {
+     "name": "Spent Wick",
+     "identity": "Ricochets.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Split Bolt",
+       "cost": 180,
+       "stats": {
+        "bounce": {
+         "op": "+",
+         "v": 1
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
+        }
+       },
+       "text": "+1 bounce, +2 pierce.",
+       "icon": "chain-spark"
+      },
+      {
+       "tier": 2,
+       "name": "Chain Bolt",
+       "cost": 320,
+       "stats": {
+        "bounce": {
+         "op": "+",
+         "v": 3
+        }
+       },
+       "text": "+3 bounces.",
+       "icon": "ember-bolt"
+      },
+      {
+       "tier": 3,
+       "name": "Seeking Ricochet",
+       "cost": 750,
+       "stats": {
+        "seek": {
+         "op": "=",
+         "v": true
+        },
+        "bounce": {
+         "op": "=",
+         "v": 12
+        }
+       },
+       "text": "Bolts seek and bounce 12 times.",
+       "icon": "endless-litany"
+      },
+      {
+       "tier": 4,
+       "name": "Arc Bolt",
+       "cost": 3300,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "Bolts hit every type. +1 damage.",
+       "icon": "litany-coil"
+      },
+      {
+       "tier": 5,
+       "name": "Endless Ricochet",
+       "cost": 30000,
+       "stats": {
+        "bounce": {
+         "op": "=",
+         "v": 50
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.5
+        }
+       },
+       "text": "50 bounces, +3 damage, fires twice as fast.",
+       "icon": "uncounted-needles"
+      }
+     ]
+    },
+    {
+     "name": "Last Spark",
+     "identity": "Exit defense.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Late Aim",
+       "cost": 200,
+       "stats": {
+        "exitBonus": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "+2 damage near the exit.",
+       "icon": "critical-ash"
+      },
+      {
+       "tier": 2,
+       "name": "Should Not Be Standing",
+       "cost": 350,
+       "stats": {
+        "lowLifeBonus": {
+         "op": "+",
+         "v": 3
+        }
+       },
+       "text": "+5 damage while you are below half lives.",
+       "icon": "last-vow"
+      },
+      {
+       "tier": 3,
+       "name": "Exit Watch",
+       "cost": 825,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "exitRange": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Sees Veiled, prioritizes the exit.",
+       "icon": "bright-mind"
+      },
+      {
+       "tier": 4,
+       "name": "Final Spark",
+       "cost": 3630,
+       "stats": {
+        "exitCarrier": {
+         "op": "+",
+         "v": 30
+        }
+       },
+       "text": "+30 damage to carriers near the exit.",
+       "icon": "final-strike"
+      },
+      {
+       "tier": 5,
+       "name": "Wick Nearly Out",
+       "cost": 33000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "laststand"
+        }
+       },
+       "text": "Ability Last Stand: nothing can leak for 5s.",
+       "icon": "second-wind"
+      }
+     ]
+    },
+    {
+     "name": "Novice's Drill",
+     "identity": "Fire rate.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Fast Draw",
+       "cost": 160,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       },
+       "text": "Fires 20% faster.",
+       "icon": "swift-feet"
+      },
+      {
+       "tier": 2,
+       "name": "Repeater",
+       "cost": 290,
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "Fires 2 bolts.",
+       "icon": "rapid-fire"
+      },
+      {
+       "tier": 3,
+       "name": "Heavy Repeater",
+       "cost": 675,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.6
+        }
+       },
+       "text": "+1 damage and 40% faster.",
+       "icon": "armory-projectiles"
+      },
+      {
+       "tier": 4,
+       "name": "Bolt Rain",
+       "cost": 2970,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "rain"
+        }
+       },
+       "text": "Ability Bolt Rain: 20 damage to 60 foes.",
+       "icon": "hundred-stars"
+      },
+      {
+       "tier": 5,
+       "name": "Storm of Bolts",
+       "cost": 27000,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.6
+        },
+        "count": {
+         "op": "=",
+         "v": 3
+        }
+       },
+       "text": "3 bolts, 40% faster.",
+       "icon": "sovereign-tempest"
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "nullveil": "P1T4",
+    "veiled": "P2T3",
+    "gloamwing": "P2T3",
+    "carrier": "P2T4"
+   }
+  },
+  {
+   "id": "adeyo",
+   "name": "Abbess Adeyo Venn",
+   "role": "Null Abbess",
+   "group": "starcallers",
+   "status": "existing:adeyo",
+   "cost": 2200,
+   "source": "heroes.ts:442",
+   "sprite": "assets/chars/adeyo.png",
+   "original": "Abbess of the Null Choir; starfall (falling star bursts where enemies gather); Widening Silence shockwave. \"She makes room for the dark, and the room keeps getting wider.\"",
+   "mechanic": "Widening Silence: a silence zone on the track. Enemies inside take damage 4 times a second. The zone grows 5% each second it holds an enemy, and shrinks back when empty.",
+   "base": {
+    "kind": "zone",
+    "range": 120,
+    "rate": 0.25,
+    "dmg": 1,
+    "pierce": 999,
+    "dtype": "star",
+    "zoneGrow": true
+   },
+   "paths": [
+    {
+     "name": "Widening Silence",
+     "identity": "Bigger room.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Wider Rest",
+       "cost": 400,
+       "stats": {
+        "zoneMax": {
+         "op": "+",
+         "v": 0.5
+        }
+       },
+       "text": "The zone can grow to 1.75x.",
+       "icon": "eclipse-shift"
+      },
+      {
+       "tier": 2,
+       "name": "Long Rest",
+       "cost": 800,
+       "stats": {
+        "zoneMax": {
+         "op": "+",
+         "v": 1
+        }
+       },
+       "text": "The zone can grow to 2.75x.",
+       "icon": "prayer-knot"
+      },
+      {
+       "tier": 3,
+       "name": "Null Room",
+       "cost": 2000,
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "Silence hits every type.",
+       "icon": "myrrh-veil"
+      },
+      {
+       "tier": 4,
+       "name": "Silence Waits",
+       "cost": 8000,
+       "stats": {
+        "zoneSlow": {
+         "op": "=",
+         "v": 0.4
+        }
+       },
+       "text": "Foes in the zone are slowed 40%.",
+       "icon": "primordial-mire"
+      },
+      {
+       "tier": 5,
+       "name": "The Room Keeps Getting Wider",
+       "cost": 60000,
+       "stats": {
+        "zoneMax": {
+         "op": "+",
+         "v": 1.5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 40
+        }
+       },
+       "text": "The zone can grow past 4x. +40 vs carriers.",
+       "icon": "astral-sovereign"
+      }
+     ]
+    },
+    {
+     "name": "Starfall",
+     "identity": "Falling stars.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "First Star",
+       "cost": 440,
+       "stats": {
+        "star": {
+         "op": "=",
+         "v": 1
+        }
+       },
+       "text": "A star falls on the densest group every 4s.",
+       "icon": "starfall"
+      },
+      {
+       "tier": 2,
+       "name": "Star Choir",
+       "cost": 880,
+       "stats": {
+        "star": {
+         "op": "=",
+         "v": 3
+        }
+       },
+       "text": "3 stars at a time.",
+       "icon": "hundred-stars"
+      },
+      {
+       "tier": 3,
+       "name": "Collapsing Star",
+       "cost": 2200,
+       "stats": {
+        "starPull": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Stars pull enemies in.",
+       "icon": "collapsing-firmament"
+      },
+      {
+       "tier": 4,
+       "name": "Firmament",
+       "cost": 8800,
+       "stats": {
+        "star": {
+         "op": "=",
+         "v": 6
+        },
+        "carrier": {
+         "op": "+",
+         "v": 60
+        }
+       },
+       "text": "6 stars, +60 vs carriers.",
+       "icon": "orbital-lance"
+      },
+      {
+       "tier": 5,
+       "name": "Collapsing Firmament",
+       "cost": 66000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "firmament"
+        }
+       },
+       "text": "Ability: 40 singularities.",
+       "icon": "orbital-cataclysm"
+      }
+     ]
+    },
+    {
+     "name": "Rests",
+     "identity": "Pause the world.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Rest",
+       "cost": 360,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Sees Veiled.",
+       "icon": "bright-mind"
+      },
+      {
+       "tier": 2,
+       "name": "Breath Rest",
+       "cost": 720,
+       "stats": {
+        "restStun": {
+         "op": "=",
+         "v": 0.5
+        }
+       },
+       "text": "Every 8s, all in zone stop 0.5s.",
+       "icon": "waxen-vow"
+      },
+      {
+       "tier": 3,
+       "name": "Measure Rest",
+       "cost": 1800,
+       "stats": {
+        "restStun": {
+         "op": "=",
+         "v": 1.2
+        }
+       },
+       "text": "Rests hold foes for 1.2s.",
+       "icon": "votive-charge"
+      },
+      {
+       "tier": 4,
+       "name": "Whole Rest",
+       "cost": 7200,
+       "stats": {
+        "restCarrier": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Rests also hold carriers.",
+       "icon": "unending-vigil"
+      },
+      {
+       "tier": 5,
+       "name": "Null Choir",
+       "cost": 54000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "silence"
+        }
+       },
+       "text": "Ability Silence: every enemy on the map stops 4s.",
+       "icon": "time-stop"
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "nullveil": "P1T3",
+    "carrier": "P1T5",
+    "veiled": "P3T1",
+    "gloamwing": "P3T1"
+   }
+  },
+  {
+   "id": "vessa",
+   "name": "Vessa Nyxil",
+   "role": "Star-Abbess",
+   "group": "starcallers",
+   "status": "existing:vessa",
+   "cost": 450,
+   "source": "newKeepers.ts:392",
+   "sprite": "assets/chars/vessa.png",
+   "original": "Star-abbess of the Nyxil Choir; starfall; Dark Choir: area +1.4%/level, +16% damage. \"The choir does not need a hymn. It needs room.\"",
+   "mechanic": "Star-Flecks: calls a meteor on the biggest cluster in range. Each impact leaves star-flecks that slow 30% for 2s. Her blast is 20% wider than it looks.",
+   "base": {
+    "kind": "meteor",
+    "range": 200,
+    "rate": 2,
+    "dmg": 2,
+    "pierce": 25,
+    "dtype": "star",
+    "splash": 45
+   },
+   "paths": [
+    {
+     "name": "Dark Choir",
+     "identity": "Wider meteors.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Room",
+       "cost": 180,
+       "stats": {
+        "splash": {
+         "op": "+",
+         "v": 15
+        }
+       },
+       "text": "Wider meteors.",
+       "icon": "starfall"
+      },
+      {
+       "tier": 2,
+       "name": "More Room",
+       "cost": 320,
+       "stats": {
+        "splash": {
+         "op": "+",
+         "v": 20
+        },
+        "pierce": {
+         "op": "+",
+         "v": 15
+        }
+       },
+       "text": "Wider meteors, +15 pierce.",
+       "icon": "solar-cataclysm"
+      },
+      {
+       "tier": 3,
+       "name": "Choir Gravity",
+       "cost": 750,
+       "stats": {
+        "pull": {
+         "op": "=",
+         "v": 30
+        }
+       },
+       "text": "Impacts pull enemies 30 px in.",
+       "icon": "ember-pull"
+      },
+      {
+       "tier": 4,
+       "name": "Silent Choir",
+       "cost": 3300,
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 4
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       },
+       "text": "Meteors hit every type. +4 damage.",
+       "icon": "supernova"
+      },
+      {
+       "tier": 5,
+       "name": "It Needs Room",
+       "cost": 30000,
+       "stats": {
+        "splash": {
+         "op": "=",
+         "v": 160
+        },
+        "dmg": {
+         "op": "+",
+         "v": 10
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
+        }
+       },
+       "text": "Huge meteors. +10 damage, +30 vs carriers.",
+       "icon": "cataclysm-battery"
+      }
+     ]
+    },
+    {
+     "name": "Starfleck Mire",
+     "identity": "Slows.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Fleck Dust",
+       "cost": 200,
+       "stats": {
+        "fleckSlow": {
+         "op": "=",
+         "v": 0.45
+        }
+       },
+       "text": "Star-flecks slow 45%.",
+       "icon": "mire-cataclysm"
+      },
+      {
+       "tier": 2,
+       "name": "Long Dust",
+       "cost": 350,
+       "stats": {
+        "fleckDur": {
+         "op": "=",
+         "v": 4
+        }
+       },
+       "text": "Star-flecks last 4s.",
+       "icon": "primordial-mire"
+      },
+      {
+       "tier": 3,
+       "name": "Fleck Bind",
+       "cost": 825,
+       "stats": {
+        "fleckStun": {
+         "op": "=",
+         "v": 0.4
+        }
+       },
+       "text": "Impacts stun for 0.4s.",
+       "icon": "ice-age"
+      },
+      {
+       "tier": 4,
+       "name": "Gravity Mire",
+       "cost": 3630,
+       "stats": {
+        "fleckCarrier": {
+         "op": "=",
+         "v": 0.3
+        }
+       },
+       "text": "Star-flecks slow carriers 30%.",
+       "icon": "faultline"
+      },
+      {
+       "tier": 5,
+       "name": "Star Mire",
+       "cost": 33000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "mire"
+        },
+        "fleckCarrier": {
+         "op": "=",
+         "v": 0.6
+        }
+       },
+       "text": "Ability: mire every foe on the map. Carriers slow 60%.",
+       "icon": "absolute-frostweaver"
+      }
+     ]
+    },
+    {
+     "name": "Shaved Head",
+     "identity": "Fast casting.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Nothing to Catch",
+       "cost": 160,
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       },
+       "text": "Casts 20% faster.",
+       "icon": "swift-feet"
+      },
+      {
+       "tier": 2,
+       "name": "Star Sight",
+       "cost": 290,
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       },
+       "text": "Sees Veiled.",
+       "icon": "bright-mind"
+      },
+      {
+       "tier": 3,
+       "name": "Twin Fall",
+       "cost": 675,
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 2
+        }
+       },
+       "text": "2 meteors.",
+       "icon": "starglass-rosary"
+      },
+      {
+       "tier": 4,
+       "name": "Rain of Stars",
+       "cost": 2970,
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 4
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       },
+       "text": "4 meteors, 20% faster.",
+       "icon": "hundred-stars"
+      },
+      {
+       "tier": 5,
+       "name": "Abbess of Stars",
+       "cost": 27000,
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "starrain"
+        },
+        "count": {
+         "op": "=",
+         "v": 6
+        }
+       },
+       "text": "Ability Abbess of Stars: 60 meteors. 6 meteors per cast.",
+       "icon": "collapsing-firmament"
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "rustplate": "base",
+    "blastproof": "base",
+    "rimed": "base",
+    "brute": "base",
+    "nullveil": "P1T4",
+    "carrier": "P1T5",
+    "veiled": "P3T2",
+    "gloamwing": "P3T2"
+   }
+  }
+ ]
+}

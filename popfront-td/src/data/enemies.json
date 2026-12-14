@@ -1,0 +1,1386 @@
+{
+ "version": "2026-12-14-design-1",
+ "types": {
+  "gn": {
+   "id": "ember-gnat",
+   "name": "Ember Gnat",
+   "bloon": "red",
+   "tier": 1,
+   "hp": 1,
+   "speed": 1,
+   "kids": [],
+   "imm": [],
+   "src": "foes/roster.ts:366",
+   "sprite": "arena/foes/foe-gnat.png",
+   "art": "exists",
+   "rbe": 1,
+   "rbeFortified": 1,
+   "code": "gn"
+  },
+  "mi": {
+   "id": "soot-mite",
+   "name": "Soot Mite",
+   "bloon": "blue",
+   "tier": 2,
+   "hp": 1,
+   "speed": 1.4,
+   "kids": [
+    "gn"
+   ],
+   "imm": [],
+   "src": "foes/roster.ts:111",
+   "sprite": "arena/foes/foe-mote.png",
+   "art": "exists",
+   "rbe": 2,
+   "rbeFortified": 2,
+   "code": "mi"
+  },
+  "as": {
+   "id": "ashling",
+   "name": "Ashling",
+   "bloon": "green",
+   "tier": 3,
+   "hp": 1,
+   "speed": 1.8,
+   "kids": [
+    "mi"
+   ],
+   "imm": [],
+   "src": "enemySprites.ts:11 (stock kind ashling)",
+   "sprite": "arena/ashling.webp",
+   "art": "exists",
+   "rbe": 3,
+   "rbeFortified": 3,
+   "code": "as"
+  },
+  "mo": {
+   "id": "gloam-moth",
+   "name": "Gloam Moth",
+   "bloon": "yellow",
+   "tier": 4,
+   "hp": 1,
+   "speed": 3.2,
+   "kids": [
+    "as"
+   ],
+   "imm": [],
+   "src": "foes/roster.ts:195",
+   "sprite": "arena/foes/foe-moth.png",
+   "art": "exists",
+   "rbe": 4,
+   "rbeFortified": 4,
+   "code": "mo"
+  },
+  "cm": {
+   "id": "cinder-moth",
+   "name": "Cinder Moth",
+   "bloon": "pink",
+   "tier": 5,
+   "hp": 1,
+   "speed": 3.5,
+   "kids": [
+    "mo"
+   ],
+   "imm": [],
+   "src": "new (ember recolor of Gloam Moth)",
+   "sprite": "NEW cinder-moth.png",
+   "art": "new: recolor of foe-moth (ember orange, glowing wings)",
+   "rbe": 5,
+   "rbeFortified": 5,
+   "code": "cm"
+  },
+  "pp": {
+   "id": "pyre-pilgrim",
+   "name": "Pyre Pilgrim",
+   "bloon": "black",
+   "tier": 6,
+   "hp": 1,
+   "speed": 1.8,
+   "kids": [
+    "cm",
+    "cm"
+   ],
+   "imm": [
+    "blast"
+   ],
+   "prop": "Blastproof (its fire-cracks swallow blasts)",
+   "src": "foes/roster.ts:174 (Rust Pilgrim)",
+   "sprite": "arena/foes/foe-pilgrim.png",
+   "art": "exists",
+   "rbe": 11,
+   "rbeFortified": 11,
+   "code": "pp"
+  },
+  "rh": {
+   "id": "rime-husk",
+   "name": "Rime Husk",
+   "bloon": "white",
+   "tier": 6,
+   "hp": 1,
+   "speed": 2,
+   "kids": [
+    "cm",
+    "cm"
+   ],
+   "imm": [
+    "frost"
+   ],
+   "prop": "Rimed (frost-immune)",
+   "src": "new (Rime/Thael frost theme, newKeepers.ts:465)",
+   "sprite": "NEW rime-husk.png",
+   "art": "new: frost-blue ashling variant with rime crust",
+   "rbe": 11,
+   "rbeFortified": 11,
+   "code": "rh"
+  },
+  "ch": {
+   "id": "choir-husk",
+   "name": "Choir Husk",
+   "bloon": "purple",
+   "tier": 6,
+   "hp": 1,
+   "speed": 3,
+   "kids": [
+    "cm",
+    "cm"
+   ],
+   "imm": [
+    "flame",
+    "star"
+   ],
+   "prop": "Null-veiled (immune to flame and star)",
+   "src": "foes/roster.ts:132",
+   "sprite": "arena/foes/foe-chanter.png",
+   "art": "exists",
+   "rbe": 11,
+   "rbeFortified": 11,
+   "code": "ch"
+  },
+  "gl": {
+   "id": "grave-lancer",
+   "name": "Grave Lancer",
+   "bloon": "lead",
+   "tier": 7,
+   "hp": 1,
+   "fhp": 4,
+   "speed": 1,
+   "kids": [
+    "pp",
+    "pp"
+   ],
+   "imm": [
+    "pierce",
+    "frost"
+   ],
+   "prop": "Rustplate (immune to pierce and frost)",
+   "src": "foes/roster.ts:153",
+   "sprite": "arena/foes/foe-lancer.png",
+   "art": "exists",
+   "rbe": 23,
+   "rbeFortified": 26,
+   "code": "gl"
+  },
+  "ab": {
+   "id": "ash-brute",
+   "name": "Ash Brute",
+   "bloon": "zebra",
+   "tier": 8,
+   "hp": 1,
+   "speed": 1.8,
+   "kids": [
+    "pp",
+    "rh"
+   ],
+   "imm": [
+    "blast",
+    "frost"
+   ],
+   "prop": "Blastproof + Rimed",
+   "src": "enemySprites.ts:11 (stock kind brute)",
+   "sprite": "arena/ash-brute.webp",
+   "art": "exists",
+   "rbe": 23,
+   "rbeFortified": 23,
+   "code": "ab"
+  },
+  "tc": {
+   "id": "tithe-collector",
+   "name": "Tithe Collector",
+   "bloon": "rainbow",
+   "tier": 9,
+   "hp": 1,
+   "speed": 2.2,
+   "kids": [
+    "ab",
+    "ab"
+   ],
+   "imm": [],
+   "src": "foes/roster.ts:258",
+   "sprite": "arena/foes/foe-tithe.png",
+   "art": "exists",
+   "rbe": 47,
+   "rbeFortified": 47,
+   "code": "tc"
+  },
+  "kb": {
+   "id": "knellbearer",
+   "name": "Knellbearer",
+   "bloon": "ceramic",
+   "tier": 10,
+   "hp": 10,
+   "fhp": 20,
+   "speed": 2.5,
+   "kids": [
+    "tc",
+    "tc"
+   ],
+   "imm": [],
+   "prop": "Tank (bronze bell shell)",
+   "src": "foes/roster.ts:216",
+   "sprite": "arena/foes/foe-knell.png",
+   "art": "exists; needs 2 cracked-bell damage states",
+   "rbe": 104,
+   "rbeFortified": 114,
+   "code": "kb"
+  },
+  "re": {
+   "id": "reliquary-engine",
+   "name": "Reliquary Engine",
+   "bloon": "MOAB",
+   "tier": 11,
+   "hp": 200,
+   "fhp": 400,
+   "speed": 1,
+   "kids": [
+    "kb",
+    "kb",
+    "kb",
+    "kb"
+   ],
+   "imm": [],
+   "carrier": true,
+   "src": "foes/roster.ts:237",
+   "sprite": "arena/foes/foe-engine.png",
+   "art": "exists; needs 4 damage states",
+   "rbe": 616,
+   "rbeFortified": 856,
+   "code": "re"
+  },
+  "cc": {
+   "id": "charnel-colossus",
+   "name": "Charnel Colossus",
+   "bloon": "BFB",
+   "tier": 12,
+   "hp": 700,
+   "fhp": 1400,
+   "speed": 0.25,
+   "kids": [
+    "re",
+    "re",
+    "re",
+    "re"
+   ],
+   "imm": [],
+   "carrier": true,
+   "src": "foes/roster.ts:279 (Charnel Leaper)",
+   "sprite": "arena/foes/foe-leaper.png",
+   "art": "exists at small scale; needs a large hi-res render + 4 damage states",
+   "rbe": 3164,
+   "rbeFortified": 4824,
+   "code": "cc"
+  },
+  "gw": {
+   "id": "gloamwing",
+   "name": "Gloamwing",
+   "bloon": "DDT",
+   "tier": 12,
+   "hp": 400,
+   "fhp": 800,
+   "speed": 2.75,
+   "kids": [
+    "kb",
+    "kb",
+    "kb",
+    "kb"
+   ],
+   "imm": [
+    "pierce",
+    "blast"
+   ],
+   "veiled": true,
+   "carrier": true,
+   "src": "new (giant Gloam Moth, foes/roster.ts:195)",
+   "sprite": "NEW gloamwing.png",
+   "art": "new: huge dark moth carrier, veiled shimmer, 3 damage states",
+   "rbe": 816,
+   "rbeFortified": 1256,
+   "code": "gw"
+  },
+  "aw": {
+   "id": "ashen-warlord",
+   "name": "Ashen Warlord",
+   "bloon": "ZOMG",
+   "tier": 13,
+   "hp": 4000,
+   "fhp": 8000,
+   "speed": 0.18,
+   "kids": [
+    "cc",
+    "cc",
+    "cc",
+    "cc"
+   ],
+   "imm": [],
+   "carrier": true,
+   "src": "enemySprites.ts:11 (stock kind elite)",
+   "sprite": "arena/ash-elite.webp",
+   "art": "exists; needs large render + 4 damage states",
+   "rbe": 16656,
+   "rbeFortified": 27296,
+   "code": "aw"
+  },
+  "mc": {
+   "id": "matron-of-cinders",
+   "name": "Matron of Cinders",
+   "bloon": "BAD",
+   "tier": 14,
+   "hp": 20000,
+   "fhp": 40000,
+   "speed": 0.18,
+   "kids": [
+    "aw",
+    "aw",
+    "gw",
+    "gw",
+    "gw"
+   ],
+   "imm": [],
+   "carrier": true,
+   "noStun": true,
+   "trait": "Burning Gown: sheds a Cinder Moth every 2s while below 50% hp.",
+   "src": "foes/roster.ts:300",
+   "sprite": "arena/foes/foe-matron.png",
+   "art": "exists; needs large render + 4 damage states + gown ember VFX",
+   "rbe": 55760,
+   "rbeFortified": 98360,
+   "code": "mc"
+  },
+  "dc": {
+   "id": "drowned-cardinal",
+   "name": "The Drowned Cardinal",
+   "bloon": "boss (Medium finale)",
+   "tier": 15,
+   "hp": 9000,
+   "fhp": 9000,
+   "speed": 0.2,
+   "kids": [],
+   "boss": true,
+   "noStun": true,
+   "trait": "Tidecall: at 75/50/25% hp spawns 6 Knellbearers. Crozier Light: every 15s disables the 3 nearest towers for 2s (Halvard Boar Hide resists).",
+   "src": "foes/roster.ts:322",
+   "sprite": "arena/foes/foe-cardinal.png",
+   "art": "exists; needs large render, crozier glow, 3 phase states",
+   "imm": [],
+   "rbe": 9000,
+   "rbeFortified": 9000,
+   "code": "dc"
+  },
+  "ur": {
+   "id": "unlit-regnant",
+   "name": "The Unlit Regnant",
+   "bloon": "boss (Hard finale)",
+   "tier": 16,
+   "hp": 60000,
+   "fhp": 60000,
+   "speed": 0.12,
+   "kids": [],
+   "boss": true,
+   "noStun": true,
+   "trait": "Phase 1 Dark Between Stars: towers within 200 px lose 20% range. Phase 2 (66%): summons 4 Gloamwings every 20s. Phase 3 (33%): moves 2x speed, becomes Veiled every 10s for 3s.",
+   "src": "foes/roster.ts:344",
+   "sprite": "arena/foes/foe-regent.png + arena/final-boss.png",
+   "art": "exists; needs large render + 3 phase states + dark aura VFX",
+   "imm": [],
+   "rbe": 60000,
+   "rbeFortified": 60000,
+   "code": "ur"
+  }
+ },
+ "modifiers": {
+  "v": {
+   "name": "Veiled",
+   "bloon": "camo",
+   "rule": "Only towers with Veiled sight (camo) can target it. Unveil effects strip it.",
+   "art": "runtime shader: ash-haze dither + 40% alpha",
+   "src": "AF gloam/veil theme (Talvek Veil, Gloam Moth)"
+  },
+  "r": {
+   "name": "Rekindling",
+   "bloon": "regrow",
+   "rule": "Regains one layer every 3s up to its spawn type. Unregrow / Maera Lv20 snuff it.",
+   "art": "runtime: ember pulse overlay + small flame icon",
+   "src": "AF Pell / Maera rekindle theme"
+  },
+  "p": {
+   "name": "Plated",
+   "bloon": "fortified",
+   "rule": "Lancer armor x4, tank shell x2, carriers x2 hp. Unplate strips it.",
+   "art": "NEW overlay: rusted plate pieces per size (small, tank, carrier)",
+   "src": "AF Rust Barons (heroes.ts:394)"
+  }
+ },
+ "maps": [
+  {
+   "slot": "easy",
+   "area": "Stillmoss Cloister",
+   "rounds": 40,
+   "lives": 200,
+   "startCash": 650,
+   "costMult": 0.85,
+   "mapId": "meadow"
+  },
+  {
+   "slot": "medium",
+   "area": "Saltglass Fen",
+   "rounds": 60,
+   "lives": 150,
+   "startCash": 650,
+   "costMult": 1,
+   "mapId": "pond"
+  },
+  {
+   "slot": "hard",
+   "area": "Vespergate Sanctum",
+   "rounds": 80,
+   "lives": 100,
+   "startCash": 650,
+   "costMult": 1.08,
+   "mapId": "citadel"
+  }
+ ],
+ "finales": {
+  "easy": {
+   "round": 40,
+   "src": "2 re 3 0|8 kb .8 4",
+   "name": "The Engines Arrive"
+  },
+  "medium": {
+   "round": 60,
+   "src": "1 dc 1 0|6 re 2 6",
+   "name": "The Drowned Cardinal"
+  },
+  "hard": {
+   "round": 80,
+   "src": "1 ur 1 0|8 gw 3 10",
+   "name": "Throne of the Unlit Sky"
+  }
+ },
+ "roundSets": {
+  "easy": [
+   {
+    "round": 1,
+    "groups": "20 gn .9 0",
+    "rbe": 20
+   },
+   {
+    "round": 2,
+    "groups": "35 gn .6 0",
+    "rbe": 35
+   },
+   {
+    "round": 3,
+    "groups": "25 gn .6 0|5 mi .8 6",
+    "rbe": 35
+   },
+   {
+    "round": 4,
+    "groups": "35 gn .5 0|18 mi .6 4",
+    "rbe": 71
+   },
+   {
+    "round": 5,
+    "groups": "5 gn .8 0|27 mi .5 2",
+    "rbe": 59
+   },
+   {
+    "round": 6,
+    "groups": "15 gn .5 0|15 mi .5 3|4 as .9 8",
+    "rbe": 57
+   },
+   {
+    "round": 7,
+    "groups": "20 gn .5 0|20 mi .5 3|5 as .8 9",
+    "rbe": 75
+   },
+   {
+    "round": 8,
+    "groups": "10 gn .5 0|20 mi .45 2|14 as .6 8",
+    "rbe": 92
+   },
+   {
+    "round": 9,
+    "groups": "30 as .5 0",
+    "rbe": 90
+   },
+   {
+    "round": 10,
+    "groups": "102 mi .25 0",
+    "rbe": 204
+   },
+   {
+    "round": 11,
+    "groups": "10 gn .5 0|10 mi .5 2|12 as .5 6|2 mo .9 12",
+    "rbe": 74
+   },
+   {
+    "round": 12,
+    "groups": "15 mi .4 0|10 as .5 4|5 mo .7 9",
+    "rbe": 80
+   },
+   {
+    "round": 13,
+    "groups": "50 mi .3 0|23 as .4 6",
+    "rbe": 169
+   },
+   {
+    "round": 14,
+    "groups": "49 gn .25 0|15 mi .4 4|10 as .5 8|9 mo .6 12|3 cm .8 16",
+    "rbe": 160
+   },
+   {
+    "round": 15,
+    "groups": "20 gn .4 0|15 as .5 4|12 mo .5 8|5 cm .7 12",
+    "rbe": 138
+   },
+   {
+    "round": 16,
+    "groups": "20 as .4 0|8 mo .5 4|10 cm .5 8",
+    "rbe": 142
+   },
+   {
+    "round": 17,
+    "groups": "8 mo.r .5 0|6 cm .5 4",
+    "rbe": 62
+   },
+   {
+    "round": 18,
+    "groups": "80 as .2 0",
+    "rbe": 240
+   },
+   {
+    "round": 19,
+    "groups": "10 as .4 0|4 mo .5 3|5 mo.r .5 6|7 cm .5 9",
+    "rbe": 101
+   },
+   {
+    "round": 20,
+    "groups": "6 pp .8 0|10 cm .5 4",
+    "rbe": 116
+   },
+   {
+    "round": 21,
+    "groups": "14 cm .4 0|10 mo .4 4|4 pp .8 9",
+    "rbe": 154
+   },
+   {
+    "round": 22,
+    "groups": "16 rh .6 0|8 cm .5 6",
+    "rbe": 216
+   },
+   {
+    "round": 23,
+    "groups": "7 pp .6 0|7 rh .6 3",
+    "rbe": 154
+   },
+   {
+    "round": 24,
+    "groups": "1 as.v 1 0|20 mi .4 2|4 as.v 1.2 8",
+    "rbe": 55
+   },
+   {
+    "round": 25,
+    "groups": "10 ch .6 0|20 mo.r .4 3",
+    "rbe": 190
+   },
+   {
+    "round": 26,
+    "groups": "23 cm .35 0|4 ab .9 6",
+    "rbe": 207
+   },
+   {
+    "round": 27,
+    "groups": "100 gn .1 0|60 mi .12 4|45 as .15 8|45 mo .18 12",
+    "rbe": 535
+   },
+   {
+    "round": 28,
+    "groups": "6 gl 1 0|10 cm .4 4",
+    "rbe": 188
+   },
+   {
+    "round": 29,
+    "groups": "65 mo .25 0|12 cm.r .4 8",
+    "rbe": 320
+   },
+   {
+    "round": 30,
+    "groups": "9 gl .8 0|8 pp .5 5",
+    "rbe": 295
+   },
+   {
+    "round": 31,
+    "groups": "8 ab .7 0|2 ab.r .8 5",
+    "rbe": 230
+   },
+   {
+    "round": 32,
+    "groups": "25 pp .4 0|28 rh .4 4|8 ch .5 9",
+    "rbe": 671
+   },
+   {
+    "round": 33,
+    "groups": "20 mo.v .3 0|13 cm .4 4",
+    "rbe": 145
+   },
+   {
+    "round": 34,
+    "groups": "160 mo .12 0|6 ab .7 10",
+    "rbe": 778
+   },
+   {
+    "round": 35,
+    "groups": "35 cm .3 0|30 pp .35 5|25 rh .35 10|5 tc 1 14",
+    "rbe": 1015
+   },
+   {
+    "round": 36,
+    "groups": "81 cm .18 0|6 gl .6 10",
+    "rbe": 543
+   },
+   {
+    "round": 37,
+    "groups": "7 tc .8 0|20 pp.v .4 4|10 gl .6 9",
+    "rbe": 779
+   },
+   {
+    "round": 38,
+    "groups": "42 cm .2 0|17 rh .4 5|10 ab .6 9|2 kb 1.2 14",
+    "rbe": 835
+   },
+   {
+    "round": 39,
+    "groups": "10 pp .4 0|10 rh .4 3|20 ab .4 6|10 tc .6 10|18 ab.r .5 13",
+    "rbe": 1564
+   },
+   {
+    "round": 40,
+    "groups": "2 re 3 0|8 kb .8 4",
+    "rbe": 2064
+   }
+  ],
+  "medium": [
+   {
+    "round": 1,
+    "groups": "20 gn .9 0",
+    "rbe": 20
+   },
+   {
+    "round": 2,
+    "groups": "35 gn .6 0",
+    "rbe": 35
+   },
+   {
+    "round": 3,
+    "groups": "25 gn .6 0|5 mi .8 6",
+    "rbe": 35
+   },
+   {
+    "round": 4,
+    "groups": "35 gn .5 0|18 mi .6 4",
+    "rbe": 71
+   },
+   {
+    "round": 5,
+    "groups": "5 gn .8 0|27 mi .5 2",
+    "rbe": 59
+   },
+   {
+    "round": 6,
+    "groups": "15 gn .5 0|15 mi .5 3|4 as .9 8",
+    "rbe": 57
+   },
+   {
+    "round": 7,
+    "groups": "20 gn .5 0|20 mi .5 3|5 as .8 9",
+    "rbe": 75
+   },
+   {
+    "round": 8,
+    "groups": "10 gn .5 0|20 mi .45 2|14 as .6 8",
+    "rbe": 92
+   },
+   {
+    "round": 9,
+    "groups": "30 as .5 0",
+    "rbe": 90
+   },
+   {
+    "round": 10,
+    "groups": "102 mi .25 0",
+    "rbe": 204
+   },
+   {
+    "round": 11,
+    "groups": "10 gn .5 0|10 mi .5 2|12 as .5 6|2 mo .9 12",
+    "rbe": 74
+   },
+   {
+    "round": 12,
+    "groups": "15 mi .4 0|10 as .5 4|5 mo .7 9",
+    "rbe": 80
+   },
+   {
+    "round": 13,
+    "groups": "50 mi .3 0|23 as .4 6",
+    "rbe": 169
+   },
+   {
+    "round": 14,
+    "groups": "49 gn .25 0|15 mi .4 4|10 as .5 8|9 mo .6 12|3 cm .8 16",
+    "rbe": 160
+   },
+   {
+    "round": 15,
+    "groups": "20 gn .4 0|15 as .5 4|12 mo .5 8|5 cm .7 12",
+    "rbe": 138
+   },
+   {
+    "round": 16,
+    "groups": "20 as .4 0|8 mo .5 4|10 cm .5 8",
+    "rbe": 142
+   },
+   {
+    "round": 17,
+    "groups": "8 mo.r .5 0|6 cm .5 4",
+    "rbe": 62
+   },
+   {
+    "round": 18,
+    "groups": "80 as .2 0",
+    "rbe": 240
+   },
+   {
+    "round": 19,
+    "groups": "10 as .4 0|4 mo .5 3|5 mo.r .5 6|7 cm .5 9",
+    "rbe": 101
+   },
+   {
+    "round": 20,
+    "groups": "6 pp .8 0|10 cm .5 4",
+    "rbe": 116
+   },
+   {
+    "round": 21,
+    "groups": "14 cm .4 0|10 mo .4 4|4 pp .8 9",
+    "rbe": 154
+   },
+   {
+    "round": 22,
+    "groups": "16 rh .6 0|8 cm .5 6",
+    "rbe": 216
+   },
+   {
+    "round": 23,
+    "groups": "7 pp .6 0|7 rh .6 3",
+    "rbe": 154
+   },
+   {
+    "round": 24,
+    "groups": "1 as.v 1 0|20 mi .4 2|4 as.v 1.2 8",
+    "rbe": 55
+   },
+   {
+    "round": 25,
+    "groups": "10 ch .6 0|20 mo.r .4 3",
+    "rbe": 190
+   },
+   {
+    "round": 26,
+    "groups": "23 cm .35 0|4 ab .9 6",
+    "rbe": 207
+   },
+   {
+    "round": 27,
+    "groups": "100 gn .1 0|60 mi .12 4|45 as .15 8|45 mo .18 12",
+    "rbe": 535
+   },
+   {
+    "round": 28,
+    "groups": "6 gl 1 0|10 cm .4 4",
+    "rbe": 188
+   },
+   {
+    "round": 29,
+    "groups": "65 mo .25 0|12 cm.r .4 8",
+    "rbe": 320
+   },
+   {
+    "round": 30,
+    "groups": "9 gl .8 0|8 pp .5 5",
+    "rbe": 295
+   },
+   {
+    "round": 31,
+    "groups": "8 ab .7 0|2 ab.r .8 5",
+    "rbe": 230
+   },
+   {
+    "round": 32,
+    "groups": "25 pp .4 0|28 rh .4 4|8 ch .5 9",
+    "rbe": 671
+   },
+   {
+    "round": 33,
+    "groups": "20 mo.v .3 0|13 cm .4 4",
+    "rbe": 145
+   },
+   {
+    "round": 34,
+    "groups": "160 mo .12 0|6 ab .7 10",
+    "rbe": 778
+   },
+   {
+    "round": 35,
+    "groups": "35 cm .3 0|30 pp .35 5|25 rh .35 10|5 tc 1 14",
+    "rbe": 1015
+   },
+   {
+    "round": 36,
+    "groups": "81 cm .18 0|6 gl .6 10",
+    "rbe": 543
+   },
+   {
+    "round": 37,
+    "groups": "7 tc .8 0|20 pp.v .4 4|10 gl .6 9",
+    "rbe": 779
+   },
+   {
+    "round": 38,
+    "groups": "42 cm .2 0|17 rh .4 5|10 ab .6 9|2 kb 1.2 14",
+    "rbe": 835
+   },
+   {
+    "round": 39,
+    "groups": "10 pp .4 0|10 rh .4 3|20 ab .4 6|10 tc .6 10|18 ab.r .5 13",
+    "rbe": 1564
+   },
+   {
+    "round": 40,
+    "groups": "1 re 1 0|4 kb 1.5 3",
+    "rbe": 1032
+   },
+   {
+    "round": 41,
+    "groups": "60 pp .25 0|60 ab .25 6",
+    "rbe": 2040
+   },
+   {
+    "round": 42,
+    "groups": "6 tc.r .6 0|1 re 1 4",
+    "rbe": 898
+   },
+   {
+    "round": 43,
+    "groups": "10 tc .5 0|7 kb .7 4",
+    "rbe": 1198
+   },
+   {
+    "round": 44,
+    "groups": "50 ab .25 0|10 ch .4 8",
+    "rbe": 1260
+   },
+   {
+    "round": 45,
+    "groups": "200 mo .07 0|8 cm.v .35 10",
+    "rbe": 840
+   },
+   {
+    "round": 46,
+    "groups": "1 re 1 0|35 ch .3 3",
+    "rbe": 1001
+   },
+   {
+    "round": 47,
+    "groups": "70 cm.v .15 0|12 kb .6 8",
+    "rbe": 1598
+   },
+   {
+    "round": 48,
+    "groups": "120 mo.r .1 0|50 tc .25 8",
+    "rbe": 2830
+   },
+   {
+    "round": 49,
+    "groups": "343 as .05 0|20 tc .25 10|28 kb .45 14",
+    "rbe": 4881
+   },
+   {
+    "round": 50,
+    "groups": "8 kb .5 0|20 tc .25 3|2 re 2 8",
+    "rbe": 3004
+   },
+   {
+    "round": 51,
+    "groups": "10 gl.p .6 0|20 tc .3 4",
+    "rbe": 1200
+   },
+   {
+    "round": 52,
+    "groups": "25 tc.v .3 0|2 re 2 6",
+    "rbe": 2407
+   },
+   {
+    "round": 53,
+    "groups": "80 cm.v .1 0|3 re 1.5 6",
+    "rbe": 2248
+   },
+   {
+    "round": 54,
+    "groups": "35 kb .35 0|2 re 2 8",
+    "rbe": 4872
+   },
+   {
+    "round": 55,
+    "groups": "45 kb.r .3 0|1 re 1 10",
+    "rbe": 5296
+   },
+   {
+    "round": 56,
+    "groups": "40 tc.v .25 0|2 re 1.5 6",
+    "rbe": 3112
+   },
+   {
+    "round": 57,
+    "groups": "1 cc 1 0|20 kb .4 3",
+    "rbe": 5244
+   },
+   {
+    "round": 58,
+    "groups": "30 kb .3 0|3 re 1.2 6",
+    "rbe": 4968
+   },
+   {
+    "round": 59,
+    "groups": "25 kb.r .3 0|1 cc 1 5|2 re 1.5 8",
+    "rbe": 6996
+   },
+   {
+    "round": 60,
+    "groups": "1 dc 1 0|6 re 2 6",
+    "rbe": 12696
+   }
+  ],
+  "hard": [
+   {
+    "round": 1,
+    "groups": "20 gn .9 0",
+    "rbe": 20
+   },
+   {
+    "round": 2,
+    "groups": "35 gn .6 0",
+    "rbe": 35
+   },
+   {
+    "round": 3,
+    "groups": "25 gn .6 0|5 mi .8 6",
+    "rbe": 35
+   },
+   {
+    "round": 4,
+    "groups": "35 gn .5 0|18 mi .6 4",
+    "rbe": 71
+   },
+   {
+    "round": 5,
+    "groups": "5 gn .8 0|27 mi .5 2",
+    "rbe": 59
+   },
+   {
+    "round": 6,
+    "groups": "15 gn .5 0|15 mi .5 3|4 as .9 8",
+    "rbe": 57
+   },
+   {
+    "round": 7,
+    "groups": "20 gn .5 0|20 mi .5 3|5 as .8 9",
+    "rbe": 75
+   },
+   {
+    "round": 8,
+    "groups": "10 gn .5 0|20 mi .45 2|14 as .6 8",
+    "rbe": 92
+   },
+   {
+    "round": 9,
+    "groups": "30 as .5 0",
+    "rbe": 90
+   },
+   {
+    "round": 10,
+    "groups": "102 mi .25 0",
+    "rbe": 204
+   },
+   {
+    "round": 11,
+    "groups": "10 gn .5 0|10 mi .5 2|12 as .5 6|2 mo .9 12",
+    "rbe": 74
+   },
+   {
+    "round": 12,
+    "groups": "15 mi .4 0|10 as .5 4|5 mo .7 9",
+    "rbe": 80
+   },
+   {
+    "round": 13,
+    "groups": "50 mi .3 0|23 as .4 6",
+    "rbe": 169
+   },
+   {
+    "round": 14,
+    "groups": "49 gn .25 0|15 mi .4 4|10 as .5 8|9 mo .6 12|3 cm .8 16",
+    "rbe": 160
+   },
+   {
+    "round": 15,
+    "groups": "20 gn .4 0|15 as .5 4|12 mo .5 8|5 cm .7 12",
+    "rbe": 138
+   },
+   {
+    "round": 16,
+    "groups": "20 as .4 0|8 mo .5 4|10 cm .5 8",
+    "rbe": 142
+   },
+   {
+    "round": 17,
+    "groups": "8 mo.r .5 0|6 cm .5 4",
+    "rbe": 62
+   },
+   {
+    "round": 18,
+    "groups": "80 as .2 0",
+    "rbe": 240
+   },
+   {
+    "round": 19,
+    "groups": "10 as .4 0|4 mo .5 3|5 mo.r .5 6|7 cm .5 9",
+    "rbe": 101
+   },
+   {
+    "round": 20,
+    "groups": "6 pp .8 0|10 cm .5 4",
+    "rbe": 116
+   },
+   {
+    "round": 21,
+    "groups": "14 cm .4 0|10 mo .4 4|4 pp .8 9",
+    "rbe": 154
+   },
+   {
+    "round": 22,
+    "groups": "16 rh .6 0|8 cm .5 6",
+    "rbe": 216
+   },
+   {
+    "round": 23,
+    "groups": "7 pp .6 0|7 rh .6 3",
+    "rbe": 154
+   },
+   {
+    "round": 24,
+    "groups": "1 as.v 1 0|20 mi .4 2|4 as.v 1.2 8",
+    "rbe": 55
+   },
+   {
+    "round": 25,
+    "groups": "10 ch .6 0|20 mo.r .4 3",
+    "rbe": 190
+   },
+   {
+    "round": 26,
+    "groups": "23 cm .35 0|4 ab .9 6",
+    "rbe": 207
+   },
+   {
+    "round": 27,
+    "groups": "100 gn .1 0|60 mi .12 4|45 as .15 8|45 mo .18 12",
+    "rbe": 535
+   },
+   {
+    "round": 28,
+    "groups": "6 gl 1 0|10 cm .4 4",
+    "rbe": 188
+   },
+   {
+    "round": 29,
+    "groups": "65 mo .25 0|12 cm.r .4 8",
+    "rbe": 320
+   },
+   {
+    "round": 30,
+    "groups": "9 gl .8 0|8 pp .5 5",
+    "rbe": 295
+   },
+   {
+    "round": 31,
+    "groups": "8 ab .7 0|2 ab.r .8 5",
+    "rbe": 230
+   },
+   {
+    "round": 32,
+    "groups": "25 pp .4 0|28 rh .4 4|8 ch .5 9",
+    "rbe": 671
+   },
+   {
+    "round": 33,
+    "groups": "20 mo.v .3 0|13 cm .4 4",
+    "rbe": 145
+   },
+   {
+    "round": 34,
+    "groups": "160 mo .12 0|6 ab .7 10",
+    "rbe": 778
+   },
+   {
+    "round": 35,
+    "groups": "35 cm .3 0|30 pp .35 5|25 rh .35 10|5 tc 1 14",
+    "rbe": 1015
+   },
+   {
+    "round": 36,
+    "groups": "81 cm .18 0|6 gl .6 10",
+    "rbe": 543
+   },
+   {
+    "round": 37,
+    "groups": "7 tc .8 0|20 pp.v .4 4|10 gl .6 9",
+    "rbe": 779
+   },
+   {
+    "round": 38,
+    "groups": "42 cm .2 0|17 rh .4 5|10 ab .6 9|2 kb 1.2 14",
+    "rbe": 835
+   },
+   {
+    "round": 39,
+    "groups": "10 pp .4 0|10 rh .4 3|20 ab .4 6|10 tc .6 10|18 ab.r .5 13",
+    "rbe": 1564
+   },
+   {
+    "round": 40,
+    "groups": "1 re 1 0|4 kb 1.5 3",
+    "rbe": 1032
+   },
+   {
+    "round": 41,
+    "groups": "60 pp .25 0|60 ab .25 6",
+    "rbe": 2040
+   },
+   {
+    "round": 42,
+    "groups": "6 tc.r .6 0|1 re 1 4",
+    "rbe": 898
+   },
+   {
+    "round": 43,
+    "groups": "10 tc .5 0|7 kb .7 4",
+    "rbe": 1198
+   },
+   {
+    "round": 44,
+    "groups": "50 ab .25 0|10 ch .4 8",
+    "rbe": 1260
+   },
+   {
+    "round": 45,
+    "groups": "200 mo .07 0|8 cm.v .35 10",
+    "rbe": 840
+   },
+   {
+    "round": 46,
+    "groups": "1 re 1 0|35 ch .3 3",
+    "rbe": 1001
+   },
+   {
+    "round": 47,
+    "groups": "70 cm.v .15 0|12 kb .6 8",
+    "rbe": 1598
+   },
+   {
+    "round": 48,
+    "groups": "120 mo.r .1 0|50 tc .25 8",
+    "rbe": 2830
+   },
+   {
+    "round": 49,
+    "groups": "343 as .05 0|20 tc .25 10|28 kb .45 14",
+    "rbe": 4881
+   },
+   {
+    "round": 50,
+    "groups": "8 kb .5 0|20 tc .25 3|2 re 2 8",
+    "rbe": 3004
+   },
+   {
+    "round": 51,
+    "groups": "10 gl.p .6 0|20 tc .3 4",
+    "rbe": 1200
+   },
+   {
+    "round": 52,
+    "groups": "25 tc.v .3 0|2 re 2 6",
+    "rbe": 2407
+   },
+   {
+    "round": 53,
+    "groups": "80 cm.v .1 0|3 re 1.5 6",
+    "rbe": 2248
+   },
+   {
+    "round": 54,
+    "groups": "35 kb .35 0|2 re 2 8",
+    "rbe": 4872
+   },
+   {
+    "round": 55,
+    "groups": "45 kb.r .3 0|1 re 1 10",
+    "rbe": 5296
+   },
+   {
+    "round": 56,
+    "groups": "40 tc.v .25 0|2 re 1.5 6",
+    "rbe": 3112
+   },
+   {
+    "round": 57,
+    "groups": "1 cc 1 0|20 kb .4 3",
+    "rbe": 5244
+   },
+   {
+    "round": 58,
+    "groups": "30 kb .3 0|3 re 1.2 6",
+    "rbe": 4968
+   },
+   {
+    "round": 59,
+    "groups": "25 kb.r .3 0|1 cc 1 5|2 re 1.5 8",
+    "rbe": 6996
+   },
+   {
+    "round": 60,
+    "groups": "1 cc 1 0|4 re 1.5 4|30 tc.p .3 8",
+    "rbe": 7038
+   },
+   {
+    "round": 61,
+    "groups": "150 cm.v .05 0|5 re .8 8",
+    "rbe": 3830
+   },
+   {
+    "round": 62,
+    "groups": "2 cc 2 0|40 kb .25 4",
+    "rbe": 10488
+   },
+   {
+    "round": 63,
+    "groups": "75 kb .12 0|40 kb.r .15 8",
+    "rbe": 11960
+   },
+   {
+    "round": 64,
+    "groups": "8 re .6 0|3 gl.p .5 3",
+    "rbe": 5006
+   },
+   {
+    "round": 65,
+    "groups": "1 aw 1 0|10 kb.p .4 4",
+    "rbe": 17796
+   },
+   {
+    "round": 66,
+    "groups": "4 cc 1.5 0|20 kb.p .3 6",
+    "rbe": 14936
+   },
+   {
+    "round": 67,
+    "groups": "10 re .5 0|60 tc .15 5",
+    "rbe": 8980
+   },
+   {
+    "round": 68,
+    "groups": "3 cc 1 0|10 re.p .5 3",
+    "rbe": 18052
+   },
+   {
+    "round": 69,
+    "groups": "1 aw 1 0|8 re .6 4",
+    "rbe": 21584
+   },
+   {
+    "round": 70,
+    "groups": "6 gw .8 0|20 kb .3 5",
+    "rbe": 6976
+   },
+   {
+    "round": 71,
+    "groups": "2 aw 3 0|20 kb.p .2 5",
+    "rbe": 35592
+   },
+   {
+    "round": 72,
+    "groups": "10 re.p .4 0|4 cc.p 1 5",
+    "rbe": 27856
+   },
+   {
+    "round": 73,
+    "groups": "10 gw .5 0|2 aw 3 6",
+    "rbe": 41472
+   },
+   {
+    "round": 74,
+    "groups": "6 cc .8 0|120 kb .08 5",
+    "rbe": 31464
+   },
+   {
+    "round": 75,
+    "groups": "3 aw 2 0|10 gw .5 6",
+    "rbe": 58128
+   },
+   {
+    "round": 76,
+    "groups": "1 mc 1 0|10 kb.p .3 6",
+    "rbe": 56900
+   },
+   {
+    "round": 77,
+    "groups": "30 kb.p .1 0|12 gw .35 4|8 cc .6 8",
+    "rbe": 38524
+   },
+   {
+    "round": 78,
+    "groups": "4 aw 1.5 0|12 re.p .3 4|15 gw .3 9",
+    "rbe": 89136
+   },
+   {
+    "round": 79,
+    "groups": "1 mc 1 0|10 gw .4 5",
+    "rbe": 63920
+   },
+   {
+    "round": 80,
+    "groups": "1 ur 1 0|8 gw 3 10",
+    "rbe": 66528
+   }
+  ]
+ }
+}
