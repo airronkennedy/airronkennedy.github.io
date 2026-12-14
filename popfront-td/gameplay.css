@@ -121,7 +121,9 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none}
 /* other in-game overlays */
 #bossbar{transform:translateX(-50%)!important;top:calc(var(--hudh) + var(--sat) + 2px);width:min(520px,52%)}
 #qtip{transform:translateX(-50%)!important;top:calc(var(--hudh) + var(--sat) + 8px);z-index:6}
-#qtip button{min-height:40px;padding:0 14px}
+#qtip button{min-height:40px;padding:0 14px;pointer-events:auto}
+#qtip{pointer-events:none}
+#pconf.show{z-index:7}
 #sandbox{transform:translateX(-50%)!important;top:calc(var(--hudh) + var(--sat) + 6px);left:50%;z-index:5}
 #sandbox button{min-height:36px}
 /* rotate gate */

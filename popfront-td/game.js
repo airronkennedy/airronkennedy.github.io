@@ -2252,7 +2252,7 @@
   function fireProj(ctx3, t, b, extra2 = {}) {
     const e = t.eff, n = extra2.count ?? e.count ?? 1, sp = (extra2.spread ?? e.spread ?? 12) * Math.PI / 180;
     const ang = Math.atan2(b.y - (t.y - 14), b.x - t.x), out2 = [];
-    for (let i = 0; i < n; i++) out2.push(ctx3.project(t, b, Object.assign({ proj: e.proj || "bolt", life: Math.max(0.6, e.range / (e.speed || 500) * 1.4) }, extra2, { ang: ang + (n > 1 ? (i - (n - 1) / 2) * sp : 0) })));
+    for (let i = 0; i < n; i++) out2.push(ctx3.project(t, b, Object.assign({ proj: e.proj || "bolt", seek: true, hom: 7, life: Math.max(0.6, e.range / (e.speed || 500) * 1.4) }, extra2, { ang: ang + (n > 1 ? (i - (n - 1) / 2) * sp : 0) })));
     return out2;
   }
   function shock(ctx3, x, y, r, dmg, src, pierce = 999, col = "#ffe6a8", seeVeiled) {
@@ -13350,11 +13350,8 @@
   function bodyXf(g2, b, d) {
     const mo = motion(b);
     g2.translate(mo[0], mo[1]);
-    if (d.moab) g2.rotate(b.ang + mo[2]);
-    else {
-      g2.rotate(mo[2]);
-      if (b.ang !== void 0 && Math.cos(b.ang) < -0.2) g2.scale(-1, 1);
-    }
+    g2.rotate(mo[2]);
+    if (b.ang !== void 0 && Math.cos(b.ang) < -0.2) g2.scale(-1, 1);
   }
   function drawBloon(g2, b) {
     const ip = lerpPos(b), fl = bloonFeel(b), ox = b.x, oy = b.y;
@@ -13383,18 +13380,12 @@
     b.y = oy;
   }
   function drawBloon0(g2, b) {
-    if (b.type === "boss") {
-      drawBoss(g2, b);
-      bossDmg14(g2, b);
-      return;
-    }
     const d = BT[b.type];
     const s = sprite(b.type, b.camo, b.regrow, b.fort);
     g2.save();
     g2.translate(b.x, b.y);
     bodyXf(g2, b, d);
     if (b.frozen > 0) g2.filter = "none";
-    if (d.moab) thruster14(g2, d, b);
     g2.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
     if (COS.royal && d.moab) {
       g2.strokeStyle = "#ffd23a";
@@ -13419,7 +13410,6 @@
       g2.stroke();
       COS.drawn++;
     }
-    if (d.moab) dmg14(g2, d, b);
     if (b.type === "ceramic" && b.hp < b.maxhp) {
       const k = 1 - b.hp / b.maxhp;
       g2.strokeStyle = "rgba(40,15,0,.8)";
@@ -13487,7 +13477,7 @@
     }
     g2.restore();
     if (d.moab) {
-      const w = d.len * 0.7;
+      const w = (d.len || d.r * 2.2) * 0.7;
       g2.fillStyle = "rgba(0,0,0,.6)";
       g2.fillRect(b.x - w / 2, b.y - d.r - 14, w, 5);
       g2.fillStyle = "#ff4d4d";
@@ -14715,139 +14705,6 @@
       arrow2(g2, p, 30, "#ffffff");
       arrow2(g2, p, p.length - 40, "#ffdd55");
     }
-  }
-  function drawBoss(g2, b) {
-    const tm = performance.now() / 1e3, L = 210, Hh = 92, tier = b.bossTier || 1;
-    const tc = b.phantom ? "#d79cff" : b.vortex ? "#7df1ff" : ["#ffd23a", "#ff8a2a", "#ff3a3a", "#c58cff", "#7df1ff"][tier - 1];
-    if (b.phantom) {
-      g2.save();
-      g2.translate(b.x, b.y);
-      g2.rotate(b.ang);
-      for (let i = 3; i >= 1; i--) {
-        g2.fillStyle = "rgba(150,90,230," + (0.18 - i * 0.04) + ")";
-        g2.beginPath();
-        g2.ellipse(-i * 46 - Math.sin(tm * 3 + i) * 6, Math.sin(tm * 2 + i) * 8, 110 - i * 10, 44 - i * 4, 0, 0, 7);
-        g2.fill();
-      }
-      g2.restore();
-    }
-    if (b.vortex) {
-      g2.save();
-      g2.translate(b.x, b.y);
-      for (let i = 0; i < 3; i++) {
-        g2.strokeStyle = ["rgba(125,241,255,.55)", "rgba(230,246,255,.4)", "rgba(58,160,255,.5)"][i];
-        g2.lineWidth = 3;
-        g2.beginPath();
-        g2.arc(0, 0, 120 + i * 18, tm * (2 + i) + i, tm * (2 + i) + i + 2.2);
-        g2.stroke();
-      }
-      g2.restore();
-    }
-    g2.save();
-    g2.translate(b.x, b.y);
-    g2.rotate(b.ang);
-    g2.fillStyle = "rgba(0,0,0,.35)";
-    g2.beginPath();
-    g2.ellipse(8, 18, L * 0.52, Hh * 0.5, 0, 0, 7);
-    g2.fill();
-    g2.fillStyle = "#1b1b24";
-    g2.strokeStyle = "#000";
-    g2.lineWidth = 3;
-    for (const s of [-1, 1]) {
-      g2.beginPath();
-      g2.moveTo(-L * 0.3, s * Hh * 0.3);
-      g2.lineTo(-L * 0.6, s * Hh * 0.78);
-      g2.lineTo(-L * 0.66, s * Hh * 0.66);
-      g2.lineTo(-L * 0.5, s * Hh * 0.16);
-      g2.closePath();
-      g2.fill();
-      g2.stroke();
-      g2.fillStyle = tc;
-      g2.fillRect(-L * 0.6, s * Hh * 0.62 - 3, 14, 6);
-      g2.fillStyle = "#1b1b24";
-    }
-    const hg = g2.createLinearGradient(0, -Hh / 2, 0, Hh / 2);
-    if (b.phantom) {
-      hg.addColorStop(0, "#7a5aa8");
-      hg.addColorStop(0.45, "#2e1a48");
-      hg.addColorStop(1, "#0c0614");
-    } else if (b.vortex) {
-      hg.addColorStop(0, "#8fdcf0");
-      hg.addColorStop(0.45, "#2f6f8e");
-      hg.addColorStop(1, "#0d2230");
-    } else {
-      hg.addColorStop(0, "#62667a");
-      hg.addColorStop(0.45, "#2c2e3a");
-      hg.addColorStop(1, "#121319");
-    }
-    g2.fillStyle = hg;
-    g2.beginPath();
-    g2.ellipse(0, 0, L / 2, Hh / 2, 0, 0, 7);
-    g2.fill();
-    g2.stroke();
-    g2.strokeStyle = "rgba(0,0,0,.6)";
-    g2.lineWidth = 2;
-    for (let i = -3; i <= 3; i++) {
-      const x = i * L * 0.12, yy = Hh / 2 * Math.sqrt(Math.max(0, 1 - (x / (L / 2)) ** 2));
-      g2.beginPath();
-      g2.moveTo(x, -yy);
-      g2.lineTo(x, yy);
-      g2.stroke();
-    }
-    g2.beginPath();
-    g2.ellipse(0, 0, L / 2 * 0.97, Hh * 0.2, 0, 0, 7);
-    g2.stroke();
-    g2.fillStyle = "#9aa0b4";
-    for (let i = -3; i <= 2; i++) for (const s of [-1, 1]) {
-      g2.beginPath();
-      g2.arc(i * L * 0.12 + L * 0.06, s * Hh * 0.31, 2.3, 0, 7);
-      g2.fill();
-    }
-    g2.fillStyle = tc;
-    for (let i = 0; i < tier; i++) g2.fillRect(-L * 0.4 + i * 9, -Hh * 0.08, 5, Hh * 0.16);
-    g2.fillStyle = "#8a8fa3";
-    g2.strokeStyle = "#000";
-    g2.lineWidth = 3;
-    g2.beginPath();
-    g2.moveTo(L / 2 - 8, -14);
-    g2.lineTo(L / 2 + 28, 0);
-    g2.lineTo(L / 2 - 8, 14);
-    g2.closePath();
-    g2.fill();
-    g2.stroke();
-    const pulse = 0.75 + 0.25 * Math.sin(tm * 5), cx = L * 0.14;
-    const cg = g2.createRadialGradient(cx, 0, 2, cx, 0, 34);
-    cg.addColorStop(0, "#ffffff");
-    cg.addColorStop(0.3, tc);
-    cg.addColorStop(1, "rgba(255,40,40,0)");
-    g2.globalAlpha = pulse;
-    g2.fillStyle = cg;
-    g2.beginPath();
-    g2.arc(cx, 0, 34, 0, 7);
-    g2.fill();
-    g2.globalAlpha = 1;
-    g2.fillStyle = "#0c0c10";
-    g2.beginPath();
-    g2.arc(cx, 0, 14, 0, 7);
-    g2.fill();
-    g2.fillStyle = tc;
-    g2.beginPath();
-    g2.arc(cx, 0, 8.5 * pulse, 0, 7);
-    g2.fill();
-    const dm = 1 - b.hp / b.maxhp;
-    if (dm > 0.2) {
-      g2.strokeStyle = "rgba(255,120,40,.9)";
-      g2.lineWidth = 2;
-      for (let i = 0; i < Math.floor(dm * 9); i++) {
-        const x = -L * 0.36 + i * 22, y = (i % 2 ? -1 : 1) * Hh * 0.24;
-        g2.beginPath();
-        g2.moveTo(x, y);
-        g2.lineTo(x + 8, y + 6);
-        g2.lineTo(x + 3, y + 14);
-        g2.stroke();
-      }
-    }
-    g2.restore();
   }
   function drawDrones(g2, t, gt) {
     const n = t.eff.drones;
@@ -17302,116 +17159,6 @@
       }
     }
   }
-  function thruster14(g2, d, b) {
-    const L = (d.len || 80) / 2, tm = performance.now() / 1e3, fl = 0.75 + 0.25 * Math.sin(tm * 30 + b.id);
-    for (const oy of [-d.r * 0.32, d.r * 0.32]) {
-      const x = -L - 2;
-      const lg = g2.createLinearGradient(x, 0, x - 26 * fl, 0);
-      lg.addColorStop(0, "rgba(255,255,220,.95)");
-      lg.addColorStop(0.3, "rgba(255,170,60,.85)");
-      lg.addColorStop(1, "rgba(255,60,20,0)");
-      g2.fillStyle = lg;
-      g2.beginPath();
-      g2.moveTo(x, oy - 5);
-      g2.quadraticCurveTo(x - 28 * fl, oy, x, oy + 5);
-      g2.closePath();
-      g2.fill();
-      g2.fillStyle = "#2a2e36";
-      g2.fillRect(x - 1, oy - 6, 6, 12);
-      g2.fillStyle = "rgba(255,200,120,.9)";
-      g2.fillRect(x - 1, oy - 3, 2, 6);
-    }
-  }
-  function dmg14(g2, d, b) {
-    const k = b.hp / b.maxhp, L = (d.len || 80) / 2, r = d.r * 0.85, tm = performance.now() / 1e3;
-    g2.strokeStyle = "rgba(255,255,255,.28)";
-    g2.lineWidth = 1;
-    for (let i = -3; i <= 3; i++) {
-      g2.beginPath();
-      g2.moveTo(i * L * 0.25, -r * 0.8);
-      g2.quadraticCurveTo(i * L * 0.27, 0, i * L * 0.25, r * 0.8);
-      g2.stroke();
-    }
-    g2.fillStyle = "rgba(255,255,255,.55)";
-    for (let i = -3; i <= 3; i++) {
-      g2.beginPath();
-      g2.arc(i * L * 0.25, -r * 0.72, 1.1, 0, 7);
-      g2.fill();
-    }
-    if (k < 0.66) {
-      g2.strokeStyle = "rgba(20,10,5,.75)";
-      g2.lineWidth = 2;
-      g2.beginPath();
-      g2.moveTo(-L * 0.35, -r * 0.55);
-      g2.lineTo(-L * 0.2, -r * 0.1);
-      g2.lineTo(-L * 0.3, r * 0.3);
-      g2.moveTo(L * 0.2, -r * 0.4);
-      g2.lineTo(L * 0.1, 0);
-      g2.stroke();
-      g2.fillStyle = "rgba(60,40,20,.35)";
-      g2.beginPath();
-      g2.ellipse(L * 0.3, r * 0.3, 8, 4, 0.4, 0, 7);
-      g2.fill();
-    }
-    if (k < 0.33) {
-      g2.strokeStyle = "rgba(10,5,0,.85)";
-      g2.lineWidth = 2.5;
-      g2.beginPath();
-      g2.moveTo(-L * 0.6, r * 0.2);
-      g2.lineTo(-L * 0.45, -r * 0.3);
-      g2.lineTo(-L * 0.55, -r * 0.7);
-      g2.moveTo(L * 0.45, -r * 0.6);
-      g2.lineTo(L * 0.3, -r * 0.1);
-      g2.lineTo(L * 0.5, r * 0.5);
-      g2.moveTo(0, r * 0.7);
-      g2.lineTo(L * 0.05, r * 0.2);
-      g2.stroke();
-      for (let i = 0; i < 4; i++) {
-        const u = (tm * 0.9 + i * 0.25 + b.id * 0.13) % 1;
-        g2.fillStyle = "rgba(70,70,75," + 0.5 * (1 - u) + ")";
-        g2.beginPath();
-        g2.arc(-L * 0.2 - u * 40, -r * 0.4 - u * 28, 5 + u * 12, 0, 7);
-        g2.fill();
-      }
-      if (Math.sin(tm * 17 + b.id) > 0.7) {
-        g2.fillStyle = "#ffe680";
-        g2.beginPath();
-        g2.arc(L * 0.3, -r * 0.1, 3, 0, 7);
-        g2.fill();
-        g2.strokeStyle = "#fff";
-        g2.lineWidth = 1;
-        g2.beginPath();
-        g2.moveTo(L * 0.3 - 6, -r * 0.1);
-        g2.lineTo(L * 0.3 + 6, -r * 0.1);
-        g2.stroke();
-      }
-    }
-  }
-  function bossDmg14(g2, b) {
-    if (!b.maxhp) return;
-    const k = b.hp / b.maxhp, tm = performance.now() / 1e3;
-    if (k >= 0.66) return;
-    g2.save();
-    g2.translate(b.x, b.y);
-    g2.rotate(b.ang);
-    g2.strokeStyle = "rgba(10,5,0,.8)";
-    g2.lineWidth = 3;
-    g2.beginPath();
-    g2.moveTo(-50, -20);
-    g2.lineTo(-30, 4);
-    g2.lineTo(-44, 26);
-    g2.moveTo(40, -24);
-    g2.lineTo(26, 0);
-    g2.stroke();
-    if (k < 0.33) for (let i = 0; i < 6; i++) {
-      const u = (tm * 0.8 + i / 6) % 1;
-      g2.fillStyle = "rgba(60,60,66," + 0.55 * (1 - u) + ")";
-      g2.beginPath();
-      g2.arc(-20 - u * 70, -10 - u * 40 + i % 2 * 20, 8 + u * 18, 0, 7);
-      g2.fill();
-    }
-    g2.restore();
-  }
   function fx14(g2, f) {
     const k = f.life / f.max;
     if (f.k === "pop2") {
@@ -17653,14 +17400,14 @@
     if (achN) achBtn.appendChild(achN);
     const car = document.createElement("button");
     car.className = "ccard";
-    car.innerHTML = csvg("career") + "<span><strong>Career Stats</strong><small>Lifetime pops, wins and top towers</small></span>";
+    car.innerHTML = csvg("career") + "<span><strong>Career Stats</strong><small>Lifetime defeats, wins and top keepers</small></span>";
     car.onclick = () => {
       api.sfx.click();
       api.openCareer();
     };
     const cos = document.createElement("button");
     cos.className = "ccard";
-    cos.innerHTML = csvg("cos") + "<span><strong>Cosmetics</strong><small>Pop bursts, pedestals and trails</small></span>";
+    cos.innerHTML = csvg("cos") + "<span><strong>Cosmetics</strong><small>Defeat bursts, pedestals and trails</small></span>";
     cos.onclick = () => {
       api.sfx.click();
       api.openAch();
@@ -18819,6 +18566,7 @@
     const cost = buyCost(placing, pending.x, pending.y), ok2 = G.cash >= cost && canPlace(placing, pending.x, pending.y);
     el2.innerHTML = '<button class="pc ok' + (ok2 ? "" : " poor") + '" aria-label="Place ' + placing.name + '"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Place</span><b>$' + fmt(cost) + '</b></button><button class="pc no" aria-label="Cancel placement">' + ICON.close + "</button>";
     el2.classList.add("show");
+    if ($("#qtip")) hideQtip();
     el2.querySelector(".ok").onclick = confirmPending;
     el2.querySelector(".no").onclick = () => {
       sfx.click();
@@ -19063,7 +18811,7 @@
     qb.className = "";
     qb.innerHTML = "";
     el2.className = "insp show " + (t.x > W / 2 ? "left" : "right");
-    let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> pops <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="icol" aria-label="Collapse panel">' + ICON.down + '</button><button class="iclose" aria-label="Deselect tower">' + ICON.close + "</button></div>";
+    let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> defeats <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="icol" aria-label="Collapse panel">' + ICON.down + '</button><button class="iclose" aria-label="Deselect tower">' + ICON.close + "</button></div>";
     h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad || d.heli ? "Flight: " : d.stance ? "Stance: " : d.mortar ? "Aim: " : "") + (d.stance ? d.modes[t.stance || 0] : (d.modes || MODES)[t.mode % (d.modes || MODES).length]) + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
     if (d.gun || d.heli || d.mortar) h += '<div class="glock"><button class="setlock' + (lockPick === t ? " on" : "") + '">' + (lockPick === t ? d.mortar ? "Click the map to aim" : "Click the map to lock" : d.mortar ? "Set Target" : "Set Lock") + "</button></div>";
     if (d.hero) {
@@ -19393,7 +19141,7 @@
     }
     const types = Object.keys(BT);
     el2.className = "show";
-    el2.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map((t) => '<option value="' + t + '"' + (t === "moab" ? " selected" : "") + ">" + t.toUpperCase() + "</option>").join("") + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map((n) => '<button class="sbn" data-n="' + n + '">+' + n + "</button>").join("") + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Vortex Tier I</button><button id="sbPhantom" class="sbboss phm">Phantom Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset pops</button><button id="sbCd">Reset cooldowns</button></div>';
+    el2.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map((t) => '<option value="' + t + '"' + (t === "moab" ? " selected" : "") + ">" + GNM(t) + "</option>").join("") + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map((n) => '<button class="sbn" data-n="' + n + '">+' + n + "</button>").join("") + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Vortex Tier I</button><button id="sbPhantom" class="sbboss phm">Phantom Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset defeats</button><button id="sbCd">Reset cooldowns</button></div>';
     el2.querySelector("#sbTog").onclick = () => el2.classList.toggle("min");
     el2.querySelectorAll(".sbn").forEach((b) => b.onclick = () => {
       initAudio();
@@ -19463,7 +19211,7 @@
       body += "</div>";
       if (d.paragon) {
         const P2 = d.paragon, own = t && t.paragon;
-        body += '<div class="tpara' + (own ? " own" : "") + '"><img src="assets/icons/' + P2.icon + '.png" alt=""><div><small>Paragon / Tier 6' + (own ? " / Owned / Degree " + t.degree : "") + "</small><b>" + P2.name + "</b><span>" + P2.desc + '</span><span class="req">Needs a Tier 5 on every path on the map at once. Fusing absorbs every ' + d.name + ". Degree 1 to 100 comes from their pops, extra tiers and cash invested.</span></div><em>" + pr(P2.cost) + "</em></div>";
+        body += '<div class="tpara' + (own ? " own" : "") + '"><img src="assets/icons/' + P2.icon + '.png" alt=""><div><small>Paragon / Tier 6' + (own ? " / Owned / Degree " + t.degree : "") + "</small><b>" + P2.name + "</b><span>" + P2.desc + '</span><span class="req">Needs a Tier 5 on every path on the map at once. Fusing absorbs every ' + d.name + ". Degree 1 to 100 comes from their defeats, extra tiers and cash invested.</span></div><em>" + pr(P2.cost) + "</em></div>";
       }
     }
     el2.innerHTML = '<div class="tbox tree"><div class="tlist">' + list + '</div><div class="tmain"><div class="thead"><span class="tpor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div class="tinfo"><h2>' + d.name + '</h2><p class="trole">' + d.role + (d.hero ? " / Hero" : "") + (t ? " / Your tower: " + (t.paragon ? "Paragon, Degree " + t.degree : t.def.hero ? "Level " + t.lvl : t.tiers.join("-")) : "") + '</p><p class="tdesc">' + d.desc + '</p></div><button class="big tclose">Close</button></div><div class="tstats">' + st + "</div>" + body + "</div></div>";
@@ -19610,7 +19358,7 @@
     let mvp = null;
     for (const t of G.towers) if (!mvp || t.pops > mvp.pops) mvp = t;
     const mv = mvp ? '<div class="mvp"><span class="por" style="background-image:url(assets/chars/' + mvp.def.sprite + '.png)"></span><div><small>MVP</small><b>' + mvp.def.name + "</b><span>" + mvp.def.role + " / " + mvp.tiers.join("-") + '</span><span class="mp">' + fmt(mvp.pops) + " pops</span></div></div>" : "";
-    const stats = '<div class="sum"><div><small>Total pops</small><b>' + fmt(G.pops) + "</b></div><div><small>Rounds cleared</small><b>" + fmt(G.roundsCleared || 0) + "</b></div><div><small>Cash earned</small><b>$" + fmt(G.cashEarned) + "</b></div></div>";
+    const stats = '<div class="sum"><div><small>Total defeats</small><b>' + fmt(G.pops) + "</b></div><div><small>Rounds cleared</small><b>" + fmt(G.roundsCleared || 0) + "</b></div><div><small>Cash earned</small><b>$" + fmt(G.cashEarned) + "</b></div></div>";
     const dl = G.towers.slice().sort((a, b) => b.pops - a.pops);
     const tot = dl.reduce((n, t) => n + t.pops, 0) || 1, top = dl.length ? Math.max(1, dl[0].pops) : 1;
     const chart = dl.length ? '<div class="dchart"><h3>Damage Breakdown</h3>' + dl.map((t) => '<div class="dbr"><span class="por" style="background-image:url(assets/chars/' + t.def.sprite + '.png)"></span><div class="dbm"><div class="dbt"><b>' + t.def.name + '</b><em class="' + (t.paragon ? "pg" : t.def.hero ? "hr" : "") + '">' + (t.paragon ? "Paragon D" + t.degree : t.def.hero ? "Lv " + t.lvl : t.tiers.join("-")) + "</em><span>" + fmt(t.pops) + " <small>" + Math.round(t.pops / tot * 1e3) / 10 + '%</small></span></div><div class="dbb"><i style="width:' + Math.max(1.5, t.pops / top * 100).toFixed(1) + '%"></i></div></div></div>').join("") + "</div>" : "";
@@ -20034,7 +19782,7 @@
     if (n) n.textContent = Object.keys(achState().got).length + "/12";
   }
   var ACH = [["first", "First Victory", "Win any game."], ["explorer", "Map Explorer", "Play 3 different maps."], ["paragon", "Paragon Architect", "Fuse any Paragon."], ["boss", "Boss Slayer", "Defeat any Boss."], ["storm", "Storm Tamer", "Defeat the Vortex."], ["shadow", "Shadow Hunter", "Defeat the Phantom."], ["chimps", "CHIMPS Champion", "Win a CHIMPS game."], ["daily", "Daily Streaker", "Clear a Daily Challenge."], ["odyssey", "Odyssey Conqueror", "Clear all 3 Odyssey stages."], ["million", "Pop Millionaire", "Defeat 1,000,000 foes in total."], ["engineer", "Master Engineer", "Reach 10 Ultraboost stacks or fuse the Master Builder."], ["roster", "Full Roster", "Place 10 different tower types in one game."]];
-  var COSM = [["neon", "Neon Pop Bursts", "Cyan, magenta and gold ring bursts on pops.", null], ["gold", "Golden Pedestals", "Gilded rings under Tier 4 and Tier 5 towers.", "first"], ["star", "Starlight Projectiles", "Shimmering star trails on darts and bolts.", "paragon"], ["royal", "Royal Blimps", "Gold trim and crowns on MOAB-class blimps.", "boss"]];
+  var COSM = [["neon", "Neon Burst Rings", "Cyan, magenta and gold ring bursts on every defeat.", null], ["gold", "Golden Pedestals", "Gilded rings under Tier 4 and Tier 5 towers.", "first"], ["star", "Starlight Projectiles", "Shimmering star trails on darts and bolts.", "paragon"], ["royal", "Royal Blimps", "Gold trim and crowns on MOAB-class blimps.", "boss"]];
   var GLY2 = ["M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z", "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", "M3 8l4 4 5-7 5 7 4-4-2 11H5z", "M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z"];
   function lsj(k, d) {
     try {
@@ -20168,7 +19916,7 @@
     const pct = (v) => Math.round(v * 100) + "%";
     const tgm = () => '<div class="srow"><span><b>Mute All</b><small>Silences sound effects and music</small></span><button class="tog' + (isMuted() ? " on" : "") + '" id="stMute" role="switch" aria-checked="' + isMuted() + '"><i></i></button></div>';
     const tg = (k, name, sub) => '<div class="srow"><span><b>' + name + "</b><small>" + sub + '</small></span><button class="tog' + (SET[k] ? " on" : "") + '" data-k="' + k + '" role="switch" aria-checked="' + !!SET[k] + '"><i></i></button></div>';
-    el2.innerHTML = '<div class="tbox mast setm"><h2>Settings</h2><p class="msub">Sound, effects and accessibility. Saved on this device.</p><div class="setg"><label class="srow"><span><b>Master Volume</b><small>Everything you hear</small></span><input type="range" id="stMaster" min="0" max="100" step="1" value="' + Math.round(getMasterVolume() * 100) + '"><em id="stMasterV">' + pct(getMasterVolume()) + "</em></label>" + tgm() + '<label class="srow"><span><b>SFX Volume</b><small>Pops, shots and alerts</small></span><input type="range" id="stSfx" min="0" max="100" step="1" value="' + Math.round(getVolume() * 100) + '"><em id="stSfxV">' + pct(getVolume()) + '</em></label><label class="srow"><span><b>Music Volume</b><small>Background soundtrack</small></span><input type="range" id="stMus" min="0" max="100" step="1" value="' + Math.round(getMusicVolume() * 100) + '"><em id="stMusV">' + pct(getMusicVolume()) + '</em></label><div class="srow"><span><b>FX Density</b><small>Reduced trims sparks and secondary particles for smoother late-game play.</small></span><div class="seg" id="stFx"><button data-v="full"' + (SET.fx !== "reduced" ? ' class="on"' : "") + '>Full</button><button data-v="reduced"' + (SET.fx === "reduced" ? ' class="on"' : "") + ">Reduced</button></div></div>" + tg("cb", "Colorblind Enemy Symbols", "High-contrast shapes on every enemy tier, letters on blimps and a dashed ring on Camo.") + tg("ranges", "Always Show Ranges", "Subtle dashed range rings on every placed tower.") + '</div><button class="big" id="stClose">Done</button></div>';
+    el2.innerHTML = '<div class="tbox mast setm"><h2>Settings</h2><p class="msub">Sound, effects and accessibility. Saved on this device.</p><div class="setg"><label class="srow"><span><b>Master Volume</b><small>Everything you hear</small></span><input type="range" id="stMaster" min="0" max="100" step="1" value="' + Math.round(getMasterVolume() * 100) + '"><em id="stMasterV">' + pct(getMasterVolume()) + "</em></label>" + tgm() + '<label class="srow"><span><b>SFX Volume</b><small>Hits, shots and alerts</small></span><input type="range" id="stSfx" min="0" max="100" step="1" value="' + Math.round(getVolume() * 100) + '"><em id="stSfxV">' + pct(getVolume()) + '</em></label><label class="srow"><span><b>Music Volume</b><small>Background soundtrack</small></span><input type="range" id="stMus" min="0" max="100" step="1" value="' + Math.round(getMusicVolume() * 100) + '"><em id="stMusV">' + pct(getMusicVolume()) + '</em></label><div class="srow"><span><b>FX Density</b><small>Reduced trims sparks and secondary particles for smoother late-game play.</small></span><div class="seg" id="stFx"><button data-v="full"' + (SET.fx !== "reduced" ? ' class="on"' : "") + '>Full</button><button data-v="reduced"' + (SET.fx === "reduced" ? ' class="on"' : "") + ">Reduced</button></div></div>" + tg("cb", "Colorblind Enemy Symbols", "High-contrast shapes on every enemy tier, letters on blimps and a dashed ring on Camo.") + tg("ranges", "Always Show Ranges", "Subtle dashed range rings on every placed tower.") + '</div><button class="big" id="stClose">Done</button></div>';
     el2.classList.toggle("lite", !!(G && !G.over));
     el2.classList.add("show");
     el2.querySelector("#stMaster").oninput = (ev) => {
@@ -20214,14 +19962,14 @@
       if (G && !G.over && !wasPaused) G.paused = false;
     };
   }
-  var GUIDE = ["red", "blue", "green", "yellow", "pink", "black", "white", "purple", "lead", "zebra", "rainbow", "ceramic", "moab", "bfb", "ddt", "zomg", "bad"];
-  var GNM = (k) => ({ bfb: "BFB", zomg: "ZOMG", ddt: "DDT", bad: "BAD", moab: "MOAB" })[k] || k[0].toUpperCase() + k.slice(1);
-  var IMMN = { sharp: "Sharp", blast: "Explosive", cold: "Frozen", magic: "Magic" };
-  var GNOTE = { purple: "Also shrugs off Energy, Fire and Plasma.", lead: "Needs Lead-popping attacks.", ddt: "Always Camo and very fast.", bad: "The biggest blimp. Ignores most slows.", ceramic: "Tough shell takes 10 hits.", rainbow: "Splits into two Zebras.", black: "Small and hard to hit.", white: "Small and hard to hit." };
+  var GUIDE = ["red", "blue", "green", "yellow", "pink", "black", "white", "purple", "lead", "zebra", "rainbow", "ceramic", "moab", "bfb", "ddt", "zomg", "bad", "dc", "ur"];
+  var GNM = (k) => BT[k] && BT[k].name || k;
+  var IMMN = { pierce: "Pierce", sharp: "Pierce", blast: "Blast", frost: "Frost", cold: "Frost", flame: "Flame", star: "Star", magic: "Star" };
+  var GNOTE = { purple: "Shrugs off Flame and Star.", lead: "Rustplate: needs Blast, Flame, Star or true damage.", ddt: "Always Veiled, very fast, and shrugs off Pierce and Blast.", bad: "The last carrier. Slows and stuns barely touch her.", ceramic: "A tank: a tough shell that takes 10 hits.", rainbow: "Splits into two Ash Brutes.", black: "Blastproof and small.", white: "Rimed: ignores Frost.", dc: "Medium finale. Calls Knellbearers at 75, 50 and 25% and briefly stops the three nearest keepers.", ur: "Hard finale. Dims nearby range, calls Gloamwings, then speeds up and flickers Veiled." };
   function gImm(ty2) {
     const d = BT[ty2], o = [];
     for (const k of d.imm || []) if (IMMN[k] && !o.includes(IMMN[k])) o.push(IMMN[k]);
-    if (d.camo) o.push("Camo");
+    if (d.camo || d.veiled) o.push("Veiled");
     return o;
   }
   function gKids(ty2) {
@@ -20230,11 +19978,11 @@
     return Object.entries(c).map(([k, n]) => n + " " + GNM(k)).join(", ") || "Nothing";
   }
   var BOSSES = [
-    { id: "dread", name: "Dreadblimp", sub: "The original Boss", mech: "Heavy armor and a slow, steady advance. Leaking it ends the game, so every skull counts." },
-    { id: "vortex", name: "Vortex", sub: "Storm Overlord", mech: "Moves 70% faster than the other Bosses. Each skull also fires a Vortex Shockwave that stuns towers within 330 px for 3.5 s and speeds up nearby balloons for 3 s." },
-    { id: "phantom", name: "Phantom", sub: "Shadow Boss", mech: "Always Camo. Each skull also opens a Shadow Rift that teleports it 7% further down the track and jams towers within 300 px for 4 s, cutting their Camo support." }
+    { id: "dread", name: "The Ash Sovereign", sub: "The original Boss", mech: "Heavy armor and a slow, steady advance. Letting it through ends the game, so every skull counts." },
+    { id: "vortex", name: "The Storm Sovereign", sub: "Storm crown", mech: "Moves 70% faster than the other Bosses. Each skull also sends out a shockwave that stuns keepers within 330 px for 3.5 s and speeds up nearby enemies for 3 s." },
+    { id: "phantom", name: "The Hollow Sovereign", sub: "Shadow crown", mech: "Always Veiled. Each skull also opens a rift that moves it 7% further down the track and jams keepers within 300 px for 4 s, cutting their Veiled sight support." }
   ];
-  var SURGE_TXT = ["14 Ceramic", "8 Ceramic, 3 MOAB", "5 MOAB, 2 BFB", "3 BFB, 3 DDT, 1 ZOMG (Fortified)", "2 ZOMG, 5 DDT, 3 BFB (Fortified)"];
+  var SURGE_TXT = ["14 Knellbearer", "8 Knellbearer, 3 Reliquary Engine", "5 Reliquary Engine, 2 Charnel Colossus", "3 Charnel Colossus, 3 Gloamwing, 1 Ashen Warlord (Plated)", "2 Ashen Warlord, 5 Gloamwing, 3 Charnel Colossus (Plated)"];
   var ROMN = ["I", "II", "III", "IV", "V"];
   function openGuide(tab) {
     tab = tab || "bloons";
@@ -20242,7 +19990,7 @@
     let body = "";
     if (tab === "bloons") body = '<div class="gbl">' + GUIDE.map((ty2) => {
       const d = BT[ty2], imm = gImm(ty2);
-      return '<div class="gb"><canvas data-b="' + ty2 + '" width="128" height="128"></canvas><div><b>' + GNM(ty2) + '</b><div class="gst"><span>HP ' + (d.hp ? d.hp.toLocaleString() + (d.fhp ? " / " + d.fhp.toLocaleString() + " F" : "") : 1) + "</span><span>RBE " + rbe(ty2).toLocaleString() + "</span><span>Speed " + d.speed.toFixed(2) + "x</span></div><small>Immune: <i>" + (imm.length ? imm.join(", ") : "None") + "</i></small><small>Pops into: " + gKids(ty2) + "</small>" + (GNOTE[ty2] ? '<small class="gn">' + GNOTE[ty2] + "</small>" : "") + "</div></div>";
+      return '<div class="gb"><canvas data-b="' + ty2 + '" width="128" height="128"></canvas><div><b>' + GNM(ty2) + '</b><div class="gst"><span>HP ' + (d.hp ? d.hp.toLocaleString() + (d.fhp ? " / " + d.fhp.toLocaleString() + " F" : "") : 1) + "</span><span>RBE " + rbe(ty2).toLocaleString() + "</span><span>Speed " + d.speed.toFixed(2) + "x</span></div><small>Immune: <i>" + (imm.length ? imm.join(", ") : "None") + "</i></small><small>Breaks into: " + gKids(ty2) + "</small>" + (GNOTE[ty2] ? '<small class="gn">' + GNOTE[ty2] + "</small>" : "") + "</div></div>";
     }).join("") + '</div><p class="gfoot">Speed is relative to a Red foe. F = Fortified HP. Camo foes need Camo detection to be targeted.</p>';
     else body = '<div class="gboss">' + BOSSES.map((b) => '<div class="gbc"><canvas data-boss="' + b.id + '" width="440" height="220"></canvas><b>' + b.name + "</b><small>" + b.sub + "</small><table><tr><th>Tier</th><th>HP</th><th>Surge per skull</th></tr>" + BOSS_HP.map((h, i) => "<tr><td>" + ROMN[i] + "</td><td>" + h.toLocaleString() + "</td><td>" + SURGE_TXT[i] + "</td></tr>").join("") + "</table><p><b>Skulls:</b> at 75%, 50% and 25% HP. Each skull triggers a Boss Surge that spawns reinforcements just behind the Boss.</p><p>" + b.mech + "</p></div>").join("") + "</div>";
     el2.classList.remove("lite");
@@ -20254,13 +20002,13 @@
     });
     el2.querySelectorAll("canvas[data-boss]").forEach((cv3) => {
       const c = cv3.getContext("2d"), id = cv3.dataset.boss;
-      c.save();
-      c.scale(1.45, 1.45);
       try {
-        drawBoss(c, { x: 152, y: 76, ang: 0, hp: 1, maxhp: 1, bossTier: id === "dread" ? 3 : 1, skulls: 0, vortex: id === "vortex", phantom: id === "phantom", id: 1, d: 0 });
+        const s = sprite("boss", id === "phantom", false, false).c, k = Math.min(440 / s.width, 220 / s.height) * 0.95;
+        if (id === "vortex") c.filter = "hue-rotate(160deg) saturate(1.3)";
+        c.drawImage(s, (440 - s.width * k) / 2, (220 - s.height * k) / 2, s.width * k, s.height * k);
+        c.filter = "none";
       } catch (e) {
       }
-      c.restore();
     });
     el2.querySelectorAll(".gtabs button").forEach((b) => b.onclick = () => {
       sfx.click();
@@ -20303,7 +20051,7 @@
     const cards = [["Lifetime Pops", fmt(Math.floor(st.pops || 0))], ["Runs Won", fmt(st.wins || 0)], ["Bosses Defeated", fmt(st.bosses || 0)], ["Daily Streak", ds + (ds === 1 ? " day" : " days")], ["Map Medals", medals + " / " + playIdx().length * 11], ["Paragons Fused", fmt(st.paras || 0)]];
     const top = Object.entries(st.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
     let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs("career") + '<div class="cstat">' + cards.map(([k, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k + "</small><b>" + v + "</b></div></div>").join("") + "</div>";
-    h += '<h3 class="sect">Top 5 Towers by Lifetime Pops</h3><div class="ctop">' + (top.length ? top.map(([id, p], i) => {
+    h += '<h3 class="sect">Top 5 Keepers by Lifetime Defeats</h3><div class="ctop">' + (top.length ? top.map(([id, p], i) => {
       const d = TOWERS.find((x) => x.id === id) || HEROES.find((x) => x.id === id);
       return '<div class="cbar"><span class="rk">' + (i + 1) + '</span><i class="cpor" style="background-image:url(assets/chars/' + (d ? d.sprite : "kaed") + '.png)"></i><div class="cb"><div class="cbl"><b>' + (d ? d.name : id) + "</b><em>" + fmt(Math.floor(p)) + '</em></div><div class="cbt"><span style="width:' + Math.max(3, p / mx * 100).toFixed(1) + '%"></span></div></div></div>';
     }).join("") : '<p class="cempty">Finish a game to start your tower leaderboard.</p>') + "</div>";
