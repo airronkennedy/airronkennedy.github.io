@@ -1,0 +1,5 @@
+Airron's Showcase art (added Dec 14, 2026)
+- showcase-hero.webp: original key art generated for Airron Kennedy with Grok image generation (cosmic showcase hall). Commercial use permitted for his own projects.
+- cosmos-bg.webp, cosmos-bg-sm.webp: original cosmic background generated for Airron Kennedy with Grok image generation.
+- emblem.svg: original SVG emblem drawn for Airron's Showcase (site code, no third-party assets).
+- ../slides/img/*: earlier PPE slide photos, see slides/img/LICENSES.txt (not used by the empty showcase).

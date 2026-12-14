@@ -1,4 +1,4 @@
-/* Shared helpers for PPE Party: sound, confetti, QR, one shared live game (Supabase), questions. */
+/* Shared helpers for Airron's Showcase: sound, confetti, QR, one shared live game (Supabase), questions. */
 (() => {
 'use strict';
 const T = window.TRIVIA;

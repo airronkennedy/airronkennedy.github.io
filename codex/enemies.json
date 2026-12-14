@@ -1,0 +1,824 @@
+{
+ "meta": {
+  "version": "2026-12-14-codex-2",
+  "generated": "2026-12-14T18:53:15.741Z",
+  "sourceCommits": {
+   "arena-survival-game": "78cd816",
+   "riftstrike (Airron's Quest source)": "851b5c7 (origin/main)",
+   "ab-stand-design": "2026-12-14-design-1",
+   "stand-wt": "daa4bfd"
+  }
+ },
+ "designNotes": [
+  "Airron's Fall foes and areas. The codex holds concepts, not numbers: exact health, speed, damage and timing live in each game's own files.",
+  "Quest roles come from riftstrike scripts/af_roster.gd."
+ ],
+ "enemies": [
+  {
+   "id": "mote",
+   "name": "Soot Mite",
+   "epithet": "Swarm",
+   "tier": "regular",
+   "baseKind": "ashling",
+   "description": "A fist-sized mite of cracked soot and ember wing. Never alone.",
+   "lore": "Sparks that fell from the old fire and forgot to go out. They gather where something living still burns, and they are hungry for it.",
+   "attackName": "Pack rush",
+   "attackText": "Arrives in a tight pack and swarms you at speed. Few hit points, many bodies.",
+   "appears": "Comes in packs from early in the run, more as the run goes on, and can be summoned.",
+   "color": "#ff9a3c",
+   "bible": "",
+   "sprite": "sprites/foes/foe-mote.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "regular"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "regular",
+     "displayName": "Soot Mite"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, very small of the line",
+     "art": "exists",
+     "code": "mi",
+     "concept": "breaks into a smaller enemy"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "chanter",
+   "name": "Choir Husk",
+   "epithet": "Caster",
+   "tier": "regular",
+   "baseKind": "brute",
+   "description": "A masked chanter who keeps its distance and sings star-smoke at you.",
+   "lore": "The choir sang for a dawn that never came, and kept singing after its throats were ash. The hymn still carries; now it cuts.",
+   "attackName": "Hymn volley",
+   "attackText": "Stops at range, swings its censer for a moment, then sings a fan of bolts.",
+   "appears": "Shows up from the early part of the run, one at a time, later in pairs.",
+   "color": "#9fd8ff",
+   "bible": "",
+   "sprite": "sprites/foes/foe-chanter.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "regular"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "regular",
+     "displayName": "Choir Husk"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, medium of the line",
+     "art": "exists",
+     "code": "ch",
+     "concept": "breaks into smaller enemies; shrugs off flame and star damage"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "lancer",
+   "name": "Grave Lancer",
+   "epithet": "Charger",
+   "tier": "regular",
+   "baseKind": "brute",
+   "description": "A rusted pikeman who lowers his spear and runs you through.",
+   "lore": "Buried with their pikes, as was the custom of the barrow line. Nobody thought to bury them facing away from the living.",
+   "attackName": "Pike charge",
+   "attackText": "Marks a straight line for a moment, then charges along it. Step off the line.",
+   "appears": "Shows up from the early-middle of the run, one at a time.",
+   "color": "#5fe0d2",
+   "bible": "",
+   "sprite": "sprites/foes/foe-lancer.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "regular"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "regular",
+     "displayName": "Grave Lancer"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, medium of the line",
+     "art": "exists",
+     "code": "gl",
+     "concept": "breaks into smaller enemies; shrugs off pierce and frost damage"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "pilgrim",
+   "name": "Rust Pilgrim",
+   "epithet": "Burster",
+   "tier": "regular",
+   "baseKind": "brute",
+   "description": "A chained, swollen pilgrim whose cracks are full of fire.",
+   "lore": "They wrapped themselves in iron to keep the fire in. The iron is losing.",
+   "attackName": "Final penance",
+   "attackText": "Primes when close, then bursts. Also bursts where it falls, so do not stand on the body.",
+   "appears": "Shows up from the middle of the run, later in pairs.",
+   "color": "#ff5a2e",
+   "bible": "",
+   "sprite": "sprites/foes/foe-pilgrim.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "regular"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "regular",
+     "displayName": "Rust Pilgrim"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "moth",
+   "name": "Gloam Moth",
+   "epithet": "Orbiter",
+   "tier": "regular",
+   "baseKind": "brute",
+   "description": "A pale moth dusted with drowned starlight. It circles, and it sheds.",
+   "lore": "They flew up toward the stars when the sky was still lit, and came back down when it went out, carrying a little of it each.",
+   "attackName": "Star dust",
+   "attackText": "Circles you at range and sheds slow, homing star-motes.",
+   "appears": "Shows up from the middle of the run, one at a time.",
+   "color": "#b9c8ff",
+   "bible": "",
+   "sprite": "sprites/foes/foe-moth.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "regular"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "regular",
+     "displayName": "Gloam Moth"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, small of the line",
+     "art": "exists",
+     "code": "mo",
+     "concept": "breaks into a smaller enemy"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "knell",
+   "name": "Knellbearer",
+   "epithet": "Elite",
+   "tier": "elite",
+   "baseKind": "elite",
+   "description": "An iron warden with a cracked bronze bell on its back. Every toll is a wall of sound.",
+   "lore": "The bell called the barrow watch to their posts. The watch is gone; the warden still rings for them.",
+   "attackName": "Toll",
+   "attackText": "Strikes its bell now and then, sending an expanding shockwave ring. Stay inside it or far outside.",
+   "appears": "Arrives at a few set moments of the run.",
+   "color": "#f2c46a",
+   "bible": "",
+   "sprite": "sprites/foes/foe-knell.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "elite"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "elite",
+     "displayName": "Knellbearer"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, large of the line",
+     "art": "exists; needs cracked-bell damage states",
+     "code": "kb",
+     "concept": "breaks into smaller enemies"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "engine",
+   "name": "Reliquary Engine",
+   "epithet": "Elite",
+   "tier": "elite",
+   "baseKind": "elite",
+   "description": "A floating brass shrine with one great lens. It watches, then it burns what it watched.",
+   "lore": "Built to carry relics between the star-wreck and the field. It lost its relic long ago and has decided you will do.",
+   "attackName": "Lens beam",
+   "attackText": "Hovers at range, aims a line for a moment, then fires a long beam down it. Sidestep.",
+   "appears": "Arrives at a few set moments of the run.",
+   "color": "#66e6ff",
+   "bible": "",
+   "sprite": "sprites/foes/foe-engine.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "elite"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "elite",
+     "displayName": "Reliquary Engine"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, large of the line",
+     "art": "exists; needs damage states",
+     "code": "re",
+     "concept": "breaks into smaller enemies"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "tithe",
+   "name": "Tithe Collector",
+   "epithet": "Elite",
+   "tier": "elite",
+   "baseKind": "elite",
+   "description": "A tall masked cleric with ember scales. It always arrives to collect.",
+   "lore": "Every hearth owed the dark a little ash. The Collector keeps the ledger, and the ledger is never closed.",
+   "attackName": "Collect",
+   "attackText": "Blinks next to you now and then, its landing spot glowing first, and calls a small pack of Soot Mites.",
+   "appears": "Arrives late in the run, at set moments.",
+   "color": "#ffb347",
+   "bible": "",
+   "sprite": "sprites/foes/foe-tithe.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "elite"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "elite",
+     "displayName": "Tithe Collector"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, large of the line",
+     "art": "exists",
+     "code": "tc",
+     "concept": "breaks into smaller enemies"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "leaper",
+   "name": "Charnel Leaper",
+   "epithet": "Elite",
+   "tier": "elite",
+   "baseKind": "elite",
+   "description": "A hulk of fused bone that leaps the whole field to land on you.",
+   "lore": "The ossuary under the chapel was full. Something decided to stand up and walk the overflow out.",
+   "attackName": "Grave leap",
+   "attackText": "Leaps onto the spot you stood on and slams. Keep moving.",
+   "appears": "Arrives late in the run, at set moments.",
+   "color": "#b783ff",
+   "bible": "",
+   "sprite": "sprites/foes/foe-leaper.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "elite"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "elite",
+     "displayName": "Charnel Leaper"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "matron",
+   "name": "Matron of Cinders",
+   "epithet": "Boss",
+   "tier": "boss",
+   "baseKind": "elite",
+   "description": "A towering veiled matriarch whose gown burns down into embers. The field’s first great foe.",
+   "lore": "She kept the last lantern of the old house lit for a hundred years, and when the oil ran out she fed it herself.",
+   "attackName": "Ember spiral / ember rain / brood",
+   "attackText": "Cycles a two-arm ember spiral, falling embers marked on the ground, and a brood of Soot Mites. Once hurt past halfway, the spiral gains a third arm.",
+   "appears": "The first great foe, arriving well into the run. It leaves if you take too long.",
+   "color": "#ff8a3a",
+   "bible": "",
+   "sprite": "sprites/foes/foe-matron.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "boss"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "boss",
+     "displayName": "Matron of Cinders"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, boss of the line",
+     "art": "exists; needs large render + damage states + gown ember VFX",
+     "code": "mc",
+     "concept": "breaks into smaller enemies"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "cardinal",
+   "name": "The Drowned Cardinal",
+   "epithet": "Boss",
+   "tier": "boss",
+   "baseKind": "elite",
+   "description": "A barnacled cardinal risen out of the drowned star-sea, crozier still lit.",
+   "lore": "He blessed the ships that sailed for the stars. When they came back down into the sea, he went down with them to finish the rite.",
+   "attackName": "Tide ring / crozier charge / drowned bells",
+   "attackText": "Fires a ring of tide-bolts with one gap (run through the gap), charges along marked lines, and lets loose homing drowned bells. Once hurt past halfway, the ring comes twice.",
+   "appears": "Arrives late in the run. It leaves if you take too long.",
+   "color": "#3fe0b5",
+   "bible": "",
+   "sprite": "sprites/foes/foe-cardinal.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "boss"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "boss",
+     "displayName": "The Drowned Cardinal"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, boss of the line",
+     "art": "exists; needs large render, crozier glow, phase states",
+     "code": "dc",
+     "concept": "does not break into smaller enemies"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "regent",
+   "name": "The Unlit Regnant",
+   "epithet": "Final boss",
+   "tier": "final",
+   "baseKind": "elite",
+   "description": "The crowned dark between the stars. Felling it is the run’s victory moment.",
+   "lore": "When the last star over the field went out, something sat down on the empty throne of the sky. It wears the dark like a crown, and the crown has a small black sun in it.",
+   "attackName": "Three phases: Court of Night / The Crown Ignites / Starless",
+   "attackText": "Three phases: night-bolts and an aimed lance, then a blink beside you with starfall and Motes, then a turning spiral and shockwave tolls. Each phase change is a short kneel where it cannot be hurt.",
+   "appears": "Arrives near the end of the run. Felling it is the victory moment.",
+   "color": "#8f7bff",
+   "bible": "",
+   "sprite": "sprites/foes/foe-regent.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "final"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "boss",
+     "displayName": "The Unlit Regnant"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, final boss of the line",
+     "art": "exists; needs large render + phase states + dark aura VFX",
+     "code": "ur",
+     "concept": "does not break into smaller enemies"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "gnat",
+   "name": "Ember Gnat",
+   "epithet": "Horde",
+   "tier": "regular",
+   "baseKind": "ashling",
+   "description": "A thumb-sized gnat of soot with a live coal for a belly. Faster than you, and never fewer than twenty.",
+   "lore": "Where the great fires died, the cinders hatched. They go where the warmth is, all at once, and they do not stop until it is gone or they are.",
+   "attackName": "Horde",
+   "attackText": "A buzzing warning and an edge mark, then a horde pours in from that side. Faster than you, but any hit defeats one.",
+   "appears": "Swarms from early in the run and keeps coming back.",
+   "color": "#ffb13c",
+   "bible": "",
+   "sprite": "sprites/foes/foe-gnat.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "regular"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "regular",
+     "displayName": "Ember Gnat"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, the smallest of the line",
+     "art": "exists",
+     "code": "gn",
+     "concept": "does not break into smaller enemies"
+    }
+   ],
+   "sources": [
+    "foes/roster.ts"
+   ]
+  },
+  {
+   "id": "ashling",
+   "name": "Ashling",
+   "epithet": "",
+   "tier": "regular",
+   "baseKind": "",
+   "description": "",
+   "lore": "",
+   "attackName": "",
+   "attackText": "",
+   "appears": "",
+   "color": "",
+   "bible": "Original stock foe kept from the first build.",
+   "sprite": "sprites/foes/ashling.webp",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "regular"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "regular",
+     "displayName": "Ashling"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, small of the line",
+     "art": "exists",
+     "code": "as",
+     "concept": "breaks into a smaller enemy"
+    }
+   ],
+   "sources": [
+    "docs/NAME_BIBLE.md"
+   ]
+  },
+  {
+   "id": "ash-brute",
+   "name": "Ash Brute",
+   "epithet": "",
+   "tier": "regular",
+   "baseKind": "",
+   "description": "",
+   "lore": "",
+   "attackName": "",
+   "attackText": "",
+   "appears": "",
+   "color": "",
+   "bible": "Original stock foe kept from the first build.",
+   "sprite": "sprites/foes/ash-brute.webp",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "regular"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "regular",
+     "displayName": "Ash Brute"
+    },
+    {
+     "game": "airrons-stand",
+     "role": "Stand enemy, medium of the line",
+     "art": "exists",
+     "code": "ab",
+     "concept": "breaks into smaller enemies; shrugs off blast and frost damage"
+    }
+   ],
+   "sources": [
+    "docs/NAME_BIBLE.md"
+   ]
+  },
+  {
+   "id": "ash-elite",
+   "name": "Ash Elite",
+   "epithet": "",
+   "tier": "elite",
+   "baseKind": "",
+   "description": "",
+   "lore": "",
+   "attackName": "",
+   "attackText": "",
+   "appears": "",
+   "color": "",
+   "bible": "Original stock foe kept from the first build.",
+   "sprite": "sprites/foes/ash-elite.webp",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "elite"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "elite",
+     "displayName": "Ash Elite"
+    }
+   ],
+   "sources": [
+    "docs/NAME_BIBLE.md"
+   ]
+  },
+  {
+   "id": "ash-sovereign",
+   "name": "The Ash Sovereign",
+   "epithet": "",
+   "tier": "boss",
+   "baseKind": "",
+   "description": "",
+   "lore": "",
+   "attackName": "",
+   "attackText": "",
+   "appears": "Arrives at the end of the run.",
+   "color": "",
+   "bible": "Original stock foe kept from the first build.",
+   "sprite": "sprites/foes/final-boss.png",
+   "appearances": [
+    {
+     "game": "airrons-fall",
+     "role": "boss"
+    },
+    {
+     "game": "airrons-quest",
+     "role": "boss",
+     "displayName": "The Ash Sovereign"
+    }
+   ],
+   "sources": [
+    "docs/NAME_BIBLE.md"
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "id": "cinder-close",
+   "index": 0,
+   "name": "The Cinder Close",
+   "epithet": "Where every chronicle begins",
+   "description": "The walled courtyard below the star-wreck: flagstones, broken masonry and rune circles still warm from the fall.",
+   "lore": "The Order banked its last hearth here. Five beacons ring the close; while they burn, the ash-born remember to fear the dark.",
+   "hazard": {
+    "kind": "none",
+    "name": "None",
+    "text": "Only the ash-born. A fair field to learn on."
+   },
+   "mission": {
+    "kind": "beacons",
+    "title": "Light the Five Beacons",
+    "text": "Four beacons wake in turn; stand in each circle until it catches. Hold the fourth, then fell Harth of the Last Hearth at the fifth."
+   },
+   "mixText": "The full ash-born roster as first met.",
+   "accent": "#f0be5a",
+   "strain": "Common",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "saltglass-fen",
+   "index": 1,
+   "name": "Saltglass Fen",
+   "epithet": "A marsh of drowned chapels",
+   "description": "Teal brine, glass reeds and sunken stones. The reliquary barge must cross it before the tide of ash closes.",
+   "lore": "The fen folk floated their dead on reliquaries of salt-glass. One still drifts, humming, waiting for a hand to guide it home.",
+   "hazard": {
+    "kind": "brine",
+    "name": "Brine pools",
+    "text": "Still pools slow your stride and sting while you wade."
+   },
+   "mission": {
+    "kind": "escort",
+    "title": "Escort the Brine Reliquary",
+    "text": "Stay close and the reliquary drifts along its path. Hold it at mid-tide, then fell the Fen Cantor at the landing."
+   },
+   "mixText": "Gloam Moths swarm early; Reliquary Engines replace the Knellbearers.",
+   "accent": "#7fe0d0",
+   "strain": "Brine-glazed",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "tollstone-quarry",
+   "index": 2,
+   "name": "Tollstone Quarry",
+   "epithet": "The ground pays its toll",
+   "description": "Terraced sandstone cut so deep the floor itself gives way. Anchor plates hold when the quarry sinks.",
+   "lore": "Every bell in the Order was cast from Tollstone. The quarry still rings once an hour, and then a terrace falls.",
+   "hazard": {
+    "kind": "rubble",
+    "name": "Falling rubble",
+    "text": "Stones drop from the terraces; their shadows warn you first."
+   },
+   "mission": {
+    "kind": "collapse",
+    "title": "Weather the Great Collapses",
+    "text": "Every few minutes the quarry floor sinks. Reach an anchor plate before it falls. The last terrace belongs to the Terrace Breaker."
+   },
+   "mixText": "Rust Pilgrims in double file; Charnel Leapers stand in for the Tithe Collectors.",
+   "accent": "#f0a860",
+   "strain": "Sandcast",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "vespergate-sanctum",
+   "index": 3,
+   "name": "Vespergate Sanctum",
+   "epithet": "A thousand candles, one prayer",
+   "description": "Violet-and-gold mosaics under drifts of wax. The votive shrine must hold until the rite is sung through.",
+   "lore": "Vespergate was built to keep a single prayer burning. The Vigil sang it in shifts for three hundred years; now it is your turn.",
+   "hazard": {
+    "kind": "wax",
+    "name": "Wax rain",
+    "text": "Molten wax drips from the vaults in marked circles."
+   },
+   "mission": {
+    "kind": "shrine",
+    "title": "Defend the Votive Shrine",
+    "text": "The rite fills while the shrine stands. Stand near it to mend its ward. When the last verse begins, fell the Cantor at the shrine."
+   },
+   "mixText": "Choir Husks sing in pairs from the start; Tithe Collectors take the Engines' place.",
+   "accent": "#d9b0ff",
+   "strain": "Vesper",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "gallowbough-orchard",
+   "index": 4,
+   "name": "Gallowbough Orchard",
+   "epithet": "Fruit that should not ripen",
+   "description": "Black soil, red leaves and roots that grasp. Three named wardens walk the rows.",
+   "lore": "The orchard was planted over a battlefield. Its three oldest trees each grew a knight, and each knight still keeps a row.",
+   "hazard": {
+    "kind": "thorns",
+    "name": "Thorn thickets",
+    "text": "Bramble clumps cut you while you stand in them."
+   },
+   "mission": {
+    "kind": "named",
+    "title": "Fell the Three Wardens",
+    "text": "Ser Mallowgrave, the Rootbound Knell and Widow Tamsk rise in turn. Hold the row after the first, then slay each warden."
+   },
+   "mixText": "Grave Lancers charge in pairs; the usual elites plus three named wardens.",
+   "accent": "#ff7d6a",
+   "strain": "Bloodbark",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "starwreck-strand",
+   "index": 5,
+   "name": "Starwreck Strand",
+   "epithet": "The shore where the sky landed",
+   "description": "Pale sand strewn with indigo star-metal. Shards of the wreck still fall, and some are worth carrying.",
+   "lore": "The Vigil came down here. Their ship broke into a thousand singing pieces; gather enough and it remembers how to shine.",
+   "hazard": {
+    "kind": "starfall",
+    "name": "Falling star-metal",
+    "text": "Wreckage streaks down; get out of its glowing mark."
+   },
+   "mission": {
+    "kind": "shards",
+    "title": "Gather the Star Shards",
+    "text": "Ten shards fall on the strand. Walk over each to take it, then fell the Wreck-Sentinel for the last."
+   },
+   "mixText": "Soot Mites from the first minute; moths fly where the choir would sing.",
+   "accent": "#9fb4ff",
+   "strain": "Star-touched",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "stillmoss-cloister",
+   "index": 6,
+   "name": "Stillmoss Cloister",
+   "epithet": "Silence kept by moss",
+   "description": "Mossy flagstones and pale trees in a standing fog. A ward circle wanders, and only inside it is the cloister quiet.",
+   "lore": "The brothers of Stillmoss took a vow of stillness. Their ward still walks the cloister, looking for someone to keep it.",
+   "hazard": {
+    "kind": "fog",
+    "name": "Drifting fog",
+    "text": "Fog banks drift across the cloister and drag at your feet."
+   },
+   "mission": {
+    "kind": "ward",
+    "title": "Keep the Wandering Ward",
+    "text": "Stay inside the ward circle to fill the vow. The circle drifts; when the vow is full, fell the Still Brother."
+   },
+   "mixText": "Moths and Pilgrims thicken the fog; Knellbearers walk where Leapers would.",
+   "accent": "#b7e6a0",
+   "strain": "Mossbound",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "coalvein-deeps",
+   "index": 7,
+   "name": "Coalvein Deeps",
+   "epithet": "Carry the fire down",
+   "description": "Black coal rock split by molten seams. Embers from the font must reach the old braziers before they gutter.",
+   "lore": "The miners kept a brazier at every turning so no one would die in the dark. Light them again, one ember at a time.",
+   "hazard": {
+    "kind": "vents",
+    "name": "Fire vents",
+    "text": "Seams flare in turn; a vent rumbles before it erupts."
+   },
+   "mission": {
+    "kind": "embers",
+    "title": "Carry Embers to the Braziers",
+    "text": "Take an ember from the font and walk it to five braziers. Three hits and it gutters. The last fire is kept by the Overman of the Vein."
+   },
+   "mixText": "No moths below ground; Pilgrims and Lancers press harder, Knellbearers for Engines.",
+   "accent": "#ffa04a",
+   "strain": "Coal-veined",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "riven-choir",
+   "index": 8,
+   "name": "The Riven Choir",
+   "epithet": "Where the song tore open",
+   "description": "Bone-white arches cracked with null light. Rifts open in the air and pour out the ash-born until sealed.",
+   "lore": "The great choir once sang the sky shut. A wrong note split it, and the rifts have been listening ever since.",
+   "hazard": {
+    "kind": "rift-pulse",
+    "name": "Null pulses",
+    "text": "Cracks in the floor pulse with null light in marked rings."
+   },
+   "mission": {
+    "kind": "rifts",
+    "title": "Seal the Eight Rifts",
+    "text": "Seven rifts tear open in turn and spill foes. Stand at each to seal it, then fell the Riven Cantor in the last tear."
+   },
+   "mixText": "Choir Husks and Moths spill from the rifts; Tithe Collectors replace Knellbearers.",
+   "accent": "#c79bff",
+   "strain": "Rift-born",
+   "source": "areas/areas.ts"
+  },
+  {
+   "id": "unlit-throne",
+   "index": 9,
+   "name": "Throne of the Unlit Sky",
+   "epithet": "Under the black sun",
+   "description": "Obsidian floor inlaid with silver constellations. The Regnant's chosen wear star-marks; unmake them.",
+   "lore": "Every star-marked servant holds a thread of the black sun. Cut enough threads and the throne sits empty.",
+   "hazard": {
+    "kind": "eclipse",
+    "name": "Eclipse shards",
+    "text": "Shards of the black sun fall in clusters around you."
+   },
+   "mission": {
+    "kind": "marked",
+    "title": "Unmake the Star-Marked",
+    "text": "Foes near you are star-marked over time. Slay fifty of the marked, then fell the Star-Marked Champion."
+   },
+   "mixText": "Every stream a quarter thicker, in pale eclipsed colours.",
+   "accent": "#e6e9ff",
+   "strain": "Eclipsed",
+   "source": "areas/areas.ts"
+  }
+ ]
+}

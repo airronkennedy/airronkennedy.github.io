@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PPE Party · Presentation</title><meta name="robots" content="noindex"><meta name="theme-color" content="#007440"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23007440' d='M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A6 6 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A8 8 0 0 1 7 7.5V7zm12 0h-.1v.5a8 8 0 0 1-.2 2.3A2 2 0 0 0 18 8zM6 20h12v1.5H6z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../party.css"><link rel="stylesheet" href="../display.css">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Airron's Showcase · Presentation</title><meta name="robots" content="noindex"><meta name="theme-color" content="#07061a"><link rel="icon" href="../art/emblem.svg">
+<link rel="stylesheet" href="../party.css"><link rel="stylesheet" href="../display.css"><link rel="stylesheet" href="../showcase.css">
 <style>
 /* One big-screen presentation view with presenter controls */
 #view{position:fixed;inset:0;z-index:5;overflow:auto}
@@ -81,7 +81,7 @@ kbd .ic{width:14px;height:14px}
 
 <div class="lobbystart" id="lobbyStart">
   <button class="btn pulse" id="startBtn" disabled><span id="startIco"></span><span id="startTxt">Start presentation</span></button>
-  <div class="noq" id="noq" hidden><b>No rounds yet.</b> Add slides and questions in setup, then come back.<a href="../setup/">Open setup</a></div>
+  <div class="noq" id="noq" hidden><b>Your showcase is empty.</b> Add slides for your next project in setup, then come back to present.<a href="../setup/">Open setup</a></div>
 </div>
 
 <nav id="ctl" aria-label="Presenter controls">
@@ -305,7 +305,7 @@ function render() {
   const noneReady = qsLoaded && !qs.length;
   const startOff = !qsLoaded || noneReady;
   startBtnEl.disabled = startOff; $('cNext').disabled = ph === 'lobby' && startOff;
-  startBtnEl.querySelector('#startTxt').textContent = noneReady ? 'No rounds yet' : 'Start presentation';
+  startBtnEl.querySelector('#startTxt').textContent = noneReady ? 'Add slides to start' : 'Start presentation';
   noqEl.hidden = !noneReady;
   startBtnEl.classList.toggle('pulse', !startOff);
 

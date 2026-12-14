@@ -1,0 +1,1795 @@
+{
+ "version": "2026-12-14-design-1",
+ "group": "marksmen",
+ "towers": [
+  {
+   "id": "ondra",
+   "name": "Ondra Keel",
+   "role": "Comet Harpooneer",
+   "group": "marksmen",
+   "cost": 350,
+   "sprite": "assets/chars/ondra.png",
+   "status": "existing:ondra",
+   "source": "Airron's Fall heroes.ts:343",
+   "original": "Harpooneer of the Comet Fleet; thorn-pike (pierces a line); Long Sight. Brass lens eye; \"never needing a second throw\".",
+   "mechanic": "One Throw: map-wide harpoon. If it kills, Ondra fires again instantly. Tethered enemies are dragged 20 px backward.",
+   "base": {
+    "kind": "hitscan",
+    "range": 9999,
+    "rate": 1.8,
+    "dmg": 2,
+    "pierce": 1,
+    "dtype": "pierce",
+    "drag": 20
+   },
+   "paths": [
+    {
+     "name": "Comet Harpoon",
+     "identity": "Reels carriers back.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Barbed Harpoon",
+       "cost": 180,
+       "icon": "cometfleet-harpoon",
+       "text": "+2 damage.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Tether Line",
+       "cost": 320,
+       "icon": "ember-pull",
+       "text": "Drags 40 px.",
+       "stats": {
+        "drag": {
+         "op": "+",
+         "v": 20
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Reel the Comet",
+       "cost": 750,
+       "icon": "colossal-hook",
+       "text": "Drags carriers 30 px.",
+       "stats": {
+        "dragCarrier": {
+         "op": "=",
+         "v": 30
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Comet Hunter",
+       "cost": 3300,
+       "icon": "moab-takedown",
+       "text": "+30 vs carriers.",
+       "stats": {
+        "carrier": {
+         "op": "+",
+         "v": 30
+        },
+        "dragCarrier": {
+         "op": "=",
+         "v": 80
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Fleet Flagship",
+       "cost": 30000,
+       "icon": "navarch",
+       "text": "Ability Reel: drags the strongest carrier to the start.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "reel"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 120
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Brass Lens",
+     "identity": "Precise one-shot crits.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Lens Polish",
+       "cost": 200,
+       "icon": "clarion-gaze",
+       "text": "Sees Veiled.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "One Eye",
+       "cost": 350,
+       "icon": "lucky-star",
+       "text": "Every 4th throw crits for 10.",
+       "stats": {
+        "critEvery": {
+         "op": "=",
+         "v": 4
+        },
+        "critDmg": {
+         "op": "=",
+         "v": 10
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Rust Piercer",
+       "cost": 825,
+       "icon": "first-strike",
+       "text": "Hits every type.",
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Comet Sight",
+       "cost": 3630,
+       "icon": "critical-ash",
+       "text": "Crits every 3rd for 60.",
+       "stats": {
+        "critEvery": {
+         "op": "=",
+         "v": 3
+        },
+        "critDmg": {
+         "op": "=",
+         "v": 60
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Never a Second Throw",
+       "cost": 33000,
+       "icon": "final-strike",
+       "text": "Every throw crits for 300.",
+       "stats": {
+        "critEvery": {
+         "op": "=",
+         "v": 1
+        },
+        "critDmg": {
+         "op": "=",
+         "v": 300
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Fleet Wreckage",
+     "identity": "Shrapnel for crowds.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Splinters",
+       "cost": 160,
+       "icon": "needle-swarm",
+       "text": "Hits throw 4 fragments.",
+       "stats": {
+        "frag": {
+         "op": "=",
+         "v": 4
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Faster Reload",
+       "cost": 290,
+       "icon": "rapid-fire",
+       "text": "30% faster.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.7
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Wreck Burst",
+       "cost": 675,
+       "icon": "dread-barrage",
+       "text": "Hits explode.",
+       "stats": {
+        "splash": {
+         "op": "=",
+         "v": 40
+        },
+        "dtype": {
+         "op": "=",
+         "v": "blast"
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Broadside",
+       "cost": 2970,
+       "icon": "carpet-bombing",
+       "text": "Twice as fast, 8 fragments.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.5
+        },
+        "frag": {
+         "op": "=",
+         "v": 8
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Fleet Bombard",
+       "cost": 27000,
+       "icon": "rocket-storm",
+       "text": "Ability Bombard: 40 harpoons across the map.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "bombard"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "BP": "base",
+    "RI": "base",
+    "NV": "base",
+    "AB": "base",
+    "CA": "P1T3",
+    "V": "P2T1",
+    "RP": "P2T3",
+    "GW": "P2T3"
+   }
+  },
+  {
+   "id": "syla",
+   "name": "Syla Vark",
+   "role": "Line-Captain",
+   "group": "marksmen",
+   "cost": 400,
+   "sprite": "assets/chars/syla.png",
+   "status": "existing:syla",
+   "source": "Airron's Fall newKeepers.ts:160",
+   "original": "Line-captain of the Last Rail; thorn-pike; Chosen Mark: every 4 levels a mark bursts around you. \"Mark the big ones. The rest are accounting.\"",
+   "mechanic": "Chosen Mark: Syla marks the strongest enemy in range. Every tower deals +1 damage to the Marked enemy. Sees Veiled from the start.",
+   "base": {
+    "kind": "proj",
+    "range": 170,
+    "rate": 0.6,
+    "dmg": 1,
+    "pierce": 2,
+    "speed": 700,
+    "dtype": "pierce",
+    "camo": true,
+    "markDmg": 1
+   },
+   "paths": [
+    {
+     "name": "Chosen Mark",
+     "identity": "Stronger and more marks.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Clear Mark",
+       "cost": 180,
+       "icon": "grave-sigil",
+       "text": "Mark gives +2. +1 damage.",
+       "stats": {
+        "markDmg": {
+         "op": "+",
+         "v": 1
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Two Marks",
+       "cost": 320,
+       "icon": "prayer-knot",
+       "text": "Marks two enemies. 15% faster.",
+       "stats": {
+        "marks": {
+         "op": "=",
+         "v": 2
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Mark the Big Ones",
+       "cost": 750,
+       "icon": "moab-takedown",
+       "text": "Marked carriers take +25% from everything. +2 pierce. +1 damage.",
+       "stats": {
+        "markCarrier": {
+         "op": "=",
+         "v": 0.25
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Captain's Order",
+       "cost": 3300,
+       "icon": "clarion-gaze",
+       "text": "Four marks, +5 per hit. +2 pierce. 25% faster.",
+       "stats": {
+        "marks": {
+         "op": "=",
+         "v": 4
+        },
+        "markDmg": {
+         "op": "+",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.75
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Last Rail",
+       "cost": 30000,
+       "icon": "obliteration-beam",
+       "text": "Marked carriers take +50% from everything. Ability Rail Volley: every tower fires at the Mark. +2 damage, +40 vs carriers.",
+       "stats": {
+        "markCarrier": {
+         "op": "=",
+         "v": 0.5
+        },
+        "ability": {
+         "op": "=",
+         "v": "volley"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 40
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Last Rail",
+     "identity": "Piercing rail shots.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Rail Pike",
+       "cost": 200,
+       "icon": "plumb-line",
+       "text": "+4 pierce.",
+       "stats": {
+        "pierce": {
+         "op": "+",
+         "v": 4
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Long Rail",
+       "cost": 350,
+       "icon": "orbital-lance",
+       "text": "+40 range.",
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 40
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Rail Line",
+       "cost": 825,
+       "icon": "spire-lance",
+       "text": "Shots pierce in a line across range.",
+       "stats": {
+        "kind": {
+         "op": "=",
+         "v": "line"
+        },
+        "pierce": {
+         "op": "+",
+         "v": 20
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Rustcutter Rail",
+       "cost": 3630,
+       "icon": "transmute-beam",
+       "text": "Hits every type.",
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Rail Gun",
+       "cost": 33000,
+       "icon": "omni-obliterator",
+       "text": "Huge rail shots.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 15
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 20
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Fleet Count",
+     "identity": "Bounty economy.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Accounting",
+       "cost": 160,
+       "icon": "cash-drop",
+       "text": "Marked kills give +$1. +1 damage.",
+       "stats": {
+        "bounty": {
+         "op": "=",
+         "v": 1
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Prize Money",
+       "cost": 290,
+       "icon": "golden-bailout",
+       "text": "Marked kills give +$5. 15% faster.",
+       "stats": {
+        "bounty": {
+         "op": "=",
+         "v": 5
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Fleet Ledger",
+       "cost": 675,
+       "icon": "banked-caldera",
+       "text": "+$60 at round end. +2 pierce. +1 damage.",
+       "stats": {
+        "roundBounty": {
+         "op": "=",
+         "v": 60
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Salvage Rights",
+       "cost": 2970,
+       "icon": "supply-drop",
+       "text": "Carriers defeated while Marked pay +20%. +1 damage. 25% faster.",
+       "stats": {
+        "carrierBounty": {
+         "op": "=",
+         "v": 0.2
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.75
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Rest Are Accounting",
+       "cost": 27000,
+       "icon": "gilded-sovereign",
+       "text": "+$400 at round end. +2 damage, +40 vs carriers.",
+       "stats": {
+        "roundBounty": {
+         "op": "=",
+         "v": 400
+        },
+        "carrier": {
+         "op": "+",
+         "v": 40
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "V": "base",
+    "BP": "base",
+    "RI": "base",
+    "NV": "base",
+    "AB": "base",
+    "CA": "P1T3",
+    "RP": "P2T4",
+    "GW": "P2T4"
+   }
+  },
+  {
+   "id": "orrin",
+   "name": "Magister Vell Orrin",
+   "role": "Astrologer",
+   "group": "marksmen",
+   "cost": 375,
+   "sprite": "assets/chars/orrin.png",
+   "status": "existing:depth",
+   "source": "Airron's Fall heroes.ts:271",
+   "original": "Astrologer of the Sunken Observatory; needle-swarm (volley seeks several foes); Orbiting Sigils: +1.4% attack speed per level. \"The sky moved. I took notes.\"",
+   "mechanic": "Orbiting Sigils: sigils circle Orrin and each fires a seeking needle. Attack speed rises 2% every second during a round (max +40%), then resets.",
+   "base": {
+    "kind": "orbit",
+    "range": 140,
+    "rate": 1,
+    "dmg": 1,
+    "pierce": 1,
+    "dtype": "star",
+    "sigils": 2,
+    "seek": true
+   },
+   "paths": [
+    {
+     "name": "Orbiting Sigils",
+     "identity": "More sigils.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Third Moon",
+       "cost": 180,
+       "icon": "orbit-cinders",
+       "text": "3 sigils.",
+       "stats": {
+        "sigils": {
+         "op": "=",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Fourth Moon",
+       "cost": 320,
+       "icon": "starglass-rosary",
+       "text": "4 sigils, +1 pierce.",
+       "stats": {
+        "sigils": {
+         "op": "=",
+         "v": 4
+        },
+        "pierce": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Moon Wheel",
+       "cost": 750,
+       "icon": "orbital-cataclysm",
+       "text": "6 sigils.",
+       "stats": {
+        "sigils": {
+         "op": "=",
+         "v": 6
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Full Orrery",
+       "cost": 3300,
+       "icon": "astral-sovereign",
+       "text": "8 sigils, +2 damage.",
+       "stats": {
+        "sigils": {
+         "op": "=",
+         "v": 8
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Moons With Nowhere to Be",
+       "cost": 30000,
+       "icon": "hundred-stars",
+       "text": "12 sigils.",
+       "stats": {
+        "sigils": {
+         "op": "=",
+         "v": 12
+        },
+        "dmg": {
+         "op": "+",
+         "v": 4
+        },
+        "carrier": {
+         "op": "+",
+         "v": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Star Chart",
+     "identity": "Prediction and sight.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Chart the Sky",
+       "cost": 200,
+       "icon": "open-eye-sermon",
+       "text": "Sees Veiled.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Took Notes",
+       "cost": 350,
+       "icon": "bright-mind",
+       "text": "Ramp to +80%.",
+       "stats": {
+        "rampMax": {
+         "op": "=",
+         "v": 0.8
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Charted Lane",
+       "cost": 825,
+       "icon": "plumb-line",
+       "text": "Hits any enemy on a lane he charts.",
+       "stats": {
+        "globalLane": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Ash-Sea Survey",
+       "cost": 3630,
+       "icon": "eclipse-shift",
+       "text": "Hits strip Veiled.",
+       "stats": {
+        "unveil": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Sunken Almanac",
+       "cost": 33000,
+       "icon": "supernova",
+       "text": "Ramp to +150%.",
+       "stats": {
+        "rampMax": {
+         "op": "=",
+         "v": 1.5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Sunken Observatory",
+     "identity": "Constellation abilities.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Murk Lens",
+       "cost": 160,
+       "icon": "clarion-gaze",
+       "text": "+30 range.",
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 30
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Falling Sigil",
+       "cost": 290,
+       "icon": "starfall",
+       "text": "Hits every type.",
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Constellation",
+       "cost": 675,
+       "icon": "hundred-stars",
+       "text": "Ability: 30 star needles at 30 enemies.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "constellation"
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Observatory Rises",
+       "cost": 2970,
+       "icon": "collapsing-firmament",
+       "text": "Stronger ability, +8 vs tanks.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "constellation2"
+        },
+        "tank": {
+         "op": "+",
+         "v": 8
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Sky Moved",
+       "cost": 27000,
+       "icon": "solar-cataclysm",
+       "text": "Ability Sky Moved: every enemy on screen takes 1500.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "skymoved"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "RP": "base",
+    "BP": "base",
+    "RI": "base",
+    "AB": "base",
+    "CA": "P1T5",
+    "V": "P2T1",
+    "GW": "P2T1",
+    "NV": "P3T2",
+    "TK": "P3T4"
+   }
+  },
+  {
+   "id": "rhedan",
+   "name": "Rhedan Quillmere",
+   "role": "Chart-Scribe",
+   "group": "marksmen",
+   "cost": 425,
+   "sprite": "assets/chars/rhedan.png",
+   "status": "existing:sky",
+   "source": "Airron's Fall newKeepers.ts:114",
+   "original": "Chart-scribe of Quillmere; needle-swarm; Extra Line: every 5 levels a free reroll and heal. \"If the line is wrong, draw another.\" Rules the air with a brass compass.",
+   "mechanic": "Ruled Lines: Rhedan draws a straight line across the track in his range. Enemies crossing it take hits. If a needle misses, it redraws to a new target.",
+   "base": {
+    "kind": "ruled",
+    "range": 160,
+    "rate": 1.4,
+    "dmg": 1,
+    "pierce": 12,
+    "dtype": "pierce",
+    "lines": 1
+   },
+   "paths": [
+    {
+     "name": "Ruled Line",
+     "identity": "More lines.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Extra Line",
+       "cost": 180,
+       "icon": "plumb-line",
+       "text": "Two lines.",
+       "stats": {
+        "lines": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Heavier Ink",
+       "cost": 320,
+       "icon": "grave-sigil",
+       "text": "+1 damage.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "pierce": {
+         "op": "+",
+         "v": 6
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Grid",
+       "cost": 750,
+       "icon": "prayer-knot",
+       "text": "Four lines.",
+       "stats": {
+        "lines": {
+         "op": "=",
+         "v": 4
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Brass Ruling",
+       "cost": 3300,
+       "icon": "starglass-rosary",
+       "text": "Six lines.",
+       "stats": {
+        "lines": {
+         "op": "=",
+         "v": 6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        },
+        "tank": {
+         "op": "+",
+         "v": 4
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Whole Page",
+       "cost": 30000,
+       "icon": "endless-litany",
+       "text": "Ten lines.",
+       "stats": {
+        "lines": {
+         "op": "=",
+         "v": 10
+        },
+        "dmg": {
+         "op": "+",
+         "v": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Correction",
+     "identity": "Redrawing needles.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Quick Quill",
+       "cost": 200,
+       "icon": "rapid-fire",
+       "text": "20% faster.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Redraw",
+       "cost": 350,
+       "icon": "second-wind",
+       "text": "Missed needles redraw twice.",
+       "stats": {
+        "redraw": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Seeking Ink",
+       "cost": 825,
+       "icon": "needle-swarm",
+       "text": "Needles seek, sees Veiled.",
+       "stats": {
+        "seek": {
+         "op": "=",
+         "v": true
+        },
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Correction Storm",
+       "cost": 3630,
+       "icon": "uncounted-needles",
+       "text": "4 needles each.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 4
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.7
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "That Is the Whole Art",
+       "cost": 33000,
+       "icon": "hundred-stars",
+       "text": "8 needles, hit every type.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 8
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Brass Compass",
+     "identity": "Circles and pull.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Compass Point",
+       "cost": 160,
+       "icon": "clarion-gaze",
+       "text": "+25 range. +2 pierce.",
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 25
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Drawn Circle",
+       "cost": 290,
+       "icon": "waxen-vow",
+       "text": "Draws a circle that slows 25%. 10% faster.",
+       "stats": {
+        "circleSlow": {
+         "op": "=",
+         "v": 0.25
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Compass Bind",
+       "cost": 675,
+       "icon": "time-stop",
+       "text": "Circle stuns on entry. +1 damage.",
+       "stats": {
+        "circleStun": {
+         "op": "=",
+         "v": 0.5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "True North",
+       "cost": 2970,
+       "icon": "myrrh-veil",
+       "text": "Circle slows carriers 30%. +6 pierce. 15% faster.",
+       "stats": {
+        "circleCarrier": {
+         "op": "=",
+         "v": 0.3
+        },
+        "pierce": {
+         "op": "+",
+         "v": 6
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Perfect Circle",
+       "cost": 27000,
+       "icon": "votive-charge",
+       "text": "Ability Circle: holds everything in the circle 4s. Three ruled lines. +2 damage, +40 vs carriers.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "circle"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 40
+        },
+        "lines": {
+         "op": "=",
+         "v": 3
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "BP": "base",
+    "RI": "base",
+    "NV": "base",
+    "AB": "base",
+    "TK": "P1T4",
+    "V": "P2T3",
+    "RP": "P2T5",
+    "GW": "P2T5",
+    "CA": "P3T4"
+   }
+  },
+  {
+   "id": "drosk",
+   "name": "Drosk Coinwright",
+   "role": "Coinwright",
+   "group": "marksmen",
+   "cost": 600,
+   "sprite": "assets/chars/drosk.png",
+   "status": "existing:iron",
+   "source": "Airron's Fall newKeepers.ts:417",
+   "original": "Coinwright of the Low Orbit; brass-thunder (hand cannon); Honest Weight: crit multiplier +0.03/level, early damage. Weighs luck on pocket scales; cracked porcelain mask.",
+   "mechanic": "Weigh It Twice: every shot rolls the scales. 25% of shots crit for 3x. Crit kills drop a $1 coin.",
+   "base": {
+    "kind": "proj",
+    "range": 150,
+    "rate": 0.9,
+    "dmg": 2,
+    "pierce": 3,
+    "speed": 800,
+    "dtype": "blast",
+    "splash": 20,
+    "critMult": 3,
+    "critChance": 0.25
+   },
+   "paths": [
+    {
+     "name": "Honest Weight",
+     "identity": "Crit multiplier.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Heavier Coin",
+       "cost": 180,
+       "icon": "lucky-star",
+       "text": "Crits 3.5x.",
+       "stats": {
+        "critMult": {
+         "op": "+",
+         "v": 0.5
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Weigh Twice",
+       "cost": 320,
+       "icon": "last-wager",
+       "text": "35% crit.",
+       "stats": {
+        "critChance": {
+         "op": "+",
+         "v": 0.1
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Loaded Scales",
+       "cost": 750,
+       "icon": "critical-ash",
+       "text": "Crits 5x.",
+       "stats": {
+        "critMult": {
+         "op": "+",
+         "v": 1.5
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Low-Orbit Cannon",
+       "cost": 3300,
+       "icon": "brass-thunder",
+       "text": "+4 damage, +10 vs carriers.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 4
+        },
+        "carrier": {
+         "op": "+",
+         "v": 10
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Honest One",
+       "cost": 30000,
+       "icon": "gilded-sovereign",
+       "text": "60% crit at 10x.",
+       "stats": {
+        "critChance": {
+         "op": "=",
+         "v": 0.6
+        },
+        "critMult": {
+         "op": "=",
+         "v": 10
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Low Orbit Deal",
+     "identity": "Coin income.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Pocket Scales",
+       "cost": 200,
+       "icon": "cash-drop",
+       "text": "Crit coins worth $2.",
+       "stats": {
+        "coin": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Dealer",
+       "cost": 350,
+       "icon": "banked-caldera",
+       "text": "+$80 per round.",
+       "stats": {
+        "roundCash": {
+         "op": "=",
+         "v": 80
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "House Edge",
+       "cost": 825,
+       "icon": "golden-bailout",
+       "text": "Crit coins $5.",
+       "stats": {
+        "coin": {
+         "op": "=",
+         "v": 5
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Orbit Bank",
+       "cost": 3630,
+       "icon": "supply-drop",
+       "text": "+$500 per round.",
+       "stats": {
+        "roundCash": {
+         "op": "=",
+         "v": 500
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Clean Face Is a Lie",
+       "cost": 33000,
+       "icon": "last-wager",
+       "text": "Ability Gamble: 50% double your cash up to $5000, else lose $500.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "gamble"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Cracked Mask",
+     "identity": "Cannon spread.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Shot Spread",
+       "cost": 160,
+       "icon": "dread-barrage",
+       "text": "3 shots.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 3
+        },
+        "spread": {
+         "op": "=",
+         "v": 14
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Brass Thunder",
+       "cost": 290,
+       "icon": "brass-thunder",
+       "text": "30% faster.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.7
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Mask Sight",
+       "cost": 675,
+       "icon": "eclipse-shift",
+       "text": "Sees Veiled, hits every type.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Thunderhead",
+       "cost": 2970,
+       "icon": "rocket-storm",
+       "text": "6 shots.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 6
+        },
+        "splash": {
+         "op": "=",
+         "v": 40
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Mask of a Thousand Rolls",
+       "cost": 27000,
+       "icon": "cataclysm-battery",
+       "text": "Very fast.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.4
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "RP": "base",
+    "RI": "base",
+    "NV": "base",
+    "CA": "P1T4",
+    "V": "P3T3",
+    "BP": "P3T3",
+    "AB": "P3T3",
+    "GW": "P3T3"
+   }
+  },
+  {
+   "id": "sael",
+   "name": "Sael of the Drift",
+   "role": "Tide-Watcher",
+   "group": "marksmen",
+   "cost": 325,
+   "sprite": "assets/chars/sael.png",
+   "status": "new",
+   "source": "Airron's Fall newKeepers.ts:369",
+   "original": "Tide-watcher of the Drift; tide-shards; Returning Water: +1.2% move speed/level. Walks the wrack-line; sea-glass on his coat records where he has stood.",
+   "mechanic": "Returning Water: tide shards fly out and come back, hitting on both passes. Each shard leaves a sea-glass mark where it turned.",
+   "base": {
+    "kind": "boomer",
+    "range": 150,
+    "rate": 0.85,
+    "dmg": 1,
+    "pierce": 6,
+    "dtype": "frost",
+    "returns": true
+   },
+   "paths": [
+    {
+     "name": "Wrack Line",
+     "identity": "Bigger tides.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Sharp Glass",
+       "cost": 180,
+       "icon": "tide-shards",
+       "text": "+4 pierce.",
+       "stats": {
+        "pierce": {
+         "op": "+",
+         "v": 4
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Two Tides",
+       "cost": 320,
+       "icon": "naval-tactics",
+       "text": "2 shards.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Spring Tide",
+       "cost": 750,
+       "icon": "abyssal-leviathan",
+       "text": "+1 damage.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "pierce": {
+         "op": "+",
+         "v": 10
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Storm Surge",
+       "cost": 3300,
+       "icon": "sovereign-tempest",
+       "text": "4 shards, every type.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 4
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Drift Keeps a Ledger",
+       "cost": 30000,
+       "icon": "pirate-lord",
+       "text": "6 shards.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 10
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ledger of the Drift",
+     "identity": "Tide slows and push.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Cold Water",
+       "cost": 200,
+       "icon": "absolute-frostweaver",
+       "text": "Hits slow 30% for 1.5s. +1 damage.",
+       "stats": {
+        "slow": {
+         "op": "=",
+         "v": 0.3
+        },
+        "slowDur": {
+         "op": "=",
+         "v": 1.5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Undertow",
+       "cost": 350,
+       "icon": "undertow-covenant",
+       "text": "Pushes enemies back. +3 pierce. 10% faster.",
+       "stats": {
+        "knock": {
+         "op": "+",
+         "v": 6
+        },
+        "pierce": {
+         "op": "+",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Brine Freeze",
+       "cost": 825,
+       "icon": "ice-age",
+       "text": "Hits freeze 0.8s. 2 shards. +1 damage.",
+       "stats": {
+        "freeze": {
+         "op": "=",
+         "v": 0.8
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "count": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Ebb",
+       "cost": 3630,
+       "icon": "myrrh-veil",
+       "text": "Slows carriers 50%. 3 shards. 10% faster.",
+       "stats": {
+        "carrierSlow": {
+         "op": "=",
+         "v": 0.5
+        },
+        "count": {
+         "op": "=",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Low Tide",
+       "cost": 33000,
+       "icon": "time-stop",
+       "text": "Ability Low Tide: all enemies frozen 3s. 4 shards. +2 damage, +20 vs carriers.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "lowtide"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 20
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        },
+        "count": {
+         "op": "=",
+         "v": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Sea-Glass",
+     "identity": "Glass shards left on the track.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Sea-Glass",
+       "cost": 160,
+       "icon": "starglass-rosary",
+       "text": "Marks hit 3 enemies.",
+       "stats": {
+        "glassMark": {
+         "op": "=",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Glass Eye",
+       "cost": 290,
+       "icon": "clarion-gaze",
+       "text": "Sees Veiled.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Glass Field",
+       "cost": 675,
+       "icon": "tide-shards",
+       "text": "Marks deal 2.",
+       "stats": {
+        "glassMark": {
+         "op": "=",
+         "v": 10
+        },
+        "glassDmg": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Wrack Record",
+       "cost": 2970,
+       "icon": "iron-bark",
+       "text": "Marks cut tanks. Five marks at once. 10% faster.",
+       "stats": {
+        "glassMarks": {
+         "op": "=",
+         "v": 5
+        },
+        "glassTank": {
+         "op": "=",
+         "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Where He Has Stood",
+       "cost": 27000,
+       "icon": "sunken-nave",
+       "text": "Marks hit carriers.",
+       "stats": {
+        "glassDmg": {
+         "op": "=",
+         "v": 12
+        },
+        "glassCarrier": {
+         "op": "=",
+         "v": true
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "BP": "base",
+    "NV": "base",
+    "RP": "P1T4",
+    "RI": "P1T4",
+    "AB": "P1T4",
+    "CA": "P1T5",
+    "V": "P3T2",
+    "GW": "P3T2",
+    "TK": "P3T4"
+   }
+  }
+ ]
+}

@@ -23,12 +23,13 @@ function create(root, opts = {}) {
   function lobby() {
     seenIds = new Set();
     const w = wrap(); lobbyEl = w;
-    w.append(h('p', 'logo', 'Welcome to'));
-    const t = h('h1', 'title'); t.setAttribute('aria-label', 'PPE Party');
-    [['PPE', 0], ['PARTY', .15]].forEach(([x, d]) => { const s = h('span', null, x); s.style.animationDelay = d + 's'; t.append(s, document.createTextNode(' ')); });
+    const emb = h('img', 'sc-emblem'); emb.src = '/ppe-party/art/emblem.svg'; emb.alt = ''; emb.setAttribute('aria-hidden', 'true');
+    w.append(emb, h('p', 'logo', 'Welcome to'));
+    const t = h('h1', 'title'); t.setAttribute('aria-label', "Airron's Showcase");
+    [['Airron\u2019s', 'w1', 0], ['Showcase', 'w2', .15]].forEach(([x, c, d]) => { const s = h('span', c, x); s.style.animationDelay = d + 's'; t.append(s); });
     w.append(t);
     const row = h('div', 'lrow');
-    const join = h('div', 'codebox joinbox'); join.append(h('small', null, 'Join the game'), h('b', null, 'airronkennedy.com'), h('b', 'path', '/ppe-party'), h('p', null, 'Enter your name and you’re in!'));
+    const join = h('div', 'codebox joinbox'); join.append(h('small', null, 'Join the showcase'), h('b', null, 'airronkennedy.com'), h('b', 'path', '/ppe-party'), h('p', null, 'Enter your name and you’re in!'));
     const qr = h('div', 'qrbox'); qr.innerHTML = P.qrSvg(P.joinUrl()); qr.append(h('p', null, 'Scan with your phone'));
     row.append(join, qr); w.append(row);
     namesEl = h('div', 'names'); hintEl = h('p', 'lhint'); w.append(namesEl, hintEl);
