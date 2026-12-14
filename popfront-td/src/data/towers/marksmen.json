@@ -312,9 +312,13 @@
        "name": "Clear Mark",
        "cost": 180,
        "icon": "grave-sigil",
-       "text": "Mark gives +2.",
+       "text": "Mark gives +2. +1 damage.",
        "stats": {
         "markDmg": {
+         "op": "+",
+         "v": 1
+        },
+        "dmg": {
          "op": "+",
          "v": 1
         }
@@ -325,11 +329,15 @@
        "name": "Two Marks",
        "cost": 320,
        "icon": "prayer-knot",
-       "text": "Marks two enemies.",
+       "text": "Marks two enemies. 15% faster.",
        "stats": {
         "marks": {
          "op": "=",
          "v": 2
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        }
       },
@@ -338,11 +346,19 @@
        "name": "Mark the Big Ones",
        "cost": 750,
        "icon": "moab-takedown",
-       "text": "Marked carriers take +15% from everything.",
+       "text": "Marked carriers take +25% from everything. +2 pierce. +1 damage.",
        "stats": {
         "markCarrier": {
          "op": "=",
-         "v": 0.15
+         "v": 0.25
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -351,7 +367,7 @@
        "name": "Captain's Order",
        "cost": 3300,
        "icon": "clarion-gaze",
-       "text": "Four marks, +5 per hit.",
+       "text": "Four marks, +5 per hit. +2 pierce. 25% faster.",
        "stats": {
         "marks": {
          "op": "=",
@@ -360,6 +376,14 @@
         "markDmg": {
          "op": "+",
          "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.75
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
         }
        }
       },
@@ -368,15 +392,23 @@
        "name": "The Last Rail",
        "cost": 30000,
        "icon": "obliteration-beam",
-       "text": "Ability Rail Volley: every tower fires at the Mark.",
+       "text": "Marked carriers take +50% from everything. Ability Rail Volley: every tower fires at the Mark. +2 damage, +40 vs carriers.",
        "stats": {
         "markCarrier": {
          "op": "=",
-         "v": 0.35
+         "v": 0.5
         },
         "ability": {
          "op": "=",
          "v": "volley"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 40
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
         }
        }
       }
@@ -478,10 +510,14 @@
        "name": "Accounting",
        "cost": 160,
        "icon": "cash-drop",
-       "text": "Marked kills give +$1.",
+       "text": "Marked kills give +$1. +1 damage.",
        "stats": {
         "bounty": {
          "op": "=",
+         "v": 1
+        },
+        "dmg": {
+         "op": "+",
          "v": 1
         }
        }
@@ -491,11 +527,15 @@
        "name": "Prize Money",
        "cost": 290,
        "icon": "golden-bailout",
-       "text": "Marked kills give +$5.",
+       "text": "Marked kills give +$5. 15% faster.",
        "stats": {
         "bounty": {
          "op": "=",
          "v": 5
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        }
       },
@@ -504,11 +544,19 @@
        "name": "Fleet Ledger",
        "cost": 675,
        "icon": "banked-caldera",
-       "text": "+$60 at round end.",
+       "text": "+$60 at round end. +2 pierce. +1 damage.",
        "stats": {
         "roundBounty": {
          "op": "=",
          "v": 60
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -517,11 +565,19 @@
        "name": "Salvage Rights",
        "cost": 2970,
        "icon": "supply-drop",
-       "text": "Carriers popped while Marked pay +20%.",
+       "text": "Carriers popped while Marked pay +20%. +1 damage. 25% faster.",
        "stats": {
         "carrierBounty": {
          "op": "=",
          "v": 0.2
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.75
         }
        }
       },
@@ -530,11 +586,19 @@
        "name": "The Rest Are Accounting",
        "cost": 27000,
        "icon": "gilded-sovereign",
-       "text": "+$400 at round end.",
+       "text": "+$400 at round end. +2 damage, +40 vs carriers.",
        "stats": {
         "roundBounty": {
          "op": "=",
          "v": 400
+        },
+        "carrier": {
+         "op": "+",
+         "v": 40
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
         }
        }
       }
@@ -1024,11 +1088,15 @@
        "name": "Compass Point",
        "cost": 160,
        "icon": "clarion-gaze",
-       "text": "+25 range.",
+       "text": "+25 range. +2 pierce.",
        "stats": {
         "range": {
          "op": "+",
          "v": 25
+        },
+        "pierce": {
+         "op": "+",
+         "v": 2
         }
        }
       },
@@ -1037,11 +1105,15 @@
        "name": "Drawn Circle",
        "cost": 290,
        "icon": "waxen-vow",
-       "text": "Draws a circle that slows 25%.",
+       "text": "Draws a circle that slows 25%. 10% faster.",
        "stats": {
         "circleSlow": {
          "op": "=",
          "v": 0.25
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        }
       },
@@ -1050,11 +1122,15 @@
        "name": "Compass Bind",
        "cost": 675,
        "icon": "time-stop",
-       "text": "Circle stuns on entry.",
+       "text": "Circle stuns on entry. +1 damage.",
        "stats": {
         "circleStun": {
          "op": "=",
          "v": 0.5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -1063,11 +1139,19 @@
        "name": "True North",
        "cost": 2970,
        "icon": "myrrh-veil",
-       "text": "Circle slows carriers 30%.",
+       "text": "Circle slows carriers 30%. +6 pierce. 15% faster.",
        "stats": {
         "circleCarrier": {
          "op": "=",
          "v": 0.3
+        },
+        "pierce": {
+         "op": "+",
+         "v": 6
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        }
       },
@@ -1076,11 +1160,23 @@
        "name": "Perfect Circle",
        "cost": 27000,
        "icon": "votive-charge",
-       "text": "Ability Circle: holds everything in the circle 4s.",
+       "text": "Ability Circle: holds everything in the circle 4s. Three ruled lines. +2 damage, +40 vs carriers.",
        "stats": {
         "ability": {
          "op": "=",
          "v": "circle"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 40
+        },
+        "lines": {
+         "op": "=",
+         "v": 3
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
         }
        }
       }
@@ -1386,9 +1482,9 @@
    "base": {
     "kind": "boomer",
     "range": 150,
-    "rate": 1.1,
+    "rate": 0.85,
     "dmg": 1,
-    "pierce": 5,
+    "pierce": 6,
     "dtype": "frost",
     "returns": true
    },
@@ -1489,7 +1585,7 @@
        "name": "Cold Water",
        "cost": 200,
        "icon": "absolute-frostweaver",
-       "text": "Hits slow 30%.",
+       "text": "Hits slow 30% for 1.5s. +1 damage.",
        "stats": {
         "slow": {
          "op": "=",
@@ -1498,6 +1594,10 @@
         "slowDur": {
          "op": "=",
          "v": 1.5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        }
       },
@@ -1506,11 +1606,19 @@
        "name": "Undertow",
        "cost": 350,
        "icon": "undertow-covenant",
-       "text": "Push back.",
+       "text": "Pushes enemies back. +3 pierce. 10% faster.",
        "stats": {
         "knock": {
          "op": "+",
          "v": 6
+        },
+        "pierce": {
+         "op": "+",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        }
       },
@@ -1519,11 +1627,19 @@
        "name": "Brine Freeze",
        "cost": 825,
        "icon": "ice-age",
-       "text": "Hits freeze 0.6s.",
+       "text": "Hits freeze 0.8s. 2 shards. +1 damage.",
        "stats": {
         "freeze": {
          "op": "=",
-         "v": 0.6
+         "v": 0.8
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "count": {
+         "op": "=",
+         "v": 2
         }
        }
       },
@@ -1532,11 +1648,19 @@
        "name": "Ebb",
        "cost": 3630,
        "icon": "myrrh-veil",
-       "text": "Slows carriers 40%.",
+       "text": "Slows carriers 50%. 3 shards. 10% faster.",
        "stats": {
         "carrierSlow": {
          "op": "=",
-         "v": 0.4
+         "v": 0.5
+        },
+        "count": {
+         "op": "=",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        }
       },
@@ -1545,11 +1669,23 @@
        "name": "Low Tide",
        "cost": 33000,
        "icon": "time-stop",
-       "text": "Ability Low Tide: all enemies frozen 3s.",
+       "text": "Ability Low Tide: all enemies frozen 3s. 4 shards. +2 damage, +20 vs carriers.",
        "stats": {
         "ability": {
          "op": "=",
          "v": "lowtide"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 20
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        },
+        "count": {
+         "op": "=",
+         "v": 4
         }
        }
       }
@@ -1607,15 +1743,19 @@
        "name": "Wrack Record",
        "cost": 2970,
        "icon": "iron-bark",
-       "text": "Marks cut tanks.",
+       "text": "Marks cut tanks. Five marks at once. 10% faster.",
        "stats": {
         "glassMarks": {
          "op": "=",
-         "v": 4
+         "v": 5
         },
         "glassTank": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        }
       },

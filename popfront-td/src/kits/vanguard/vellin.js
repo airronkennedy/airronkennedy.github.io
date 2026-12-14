@@ -13,16 +13,17 @@ const kit = {
     const s = S(t);
     if (!ready(t, dt, ctx)) return;
     const e = target(t, ctx); if (!e) { k(t).cd = 0; return; }
+    // Stomp lands first, so the lance below hits stunned enemies for double.
+    if (s.stomp) {
+      ctx.fx({ k: 'ring', x: e.x, y: e.y, r: 6, R: s.stompR, col: '#d8c9a8', life: 0.3 });
+      for (const o of ctx.near(e.x, e.y, s.stompR)) { const inf = ctx.info(o); if (inf.boss) continue; if (inf.carrier) { if (s.stompCarrier) ctx.status(o, 'stun', s.stompCarrier); } else ctx.status(o, 'stun', s.stomp); }
+    }
     const a0 = Math.atan2(e.y - (t.y - 10), e.x - t.x), n = s.count || 1, L = s.lineInfinite ? 2400 : range(t, ctx);
     for (let i = 0; i < n; i++) {
       const a = a0 + (i - (n - 1) / 2) * (s.spread || 0) * Math.PI / 180;
       const list = inLine(ctx, t.x, t.y - 10, a, L, s.lineW / 2).slice(0, pierce(t, ctx));
       for (const o of list) strike(t, o, ctx, kit, { mul: kit.mulFor(t, o, ctx) });
       ctx.fx({ k: 'line', x: t.x, y: t.y - 10, a, len: L, w: s.lineW, col: '#bfe3ff', life: 0.25 });
-    }
-    if (s.stomp) {
-      ctx.fx({ k: 'ring', x: e.x, y: e.y, r: 6, R: s.stompR, col: '#d8c9a8', life: 0.3 });
-      for (const o of ctx.near(e.x, e.y, s.stompR)) { const inf = ctx.info(o); if (inf.boss) continue; if (inf.carrier) { if (s.stompCarrier) ctx.status(o, 'stun', s.stompCarrier); } else ctx.status(o, 'stun', s.stomp); }
     }
     t.anim = 1;
   },
