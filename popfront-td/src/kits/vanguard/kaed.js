@@ -1,8 +1,9 @@
 // Kaed Bramble, Thorn-Ward. Kind: proj. Thorn-spears plus track hedges that apply Thorned.
 import { S, k, ready, target, angTo, strike, abil, pierce, range } from './_lib.js';
+import { registerGB } from './_gb.js';
 const kit = {
   id: 'kaed', kind: 'proj',
-  params: { hedgePierce: 10, hedges: 1, hedgeDmg: 0, hedgeSlow: 0, hedgeTank: false, hedgeCarrier: 0, ability: '', thornBonus: 1 },
+  params: { hedgePierce: 10, hedges: 1, hedgeDmg: 0, hedgeSlow: 0, hedgeTank: false, hedgeCarrier: 0, thornBonus: 1 },
   abilities: { storm: abil('storm', 'Thorn Storm', 45, 'uncounted-needles', '4x attack speed for 8s.') },
   init(t, ctx) { const st = k(t); st.storm = 0; kit.layHedges(t, ctx); },
   layHedges(t, ctx) {
@@ -44,4 +45,5 @@ const kit = {
   onRoundStart(t) { for (const h of k(t).hedgeList || []) { h.left = S(t).hedgePierce; h.seen.clear(); } },
   ability(t, id) { if (id === 'storm') k(t).storm = 8; },
 };
+registerGB(kit);
 export default kit;

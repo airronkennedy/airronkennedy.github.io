@@ -1,9 +1,10 @@
 // Kerrig Salt, Shoal-Duelist. Kind: ring (wave after Tide Partner T3).
 // Salt: the next hit from any tower bursts one Salt stack for +saltDmg.
 import { S, k, ready, strike, abil, pierce, range, TAU } from './_lib.js';
+import { registerGB } from './_gb.js';
 const kit = {
   id: 'kerrig', kind: 'ring', kinds: ['ring', 'wave'],
-  params: { saltDmg: 1, saltStack: 1, saltCarrier: false, saltSpread: false, carrierKnock: 0, ability: '' },
+  params: { saltDmg: 1, saltStack: 1, saltCarrier: false, saltSpread: false, carrierKnock: 0 },
   abilities: {
     riptide: abil('riptide', 'Riptide Duel', 60, 'tempest-sovereign', 'A huge wave pushes everything back to the last bend.'),
     tempest: abil('tempest', 'Shoal Tempest', 40, 'tempest-diadem', '3x speed and +3 damage for 6s.'),
@@ -51,4 +52,5 @@ const kit = {
     if (id === 'riptide') { for (const e of ctx.enemies()) { const inf = ctx.info(e); if (inf.boss) continue; ctx.setD(e, ctx.lastBend(inf.path, inf.d)); } ctx.fx({ k: 'flash', col: 'rgba(120,200,255,.35)', life: 0.6 }); }
   },
 };
+registerGB(kit);
 export default kit;

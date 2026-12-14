@@ -1,6 +1,7 @@
 // Edran Lumen (hero). Kind: chainspark. First Watch: fast early in each round, then tired.
 import { S, k, ready, target, towersNear, abil, range } from '../vanguard/_lib.js';
 import { chain } from './chainspark.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'edran', kind: 'chainspark', hero: true,
   params: { jumps: 3, firstWatch: 30, firstRate: 0.5, tired: 0.15, globalSight: false },
@@ -25,4 +26,5 @@ const kit = {
     if (id === 'stormwatch') { k(t).storm = 15; k(t).sT = 0; }
   },
 };
+registerGB(kit);
 export default kit;

@@ -1,21 +1,30 @@
 // Deterministic mock ctx for Package B kit tests. Track: path 0 is a straight
 // line from (0,300) to (1000,300), so an enemy's x equals its track distance d.
+// The kits are bundled with esbuild (like tools/sim) because the v1.1 registry loads them via require.
 import fs from 'node:fs';
-import { KIT, applyOp, baseFor } from '../src/kits/legacy-defs.js';
-const ROOT = new URL('..', import.meta.url).pathname;
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { build } from 'esbuild';
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..') + '/';
+const entry = path.join(os.tmpdir(), 'gamebot-test-entry-' + process.pid + '.mjs'), out = path.join(os.tmpdir(), 'gamebot-test-bundle-' + process.pid + '.mjs');
+fs.writeFileSync(entry, `export { GB } from ${JSON.stringify(ROOT + 'src/kits/vanguard/_gb.js')};\nexport * as REG from ${JSON.stringify(ROOT + 'src/core/registry.js')};\nimport ${JSON.stringify(ROOT + 'src/kits/heroes/_install.js')};\n`);
+await build({ entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'error' });
+const M = await import(pathToFileURL(out).href + '?t=' + Date.now());
+export const KIT = M.GB, REG = M.REG;
 export const DATA = {
   vanguard: JSON.parse(fs.readFileSync(ROOT + 'src/data/towers/vanguard.json', 'utf8')),
   marksmen: JSON.parse(fs.readFileSync(ROOT + 'src/data/towers/marksmen.json', 'utf8')),
   heroes: ['corvin', 'aurel', 'edran', 'qorin'].map(id => JSON.parse(fs.readFileSync(ROOT + 'src/data/heroes/' + id + '.json', 'utf8'))),
 };
-export { KIT, ROOT };
+export { ROOT };
 export function defOf(id) { return DATA.vanguard.towers.concat(DATA.marksmen.towers).find(t => t.id === id) || DATA.heroes.find(h => h.id === id); }
-// Effective schema stats for a tower bought to the given tiers (or hero level).
+// Effective schema stats for a tower bought to the given tiers (or hero level), as the engine computes them.
 export function statsFor(id, tiers = [0, 0, 0], lvl = 1) {
-  const def = defOf(id), s = baseFor(def);
-  if (def.hero) { for (const L of def.levels) if (L.lvl <= lvl) for (const [k, o] of Object.entries(L.stats)) applyOp(s, k, o); }
-  else for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (tiers[p] >= tier) for (const [k, o] of Object.entries(def.paths[p].ups[tier - 1].stats)) applyOp(s, k, o);
-  s.kind = s.kkind; s.dtype = s.kdtype; return s;
+  const def = defOf(id), s = Object.assign({}, KIT[id].params, JSON.parse(JSON.stringify(def.base)));
+  if (def.hero) { for (const L of def.levels) if (L.lvl <= lvl) REG.applyOps(s, L.stats); }
+  else for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (tiers[p] >= tier) REG.applyOps(s, def.paths[p].ups[tier - 1].stats);
+  return s;
 }
 export function makeWorld(opts = {}) {
   let seed = opts.seed || 1;
@@ -70,11 +79,11 @@ export function makeWorld(opts = {}) {
 }
 
 // ---------- validity gate (TOWERS.md section 10 gate 1) ----------
-const CORE = new Set(['range', 'rate', 'dmg', 'pierce', 'speed', 'count', 'spread', 'dtype', 'camo', 'seek', 'bounce', 'splash', 'carrier', 'tank', 'slow', 'slowDur', 'burn', 'burnDur', 'stun', 'knock', 'freeze', 'life', 'size', 'kind']);
+const CORE = new Set(REG.CORE_STATS);
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}\u{FE0F}]/u;
 const COUNTER = new Set(['V', 'RP', 'BP', 'RI', 'NV', 'AB', 'TK', 'CA', 'PL', 'RK', 'GW']);
 export function validateTower(def) {
-  const errs = [], kit = KIT[def.id];
+  const errs = def.hero ? [] : REG.validateTower(def), kit = KIT[def.id];
   const declared = new Set(Object.keys((kit && kit.params) || {}));
   if (!kit) errs.push('no kit');
   if (!fs.existsSync(ROOT + def.sprite)) errs.push('sprite missing ' + def.sprite);
@@ -99,7 +108,7 @@ export function validateTower(def) {
       for (const [k, o] of Object.entries(u.stats)) {
         if (!CORE.has(k) && !declared.has(k)) errs.push('undeclared key ' + k + ' (P' + (pi + 1) + 'T' + u.tier + ')');
         if (!['+', '-', '*', '='].includes(o.op)) errs.push('bad op');
-        if (k === 'ability' && !(kit.abilities && kit.abilities[o.v])) errs.push('ability without kit ' + o.v);
+        if (k === 'ability' && !(kit.abilities && kit.abilities[o.v] && REG.abilityFor(def.id, o.v))) errs.push('ability without kit ' + o.v);
         if (k === 'kind' && !(kit.kinds || [kit.kind]).includes(o.v)) errs.push('kind switch not handled ' + o.v);
       }
     });

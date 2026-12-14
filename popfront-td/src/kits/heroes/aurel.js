@@ -1,6 +1,7 @@
 // Ser Aurel Hask (hero). Kind: chainspark. Hymn: towers in range +1.5% damage per level.
 import { S, k, ready, target, towersNear, abil, range } from '../vanguard/_lib.js';
 import { chain } from './chainspark.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'aurel', kind: 'chainspark', hero: true,
   params: { jumps: 4, hymn: 0.015, hymnGlobal: false },
@@ -22,4 +23,5 @@ const kit = {
     if (id === 'deadstar') { const list = ctx.enemies().slice(0, 100); for (const e of list) { ctx.fx({ k: 'bolt', x: e.x, y: e.y, col: '#ffe9a8', life: 0.3 }); ctx.damage(e, 40, 'star', { tower: t, kit: 'aurel', tag: 'ability' }); } }
   },
 };
+registerGB(kit);
 export default kit;

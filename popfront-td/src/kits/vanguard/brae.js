@@ -1,9 +1,10 @@
 // Brae, Moving Plate. Kind: patrol (engine-facing, registry only).
 // Brae walks back and forth along a rail laid on the track near where he is placed.
 import { S, k, ready, strike, splash, towersNear, abil, pierce, range } from './_lib.js';
+import { registerGB } from './_gb.js';
 const kit = {
   id: 'brae', kind: 'patrol',
-  params: { patrolLen: 120, moveSpeed: 60, charge: 0, ability: '', patrolAnywhere: false, stunCarrier: 0, forgeBuff: 0, forgeReveal: false, forgePierce: 0, forgeDmg: 0 },
+  params: { patrolLen: 120, moveSpeed: 60, charge: 0, patrolAnywhere: false, stunCarrier: 0, forgeBuff: 0, forgeReveal: false, forgePierce: 0, forgeDmg: 0 },
   abilities: { charge: abil('charge', 'The Walking Anvil', 45, 'sword-charge', 'Crashes along the whole rail for 3000.') },
   init(t, ctx) { const st = k(t); if (!st.home) st.home = { x: t.x, y: t.y }; kit.layRail(t, ctx); },
   layRail(t, ctx) {
@@ -35,4 +36,5 @@ const kit = {
     ctx.fx({ k: 'fault', path: r.path, d0: r.d0, d1: r.d1, col: '#ffcf6a', life: 0.6 }); ctx.shake(10);
   },
 };
+registerGB(kit);
 export default kit;

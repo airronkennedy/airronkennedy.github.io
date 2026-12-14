@@ -1,9 +1,10 @@
 // Drosk, Cracked Mask. Kind: proj. Every shot rolls the scales: critChance for critMult.
 // Crit kills drop a coin.
 import { S, k, ready, target, angTo, strike, splash, abil, pierce, range } from '../vanguard/_lib.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'drosk', kind: 'proj',
-  params: { critMult: 3, critChance: 0.25, coin: 1, roundCash: 0, ability: '' },
+  params: { critMult: 3, critChance: 0.25, coin: 1, roundCash: 0 },
   abilities: { gamble: abil('gamble', 'Clean Face Is a Lie', 60, 'last-wager', '50%: double your cash (up to $5000). Otherwise lose $500.') },
   init() {},
   update(t, dt, ctx) {
@@ -33,4 +34,5 @@ const kit = {
     else { const l = Math.min(500, cash); ctx.cash(-l); ctx.fx({ k: 'text', x: t.x, y: t.y - 70, txt: 'Lost $' + l, col: '#ff7a7a', life: 1.6 }); }
   },
 };
+registerGB(kit);
 export default kit;

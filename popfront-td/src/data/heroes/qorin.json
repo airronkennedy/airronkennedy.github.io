@@ -5,7 +5,7 @@
  "group": "hero",
  "hero": true,
  "cost": 750,
- "sprite": "assets/towers/qorin/qorin.png",
+ "sprite": "assets/chars/qorin.png",
  "source": "Airron's Fall newKeepers.ts:673",
  "original": "Null-warden of the Closed Eye; litany-coil; Closed Eye: every 3 levels ward + heal + burst; hits harder \"when not busy watching\".",
  "mechanic": "Closed Eye: cannot see Veiled, ever, but +5% damage per level to non-Veiled. Lv3 Null Ward: blocks leaks for 5s. Lv10 Dusk: strips Veiled map-wide (ironic) for 10s.",

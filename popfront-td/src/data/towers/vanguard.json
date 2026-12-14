@@ -8,7 +8,8 @@
    "role": "Barrow Knight",
    "group": "vanguard",
    "cost": 300,
-   "sprite": "assets/towers/bramwell/bramwell.png",
+   "sprite": "assets/chars/bramwell.png",
+   "status": "new",
    "source": "Airron's Fall heroes.ts:223",
    "original": "Knight of the Barrow Watch; greatsword-slash (sweeping close arc); Hearthmead Toast: every 5 levels heal 30% and +20% dmg for 5s. Posted 300 winters, never relieved; good humour.",
    "mechanic": "Long Watch: Bramwell gains 1 Watch stack per round he stays placed (max 10). Each stack gives +3% attack speed. \"Another round, then another wave.\"",
@@ -19,7 +20,8 @@
     "dmg": 2,
     "pierce": 6,
     "arc": 120,
-    "dtype": "pierce"
+    "dtype": "pierce",
+    "abilityCd": 1
    },
    "paths": [
     {
@@ -313,7 +315,8 @@
    "role": "Gate Knight",
    "group": "vanguard",
    "cost": 450,
-   "sprite": "assets/towers/caldric/caldric.png",
+   "sprite": "assets/chars/caldric.png",
+   "status": "new",
    "source": "Airron's Fall newKeepers.ts:20",
    "original": "Knight of the Cinder Gate; greatsword-slash; Still Ward: +1.5% damage per level. Posted to keep a gate shut, still waiting for the order. \"The gate stays shut. So do I.\"",
    "mechanic": "Cinder Gate: plants a gate on the nearest track point. Enemies stop at it until it absorbs 20 layers, then it rebuilds after 6s. Caldric slashes anything held at the gate.",
@@ -324,7 +327,8 @@
     "dmg": 1,
     "pierce": 5,
     "dtype": "pierce",
-    "gateHp": 20
+    "gateHp": 20,
+    "gateRebuild": 6
    },
    "paths": [
     {
@@ -607,7 +611,8 @@
    "role": "Gate-Serjeant",
    "group": "vanguard",
    "cost": 500,
-   "sprite": "assets/towers/vellin/vellin.png",
+   "sprite": "assets/chars/vellin.png",
+   "status": "new",
    "source": "Airron's Fall newKeepers.ts:253",
    "original": "Gate-serjeant of Ashcourt; spire-lance (line of starlight through foes); Heavy Step: +2 max HP/level. Slow, heavy, \"I do not hurry.\"",
    "mechanic": "Heavy Step: a slow lance that hits every enemy on a line. Deals double damage to slowed, stunned or held enemies.",
@@ -896,7 +901,8 @@
    "role": "Thorn-Ward",
    "group": "vanguard",
    "cost": 200,
-   "sprite": "assets/towers/kaed/kaed.png",
+   "sprite": "assets/chars/kaed.png",
+   "status": "existing:kaed",
    "source": "Airron's Fall newKeepers.ts:345",
    "original": "Thorn-ward of the Bramble; spire-lance; Long Hedge: +1.2% reach per level. \"The hedge does the waiting. I only finish it.\" Cloak more hedge than cloth.",
    "mechanic": "Hedge and Finish: Kaed throws thorn-spears and grows a small hedge on the track in his range. Enemies passing the hedge get Thorned. His spears deal +1 to Thorned enemies.",
@@ -907,7 +913,8 @@
     "dmg": 1,
     "pierce": 2,
     "speed": 640,
-    "dtype": "pierce"
+    "dtype": "pierce",
+    "hedgePierce": 10
    },
    "paths": [
     {
@@ -1186,7 +1193,8 @@
    "role": "Shoal-Duelist",
    "group": "vanguard",
    "cost": 280,
-   "sprite": "assets/towers/kerrig/kerrig.png",
+   "sprite": "assets/chars/kerrig.png",
+   "status": "existing:kerrig",
    "source": "Airron's Fall newKeepers.ts:535",
    "original": "Shoal-duelist of the Salt; spire-lance; Salt Cut: +1.5% dmg/level. \"Salt does the second cut. I only start it.\" Fights with the tide as a partner.",
    "mechanic": "Second Cut: each hit leaves Salt on the enemy. The next hit from any tower bursts the Salt for +1 damage.",
@@ -1197,7 +1205,8 @@
     "dmg": 1,
     "pierce": 1,
     "count": 8,
-    "dtype": "pierce"
+    "dtype": "pierce",
+    "saltDmg": 1
    },
    "paths": [
     {
@@ -1474,7 +1483,8 @@
    "role": "Rust Baron",
    "group": "vanguard",
    "cost": 550,
-   "sprite": "assets/towers/halvard/halvard.png",
+   "sprite": "assets/chars/halvard.png",
+   "status": "existing:halven",
    "source": "Airron's Fall heroes.ts:394",
    "original": "Last of the Rust Barons; faultline (crack erupts beneath a foe); Rust Baron's Resolve: every 4 levels 2.5s invulnerability + 25% heal. Forged oaths on anvils; armour flaking red.",
    "mechanic": "Rusting Fault: a crack erupts under the strongest enemy and runs along the track. Fault hits Rust armor: Rustplate enemies lose 1 armor and become hittable by pierce for 3s.",
@@ -1485,7 +1495,8 @@
     "dmg": 2,
     "pierce": 10,
     "dtype": "blast",
-    "faultLen": 70
+    "faultLen": 70,
+    "rustDur": 3
    },
    "paths": [
     {
@@ -1752,7 +1763,8 @@
    "role": "Anvil-Guard",
    "group": "vanguard",
    "cost": 400,
-   "sprite": "assets/towers/brae/brae.png",
+   "sprite": "assets/chars/brae.png",
+   "status": "new",
    "source": "Airron's Fall newKeepers.ts:137",
    "original": "Anvil-guard of Holtin; faultline; Moving Plate: every 3 levels invulnerability + heal + shockwave. \"Stand still and the hammer finds you. I decline.\" Walks while he works.",
    "mechanic": "Moving Plate: Brae is the only tower that moves. He patrols a rail you draw along the track (up to 120 px) and hammers enemies near him.",

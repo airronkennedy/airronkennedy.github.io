@@ -14,6 +14,10 @@
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
+  var __export = (target2, all) => {
+    for (var name in all)
+      __defProp(target2, name, { get: all[name], enumerable: true });
+  };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
       for (let key of __getOwnPropNames(from))
@@ -1109,6 +1113,1667 @@
               carrier: "P1T4",
               veiled: "P2T4",
               gloamwing: "P2T4"
+            }
+          }
+        ]
+      };
+    }
+  });
+
+  // src/data/towers/marksmen.json
+  var require_marksmen = __commonJS({
+    "src/data/towers/marksmen.json"(exports, module) {
+      module.exports = {
+        version: "2026-12-14-design-1",
+        group: "marksmen",
+        towers: [
+          {
+            id: "ondra",
+            name: "Ondra Keel",
+            role: "Comet Harpooneer",
+            group: "marksmen",
+            cost: 350,
+            sprite: "assets/chars/ondra.png",
+            status: "existing:ondra",
+            source: "Airron's Fall heroes.ts:343",
+            original: 'Harpooneer of the Comet Fleet; thorn-pike (pierces a line); Long Sight. Brass lens eye; "never needing a second throw".',
+            mechanic: "One Throw: map-wide harpoon. If it kills, Ondra fires again instantly. Tethered enemies are dragged 20 px backward.",
+            base: {
+              kind: "hitscan",
+              range: 9999,
+              rate: 1.8,
+              dmg: 2,
+              pierce: 1,
+              dtype: "pierce",
+              drag: 20
+            },
+            paths: [
+              {
+                name: "Comet Harpoon",
+                identity: "Reels carriers back.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Barbed Harpoon",
+                    cost: 180,
+                    icon: "cometfleet-harpoon",
+                    text: "+2 damage.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Tether Line",
+                    cost: 320,
+                    icon: "ember-pull",
+                    text: "Drags 40 px.",
+                    stats: {
+                      drag: {
+                        op: "+",
+                        v: 20
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Reel the Comet",
+                    cost: 750,
+                    icon: "colossal-hook",
+                    text: "Drags carriers 30 px.",
+                    stats: {
+                      dragCarrier: {
+                        op: "=",
+                        v: 30
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Comet Hunter",
+                    cost: 3300,
+                    icon: "moab-takedown",
+                    text: "+30 vs carriers.",
+                    stats: {
+                      carrier: {
+                        op: "+",
+                        v: 30
+                      },
+                      dragCarrier: {
+                        op: "=",
+                        v: 80
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Fleet Flagship",
+                    cost: 3e4,
+                    icon: "navarch",
+                    text: "Ability Reel: drags the strongest carrier to the start.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "reel"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 120
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Brass Lens",
+                identity: "Precise one-shot crits.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Lens Polish",
+                    cost: 200,
+                    icon: "clarion-gaze",
+                    text: "Sees Veiled.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "One Eye",
+                    cost: 350,
+                    icon: "lucky-star",
+                    text: "Every 4th throw crits for 10.",
+                    stats: {
+                      critEvery: {
+                        op: "=",
+                        v: 4
+                      },
+                      critDmg: {
+                        op: "=",
+                        v: 10
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Rust Piercer",
+                    cost: 825,
+                    icon: "first-strike",
+                    text: "Hits every type.",
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Comet Sight",
+                    cost: 3630,
+                    icon: "critical-ash",
+                    text: "Crits every 3rd for 60.",
+                    stats: {
+                      critEvery: {
+                        op: "=",
+                        v: 3
+                      },
+                      critDmg: {
+                        op: "=",
+                        v: 60
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Never a Second Throw",
+                    cost: 33e3,
+                    icon: "final-strike",
+                    text: "Every throw crits for 300.",
+                    stats: {
+                      critEvery: {
+                        op: "=",
+                        v: 1
+                      },
+                      critDmg: {
+                        op: "=",
+                        v: 300
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Fleet Wreckage",
+                identity: "Shrapnel for crowds.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Splinters",
+                    cost: 160,
+                    icon: "needle-swarm",
+                    text: "Hits throw 4 fragments.",
+                    stats: {
+                      frag: {
+                        op: "=",
+                        v: 4
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Faster Reload",
+                    cost: 290,
+                    icon: "rapid-fire",
+                    text: "30% faster.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.7
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Wreck Burst",
+                    cost: 675,
+                    icon: "dread-barrage",
+                    text: "Hits explode.",
+                    stats: {
+                      splash: {
+                        op: "=",
+                        v: 40
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "blast"
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Broadside",
+                    cost: 2970,
+                    icon: "carpet-bombing",
+                    text: "Twice as fast, 8 fragments.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.5
+                      },
+                      frag: {
+                        op: "=",
+                        v: 8
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Fleet Bombard",
+                    cost: 27e3,
+                    icon: "rocket-storm",
+                    text: "Ability Bombard: 40 harpoons across the map.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "bombard"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              BP: "base",
+              RI: "base",
+              NV: "base",
+              AB: "base",
+              CA: "P1T3",
+              V: "P2T1",
+              RP: "P2T3",
+              GW: "P2T3"
+            }
+          },
+          {
+            id: "syla",
+            name: "Syla Vark",
+            role: "Line-Captain",
+            group: "marksmen",
+            cost: 400,
+            sprite: "assets/chars/syla.png",
+            status: "existing:syla",
+            source: "Airron's Fall newKeepers.ts:160",
+            original: 'Line-captain of the Last Rail; thorn-pike; Chosen Mark: every 4 levels a mark bursts around you. "Mark the big ones. The rest are accounting."',
+            mechanic: "Chosen Mark: Syla marks the strongest enemy in range. Every tower deals +1 damage to the Marked enemy. Sees Veiled from the start.",
+            base: {
+              kind: "proj",
+              range: 170,
+              rate: 0.6,
+              dmg: 1,
+              pierce: 2,
+              speed: 700,
+              dtype: "pierce",
+              camo: true,
+              markDmg: 1
+            },
+            paths: [
+              {
+                name: "Chosen Mark",
+                identity: "Stronger and more marks.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Clear Mark",
+                    cost: 180,
+                    icon: "grave-sigil",
+                    text: "Mark gives +2.",
+                    stats: {
+                      markDmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Two Marks",
+                    cost: 320,
+                    icon: "prayer-knot",
+                    text: "Marks two enemies.",
+                    stats: {
+                      marks: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Mark the Big Ones",
+                    cost: 750,
+                    icon: "moab-takedown",
+                    text: "Marked carriers take +15% from everything.",
+                    stats: {
+                      markCarrier: {
+                        op: "=",
+                        v: 0.15
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Captain's Order",
+                    cost: 3300,
+                    icon: "clarion-gaze",
+                    text: "Four marks, +5 per hit.",
+                    stats: {
+                      marks: {
+                        op: "=",
+                        v: 4
+                      },
+                      markDmg: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Last Rail",
+                    cost: 3e4,
+                    icon: "obliteration-beam",
+                    text: "Ability Rail Volley: every tower fires at the Mark.",
+                    stats: {
+                      markCarrier: {
+                        op: "=",
+                        v: 0.35
+                      },
+                      ability: {
+                        op: "=",
+                        v: "volley"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Last Rail",
+                identity: "Piercing rail shots.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Rail Pike",
+                    cost: 200,
+                    icon: "plumb-line",
+                    text: "+4 pierce.",
+                    stats: {
+                      pierce: {
+                        op: "+",
+                        v: 4
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Long Rail",
+                    cost: 350,
+                    icon: "orbital-lance",
+                    text: "+40 range.",
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 40
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Rail Line",
+                    cost: 825,
+                    icon: "spire-lance",
+                    text: "Shots pierce in a line across range.",
+                    stats: {
+                      kind: {
+                        op: "=",
+                        v: "line"
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 20
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Rustcutter Rail",
+                    cost: 3630,
+                    icon: "transmute-beam",
+                    text: "Hits every type.",
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Rail Gun",
+                    cost: 33e3,
+                    icon: "omni-obliterator",
+                    text: "Huge rail shots.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 15
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 20
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Fleet Count",
+                identity: "Bounty economy.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Accounting",
+                    cost: 160,
+                    icon: "cash-drop",
+                    text: "Marked kills give +$1.",
+                    stats: {
+                      bounty: {
+                        op: "=",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Prize Money",
+                    cost: 290,
+                    icon: "golden-bailout",
+                    text: "Marked kills give +$5.",
+                    stats: {
+                      bounty: {
+                        op: "=",
+                        v: 5
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Fleet Ledger",
+                    cost: 675,
+                    icon: "banked-caldera",
+                    text: "+$60 at round end.",
+                    stats: {
+                      roundBounty: {
+                        op: "=",
+                        v: 60
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Salvage Rights",
+                    cost: 2970,
+                    icon: "supply-drop",
+                    text: "Carriers popped while Marked pay +20%.",
+                    stats: {
+                      carrierBounty: {
+                        op: "=",
+                        v: 0.2
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Rest Are Accounting",
+                    cost: 27e3,
+                    icon: "gilded-sovereign",
+                    text: "+$400 at round end.",
+                    stats: {
+                      roundBounty: {
+                        op: "=",
+                        v: 400
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              V: "base",
+              BP: "base",
+              RI: "base",
+              NV: "base",
+              AB: "base",
+              CA: "P1T3",
+              RP: "P2T4",
+              GW: "P2T4"
+            }
+          },
+          {
+            id: "orrin",
+            name: "Magister Vell Orrin",
+            role: "Astrologer",
+            group: "marksmen",
+            cost: 375,
+            sprite: "assets/chars/orrin.png",
+            status: "existing:depth",
+            source: "Airron's Fall heroes.ts:271",
+            original: 'Astrologer of the Sunken Observatory; needle-swarm (volley seeks several foes); Orbiting Sigils: +1.4% attack speed per level. "The sky moved. I took notes."',
+            mechanic: "Orbiting Sigils: sigils circle Orrin and each fires a seeking needle. Attack speed rises 2% every second during a round (max +40%), then resets.",
+            base: {
+              kind: "orbit",
+              range: 140,
+              rate: 1,
+              dmg: 1,
+              pierce: 1,
+              dtype: "star",
+              sigils: 2,
+              seek: true
+            },
+            paths: [
+              {
+                name: "Orbiting Sigils",
+                identity: "More sigils.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Third Moon",
+                    cost: 180,
+                    icon: "orbit-cinders",
+                    text: "3 sigils.",
+                    stats: {
+                      sigils: {
+                        op: "=",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Fourth Moon",
+                    cost: 320,
+                    icon: "starglass-rosary",
+                    text: "4 sigils, +1 pierce.",
+                    stats: {
+                      sigils: {
+                        op: "=",
+                        v: 4
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Moon Wheel",
+                    cost: 750,
+                    icon: "orbital-cataclysm",
+                    text: "6 sigils.",
+                    stats: {
+                      sigils: {
+                        op: "=",
+                        v: 6
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Full Orrery",
+                    cost: 3300,
+                    icon: "astral-sovereign",
+                    text: "8 sigils, +2 damage.",
+                    stats: {
+                      sigils: {
+                        op: "=",
+                        v: 8
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Moons With Nowhere to Be",
+                    cost: 3e4,
+                    icon: "hundred-stars",
+                    text: "12 sigils.",
+                    stats: {
+                      sigils: {
+                        op: "=",
+                        v: 12
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 4
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Star Chart",
+                identity: "Prediction and sight.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Chart the Sky",
+                    cost: 200,
+                    icon: "open-eye-sermon",
+                    text: "Sees Veiled.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Took Notes",
+                    cost: 350,
+                    icon: "bright-mind",
+                    text: "Ramp to +80%.",
+                    stats: {
+                      rampMax: {
+                        op: "=",
+                        v: 0.8
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Charted Lane",
+                    cost: 825,
+                    icon: "plumb-line",
+                    text: "Hits any enemy on a lane he charts.",
+                    stats: {
+                      globalLane: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Ash-Sea Survey",
+                    cost: 3630,
+                    icon: "eclipse-shift",
+                    text: "Hits strip Veiled.",
+                    stats: {
+                      unveil: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Sunken Almanac",
+                    cost: 33e3,
+                    icon: "supernova",
+                    text: "Ramp to +150%.",
+                    stats: {
+                      rampMax: {
+                        op: "=",
+                        v: 1.5
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Sunken Observatory",
+                identity: "Constellation abilities.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Murk Lens",
+                    cost: 160,
+                    icon: "clarion-gaze",
+                    text: "+30 range.",
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 30
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Falling Sigil",
+                    cost: 290,
+                    icon: "starfall",
+                    text: "Hits every type.",
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Constellation",
+                    cost: 675,
+                    icon: "hundred-stars",
+                    text: "Ability: 30 star needles at 30 enemies.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "constellation"
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Observatory Rises",
+                    cost: 2970,
+                    icon: "collapsing-firmament",
+                    text: "Stronger ability, +8 vs tanks.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "constellation2"
+                      },
+                      tank: {
+                        op: "+",
+                        v: 8
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Sky Moved",
+                    cost: 27e3,
+                    icon: "solar-cataclysm",
+                    text: "Ability Sky Moved: every enemy on screen takes 1500.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "skymoved"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              RP: "base",
+              BP: "base",
+              RI: "base",
+              AB: "base",
+              CA: "P1T5",
+              V: "P2T1",
+              GW: "P2T1",
+              NV: "P3T2",
+              TK: "P3T4"
+            }
+          },
+          {
+            id: "rhedan",
+            name: "Rhedan Quillmere",
+            role: "Chart-Scribe",
+            group: "marksmen",
+            cost: 425,
+            sprite: "assets/chars/rhedan.png",
+            status: "existing:sky",
+            source: "Airron's Fall newKeepers.ts:114",
+            original: 'Chart-scribe of Quillmere; needle-swarm; Extra Line: every 5 levels a free reroll and heal. "If the line is wrong, draw another." Rules the air with a brass compass.',
+            mechanic: "Ruled Lines: Rhedan draws a straight line across the track in his range. Enemies crossing it take hits. If a needle misses, it redraws to a new target.",
+            base: {
+              kind: "ruled",
+              range: 160,
+              rate: 1.4,
+              dmg: 1,
+              pierce: 12,
+              dtype: "pierce",
+              lines: 1
+            },
+            paths: [
+              {
+                name: "Ruled Line",
+                identity: "More lines.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Extra Line",
+                    cost: 180,
+                    icon: "plumb-line",
+                    text: "Two lines.",
+                    stats: {
+                      lines: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Heavier Ink",
+                    cost: 320,
+                    icon: "grave-sigil",
+                    text: "+1 damage.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 6
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Grid",
+                    cost: 750,
+                    icon: "prayer-knot",
+                    text: "Four lines.",
+                    stats: {
+                      lines: {
+                        op: "=",
+                        v: 4
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Brass Ruling",
+                    cost: 3300,
+                    icon: "starglass-rosary",
+                    text: "Six lines.",
+                    stats: {
+                      lines: {
+                        op: "=",
+                        v: 6
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      },
+                      tank: {
+                        op: "+",
+                        v: 4
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Whole Page",
+                    cost: 3e4,
+                    icon: "endless-litany",
+                    text: "Ten lines.",
+                    stats: {
+                      lines: {
+                        op: "=",
+                        v: 10
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Correction",
+                identity: "Redrawing needles.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Quick Quill",
+                    cost: 200,
+                    icon: "rapid-fire",
+                    text: "20% faster.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Redraw",
+                    cost: 350,
+                    icon: "second-wind",
+                    text: "Missed needles redraw twice.",
+                    stats: {
+                      redraw: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Seeking Ink",
+                    cost: 825,
+                    icon: "needle-swarm",
+                    text: "Needles seek, sees Veiled.",
+                    stats: {
+                      seek: {
+                        op: "=",
+                        v: true
+                      },
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Correction Storm",
+                    cost: 3630,
+                    icon: "uncounted-needles",
+                    text: "4 needles each.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 4
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.7
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "That Is the Whole Art",
+                    cost: 33e3,
+                    icon: "hundred-stars",
+                    text: "8 needles, hit every type.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 8
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Brass Compass",
+                identity: "Circles and pull.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Compass Point",
+                    cost: 160,
+                    icon: "clarion-gaze",
+                    text: "+25 range.",
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 25
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Drawn Circle",
+                    cost: 290,
+                    icon: "waxen-vow",
+                    text: "Draws a circle that slows 25%.",
+                    stats: {
+                      circleSlow: {
+                        op: "=",
+                        v: 0.25
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Compass Bind",
+                    cost: 675,
+                    icon: "time-stop",
+                    text: "Circle stuns on entry.",
+                    stats: {
+                      circleStun: {
+                        op: "=",
+                        v: 0.5
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "True North",
+                    cost: 2970,
+                    icon: "myrrh-veil",
+                    text: "Circle slows carriers 30%.",
+                    stats: {
+                      circleCarrier: {
+                        op: "=",
+                        v: 0.3
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Perfect Circle",
+                    cost: 27e3,
+                    icon: "votive-charge",
+                    text: "Ability Circle: holds everything in the circle 4s.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "circle"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              BP: "base",
+              RI: "base",
+              NV: "base",
+              AB: "base",
+              TK: "P1T4",
+              V: "P2T3",
+              RP: "P2T5",
+              GW: "P2T5",
+              CA: "P3T4"
+            }
+          },
+          {
+            id: "drosk",
+            name: "Drosk Coinwright",
+            role: "Coinwright",
+            group: "marksmen",
+            cost: 600,
+            sprite: "assets/chars/drosk.png",
+            status: "existing:iron",
+            source: "Airron's Fall newKeepers.ts:417",
+            original: "Coinwright of the Low Orbit; brass-thunder (hand cannon); Honest Weight: crit multiplier +0.03/level, early damage. Weighs luck on pocket scales; cracked porcelain mask.",
+            mechanic: "Weigh It Twice: every shot rolls the scales. 25% of shots crit for 3x. Crit kills drop a $1 coin.",
+            base: {
+              kind: "proj",
+              range: 150,
+              rate: 0.9,
+              dmg: 2,
+              pierce: 3,
+              speed: 800,
+              dtype: "blast",
+              splash: 20,
+              critMult: 3,
+              critChance: 0.25
+            },
+            paths: [
+              {
+                name: "Honest Weight",
+                identity: "Crit multiplier.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Heavier Coin",
+                    cost: 180,
+                    icon: "lucky-star",
+                    text: "Crits 3.5x.",
+                    stats: {
+                      critMult: {
+                        op: "+",
+                        v: 0.5
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Weigh Twice",
+                    cost: 320,
+                    icon: "last-wager",
+                    text: "35% crit.",
+                    stats: {
+                      critChance: {
+                        op: "+",
+                        v: 0.1
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Loaded Scales",
+                    cost: 750,
+                    icon: "critical-ash",
+                    text: "Crits 5x.",
+                    stats: {
+                      critMult: {
+                        op: "+",
+                        v: 1.5
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Low-Orbit Cannon",
+                    cost: 3300,
+                    icon: "brass-thunder",
+                    text: "+4 damage, +10 vs carriers.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 4
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 10
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Honest One",
+                    cost: 3e4,
+                    icon: "gilded-sovereign",
+                    text: "60% crit at 10x.",
+                    stats: {
+                      critChance: {
+                        op: "=",
+                        v: 0.6
+                      },
+                      critMult: {
+                        op: "=",
+                        v: 10
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Low Orbit Deal",
+                identity: "Coin income.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Pocket Scales",
+                    cost: 200,
+                    icon: "cash-drop",
+                    text: "Crit coins worth $2.",
+                    stats: {
+                      coin: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Dealer",
+                    cost: 350,
+                    icon: "banked-caldera",
+                    text: "+$80 per round.",
+                    stats: {
+                      roundCash: {
+                        op: "=",
+                        v: 80
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "House Edge",
+                    cost: 825,
+                    icon: "golden-bailout",
+                    text: "Crit coins $5.",
+                    stats: {
+                      coin: {
+                        op: "=",
+                        v: 5
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Orbit Bank",
+                    cost: 3630,
+                    icon: "supply-drop",
+                    text: "+$500 per round.",
+                    stats: {
+                      roundCash: {
+                        op: "=",
+                        v: 500
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Clean Face Is a Lie",
+                    cost: 33e3,
+                    icon: "last-wager",
+                    text: "Ability Gamble: 50% double your cash up to $5000, else lose $500.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "gamble"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Cracked Mask",
+                identity: "Cannon spread.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Shot Spread",
+                    cost: 160,
+                    icon: "dread-barrage",
+                    text: "3 shots.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 3
+                      },
+                      spread: {
+                        op: "=",
+                        v: 14
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Brass Thunder",
+                    cost: 290,
+                    icon: "brass-thunder",
+                    text: "30% faster.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.7
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Mask Sight",
+                    cost: 675,
+                    icon: "eclipse-shift",
+                    text: "Sees Veiled, hits every type.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Thunderhead",
+                    cost: 2970,
+                    icon: "rocket-storm",
+                    text: "6 shots.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 6
+                      },
+                      splash: {
+                        op: "=",
+                        v: 40
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Mask of a Thousand Rolls",
+                    cost: 27e3,
+                    icon: "cataclysm-battery",
+                    text: "Very fast.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.4
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              RP: "base",
+              RI: "base",
+              NV: "base",
+              CA: "P1T4",
+              V: "P3T3",
+              BP: "P3T3",
+              AB: "P3T3",
+              GW: "P3T3"
+            }
+          },
+          {
+            id: "sael",
+            name: "Sael of the Drift",
+            role: "Tide-Watcher",
+            group: "marksmen",
+            cost: 325,
+            sprite: "assets/chars/sael.png",
+            status: "new",
+            source: "Airron's Fall newKeepers.ts:369",
+            original: "Tide-watcher of the Drift; tide-shards; Returning Water: +1.2% move speed/level. Walks the wrack-line; sea-glass on his coat records where he has stood.",
+            mechanic: "Returning Water: tide shards fly out and come back, hitting on both passes. Each shard leaves a sea-glass mark where it turned.",
+            base: {
+              kind: "boomer",
+              range: 150,
+              rate: 1.1,
+              dmg: 1,
+              pierce: 5,
+              dtype: "frost",
+              returns: true
+            },
+            paths: [
+              {
+                name: "Wrack Line",
+                identity: "Bigger tides.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Sharp Glass",
+                    cost: 180,
+                    icon: "tide-shards",
+                    text: "+4 pierce.",
+                    stats: {
+                      pierce: {
+                        op: "+",
+                        v: 4
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Two Tides",
+                    cost: 320,
+                    icon: "naval-tactics",
+                    text: "2 shards.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Spring Tide",
+                    cost: 750,
+                    icon: "abyssal-leviathan",
+                    text: "+1 damage.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 10
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Storm Surge",
+                    cost: 3300,
+                    icon: "sovereign-tempest",
+                    text: "4 shards, every type.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 4
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Drift Keeps a Ledger",
+                    cost: 3e4,
+                    icon: "pirate-lord",
+                    text: "6 shards.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 6
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 5
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 10
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Ledger of the Drift",
+                identity: "Tide slows and push.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Cold Water",
+                    cost: 200,
+                    icon: "absolute-frostweaver",
+                    text: "Hits slow 30%.",
+                    stats: {
+                      slow: {
+                        op: "=",
+                        v: 0.3
+                      },
+                      slowDur: {
+                        op: "=",
+                        v: 1.5
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Undertow",
+                    cost: 350,
+                    icon: "undertow-covenant",
+                    text: "Push back.",
+                    stats: {
+                      knock: {
+                        op: "+",
+                        v: 6
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Brine Freeze",
+                    cost: 825,
+                    icon: "ice-age",
+                    text: "Hits freeze 0.6s.",
+                    stats: {
+                      freeze: {
+                        op: "=",
+                        v: 0.6
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Ebb",
+                    cost: 3630,
+                    icon: "myrrh-veil",
+                    text: "Slows carriers 40%.",
+                    stats: {
+                      carrierSlow: {
+                        op: "=",
+                        v: 0.4
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Low Tide",
+                    cost: 33e3,
+                    icon: "time-stop",
+                    text: "Ability Low Tide: all enemies frozen 3s.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "lowtide"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Sea-Glass",
+                identity: "Glass shards left on the track.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Sea-Glass",
+                    cost: 160,
+                    icon: "starglass-rosary",
+                    text: "Marks hit 3 enemies.",
+                    stats: {
+                      glassMark: {
+                        op: "=",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Glass Eye",
+                    cost: 290,
+                    icon: "clarion-gaze",
+                    text: "Sees Veiled.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Glass Field",
+                    cost: 675,
+                    icon: "tide-shards",
+                    text: "Marks deal 2.",
+                    stats: {
+                      glassMark: {
+                        op: "=",
+                        v: 10
+                      },
+                      glassDmg: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Wrack Record",
+                    cost: 2970,
+                    icon: "iron-bark",
+                    text: "Marks cut tanks.",
+                    stats: {
+                      glassMarks: {
+                        op: "=",
+                        v: 4
+                      },
+                      glassTank: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Where He Has Stood",
+                    cost: 27e3,
+                    icon: "sunken-nave",
+                    text: "Marks hit carriers.",
+                    stats: {
+                      glassDmg: {
+                        op: "=",
+                        v: 12
+                      },
+                      glassCarrier: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              BP: "base",
+              NV: "base",
+              RP: "P1T4",
+              RI: "P1T4",
+              AB: "P1T4",
+              CA: "P1T5",
+              V: "P3T2",
+              GW: "P3T2",
+              TK: "P3T4"
             }
           }
         ]
@@ -2224,70 +3889,5590 @@
     }
   });
 
+  // src/data/towers/vanguard.json
+  var require_vanguard = __commonJS({
+    "src/data/towers/vanguard.json"(exports, module) {
+      module.exports = {
+        version: "2026-12-14-design-1",
+        group: "vanguard",
+        towers: [
+          {
+            id: "bramwell",
+            name: "Ser Bramwell Tunn",
+            role: "Barrow Knight",
+            group: "vanguard",
+            cost: 300,
+            sprite: "assets/chars/bramwell.png",
+            status: "new",
+            source: "Airron's Fall heroes.ts:223",
+            original: "Knight of the Barrow Watch; greatsword-slash (sweeping close arc); Hearthmead Toast: every 5 levels heal 30% and +20% dmg for 5s. Posted 300 winters, never relieved; good humour.",
+            mechanic: 'Long Watch: Bramwell gains 1 Watch stack per round he stays placed (max 10). Each stack gives +3% attack speed. "Another round, then another wave."',
+            base: {
+              kind: "cleave",
+              range: 85,
+              rate: 1.1,
+              dmg: 2,
+              pierce: 6,
+              arc: 120,
+              dtype: "pierce",
+              abilityCd: 1
+            },
+            paths: [
+              {
+                name: "Barrow Cleaver",
+                identity: "Heavy close-range cleave that splits tanks.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Heavier Cleaver",
+                    cost: 120,
+                    icon: "greatsword-slash",
+                    text: "Cleave deals +1 damage.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Grave-Mound Swing",
+                    cost: 200,
+                    icon: "heavy-hits",
+                    text: "Wider 180-degree swing, +4 pierce.",
+                    stats: {
+                      arc: {
+                        op: "=",
+                        v: 180
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 4
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Rust-Cutter Edge",
+                    cost: 420,
+                    icon: "leaping-sword",
+                    text: "Cuts Rustplate and every type. +3 vs tanks.",
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      },
+                      tank: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Three Hundred Winters",
+                    cost: 2e3,
+                    icon: "final-strike",
+                    text: "Massive cleave. +4 damage, +8 vs tanks, +6 vs carriers.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 4
+                      },
+                      tank: {
+                        op: "+",
+                        v: 8
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 6
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Watch Unrelieved",
+                    cost: 2e4,
+                    icon: "cathedral-breaker",
+                    text: "Full-circle cleave every swing. +40 vs carriers.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 10
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 40
+                      },
+                      arc: {
+                        op: "=",
+                        v: 360
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Hearthmead",
+                identity: "Toasts that buff nearby towers.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Flask on the Belt",
+                    cost: 130,
+                    icon: "tower-boost",
+                    text: "Towers within 120 attack 5% faster.",
+                    stats: {
+                      buffAtk: {
+                        op: "+",
+                        v: 0.05
+                      },
+                      buffR: {
+                        op: "=",
+                        v: 120
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Another Round",
+                    cost: 220,
+                    icon: "beacon-overdrive",
+                    text: "Every 5 rounds: towers in range gain +20% damage for that round.",
+                    stats: {
+                      toast: {
+                        op: "=",
+                        v: 5
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Shared Flask",
+                    cost: 460,
+                    icon: "spirit-surge",
+                    text: "+5% more attack speed and +1 pierce to nearby towers.",
+                    stats: {
+                      buffAtk: {
+                        op: "+",
+                        v: 0.05
+                      },
+                      buffPierce: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Barrow Feast",
+                    cost: 2200,
+                    icon: "first-strike",
+                    text: "Toast every 3 rounds. Ability Feast: nearby towers +50% damage for 10s.",
+                    stats: {
+                      toast: {
+                        op: "=",
+                        v: 3
+                      },
+                      ability: {
+                        op: "=",
+                        v: "feast"
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Watch-Captain's Cup",
+                    cost: 22e3,
+                    icon: "gilded-sovereign",
+                    text: "Nearby towers +1 damage and +10% attack speed always.",
+                    stats: {
+                      buffDmg: {
+                        op: "+",
+                        v: 1
+                      },
+                      buffAtk: {
+                        op: "+",
+                        v: 0.1
+                      },
+                      abilityCd: {
+                        op: "*",
+                        v: 0.6
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Long Vigil",
+                identity: "Stacking endurance that grows every round.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Good Humour",
+                    cost: 110,
+                    icon: "unending-vigil",
+                    text: "Watch stacks to 15.",
+                    stats: {
+                      watchMax: {
+                        op: "=",
+                        v: 15
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Kept the Watch",
+                    cost: 180,
+                    icon: "second-wind",
+                    text: "Each Watch stack also gives +2% damage.",
+                    stats: {
+                      watchDmg: {
+                        op: "=",
+                        v: 0.02
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Never Relieved",
+                    cost: 380,
+                    icon: "clarion-gaze",
+                    text: "Sees Veiled. Watch stacks to 25.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      watchMax: {
+                        op: "=",
+                        v: 25
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Barrow Sentinel",
+                    cost: 1800,
+                    icon: "iron-bark",
+                    text: "+30 range, cleaves knock enemies back.",
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 30
+                      },
+                      knock: {
+                        op: "+",
+                        v: 8
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Eternal Watchman",
+                    cost: 18e3,
+                    icon: "last-vow",
+                    text: "Watch stacks to 40, each +4% damage.",
+                    stats: {
+                      watchMax: {
+                        op: "=",
+                        v: 40
+                      },
+                      watchDmg: {
+                        op: "=",
+                        v: 0.04
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              BP: "base",
+              RI: "base",
+              NV: "base",
+              AB: "base",
+              RP: "P1T3",
+              TK: "P1T3",
+              CA: "P1T4",
+              V: "P3T3"
+            }
+          },
+          {
+            id: "caldric",
+            name: "Ser Caldric Morn",
+            role: "Gate Knight",
+            group: "vanguard",
+            cost: 450,
+            sprite: "assets/chars/caldric.png",
+            status: "new",
+            source: "Airron's Fall newKeepers.ts:20",
+            original: 'Knight of the Cinder Gate; greatsword-slash; Still Ward: +1.5% damage per level. Posted to keep a gate shut, still waiting for the order. "The gate stays shut. So do I."',
+            mechanic: "Cinder Gate: plants a gate on the nearest track point. Enemies stop at it until it absorbs 20 layers, then it rebuilds after 6s. Caldric slashes anything held at the gate.",
+            base: {
+              kind: "gate",
+              range: 70,
+              rate: 1.3,
+              dmg: 1,
+              pierce: 5,
+              dtype: "pierce",
+              gateHp: 20,
+              gateRebuild: 6
+            },
+            paths: [
+              {
+                name: "Cinder Gate",
+                identity: "A sturdier gate that holds bigger foes.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Barred Gate",
+                    cost: 180,
+                    icon: "iron-bark",
+                    text: "Gate absorbs +15 layers.",
+                    stats: {
+                      gateHp: {
+                        op: "+",
+                        v: 15
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Iron Hinges",
+                    cost: 320,
+                    icon: "hearth-nail",
+                    text: "Gate rebuilds 40% faster.",
+                    stats: {
+                      gateRebuild: {
+                        op: "*",
+                        v: 0.6
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Gate Holds Carriers",
+                    cost: 750,
+                    icon: "citadel-beacon",
+                    text: "Gate also holds carriers for 1.5s.",
+                    stats: {
+                      gateCarrier: {
+                        op: "=",
+                        v: 1.5
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Bastion Gate",
+                    cost: 3300,
+                    icon: "bastion-storm",
+                    text: "Gate holds 100+ layers and carriers for 3s.",
+                    stats: {
+                      gateHp: {
+                        op: "+",
+                        v: 80
+                      },
+                      gateCarrier: {
+                        op: "=",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Gate Stays Shut",
+                    cost: 3e4,
+                    icon: "sunken-nave",
+                    text: "Holds even bosses for 2s. Ability Shut: gate holds everything 5s.",
+                    stats: {
+                      gateHp: {
+                        op: "+",
+                        v: 300
+                      },
+                      gateCarrier: {
+                        op: "=",
+                        v: 6
+                      },
+                      gateBoss: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Still Ward",
+                identity: "Damage that grows as the game goes on.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Patient Blade",
+                    cost: 200,
+                    icon: "greatsword-slash",
+                    text: "+1 damage.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Still Ward",
+                    cost: 350,
+                    icon: "heavy-hits",
+                    text: "+1.5% damage per round placed (max +45%).",
+                    stats: {
+                      roundDmg: {
+                        op: "=",
+                        v: 0.015
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Waiting Edge",
+                    cost: 825,
+                    icon: "critical-ash",
+                    text: "+4 vs tanks, +3 pierce.",
+                    stats: {
+                      tank: {
+                        op: "+",
+                        v: 4
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Order Never Came",
+                    cost: 3630,
+                    icon: "last-vow",
+                    text: "+3% per round placed, +3 damage.",
+                    stats: {
+                      roundDmg: {
+                        op: "=",
+                        v: 0.03
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Warden of the Shut Gate",
+                    cost: 33e3,
+                    icon: "sword-charge",
+                    text: "Twice as fast, +30 vs carriers.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 12
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 30
+                      },
+                      rate: {
+                        op: "*",
+                        v: 0.5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Red Sash",
+                identity: "Burning blade for crowds.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Burnt Sash",
+                    cost: 160,
+                    icon: "ember-bolt",
+                    text: "Slashes burn.",
+                    stats: {
+                      burn: {
+                        op: "+",
+                        v: 1
+                      },
+                      burnDur: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Cinder Edge",
+                    cost: 290,
+                    icon: "cinder-field",
+                    text: "Flame damage, +4 pierce.",
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "flame"
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 4
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Gate on Fire",
+                    cost: 675,
+                    icon: "molten-well",
+                    text: "Held enemies take 2 burn per second.",
+                    stats: {
+                      gateBurn: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Burned-Off Helm",
+                    cost: 2970,
+                    icon: "cinder-mantle",
+                    text: "Sees Veiled. Stronger burn.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      burn: {
+                        op: "+",
+                        v: 3
+                      },
+                      range: {
+                        op: "+",
+                        v: 25
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Inferno Threshold",
+                    cost: 27e3,
+                    icon: "sunforged-requiem",
+                    text: "The gate becomes a wall of fire. Burn hits carriers.",
+                    stats: {
+                      gateBurn: {
+                        op: "=",
+                        v: 20
+                      },
+                      burnCarrier: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              BP: "base",
+              RI: "base",
+              NV: "base",
+              AB: "base",
+              CA: "P1T3",
+              TK: "P2T3",
+              RP: "P3T2",
+              V: "P3T4",
+              GW: "P3T4"
+            }
+          },
+          {
+            id: "vellin",
+            name: "Vellin Ashcourt",
+            role: "Gate-Serjeant",
+            group: "vanguard",
+            cost: 500,
+            sprite: "assets/chars/vellin.png",
+            status: "new",
+            source: "Airron's Fall newKeepers.ts:253",
+            original: 'Gate-serjeant of Ashcourt; spire-lance (line of starlight through foes); Heavy Step: +2 max HP/level. Slow, heavy, "I do not hurry."',
+            mechanic: "Heavy Step: a slow lance that hits every enemy on a line. Deals double damage to slowed, stunned or held enemies.",
+            base: {
+              kind: "lance",
+              range: 200,
+              rate: 2.2,
+              dmg: 3,
+              pierce: 20,
+              dtype: "star",
+              lineW: 22
+            },
+            paths: [
+              {
+                name: "Ashcourt Pike",
+                identity: "Longer, wider lines.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Long Haft",
+                    cost: 180,
+                    icon: "spire-lance",
+                    text: "+40 range.",
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 40
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Broad Lance",
+                    cost: 320,
+                    icon: "orbital-lance",
+                    text: "Wider line, +10 pierce.",
+                    stats: {
+                      lineW: {
+                        op: "+",
+                        v: 12
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 10
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Twin Spires",
+                    cost: 750,
+                    icon: "plumb-line",
+                    text: "Two lances per thrust.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 2
+                      },
+                      spread: {
+                        op: "=",
+                        v: 20
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Cathedral Breaker",
+                    cost: 3300,
+                    icon: "cathedral-breaker",
+                    text: "Three lances, huge pierce.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 3
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 40
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Spire of Ashcourt",
+                    cost: 3e4,
+                    icon: "obliteration-beam",
+                    text: "Lances cross the whole map.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 12
+                      },
+                      lineInfinite: {
+                        op: "=",
+                        v: true
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 20
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Debt Collector",
+                identity: "Single-target pressure on big foes.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Owed",
+                    cost: 200,
+                    icon: "grave-sigil",
+                    text: "+3 vs tanks.",
+                    stats: {
+                      tank: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Debt Mark",
+                    cost: 350,
+                    icon: "last-wager",
+                    text: "Hit enemies take +15% from Vellin for 3s.",
+                    stats: {
+                      debtMark: {
+                        op: "=",
+                        v: 0.15
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Collect in Full",
+                    cost: 825,
+                    icon: "moab-takedown",
+                    text: "+15 vs carriers.",
+                    stats: {
+                      carrier: {
+                        op: "+",
+                        v: 15
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "The Ground Owed Him",
+                    cost: 3630,
+                    icon: "colossal-hook",
+                    text: "+40 vs carriers.",
+                    stats: {
+                      debtMark: {
+                        op: "=",
+                        v: 0.4
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 40
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Foreclosure",
+                    cost: 33e3,
+                    icon: "final-strike",
+                    text: "Ability Foreclose: 6000 damage to the strongest carrier.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "foreclose"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 120
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Heavy Step",
+                identity: "Stomps that make his own bonus happen.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Heavy Boots",
+                    cost: 160,
+                    icon: "primal-stomp",
+                    text: "Every thrust stomps: 0.4s stun around the lance tip.",
+                    stats: {
+                      stomp: {
+                        op: "=",
+                        v: 0.4
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Slower Than Stories",
+                    cost: 290,
+                    icon: "swift-feet",
+                    text: "Sees Veiled. 15% faster.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.85
+                      },
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Quake Step",
+                    cost: 675,
+                    icon: "faultline",
+                    text: "Bigger, longer stomp.",
+                    stats: {
+                      stomp: {
+                        op: "=",
+                        v: 0.8
+                      },
+                      stompR: {
+                        op: "=",
+                        v: 50
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Gate Did Not Hurry",
+                    cost: 2970,
+                    icon: "time-stop",
+                    text: "Stomps stun carriers 0.3s.",
+                    stats: {
+                      stompCarrier: {
+                        op: "=",
+                        v: 0.3
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Ashcourt March",
+                    cost: 27e3,
+                    icon: "ice-age",
+                    text: "Ability March: every enemy on the map slowed 60% for 6s.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "march"
+                      },
+                      stomp: {
+                        op: "=",
+                        v: 1.5
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              RP: "base",
+              BP: "base",
+              RI: "base",
+              AB: "base",
+              CA: "P1T5",
+              TK: "P2T1",
+              V: "P3T2",
+              GW: "P3T2"
+            }
+          },
+          {
+            id: "kaed",
+            name: "Kaed Bramble",
+            role: "Thorn-Ward",
+            group: "vanguard",
+            cost: 200,
+            sprite: "assets/chars/kaed.png",
+            status: "existing:kaed",
+            source: "Airron's Fall newKeepers.ts:345",
+            original: 'Thorn-ward of the Bramble; spire-lance; Long Hedge: +1.2% reach per level. "The hedge does the waiting. I only finish it." Cloak more hedge than cloth.',
+            mechanic: "Hedge and Finish: Kaed throws thorn-spears and grows a small hedge on the track in his range. Enemies passing the hedge get Thorned. His spears deal +1 to Thorned enemies.",
+            base: {
+              kind: "proj",
+              range: 150,
+              rate: 0.95,
+              dmg: 1,
+              pierce: 2,
+              speed: 640,
+              dtype: "pierce",
+              hedgePierce: 10
+            },
+            paths: [
+              {
+                name: "Bramble Hedge",
+                identity: "Track thorns that do the waiting.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Thick Hedge",
+                    cost: 120,
+                    icon: "thorn-pike",
+                    text: "Hedge hits 6 more enemies per round.",
+                    stats: {
+                      hedgePierce: {
+                        op: "+",
+                        v: 6
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Second Hedge",
+                    cost: 200,
+                    icon: "road-spikes",
+                    text: "Grows a second hedge.",
+                    stats: {
+                      hedges: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Briar Wall",
+                    cost: 420,
+                    icon: "iron-bark",
+                    text: "Hedges deal damage and slow 30%.",
+                    stats: {
+                      hedgeDmg: {
+                        op: "=",
+                        v: 1
+                      },
+                      hedgeSlow: {
+                        op: "=",
+                        v: 0.3
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Hedge Maze",
+                    cost: 2e3,
+                    icon: "primordial-mire",
+                    text: "Four hedges, +3 damage, cut tanks.",
+                    stats: {
+                      hedges: {
+                        op: "=",
+                        v: 4
+                      },
+                      hedgeDmg: {
+                        op: "=",
+                        v: 3
+                      },
+                      hedgeTank: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Hedge Does the Waiting",
+                    cost: 2e4,
+                    icon: "mire-cataclysm",
+                    text: "Hedges grip carriers, slowing them 50%.",
+                    stats: {
+                      hedgeDmg: {
+                        op: "=",
+                        v: 12
+                      },
+                      hedgeCarrier: {
+                        op: "=",
+                        v: 0.5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Thorn Volley",
+                identity: "Fast spear throwing.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Quick Hands",
+                    cost: 130,
+                    icon: "rapid-fire",
+                    text: "15% faster.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.85
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Very Quick Hands",
+                    cost: 220,
+                    icon: "swift-feet",
+                    text: "20% faster again.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.8
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Triple Thorn",
+                    cost: 460,
+                    icon: "needle-swarm",
+                    text: "Three spears per throw.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 3
+                      },
+                      spread: {
+                        op: "=",
+                        v: 18
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Thorn Storm",
+                    cost: 2200,
+                    icon: "uncounted-needles",
+                    text: "Ability Thorn Storm: 4x attack speed for 8s.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.6
+                      },
+                      ability: {
+                        op: "=",
+                        v: "storm"
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Bramble Legion",
+                    cost: 22e3,
+                    icon: "hundred-stars",
+                    text: "Five spears, +2 damage.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 5
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Long Hedge",
+                identity: "Range and veiled sight.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Long Reach",
+                    cost: 110,
+                    icon: "clarion-gaze",
+                    text: "+35 range.",
+                    stats: {
+                      range: {
+                        op: "+",
+                        v: 35
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Hedge Eyes",
+                    cost: 180,
+                    icon: "open-eye-sermon",
+                    text: "Sees Veiled. +25 range.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      range: {
+                        op: "+",
+                        v: 25
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Finishing Thrust",
+                    cost: 380,
+                    icon: "thorn-pike",
+                    text: "+3 to Thorned enemies.",
+                    stats: {
+                      thornBonus: {
+                        op: "=",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Rustpiercer",
+                    cost: 1800,
+                    icon: "first-strike",
+                    text: "Pierces Rustplate. +6 vs carriers.",
+                    stats: {
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 6
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Last Thorn",
+                    cost: 18e3,
+                    icon: "final-strike",
+                    text: "+15 to Thorned enemies, +20 vs carriers.",
+                    stats: {
+                      thornBonus: {
+                        op: "=",
+                        v: 15
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 20
+                      },
+                      range: {
+                        op: "+",
+                        v: 40
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              BP: "base",
+              RI: "base",
+              NV: "base",
+              AB: "base",
+              TK: "P1T4",
+              CA: "P1T5",
+              V: "P3T2",
+              RP: "P3T4",
+              GW: "P3T4"
+            }
+          },
+          {
+            id: "kerrig",
+            name: "Kerrig Salt",
+            role: "Shoal-Duelist",
+            group: "vanguard",
+            cost: 280,
+            sprite: "assets/chars/kerrig.png",
+            status: "existing:kerrig",
+            source: "Airron's Fall newKeepers.ts:535",
+            original: 'Shoal-duelist of the Salt; spire-lance; Salt Cut: +1.5% dmg/level. "Salt does the second cut. I only start it." Fights with the tide as a partner.',
+            mechanic: "Second Cut: each hit leaves Salt on the enemy. The next hit from any tower bursts the Salt for +1 damage.",
+            base: {
+              kind: "ring",
+              range: 100,
+              rate: 1.2,
+              dmg: 1,
+              pierce: 1,
+              count: 8,
+              dtype: "pierce",
+              saltDmg: 1
+            },
+            paths: [
+              {
+                name: "Brine Edge",
+                identity: "Salt that bursts harder.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Coarse Salt",
+                    cost: 120,
+                    icon: "critical-ash",
+                    text: "Salt bursts for +1 more.",
+                    stats: {
+                      saltDmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Salt in the Cut",
+                    cost: 200,
+                    icon: "prayer-knot",
+                    text: "Salt stacks 3 times.",
+                    stats: {
+                      saltStack: {
+                        op: "=",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Brine Bleed",
+                    cost: 420,
+                    icon: "siphon-surge",
+                    text: "Salt bleeds. Cuts every type.",
+                    stats: {
+                      burn: {
+                        op: "+",
+                        v: 1
+                      },
+                      burnDur: {
+                        op: "=",
+                        v: 2
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Salt Flats",
+                    cost: 2e3,
+                    icon: "undertow-covenant",
+                    text: "Salt bursts on carriers.",
+                    stats: {
+                      saltDmg: {
+                        op: "+",
+                        v: 4
+                      },
+                      saltCarrier: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Second Cut",
+                    cost: 2e4,
+                    icon: "vital-spark",
+                    text: "Salt bursts spread Salt to nearby enemies.",
+                    stats: {
+                      saltDmg: {
+                        op: "+",
+                        v: 20
+                      },
+                      saltSpread: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Tide Partner",
+                identity: "Blade waves that push foes back.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Undertow",
+                    cost: 130,
+                    icon: "tide-shards",
+                    text: "Hits push enemies back.",
+                    stats: {
+                      knock: {
+                        op: "+",
+                        v: 4
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Rising Tide",
+                    cost: 220,
+                    icon: "naval-tactics",
+                    text: "12 blades, +15 range.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 12
+                      },
+                      range: {
+                        op: "+",
+                        v: 15
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Wave Dance",
+                    cost: 460,
+                    icon: "undertow-covenant",
+                    text: "Attacks become a rolling wave.",
+                    stats: {
+                      kind: {
+                        op: "=",
+                        v: "wave"
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 20
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Spring Tide",
+                    cost: 2200,
+                    icon: "abyssal-leviathan",
+                    text: "Waves push carriers back.",
+                    stats: {
+                      knock: {
+                        op: "+",
+                        v: 12
+                      },
+                      carrierKnock: {
+                        op: "=",
+                        v: 6
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Riptide Duel",
+                    cost: 22e3,
+                    icon: "tempest-sovereign",
+                    text: "Ability Riptide: a huge wave pushes everything back to the last bend.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "riptide"
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Shoal Dance",
+                identity: "Spin speed and sight.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Fast Feet",
+                    cost: 110,
+                    icon: "swift-feet",
+                    text: "25% faster.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.75
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Salt Eyes",
+                    cost: 180,
+                    icon: "clarion-gaze",
+                    text: "Sees Veiled, 12 blades.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      count: {
+                        op: "=",
+                        v: 12
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Whirl",
+                    cost: 380,
+                    icon: "leaping-sword",
+                    text: "25% faster, +1 pierce.",
+                    stats: {
+                      rate: {
+                        op: "*",
+                        v: 0.75
+                      },
+                      pierce: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Shoal Tempest",
+                    cost: 1800,
+                    icon: "tempest-diadem",
+                    text: "Ability Tempest: 3x speed and +3 damage for 6s.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "tempest"
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Thousand Cuts",
+                    cost: 18e3,
+                    icon: "uncounted-needles",
+                    text: "24 blades, +3 damage.",
+                    stats: {
+                      count: {
+                        op: "=",
+                        v: 24
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              BP: "base",
+              RI: "base",
+              NV: "base",
+              AB: "base",
+              RP: "P1T3",
+              CA: "P1T4",
+              V: "P3T2"
+            }
+          },
+          {
+            id: "halvard",
+            name: "Old Halvard",
+            role: "Rust Baron",
+            group: "vanguard",
+            cost: 550,
+            sprite: "assets/chars/halvard.png",
+            status: "existing:halven",
+            source: "Airron's Fall heroes.ts:394",
+            original: "Last of the Rust Barons; faultline (crack erupts beneath a foe); Rust Baron's Resolve: every 4 levels 2.5s invulnerability + 25% heal. Forged oaths on anvils; armour flaking red.",
+            mechanic: "Rusting Fault: a crack erupts under the strongest enemy and runs along the track. Fault hits Rust armor: Rustplate enemies lose 1 armor and become hittable by pierce for 3s.",
+            base: {
+              kind: "fault",
+              range: 160,
+              rate: 1.8,
+              dmg: 2,
+              pierce: 10,
+              dtype: "blast",
+              faultLen: 70,
+              rustDur: 3
+            },
+            paths: [
+              {
+                name: "Deep Fault",
+                identity: "Bigger quakes that stun.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Long Crack",
+                    cost: 180,
+                    icon: "faultline",
+                    text: "Longer fault.",
+                    stats: {
+                      faultLen: {
+                        op: "+",
+                        v: 40
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Tremor",
+                    cost: 320,
+                    icon: "primal-stomp",
+                    text: "Faults stun 0.4s.",
+                    stats: {
+                      stun: {
+                        op: "=",
+                        v: 0.4
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Split Earth",
+                    cost: 750,
+                    icon: "ground-zero",
+                    text: "Two faults per attack.",
+                    stats: {
+                      faults: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Ground Breaker",
+                    cost: 3300,
+                    icon: "riven-anvil",
+                    text: "+4 damage, 1s stun.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 4
+                      },
+                      stun: {
+                        op: "=",
+                        v: 1
+                      },
+                      faultLen: {
+                        op: "+",
+                        v: 60
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "World Fault",
+                    cost: 3e4,
+                    icon: "cataclysm-battery",
+                    text: "Ability World Fault: the whole track erupts.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "worldfault"
+                      },
+                      carrierStun: {
+                        op: "=",
+                        v: 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Rust Anvil",
+                identity: "Strips armor and plating.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Red Flake",
+                    cost: 200,
+                    icon: "ash-thurible",
+                    text: "Rust lasts 6s.",
+                    stats: {
+                      rustDur: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Oath-Breaker",
+                    cost: 350,
+                    icon: "armory-banish",
+                    text: "Faults strip Plated from enemies.",
+                    stats: {
+                      unplate: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Anvil Strike",
+                    cost: 825,
+                    icon: "riven-anvil",
+                    text: "Hits every type. +6 vs tanks.",
+                    stats: {
+                      tank: {
+                        op: "+",
+                        v: 6
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Rust Bloom",
+                    cost: 3630,
+                    icon: "cinder-field",
+                    text: "All enemies near Halvard are Rusted.",
+                    stats: {
+                      rustAura: {
+                        op: "=",
+                        v: 120
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Last of the Barons",
+                    cost: 33e3,
+                    icon: "tsar-bomba",
+                    text: "Rusted carriers take +25% from all towers.",
+                    stats: {
+                      rustCarrier: {
+                        op: "=",
+                        v: true
+                      },
+                      tank: {
+                        op: "+",
+                        v: 20
+                      },
+                      carrier: {
+                        op: "+",
+                        v: 25
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Boar Hide",
+                identity: "Resolve for allies.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Old Hide",
+                    cost: 160,
+                    icon: "iron-bark",
+                    text: "Nearby towers ignore boss disables 50% of the time.",
+                    stats: {
+                      resistR: {
+                        op: "=",
+                        v: 120
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Baron's Resolve",
+                    cost: 290,
+                    icon: "last-vow",
+                    text: "Nearby towers immune to boss disables.",
+                    stats: {
+                      resolve: {
+                        op: "=",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Anvil Oath",
+                    cost: 675,
+                    icon: "tower-boost",
+                    text: "Sees Veiled. Nearby towers +2 pierce.",
+                    stats: {
+                      buffPierce: {
+                        op: "+",
+                        v: 2
+                      },
+                      camo: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Outlived the Oath",
+                    cost: 2970,
+                    icon: "heavy-hits",
+                    text: "Nearby towers +1 damage.",
+                    stats: {
+                      buffDmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Did Not Outlive the Anvil",
+                    cost: 27e3,
+                    icon: "riven-anvil",
+                    text: "Ability Anvil: nearby towers deal double damage for 8s.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "anvil"
+                      },
+                      buffDmg: {
+                        op: "+",
+                        v: 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              RP: "base",
+              RI: "base",
+              NV: "base",
+              CA: "P1T5",
+              PL: "P2T2",
+              BP: "P2T3",
+              AB: "P2T3",
+              TK: "P2T3",
+              V: "P3T3"
+            }
+          },
+          {
+            id: "brae",
+            name: "Brae Holtin",
+            role: "Anvil-Guard",
+            group: "vanguard",
+            cost: 400,
+            sprite: "assets/chars/brae.png",
+            status: "new",
+            source: "Airron's Fall newKeepers.ts:137",
+            original: 'Anvil-guard of Holtin; faultline; Moving Plate: every 3 levels invulnerability + heal + shockwave. "Stand still and the hammer finds you. I decline." Walks while he works.',
+            mechanic: "Moving Plate: Brae is the only tower that moves. He patrols a rail you draw along the track (up to 120 px) and hammers enemies near him.",
+            base: {
+              kind: "patrol",
+              range: 70,
+              rate: 1,
+              dmg: 2,
+              pierce: 8,
+              dtype: "blast",
+              patrolLen: 120,
+              moveSpeed: 60
+            },
+            paths: [
+              {
+                name: "Moving Plate",
+                identity: "A longer, faster patrol.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Long Walk",
+                    cost: 180,
+                    icon: "swift-feet",
+                    text: "Rail up to 200 px.",
+                    stats: {
+                      patrolLen: {
+                        op: "+",
+                        v: 80
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Brisk Pace",
+                    cost: 320,
+                    icon: "armory-move-speed",
+                    text: "Walks 50% faster.",
+                    stats: {
+                      moveSpeed: {
+                        op: "*",
+                        v: 1.5
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Shoulder Charge",
+                    cost: 750,
+                    icon: "sword-charge",
+                    text: "Walking into enemies knocks them back.",
+                    stats: {
+                      charge: {
+                        op: "=",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Iron Stride",
+                    cost: 3300,
+                    icon: "master-builder",
+                    text: "Rail up to 400 px, +3 damage.",
+                    stats: {
+                      patrolLen: {
+                        op: "+",
+                        v: 200
+                      },
+                      dmg: {
+                        op: "+",
+                        v: 3
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "The Walking Anvil",
+                    cost: 3e4,
+                    icon: "primal-stomp",
+                    text: "Rail can cover any track. Ability Charge: crashes along the rail for 3000.",
+                    stats: {
+                      ability: {
+                        op: "=",
+                        v: "charge"
+                      },
+                      patrolAnywhere: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Hammerfall",
+                identity: "Quakes that rattle the track.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Hammer Weight",
+                    cost: 200,
+                    icon: "heavy-hits",
+                    text: "+1 damage.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Hammer Quake",
+                    cost: 350,
+                    icon: "ground-zero",
+                    text: "Hits splash 50 px.",
+                    stats: {
+                      splash: {
+                        op: "=",
+                        v: 50
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Plate Breaker",
+                    cost: 825,
+                    icon: "riven-anvil",
+                    text: "Hits every type, +6 vs tanks.",
+                    stats: {
+                      tank: {
+                        op: "+",
+                        v: 6
+                      },
+                      dtype: {
+                        op: "=",
+                        v: "true"
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Holtin Hammer",
+                    cost: 3630,
+                    icon: "brass-thunder",
+                    text: "0.5s stun.",
+                    stats: {
+                      dmg: {
+                        op: "+",
+                        v: 5
+                      },
+                      stun: {
+                        op: "=",
+                        v: 0.5
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Anvil Thunder",
+                    cost: 33e3,
+                    icon: "bastion-storm",
+                    text: "+50 vs carriers.",
+                    stats: {
+                      carrier: {
+                        op: "+",
+                        v: 50
+                      },
+                      stunCarrier: {
+                        op: "=",
+                        v: 0.4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                name: "Walking Forge",
+                identity: "Buffs towers he walks past.",
+                ups: [
+                  {
+                    tier: 1,
+                    name: "Sparks",
+                    cost: 160,
+                    icon: "vital-spark",
+                    text: "Towers he passes attack 8% faster for 5s.",
+                    stats: {
+                      forgeBuff: {
+                        op: "=",
+                        v: 0.08
+                      }
+                    }
+                  },
+                  {
+                    tier: 2,
+                    name: "Bright Plate",
+                    cost: 290,
+                    icon: "beacon-overdrive",
+                    text: "He reveals Veiled near him.",
+                    stats: {
+                      camo: {
+                        op: "=",
+                        v: true
+                      },
+                      forgeReveal: {
+                        op: "=",
+                        v: true
+                      }
+                    }
+                  },
+                  {
+                    tier: 3,
+                    name: "Tempered Edges",
+                    cost: 675,
+                    icon: "overclock-core",
+                    text: "15% and +2 pierce.",
+                    stats: {
+                      forgeBuff: {
+                        op: "=",
+                        v: 0.15
+                      },
+                      forgePierce: {
+                        op: "=",
+                        v: 2
+                      }
+                    }
+                  },
+                  {
+                    tier: 4,
+                    name: "Forgefire",
+                    cost: 2970,
+                    icon: "cinder-mantle",
+                    text: "Also +1 damage.",
+                    stats: {
+                      forgeDmg: {
+                        op: "=",
+                        v: 1
+                      }
+                    }
+                  },
+                  {
+                    tier: 5,
+                    name: "Moving Forge",
+                    cost: 27e3,
+                    icon: "mega-overdrive",
+                    text: "30% faster and +3 damage.",
+                    stats: {
+                      forgeBuff: {
+                        op: "=",
+                        v: 0.3
+                      },
+                      forgeDmg: {
+                        op: "=",
+                        v: 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            counters: {
+              RP: "base",
+              RI: "base",
+              NV: "base",
+              BP: "P2T3",
+              AB: "P2T3",
+              TK: "P2T3",
+              CA: "P2T5",
+              V: "P3T2"
+            }
+          }
+        ]
+      };
+    }
+  });
+
   // require("../data/towers/**/*.json") in src/core/registry.js
   var globRequire_data_towers_json;
   var init_ = __esm({
     'require("../data/towers/**/*.json") in src/core/registry.js'() {
       globRequire_data_towers_json = __glob({
         "../data/towers/bells.json": () => require_bells(),
-        "../data/towers/starcallers.json": () => require_starcallers()
+        "../data/towers/marksmen.json": () => require_marksmen(),
+        "../data/towers/starcallers.json": () => require_starcallers(),
+        "../data/towers/vanguard.json": () => require_vanguard()
       });
+    }
+  });
+
+  // src/data/heroes/corvin.json
+  var corvin_default;
+  var init_corvin = __esm({
+    "src/data/heroes/corvin.json"() {
+      corvin_default = {
+        id: "corvin",
+        name: "Corvin Brass",
+        role: "Hero",
+        group: "hero",
+        hero: true,
+        cost: 600,
+        sprite: "assets/chars/corvin.png",
+        source: "Airron's Fall heroes.ts:418",
+        original: "Automaton duelist; brass-thunder hand cannon; Loaded Dice: +0.8% crit chance per level.",
+        mechanic: "Loaded Dice: hand-cannon shots that hit every type. Crit chance +1.5% per level (max 30%). Lv3 Quickdraw: 6 shots in 1s at the strongest. Lv10 Bone Dice: roll 2d6, every tower crits on that roll for 10s. Lv20: crits pay $1.",
+        base: {
+          kind: "handcannon",
+          range: 170,
+          rate: 0.75,
+          dmg: 2,
+          pierce: 2,
+          speed: 900,
+          dtype: "true",
+          critPer: 0.015,
+          critMax: 0.3,
+          critMult: 3
+        },
+        abilities: [
+          {
+            id: "quickdraw",
+            name: "Quickdraw",
+            lvl: 3,
+            cd: 35,
+            icon: "brass-thunder",
+            text: "6 shots in 1s at the strongest enemy."
+          },
+          {
+            id: "bonedice",
+            name: "Bone Dice",
+            lvl: 10,
+            cd: 60,
+            icon: "lucky-star",
+            text: "Roll 2d6. For 10s every tower crits on that roll (roll in 12 chance, 2x damage)."
+          }
+        ],
+        counters: {
+          RP: "base",
+          BP: "base",
+          RI: "base",
+          NV: "base",
+          CA: "L10"
+        },
+        levels: [
+          {
+            lvl: 1,
+            text: "Loaded Dice: crits deal 3x. +1.5% crit chance per level.",
+            stats: {}
+          },
+          {
+            lvl: 2,
+            text: "+1 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 3,
+            text: "Quickdraw unlocked.",
+            stats: {}
+          },
+          {
+            lvl: 4,
+            text: "+20 range.",
+            stats: {
+              range: {
+                op: "+",
+                v: 20
+              }
+            }
+          },
+          {
+            lvl: 5,
+            text: "15% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.85
+              }
+            }
+          },
+          {
+            lvl: 6,
+            text: "+1 pierce.",
+            stats: {
+              pierce: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 7,
+            text: "+2 vs carriers.",
+            stats: {
+              carrier: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 8,
+            text: "Sees Veiled.",
+            stats: {
+              camo: {
+                op: "=",
+                v: true
+              }
+            }
+          },
+          {
+            lvl: 9,
+            text: "+1 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 10,
+            text: "Bone Dice unlocked. +6 vs carriers.",
+            stats: {
+              carrier: {
+                op: "+",
+                v: 6
+              }
+            }
+          },
+          {
+            lvl: 11,
+            text: "15% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.85
+              }
+            }
+          },
+          {
+            lvl: 12,
+            text: "+1 pierce, +15 range.",
+            stats: {
+              pierce: {
+                op: "+",
+                v: 1
+              },
+              range: {
+                op: "+",
+                v: 15
+              }
+            }
+          },
+          {
+            lvl: 13,
+            text: "Crits deal 4x.",
+            stats: {
+              critMult: {
+                op: "=",
+                v: 4
+              }
+            }
+          },
+          {
+            lvl: 14,
+            text: "+2 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 15,
+            text: "+10 vs carriers.",
+            stats: {
+              carrier: {
+                op: "+",
+                v: 10
+              }
+            }
+          },
+          {
+            lvl: 16,
+            text: "20% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.8
+              }
+            }
+          },
+          {
+            lvl: 17,
+            text: "+2 pierce.",
+            stats: {
+              pierce: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 18,
+            text: "+3 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 3
+              }
+            }
+          },
+          {
+            lvl: 19,
+            text: "Crits deal 5x.",
+            stats: {
+              critMult: {
+                op: "=",
+                v: 5
+              }
+            }
+          },
+          {
+            lvl: 20,
+            text: "Crits pay $1. +5 damage.",
+            stats: {
+              critCash: {
+                op: "=",
+                v: 1
+              },
+              dmg: {
+                op: "+",
+                v: 5
+              }
+            }
+          }
+        ]
+      };
+    }
+  });
+
+  // src/data/heroes/aurel.json
+  var aurel_default;
+  var init_aurel = __esm({
+    "src/data/heroes/aurel.json"() {
+      aurel_default = {
+        id: "aurel",
+        name: "Ser Aurel Hask",
+        role: "Hero",
+        group: "hero",
+        hero: true,
+        cost: 750,
+        sprite: "assets/chars/aurel.png",
+        source: "Airron's Fall heroes.ts:247",
+        original: "Pilgrim of the Dead Star; chain-spark; Hymn of the Dead Star: +1.5% damage per level.",
+        mechanic: "Hymn: chain-spark that jumps 4. Every tower in range +1.5% damage per hero level. Lv3 Ember Shield: blocks next 5 leaks. Lv10 Dead Star Storm: lightning hits 100 enemies for 40. Lv20: Hymn is map-wide.",
+        base: {
+          kind: "chainspark",
+          range: 160,
+          rate: 1,
+          dmg: 1,
+          pierce: 1,
+          dtype: "star",
+          jumps: 4,
+          hymn: 0.015,
+          hymnGlobal: false
+        },
+        abilities: [
+          {
+            id: "embershield",
+            name: "Ember Shield",
+            lvl: 3,
+            cd: 45,
+            icon: "ember-aegis",
+            text: "Blocks the next 5 leaks."
+          },
+          {
+            id: "deadstar",
+            name: "Dead Star Storm",
+            lvl: 10,
+            cd: 60,
+            icon: "starfall",
+            text: "Lightning hits 100 enemies for 40."
+          }
+        ],
+        counters: {
+          V: "L6",
+          RP: "base",
+          BP: "base",
+          RI: "base",
+          CA: "L12"
+        },
+        levels: [
+          {
+            lvl: 1,
+            text: "Hymn: towers in range +1.5% damage per level. Chain-spark jumps 4.",
+            stats: {}
+          },
+          {
+            lvl: 2,
+            text: "+1 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 3,
+            text: "Ember Shield unlocked.",
+            stats: {}
+          },
+          {
+            lvl: 4,
+            text: "+1 jump.",
+            stats: {
+              jumps: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 5,
+            text: "15% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.85
+              }
+            }
+          },
+          {
+            lvl: 6,
+            text: "Sees Veiled.",
+            stats: {
+              camo: {
+                op: "=",
+                v: true
+              }
+            }
+          },
+          {
+            lvl: 7,
+            text: "+20 range.",
+            stats: {
+              range: {
+                op: "+",
+                v: 20
+              }
+            }
+          },
+          {
+            lvl: 8,
+            text: "+1 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 9,
+            text: "+2 jumps.",
+            stats: {
+              jumps: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 10,
+            text: "Dead Star Storm unlocked.",
+            stats: {}
+          },
+          {
+            lvl: 11,
+            text: "15% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.85
+              }
+            }
+          },
+          {
+            lvl: 12,
+            text: "+5 vs carriers.",
+            stats: {
+              carrier: {
+                op: "+",
+                v: 5
+              }
+            }
+          },
+          {
+            lvl: 13,
+            text: "+2 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 14,
+            text: "+2 jumps.",
+            stats: {
+              jumps: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 15,
+            text: "+20 range.",
+            stats: {
+              range: {
+                op: "+",
+                v: 20
+              }
+            }
+          },
+          {
+            lvl: 16,
+            text: "20% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.8
+              }
+            }
+          },
+          {
+            lvl: 17,
+            text: "+3 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 3
+              }
+            }
+          },
+          {
+            lvl: 18,
+            text: "+3 jumps.",
+            stats: {
+              jumps: {
+                op: "+",
+                v: 3
+              }
+            }
+          },
+          {
+            lvl: 19,
+            text: "+15 vs carriers.",
+            stats: {
+              carrier: {
+                op: "+",
+                v: 15
+              }
+            }
+          },
+          {
+            lvl: 20,
+            text: "Hymn is map-wide.",
+            stats: {
+              hymnGlobal: {
+                op: "=",
+                v: true
+              }
+            }
+          }
+        ]
+      };
+    }
+  });
+
+  // src/data/heroes/edran.json
+  var edran_default;
+  var init_edran = __esm({
+    "src/data/heroes/edran.json"() {
+      edran_default = {
+        id: "edran",
+        name: "Edran Lumen",
+        role: "Hero",
+        group: "hero",
+        hero: true,
+        cost: 750,
+        sprite: "assets/chars/edran.png",
+        source: "Airron's Fall newKeepers.ts:183",
+        original: 'Storm-acolyte of the First Watch; chain-spark; First Watch: periodic burst, early strength, "the first three minutes are honest".',
+        mechanic: "First Watch: very strong for the first 30s of each round (+50% attack speed), then tired. Lv3 Overcharge: nearby towers +30% speed 8s. Lv8 every tower sees Veiled. Lv10 Storm Watch: 15s storm on the whole track.",
+        base: {
+          kind: "chainspark",
+          range: 150,
+          rate: 0.9,
+          dmg: 1,
+          pierce: 1,
+          dtype: "star",
+          jumps: 3,
+          firstWatch: 30,
+          firstRate: 0.5,
+          tired: 0.15
+        },
+        abilities: [
+          {
+            id: "overcharge",
+            name: "Overcharge",
+            lvl: 3,
+            cd: 40,
+            icon: "overclock-core",
+            text: "Nearby towers +30% attack speed for 8s."
+          },
+          {
+            id: "stormwatch",
+            name: "Storm Watch",
+            lvl: 10,
+            cd: 70,
+            icon: "tempest-diadem",
+            text: "A 15s storm strikes enemies along the whole track."
+          }
+        ],
+        counters: {
+          V: "L8",
+          RP: "base",
+          BP: "base",
+          RI: "base"
+        },
+        levels: [
+          {
+            lvl: 1,
+            text: "First Watch: +50% attack speed for the first 30s of each round, then 15% slower.",
+            stats: {}
+          },
+          {
+            lvl: 2,
+            text: "+1 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 3,
+            text: "Overcharge unlocked.",
+            stats: {}
+          },
+          {
+            lvl: 4,
+            text: "+1 jump.",
+            stats: {
+              jumps: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 5,
+            text: "First Watch lasts 40s.",
+            stats: {
+              firstWatch: {
+                op: "=",
+                v: 40
+              }
+            }
+          },
+          {
+            lvl: 6,
+            text: "+20 range.",
+            stats: {
+              range: {
+                op: "+",
+                v: 20
+              }
+            }
+          },
+          {
+            lvl: 7,
+            text: "+1 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 8,
+            text: "Every tower sees Veiled.",
+            stats: {
+              globalSight: {
+                op: "=",
+                v: true
+              },
+              camo: {
+                op: "=",
+                v: true
+              }
+            }
+          },
+          {
+            lvl: 9,
+            text: "15% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.85
+              }
+            }
+          },
+          {
+            lvl: 10,
+            text: "Storm Watch unlocked.",
+            stats: {}
+          },
+          {
+            lvl: 11,
+            text: "+2 jumps.",
+            stats: {
+              jumps: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 12,
+            text: "No longer tired.",
+            stats: {
+              tired: {
+                op: "=",
+                v: 0
+              }
+            }
+          },
+          {
+            lvl: 13,
+            text: "+2 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 14,
+            text: "First Watch +80% speed.",
+            stats: {
+              firstRate: {
+                op: "=",
+                v: 0.8
+              }
+            }
+          },
+          {
+            lvl: 15,
+            text: "+5 vs carriers.",
+            stats: {
+              carrier: {
+                op: "+",
+                v: 5
+              }
+            }
+          },
+          {
+            lvl: 16,
+            text: "15% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.85
+              }
+            }
+          },
+          {
+            lvl: 17,
+            text: "+3 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 3
+              }
+            }
+          },
+          {
+            lvl: 18,
+            text: "+3 jumps.",
+            stats: {
+              jumps: {
+                op: "+",
+                v: 3
+              }
+            }
+          },
+          {
+            lvl: 19,
+            text: "First Watch lasts 60s.",
+            stats: {
+              firstWatch: {
+                op: "=",
+                v: 60
+              }
+            }
+          },
+          {
+            lvl: 20,
+            text: "+5 damage, +20 vs carriers.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 5
+              },
+              carrier: {
+                op: "+",
+                v: 20
+              }
+            }
+          }
+        ]
+      };
+    }
+  });
+
+  // src/data/heroes/qorin.json
+  var qorin_default;
+  var init_qorin = __esm({
+    "src/data/heroes/qorin.json"() {
+      qorin_default = {
+        id: "qorin",
+        name: "Qorin Dusk",
+        role: "Hero",
+        group: "hero",
+        hero: true,
+        cost: 750,
+        sprite: "assets/chars/qorin.png",
+        source: "Airron's Fall newKeepers.ts:673",
+        original: 'Null-warden of the Closed Eye; litany-coil; Closed Eye: every 3 levels ward + heal + burst; hits harder "when not busy watching".',
+        mechanic: "Closed Eye: cannot see Veiled, ever, but +5% damage per level to non-Veiled. Lv3 Null Ward: blocks leaks for 5s. Lv10 Dusk: strips Veiled map-wide (ironic) for 10s.",
+        base: {
+          kind: "coil",
+          range: 160,
+          rate: 0.55,
+          dmg: 2,
+          pierce: 1,
+          dtype: "star",
+          closedEye: 0.05
+        },
+        abilities: [
+          {
+            id: "nullward",
+            name: "Null Ward",
+            lvl: 3,
+            cd: 50,
+            icon: "myrrh-veil",
+            text: "Blocks every leak for 5s."
+          },
+          {
+            id: "dusk",
+            name: "Dusk",
+            lvl: 10,
+            cd: 70,
+            icon: "eclipse-shift",
+            text: "Strips Veiled from every enemy on the map for 10s."
+          }
+        ],
+        counters: {
+          RP: "base",
+          BP: "base",
+          RI: "base",
+          TK: "base",
+          CA: "base"
+        },
+        levels: [
+          {
+            lvl: 1,
+            text: "Closed Eye: cannot see Veiled. +5% damage per level to non-Veiled.",
+            stats: {}
+          },
+          {
+            lvl: 2,
+            text: "+1 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 3,
+            text: "Null Ward unlocked.",
+            stats: {}
+          },
+          {
+            lvl: 4,
+            text: "+3 vs tanks.",
+            stats: {
+              tank: {
+                op: "+",
+                v: 3
+              }
+            }
+          },
+          {
+            lvl: 5,
+            text: "15% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.85
+              }
+            }
+          },
+          {
+            lvl: 6,
+            text: "+1 pierce.",
+            stats: {
+              pierce: {
+                op: "+",
+                v: 1
+              }
+            }
+          },
+          {
+            lvl: 7,
+            text: "+20 range.",
+            stats: {
+              range: {
+                op: "+",
+                v: 20
+              }
+            }
+          },
+          {
+            lvl: 8,
+            text: "+2 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 9,
+            text: "+6 vs carriers.",
+            stats: {
+              carrier: {
+                op: "+",
+                v: 6
+              }
+            }
+          },
+          {
+            lvl: 10,
+            text: "Dusk unlocked.",
+            stats: {}
+          },
+          {
+            lvl: 11,
+            text: "15% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.85
+              }
+            }
+          },
+          {
+            lvl: 12,
+            text: "+2 pierce.",
+            stats: {
+              pierce: {
+                op: "+",
+                v: 2
+              }
+            }
+          },
+          {
+            lvl: 13,
+            text: "+3 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 3
+              }
+            }
+          },
+          {
+            lvl: 14,
+            text: "+8 vs tanks.",
+            stats: {
+              tank: {
+                op: "+",
+                v: 8
+              }
+            }
+          },
+          {
+            lvl: 15,
+            text: "+20 range.",
+            stats: {
+              range: {
+                op: "+",
+                v: 20
+              }
+            }
+          },
+          {
+            lvl: 16,
+            text: "20% faster.",
+            stats: {
+              rate: {
+                op: "*",
+                v: 0.8
+              }
+            }
+          },
+          {
+            lvl: 17,
+            text: "+15 vs carriers.",
+            stats: {
+              carrier: {
+                op: "+",
+                v: 15
+              }
+            }
+          },
+          {
+            lvl: 18,
+            text: "+5 damage.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 5
+              }
+            }
+          },
+          {
+            lvl: 19,
+            text: "+3 pierce.",
+            stats: {
+              pierce: {
+                op: "+",
+                v: 3
+              }
+            }
+          },
+          {
+            lvl: 20,
+            text: "+10 damage, +40 vs carriers.",
+            stats: {
+              dmg: {
+                op: "+",
+                v: 10
+              },
+              carrier: {
+                op: "+",
+                v: 40
+              }
+            }
+          }
+        ]
+      };
+    }
+  });
+
+  // src/kits/vanguard/_lib.js
+  var lib_exports = {};
+  __export(lib_exports, {
+    MODES: () => MODES,
+    S: () => S,
+    TAU: () => TAU,
+    abil: () => abil,
+    angTo: () => angTo,
+    baseDmg: () => baseDmg,
+    buffs: () => buffs,
+    canSee: () => canSee,
+    coreStatus: () => coreStatus,
+    dist: () => dist,
+    inArc: () => inArc,
+    inLine: () => inLine,
+    k: () => k,
+    mode: () => mode,
+    pierce: () => pierce,
+    range: () => range,
+    ready: () => ready,
+    splash: () => splash,
+    strike: () => strike,
+    target: () => target,
+    tier: () => tier,
+    towersNear: () => towersNear
+  });
+  function S(t) {
+    return t.s;
+  }
+  function k(t) {
+    return t.k || (t.k = {});
+  }
+  function buffs(t, ctx4) {
+    return ctx4.buffsOf ? ctx4.buffsOf(t) : { atk: 0, dmg: 0, dmgMul: 0, pierce: 0, range: 0 };
+  }
+  function range(t, ctx4) {
+    return S(t).range + (buffs(t, ctx4).range || 0);
+  }
+  function pierce(t, ctx4) {
+    return Math.max(1, Math.round(S(t).pierce + (buffs(t, ctx4).pierce || 0)));
+  }
+  function ready(t, dt, ctx4, speedMul = 1, key = "cd") {
+    const st = k(t), b = buffs(t, ctx4);
+    st[key] = (st[key] ?? 0) - dt * speedMul * (1 + (b.atk || 0));
+    if (st[key] > 0) return false;
+    st[key] += S(t).rate;
+    if (st[key] < 0) st[key] = 0;
+    return true;
+  }
+  function mode(t) {
+    return MODES[t.mode || 0] || "first";
+  }
+  function target(t, ctx4, m) {
+    const list = ctx4.targets(t, m || mode(t));
+    return list.length ? list[0] : null;
+  }
+  function angTo(t, e) {
+    return Math.atan2(e.y - t.y, e.x - t.x);
+  }
+  function dist(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  function baseDmg(t, e, ctx4, extra2 = 0) {
+    const s = S(t), inf = ctx4.info(e);
+    let d = s.dmg + extra2;
+    if (inf.tank && s.tank) d += s.tank;
+    if (inf.carrier && s.carrier) d += s.carrier;
+    return d;
+  }
+  function strike(t, e, ctx4, kit18, opts = {}) {
+    const s = S(t), inf = ctx4.info(e);
+    if (!inf.alive) return { dealt: 0, killed: false };
+    let d = opts.fixed != null ? opts.fixed : baseDmg(t, e, ctx4, opts.extra || 0) * (opts.mul || 1);
+    const r = ctx4.damage(e, d, opts.dtype || s.dtype, { tower: t, kit: kit18 && kit18.id, tag: opts.tag });
+    if (!opts.noStatus && ctx4.info(e).alive) coreStatus(t, e, ctx4);
+    if (kit18 && kit18.onHit && !opts.skipHook) kit18.onHit(t, e, ctx4, r, opts);
+    if (r.killed && kit18 && kit18.onKill) kit18.onKill(t, e, ctx4, r, opts);
+    return r;
+  }
+  function coreStatus(t, e, ctx4) {
+    const s = S(t), inf = ctx4.info(e);
+    if (s.slow) ctx4.status(e, "slow", s.slowDur || 1, { amt: s.slow, carrier: false });
+    if (s.stun && !inf.carrier) ctx4.status(e, "stun", s.stun);
+    if (s.knock && !inf.carrier) ctx4.push(e, s.knock);
+    if (s.burn && (!inf.carrier || s.burnCarrier)) ctx4.status(e, "burn", s.burnDur || 1.5, { dps: s.burn, tower: t });
+    if (s.freeze && !inf.carrier) ctx4.status(e, "freeze", s.freeze);
+  }
+  function splash(t, x, y, R2, ctx4, kit18, skip, opts = {}) {
+    let n = 0;
+    for (const o of ctx4.near(x, y, R2)) {
+      if (o === skip) continue;
+      if (!canSee(t, o, ctx4)) continue;
+      strike(t, o, ctx4, kit18, Object.assign({ tag: "splash" }, opts));
+      if (++n >= 40) break;
+    }
+    return n;
+  }
+  function canSee(t, e, ctx4) {
+    const inf = ctx4.info(e);
+    return !inf.veiled || !!S(t).camo;
+  }
+  function inLine(ctx4, x0, y0, a, L, w) {
+    const cx = Math.cos(a), cy = Math.sin(a), out2 = [];
+    for (const e of ctx4.enemies()) {
+      const dx = e.x - x0, dy = e.y - y0, along = dx * cx + dy * cy;
+      if (along < 0 || along > L) continue;
+      const perp = Math.abs(-dx * cy + dy * cx);
+      if (perp <= w + (ctx4.info(e).r || 8)) out2.push({ e, along });
+    }
+    out2.sort((p, q) => p.along - q.along);
+    return out2.map((o) => o.e);
+  }
+  function inArc(ctx4, x0, y0, a, R2, deg) {
+    const half = deg * Math.PI / 360, out2 = [];
+    for (const e of ctx4.enemies()) {
+      const dd = Math.hypot(e.x - x0, e.y - y0);
+      if (dd > R2 + (ctx4.info(e).r || 8)) continue;
+      let da = Math.atan2(e.y - y0, e.x - x0) - a;
+      while (da > Math.PI) da -= TAU;
+      while (da < -Math.PI) da += TAU;
+      if (deg >= 360 || Math.abs(da) <= half) out2.push(e);
+    }
+    return out2;
+  }
+  function towersNear(ctx4, x, y, R2, self) {
+    return ctx4.towers().filter((o) => o !== self && Math.hypot(o.x - x, o.y - y) <= R2);
+  }
+  function abil(id, name, cd, icon, text) {
+    return { id, name, cd, icon, text };
+  }
+  function tier(t, p) {
+    return t.tiers && t.tiers[p] || 0;
+  }
+  var MODES, TAU;
+  var init_lib = __esm({
+    "src/kits/vanguard/_lib.js"() {
+      MODES = ["first", "last", "close", "strong"];
+      TAU = Math.PI * 2;
+    }
+  });
+
+  // src/render/kits/vanguard.js
+  function tierOf(t, p) {
+    return t.tiers && t.tiers[p] || 0;
+  }
+  function aura(g2, t, R2, col, tm, dash) {
+    g2.save();
+    g2.strokeStyle = col;
+    g2.globalAlpha = 0.35 + 0.1 * Math.sin(tm * 3);
+    g2.lineWidth = 2;
+    if (dash) g2.setLineDash([6, 6]);
+    g2.beginPath();
+    g2.arc(t.x, t.y, R2, 0, 7);
+    g2.stroke();
+    g2.restore();
+  }
+  var DRAW;
+  var init_vanguard = __esm({
+    "src/render/kits/vanguard.js"() {
+      DRAW = {
+        bramwell: {
+          ground(g2, t, H3, tm) {
+            const s = t.s;
+            if (s && s.buffAtk) aura(g2, t, s.buffR || 120, "#ffb347", tm, true);
+          },
+          top(g2, t, H3, tm) {
+            const w = Math.min(t.k && t.k.watch || 0, t.s && t.s.watchMax || 10);
+            if (!w) return;
+            g2.save();
+            g2.translate(t.x - 22, t.y + 10);
+            g2.fillStyle = "rgba(20,16,28,.75)";
+            g2.strokeStyle = "#9fc4ff";
+            g2.lineWidth = 1.5;
+            g2.beginPath();
+            g2.roundRect ? g2.roundRect(-11, -8, 22, 15, 4) : g2.rect(-11, -8, 22, 15);
+            g2.fill();
+            g2.stroke();
+            g2.fillStyle = "#e8f0ff";
+            g2.font = "bold 10px sans-serif";
+            g2.textAlign = "center";
+            g2.fillText(String(w), 0, 3);
+            g2.restore();
+          }
+        },
+        caldric: {
+          ground(g2, t, H3, tm) {
+            const k2 = t.k, gt = k2 && k2.gate;
+            if (!gt) return;
+            const s = t.s || {};
+            const p1 = tierOf(t, 0), p3 = tierOf(t, 2), bars = 2 + p1, nx = -Math.sin(gt.ang), ny = Math.cos(gt.ang), half = 26;
+            g2.save();
+            g2.translate(gt.x, gt.y);
+            if (k2.down > 0) {
+              g2.fillStyle = "#5a4a3a";
+              for (let i = 0; i < 5; i++) {
+                g2.beginPath();
+                g2.arc(nx * (i - 2) * 9, ny * (i - 2) * 9, 4, 0, 7);
+                g2.fill();
+              }
+              g2.strokeStyle = "#ffcf6a";
+              g2.lineWidth = 3;
+              g2.beginPath();
+              g2.arc(0, -30, 9, -1.57, -1.57 + 6.283 * (1 - k2.down / (s.gateRebuild || 6)));
+              g2.stroke();
+              g2.restore();
+              return;
+            }
+            if (k2.shut > 0) {
+              g2.shadowColor = "#ffffff";
+              g2.shadowBlur = 18;
+            }
+            g2.strokeStyle = p3 >= 3 ? "#ff7a2a" : "#7a6248";
+            g2.lineWidth = 6;
+            g2.beginPath();
+            g2.moveTo(-nx * half, -ny * half);
+            g2.lineTo(nx * half, ny * half);
+            g2.stroke();
+            for (let i = 0; i < bars; i++) {
+              const u = -half + 2 * half * (i + 0.5) / bars;
+              g2.fillStyle = p1 >= 4 ? "#c9c9d6" : "#a8865a";
+              g2.fillRect(nx * u - 2.5, ny * u - 16, 5, 18);
+            }
+            g2.fillStyle = "#3a2a1a";
+            g2.fillRect(-nx * half - 4, -ny * half - 20, 8, 22);
+            g2.fillRect(nx * half - 4, ny * half - 20, 8, 22);
+            if (p3 >= 3) for (let i = 0; i < (p3 >= 5 ? 9 : 4); i++) {
+              const u = -half + 2 * half * (i + 0.5) / (p3 >= 5 ? 9 : 4), fl = 8 + Math.sin(tm * 9 + i) * 3 + (p3 >= 5 ? 10 : 0);
+              g2.fillStyle = i % 2 ? "#ffb347" : "#ff6a2a";
+              g2.beginPath();
+              g2.moveTo(nx * u - 4, ny * u - 14);
+              g2.quadraticCurveTo(nx * u, ny * u - 14 - fl * 2, nx * u + 4, ny * u - 14);
+              g2.fill();
+            }
+            g2.shadowBlur = 0;
+            const f = Math.max(0, k2.hp / (s.gateHp || 20));
+            g2.fillStyle = "rgba(0,0,0,.5)";
+            g2.fillRect(-16, -32, 32, 4);
+            g2.fillStyle = "#ffcf6a";
+            g2.fillRect(-16, -32, 32 * f, 4);
+            g2.restore();
+          }
+        },
+        vellin: { top(g2, t, H3, tm) {
+          if (tierOf(t, 2) >= 1) {
+            g2.save();
+            g2.strokeStyle = "#d8c9a8";
+            g2.globalAlpha = 0.4;
+            g2.lineWidth = 2;
+            g2.beginPath();
+            g2.ellipse(t.x, t.y + 8, 22 + tierOf(t, 2) * 3, 8, 0, 0, 7);
+            g2.stroke();
+            g2.restore();
+          }
+        } },
+        kaed: {
+          ground(g2, t, H3, tm) {
+            const k2 = t.k;
+            if (!k2 || !k2.hedgeList) return;
+            const p1 = tierOf(t, 0), s = t.s || {};
+            for (const h of k2.hedgeList) {
+              g2.save();
+              g2.translate(h.x, h.y);
+              const R2 = 9 + p1 * 2.5;
+              g2.fillStyle = h.left > 0 ? "#3f7a2a" : "#4a4a36";
+              for (let i = 0; i < 6; i++) {
+                const a = i * 1.047 + h.d;
+                g2.beginPath();
+                g2.arc(Math.cos(a) * R2 * 0.6, Math.sin(a) * R2 * 0.4, R2 * 0.55, 0, 7);
+                g2.fill();
+              }
+              g2.strokeStyle = "#a8d870";
+              g2.lineWidth = 1.5;
+              for (let i = 0; i < 8; i++) {
+                const a = i * 0.785;
+                g2.beginPath();
+                g2.moveTo(Math.cos(a) * R2 * 0.5, Math.sin(a) * R2 * 0.35);
+                g2.lineTo(Math.cos(a) * R2 * 1.1, Math.sin(a) * R2 * 0.75);
+                g2.stroke();
+              }
+              if (s.hedgeDmg) {
+                g2.fillStyle = "#d23a3a";
+                for (let i = 0; i < 3 + p1; i++) {
+                  const a = i * 2.4;
+                  g2.beginPath();
+                  g2.arc(Math.cos(a) * R2 * 0.5, Math.sin(a) * R2 * 0.3 - 2, 1.8, 0, 7);
+                  g2.fill();
+                }
+              }
+              if (s.hedgeCarrier) {
+                g2.strokeStyle = "#7fc95a";
+                g2.lineWidth = 2;
+                g2.beginPath();
+                g2.arc(0, 0, R2 + 6 + Math.sin(tm * 3) * 2, 0, 7);
+                g2.stroke();
+              }
+              g2.restore();
+            }
+          }
+        },
+        kerrig: { top(g2, t, H3, tm) {
+          const k2 = t.k;
+          if (k2 && k2.tempest > 0) {
+            g2.save();
+            g2.strokeStyle = "#bfe8ff";
+            g2.lineWidth = 2;
+            for (let i = 0; i < 3; i++) {
+              g2.beginPath();
+              g2.arc(t.x, t.y - 20, 26 + i * 6, tm * 8 + i, tm * 8 + i + 2);
+              g2.stroke();
+            }
+            g2.restore();
+          }
+        } },
+        halvard: {
+          ground(g2, t, H3, tm) {
+            const s = t.s || {};
+            if (s.rustAura) {
+              g2.save();
+              g2.fillStyle = "rgba(196,106,42,.08)";
+              g2.beginPath();
+              g2.arc(t.x, t.y, s.rustAura, 0, 7);
+              g2.fill();
+              g2.restore();
+            }
+            if (s.resistR) aura(g2, t, s.resistR, "#b08a5a", tm, true);
+          }
+        },
+        brae: {
+          ground(g2, t, H3, tm) {
+            const k2 = t.k;
+            if (!k2 || !k2.rail) return;
+            const r = k2.rail, s = t.s || {};
+            g2.save();
+            g2.strokeStyle = s.forgeBuff ? "rgba(255,176,74,.55)" : "rgba(201,201,214,.5)";
+            g2.lineWidth = 4;
+            g2.setLineDash([10, 8]);
+            g2.lineDashOffset = -tm * 30;
+            g2.beginPath();
+            for (let d = r.d0; d <= r.d1; d += 10) {
+              const q = H3.trackAt(r.path, d);
+              d === r.d0 ? g2.moveTo(q.x, q.y) : g2.lineTo(q.x, q.y);
+            }
+            g2.stroke();
+            g2.setLineDash([]);
+            for (const d of [r.d0, r.d1]) {
+              const q = H3.trackAt(r.path, d);
+              g2.fillStyle = "#c9c9d6";
+              g2.beginPath();
+              g2.arc(q.x, q.y, 5, 0, 7);
+              g2.fill();
+            }
+            if (s.forgeBuff) {
+              g2.fillStyle = "rgba(255,176,74," + (0.08 + s.forgeBuff * 0.4) + ")";
+              g2.beginPath();
+              g2.arc(t.x, t.y, 60, 0, 7);
+              g2.fill();
+            }
+            g2.restore();
+          }
+        }
+      };
+    }
+  });
+
+  // src/render/kits/marksmen.js
+  var DRAW2;
+  var init_marksmen = __esm({
+    "src/render/kits/marksmen.js"() {
+      DRAW2 = {
+        ondra: { top(g2, t, H3, tm) {
+          const s = t.s || {};
+          if (s.critEvery && t.k) {
+            const n = s.critEvery, c = (t.k.throws || 0) % n;
+            g2.save();
+            for (let i = 0; i < n && n > 1; i++) {
+              g2.fillStyle = i < c ? "#ffd23a" : "rgba(255,255,255,.3)";
+              g2.beginPath();
+              g2.arc(t.x - (n - 1) * 4 + i * 8, t.y + 16, 2.5, 0, 7);
+              g2.fill();
+            }
+            g2.restore();
+          }
+        } },
+        syla: { top(g2, t, H3, tm) {
+          const s = t.s || {};
+          if (s.roundBounty) {
+            g2.save();
+            g2.fillStyle = "#ffd23a";
+            g2.globalAlpha = 0.8;
+            g2.beginPath();
+            g2.arc(t.x + 18, t.y + 8, 4 + Math.sin(tm * 4), 0, 7);
+            g2.fill();
+            g2.restore();
+          }
+        } },
+        orrin: {
+          top(g2, t, H3, tm) {
+            const s = t.s || {}, n = s.sigils || 2, k2 = t.k || {}, ramp = k2.ramp || 0;
+            g2.save();
+            for (let i = 0; i < n; i++) {
+              const a = tm * 1.6 + i * 6.283 / n, x = t.x + Math.cos(a) * 34, y = t.y - 24 + Math.sin(a) * 14;
+              g2.shadowColor = "#b9a8ff";
+              g2.shadowBlur = 6 + ramp * 20;
+              g2.fillStyle = s.dtype === "true" ? "#fff0a0" : "#b9a8ff";
+              g2.beginPath();
+              for (let j = 0; j < 8; j++) {
+                const r = j % 2 ? 2.5 : 6, b = j * Math.PI / 4 + tm * 2;
+                g2.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r);
+              }
+              g2.closePath();
+              g2.fill();
+            }
+            g2.restore();
+          }
+        },
+        rhedan: {
+          ground(g2, t, H3, tm) {
+            const k2 = t.k;
+            if (!k2 || !k2.lines) return;
+            const s = t.s || {};
+            g2.save();
+            for (const L of k2.lines) {
+              const nx = -Math.sin(L.ang), ny = Math.cos(L.ang), h = 24;
+              g2.strokeStyle = L.left > 0 ? "#e9d27a" : "rgba(233,210,122,.35)";
+              g2.lineWidth = 3;
+              g2.beginPath();
+              g2.moveTo(L.x - nx * h, L.y - ny * h);
+              g2.lineTo(L.x + nx * h, L.y + ny * h);
+              g2.stroke();
+              g2.fillStyle = "#e9d27a";
+              g2.beginPath();
+              g2.arc(L.x - nx * h, L.y - ny * h, 2.5, 0, 7);
+              g2.arc(L.x + nx * h, L.y + ny * h, 2.5, 0, 7);
+              g2.fill();
+            }
+            if (k2.circle && (s.circleSlow || k2.hold > 0)) {
+              const c = k2.circle;
+              g2.strokeStyle = k2.hold > 0 ? "#ffffff" : "#d9b45a";
+              g2.lineWidth = k2.hold > 0 ? 4 : 2;
+              g2.setLineDash(s.circleStun ? [] : [6, 5]);
+              g2.beginPath();
+              g2.arc(c.x, c.y, c.r, 0, 7);
+              g2.stroke();
+              g2.setLineDash([]);
+              if (s.circleCarrier) {
+                g2.beginPath();
+                g2.arc(c.x, c.y, c.r - 6, 0, 7);
+                g2.stroke();
+              }
+            }
+            g2.restore();
+          }
+        },
+        drosk: { top(g2, t, H3, tm) {
+          const s = t.s || {};
+          if (s.critChance >= 0.6) {
+            g2.save();
+            g2.strokeStyle = "#ffd23a";
+            g2.globalAlpha = 0.5 + 0.3 * Math.sin(tm * 6);
+            g2.lineWidth = 2;
+            g2.beginPath();
+            g2.arc(t.x, t.y - 30, 30, 0, 7);
+            g2.stroke();
+            g2.restore();
+          }
+        } },
+        sael: {
+          ground(g2, t, H3, tm) {
+            const k2 = t.k;
+            if (!k2 || !k2.glass) return;
+            const s = t.s || {};
+            g2.save();
+            for (const gm of k2.glass) {
+              g2.globalAlpha = Math.min(1, gm.life);
+              g2.fillStyle = s.glassCarrier ? "#d8fff2" : "#a8ffe0";
+              g2.strokeStyle = "#ffffff";
+              g2.lineWidth = 1;
+              for (let i = 0; i < 3; i++) {
+                const a = i * 2.1 + gm.x;
+                g2.beginPath();
+                const x = gm.x + Math.cos(a) * 6, y = gm.y + Math.sin(a) * 4;
+                g2.moveTo(x, y - 4);
+                g2.lineTo(x + 3, y);
+                g2.lineTo(x, y + 4);
+                g2.lineTo(x - 3, y);
+                g2.closePath();
+                g2.fill();
+                g2.stroke();
+              }
+            }
+            g2.restore();
+          }
+        }
+      };
+    }
+  });
+
+  // src/render/kits/heroes.js
+  var DRAW3;
+  var init_heroes = __esm({
+    "src/render/kits/heroes.js"() {
+      DRAW3 = {
+        aurel: { ground(g2, t, H3, tm) {
+          const s = t.s || {};
+          if (s.hymnGlobal) return;
+          g2.save();
+          g2.fillStyle = "rgba(255,233,168,.06)";
+          g2.beginPath();
+          g2.arc(t.x, t.y, s.range || 160, 0, 7);
+          g2.fill();
+          g2.restore();
+        } },
+        edran: { top(g2, t, H3, tm) {
+          const s = t.s || {}, k2 = t.k || {};
+          if (H3.ctx.running && k2.rt < s.firstWatch) {
+            g2.save();
+            g2.strokeStyle = "#a8d8ff";
+            g2.globalAlpha = 0.6;
+            g2.lineWidth = 2;
+            g2.beginPath();
+            g2.arc(t.x, t.y - 28, 26, -1.57, -1.57 + 6.283 * (1 - k2.rt / s.firstWatch));
+            g2.stroke();
+            g2.restore();
+          }
+        } },
+        qorin: { top(g2, t, H3, tm) {
+          const k2 = t.k || {};
+          if (k2.dusk > 0) {
+            g2.save();
+            g2.fillStyle = "rgba(60,40,120,.18)";
+            g2.beginPath();
+            g2.arc(t.x, t.y, 60 + Math.sin(tm * 3) * 6, 0, 7);
+            g2.fill();
+            g2.restore();
+          }
+        } },
+        corvin: {}
+      };
+    }
+  });
+
+  // src/render/kits/gamebot-common.js
+  function shape(g2, kind, s) {
+    g2.beginPath();
+    switch (kind) {
+      case "blade":
+      case "lance":
+      case "spear":
+      case "rail": {
+        const L = kind === "lance" || kind === "rail" ? 12 : 9;
+        g2.moveTo(-1.5, L);
+        g2.lineTo(-1.5, -L + 3);
+        g2.lineTo(0, -L);
+        g2.lineTo(1.5, -L + 3);
+        g2.lineTo(1.5, L);
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.moveTo(-5, L - 4);
+        g2.lineTo(5, L - 4);
+        g2.stroke();
+        break;
+      }
+      case "flask":
+        g2.arc(0, 3, 6, 0, 7);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.rect(-2, -7, 4, 5);
+        g2.fill();
+        g2.stroke();
+        break;
+      case "shield":
+        g2.moveTo(-7, -7);
+        g2.lineTo(7, -7);
+        g2.lineTo(6, 2);
+        g2.lineTo(0, 9);
+        g2.lineTo(-6, 2);
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        break;
+      case "bars":
+        for (let i = -1; i <= 1; i++) {
+          g2.rect(i * 5 - 1.5, -8, 3, 16);
+        }
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.moveTo(-8, -3);
+        g2.lineTo(8, -3);
+        g2.moveTo(-8, 4);
+        g2.lineTo(8, 4);
+        g2.stroke();
+        break;
+      case "flame":
+        g2.moveTo(0, -10);
+        g2.quadraticCurveTo(8, 0, 4, 8);
+        g2.quadraticCurveTo(0, 10, -4, 8);
+        g2.quadraticCurveTo(-8, 0, 0, -10);
+        g2.fill();
+        g2.stroke();
+        break;
+      case "scale":
+        g2.moveTo(0, -8);
+        g2.lineTo(0, 8);
+        g2.moveTo(-8, -4);
+        g2.lineTo(8, -4);
+        g2.stroke();
+        g2.beginPath();
+        g2.arc(-7, 2, 3.5, 0, Math.PI);
+        g2.arc(7, 2, 3.5, 0, Math.PI);
+        g2.fill();
+        g2.stroke();
+        break;
+      case "boot":
+        g2.moveTo(-4, -8);
+        g2.lineTo(3, -8);
+        g2.lineTo(3, 3);
+        g2.lineTo(8, 5);
+        g2.lineTo(8, 8);
+        g2.lineTo(-4, 8);
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        break;
+      case "leaf":
+        g2.moveTo(0, -9);
+        g2.quadraticCurveTo(9, 0, 0, 9);
+        g2.quadraticCurveTo(-9, 0, 0, -9);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.moveTo(0, -7);
+        g2.lineTo(0, 7);
+        g2.stroke();
+        break;
+      case "eye":
+        g2.ellipse(0, 0, 9, 5, 0, 0, 7);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.fillStyle = "#1a1420";
+        g2.arc(0, 0, 2.5, 0, 7);
+        g2.fill();
+        break;
+      case "salt":
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.2566;
+          g2.rect(Math.cos(a) * 5 - 1.5, Math.sin(a) * 5 - 1.5, 3, 3);
+        }
+        g2.fill();
+        g2.stroke();
+        break;
+      case "wave":
+        g2.moveTo(-9, 2);
+        for (let x = -9; x <= 9; x += 3) g2.lineTo(x, 2 + Math.sin(x * 0.6) * 4);
+        g2.lineTo(9, 8);
+        g2.lineTo(-9, 8);
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        break;
+      case "feet":
+        g2.ellipse(-4, 2, 3, 6, -0.3, 0, 7);
+        g2.ellipse(4, -2, 3, 6, 0.3, 0, 7);
+        g2.fill();
+        g2.stroke();
+        break;
+      case "crack":
+        g2.moveTo(-9, -6);
+        g2.lineTo(-3, 0);
+        g2.lineTo(-6, 3);
+        g2.lineTo(2, 8);
+        g2.lineTo(0, 2);
+        g2.lineTo(9, -4);
+        g2.lineWidth = 3;
+        g2.stroke();
+        break;
+      case "anvil":
+        g2.moveTo(-9, -4);
+        g2.lineTo(9, -4);
+        g2.lineTo(5, 1);
+        g2.lineTo(5, 4);
+        g2.lineTo(8, 8);
+        g2.lineTo(-8, 8);
+        g2.lineTo(-5, 4);
+        g2.lineTo(-5, 1);
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        break;
+      case "hammer":
+        g2.rect(-1.5, -4, 3, 13);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.rect(-8, -9, 16, 6);
+        g2.fill();
+        g2.stroke();
+        break;
+      case "hook":
+        g2.arc(0, 2, 6, 0, Math.PI, false);
+        g2.moveTo(6, 2);
+        g2.lineTo(6, -9);
+        g2.lineWidth = 3;
+        g2.stroke();
+        g2.beginPath();
+        g2.moveTo(-6, 2);
+        g2.lineTo(-9, -1);
+        g2.stroke();
+        break;
+      case "lens":
+        g2.arc(0, 0, 7, 0, 7);
+        g2.stroke();
+        g2.globalAlpha *= 0.5;
+        g2.fill();
+        break;
+      case "shard":
+      case "glass":
+        g2.moveTo(0, -9);
+        g2.lineTo(6, 0);
+        g2.lineTo(0, 9);
+        g2.lineTo(-6, 0);
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        break;
+      case "target":
+        g2.arc(0, 0, 7, 0, 7);
+        g2.moveTo(-10, 0);
+        g2.lineTo(-3, 0);
+        g2.moveTo(10, 0);
+        g2.lineTo(3, 0);
+        g2.moveTo(0, -10);
+        g2.lineTo(0, -3);
+        g2.moveTo(0, 10);
+        g2.lineTo(0, 3);
+        g2.lineWidth = 2;
+        g2.stroke();
+        break;
+      case "coin":
+        g2.arc(0, 0, 7, 0, 7);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.arc(0, 0, 4, 0, 7);
+        g2.stroke();
+        break;
+      case "moon":
+        g2.arc(0, 0, 8, 0.6, 5.7);
+        g2.arc(3, 0, 6, 5.2, 1.1, true);
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        break;
+      case "scroll":
+        g2.rect(-7, -8, 14, 16);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.moveTo(-4, -3);
+        g2.lineTo(4, -3);
+        g2.moveTo(-4, 1);
+        g2.lineTo(4, 1);
+        g2.moveTo(-4, 5);
+        g2.lineTo(2, 5);
+        g2.stroke();
+        break;
+      case "star":
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 ? 4 : 9, a = i * Math.PI / 5 - Math.PI / 2;
+          g2.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        break;
+      case "rule":
+        g2.rect(-10, -3, 20, 6);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        for (let x = -8; x <= 8; x += 4) {
+          g2.moveTo(x, -3);
+          g2.lineTo(x, 0);
+        }
+        g2.stroke();
+        break;
+      case "quill":
+        g2.moveTo(6, -10);
+        g2.quadraticCurveTo(-6, -2, -6, 10);
+        g2.quadraticCurveTo(2, 0, 6, -10);
+        g2.fill();
+        g2.stroke();
+        break;
+      case "compass":
+        g2.arc(0, 0, 8, 0, 7);
+        g2.stroke();
+        g2.beginPath();
+        g2.moveTo(0, -7);
+        g2.lineTo(2.5, 0);
+        g2.lineTo(0, 7);
+        g2.lineTo(-2.5, 0);
+        g2.closePath();
+        g2.fill();
+        break;
+      case "mask":
+        g2.ellipse(0, 0, 9, 8, 0, 0, 7);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.fillStyle = "#1a1420";
+        g2.ellipse(-3.5, -1, 2, 1.5, 0, 0, 7);
+        g2.ellipse(3.5, -1, 2, 1.5, 0, 0, 7);
+        g2.fill();
+        g2.beginPath();
+        g2.moveTo(-2, 1);
+        g2.lineTo(3, 6);
+        g2.stroke();
+        break;
+      case "cannon":
+        g2.rect(-9, -3, 14, 6);
+        g2.fill();
+        g2.stroke();
+        g2.beginPath();
+        g2.arc(-6, 4, 3, 0, 7);
+        g2.fill();
+        g2.stroke();
+        break;
+      case "bolt":
+        g2.moveTo(2, -10);
+        g2.lineTo(-5, 1);
+        g2.lineTo(0, 1);
+        g2.lineTo(-2, 10);
+        g2.lineTo(5, -2);
+        g2.lineTo(0, -2);
+        g2.closePath();
+        g2.fill();
+        g2.stroke();
+        break;
+      default:
+        g2.arc(0, 0, 6, 0, 7);
+        g2.fill();
+        g2.stroke();
+    }
+  }
+  function drawTierGear(g2, t, tm) {
+    const set = GEAR[t.def.id];
+    if (!set) return;
+    const tiers = t.def.hero ? [Math.min(5, Math.ceil((t.lvl || 1) / 4))] : t.tiers;
+    const slots = [[-27, -22], [27, -22], [0, -82]];
+    g2.save();
+    g2.translate(t.x, t.y);
+    tiers.forEach((n, p) => {
+      if (!n || !set[p]) return;
+      const [kind, col] = set[p], [sx, sy] = t.def.hero ? [24, -30] : slots[p], pc = PATHCOL[p];
+      g2.save();
+      g2.translate(sx, sy + Math.sin(tm * 2 + p) * 1.2);
+      const sc = 0.62 + 0.1 * n;
+      g2.scale(sc, sc);
+      if (n >= 3) {
+        g2.shadowColor = pc;
+        g2.shadowBlur = 6 + n * 2;
+      }
+      if (n >= 2) {
+        g2.fillStyle = "rgba(20,16,28,.55)";
+        g2.strokeStyle = pc;
+        g2.lineWidth = 1.5 + (n >= 4 ? 1 : 0);
+        g2.beginPath();
+        g2.arc(0, 0, 13, 0, 7);
+        g2.fill();
+        g2.stroke();
+      }
+      g2.fillStyle = col;
+      g2.strokeStyle = "#1a1420";
+      g2.lineWidth = 1.4;
+      shape(g2, kind, sc);
+      g2.shadowBlur = 0;
+      if (n >= 3) {
+        g2.fillStyle = pc;
+        g2.beginPath();
+        g2.arc(9, 9, 2.6, 0, 7);
+        g2.fill();
+      }
+      if (n >= 4) {
+        const m = n >= 5 ? 5 : 3;
+        for (let i = 0; i < m; i++) {
+          const a = tm * 2.4 + i * 6.283 / m;
+          g2.fillStyle = pc;
+          g2.beginPath();
+          g2.arc(Math.cos(a) * 17, Math.sin(a) * 17, 1.8, 0, 7);
+          g2.fill();
+        }
+      }
+      if (n >= 5) {
+        g2.strokeStyle = pc;
+        g2.globalAlpha = 0.6 + 0.3 * Math.sin(tm * 4);
+        g2.lineWidth = 2;
+        g2.beginPath();
+        g2.arc(0, 0, 20, 0, 7);
+        g2.stroke();
+        g2.globalAlpha = 1;
+        g2.fillStyle = pc;
+        for (let i = -1; i <= 1; i++) {
+          g2.beginPath();
+          g2.moveTo(i * 6 - 3, -18);
+          g2.lineTo(i * 6, -25 - (i ? 0 : 3));
+          g2.lineTo(i * 6 + 3, -18);
+          g2.closePath();
+          g2.fill();
+        }
+      }
+      g2.restore();
+      for (let i = 0; i < n; i++) {
+        g2.fillStyle = pc;
+        g2.beginPath();
+        g2.arc(sx - (n - 1) * 3 + i * 6, sy + 13, 1.8, 0, 7);
+        g2.fill();
+      }
+    });
+    g2.restore();
+  }
+  function drawShot(g2, p, tm) {
+    const a = Math.atan2(p.vy, p.vx);
+    g2.save();
+    g2.translate(p.x, p.y);
+    g2.rotate(a);
+    g2.strokeStyle = p.col;
+    g2.fillStyle = p.col;
+    g2.lineCap = "round";
+    switch (p.look) {
+      case "spear":
+        g2.lineWidth = 2.5;
+        g2.beginPath();
+        g2.moveTo(-12, 0);
+        g2.lineTo(6, 0);
+        g2.stroke();
+        g2.beginPath();
+        g2.moveTo(10, 0);
+        g2.lineTo(4, -3);
+        g2.lineTo(4, 3);
+        g2.closePath();
+        g2.fill();
+        break;
+      case "blade":
+        g2.rotate(tm * 20);
+        g2.lineWidth = 2;
+        g2.beginPath();
+        g2.moveTo(-6, 0);
+        g2.lineTo(6, 0);
+        g2.moveTo(0, -6);
+        g2.lineTo(0, 6);
+        g2.stroke();
+        break;
+      case "needle":
+        g2.lineWidth = 1.5;
+        g2.beginPath();
+        g2.moveTo(-9, 0);
+        g2.lineTo(5, 0);
+        g2.stroke();
+        g2.globalAlpha = 0.5;
+        g2.beginPath();
+        g2.arc(5, 0, 2.5, 0, 7);
+        g2.fill();
+        break;
+      case "rail":
+        g2.lineWidth = 3;
+        g2.shadowColor = p.col;
+        g2.shadowBlur = 8;
+        g2.beginPath();
+        g2.moveTo(-16, 0);
+        g2.lineTo(6, 0);
+        g2.stroke();
+        break;
+      case "shell":
+        g2.beginPath();
+        g2.arc(0, 0, 4, 0, 7);
+        g2.fill();
+        g2.globalAlpha = 0.4;
+        g2.beginPath();
+        g2.arc(-6, 0, 3, 0, 7);
+        g2.fill();
+        break;
+      case "shard":
+        g2.rotate(tm * 10);
+        g2.beginPath();
+        g2.moveTo(0, -6);
+        g2.lineTo(4, 0);
+        g2.lineTo(0, 6);
+        g2.lineTo(-4, 0);
+        g2.closePath();
+        g2.fill();
+        g2.strokeStyle = "#ffffff";
+        g2.lineWidth = 1;
+        g2.stroke();
+        break;
+      default:
+        g2.beginPath();
+        g2.arc(0, 0, 3, 0, 7);
+        g2.fill();
+    }
+    g2.restore();
+  }
+  function drawFx(g2, f, H3, tm) {
+    const k2 = Math.max(0, f.life / (f.max || 0.3));
+    g2.save();
+    g2.globalAlpha = Math.min(1, k2 * 1.4);
+    g2.strokeStyle = f.col || "#fff";
+    g2.fillStyle = f.col || "#fff";
+    g2.lineCap = "round";
+    switch (f.k) {
+      case "arc": {
+        const half = (f.deg || 120) * Math.PI / 360;
+        g2.lineWidth = 6 * k2 + 1;
+        g2.beginPath();
+        g2.arc(f.x, f.y - 10, f.r * (0.6 + 0.4 * (1 - k2)), f.a - half, f.a + half);
+        g2.stroke();
+        break;
+      }
+      case "line":
+        g2.lineWidth = (f.w || 8) * k2;
+        g2.shadowColor = f.col;
+        g2.shadowBlur = 10;
+        g2.beginPath();
+        g2.moveTo(f.x, f.y);
+        g2.lineTo(f.x + Math.cos(f.a) * f.len, f.y + Math.sin(f.a) * f.len);
+        g2.stroke();
+        break;
+      case "tether":
+        g2.lineWidth = 2;
+        g2.beginPath();
+        g2.moveTo(f.x0, f.y0);
+        g2.lineTo(f.x1, f.y1);
+        g2.stroke();
+        g2.beginPath();
+        g2.arc(f.x1, f.y1, 4, 0, 7);
+        g2.fill();
+        break;
+      case "coil": {
+        g2.lineWidth = 2;
+        g2.beginPath();
+        const n = 18;
+        for (let i = 0; i <= n; i++) {
+          const u = i / n, x = f.x0 + (f.x1 - f.x0) * u, y = f.y0 + (f.y1 - f.y0) * u, o = Math.sin(u * 18 + tm * 20) * 5;
+          i ? g2.lineTo(x + o, y - o) : g2.moveTo(x, y);
+        }
+        g2.stroke();
+        break;
+      }
+      case "fault": {
+        g2.lineWidth = 5 * k2 + 1;
+        g2.beginPath();
+        let first = true;
+        for (let d = f.d0; d <= f.d1; d += 10) {
+          const q = H3.trackAt(f.path, d), j = d * 7 % 9 - 4.5;
+          first ? g2.moveTo(q.x + j, q.y - j) : g2.lineTo(q.x + j, q.y - j);
+          first = false;
+        }
+        g2.stroke();
+        break;
+      }
+      case "slash":
+        g2.lineWidth = 3;
+        g2.beginPath();
+        g2.moveTo(f.x - 12, f.y - 12);
+        g2.lineTo(f.x + 12, f.y + 8);
+        g2.stroke();
+        break;
+      case "bolt":
+        g2.lineWidth = 2;
+        g2.beginPath();
+        g2.moveTo(f.x, f.y - 90);
+        g2.lineTo(f.x + 8, f.y - 55);
+        g2.lineTo(f.x - 6, f.y - 30);
+        g2.lineTo(f.x, f.y);
+        g2.stroke();
+        break;
+      case "star":
+        g2.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = (i % 2 ? 3 : 8) * (1.5 - k2 * 0.5), a = i * Math.PI / 5;
+          g2.lineTo(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r);
+        }
+        g2.closePath();
+        g2.fill();
+        break;
+      case "coin":
+        g2.beginPath();
+        g2.arc(f.x, f.y - (1 - k2) * 20, 5, 0, 7);
+        g2.fill();
+        g2.font = "bold 11px sans-serif";
+        g2.fillText(f.txt || "", f.x + 8, f.y - (1 - k2) * 20 + 4);
+        break;
+      case "spark":
+        g2.beginPath();
+        g2.arc(f.x, f.y, 3 * k2 + 1, 0, 7);
+        g2.fill();
+        break;
+      default:
+        break;
+    }
+    g2.restore();
+  }
+  function drawStatuses(g2, list, H3, tm) {
+    if (!list) return;
+    g2.save();
+    for (const b of list) {
+      if (b.dead || !b.kx) continue;
+      const x = b.x, y = b.y;
+      const m = H3.statusOf(b, "mark");
+      if (m) {
+        g2.strokeStyle = SCOL.mark;
+        g2.lineWidth = 2;
+        g2.beginPath();
+        g2.arc(x, y, 14 + Math.sin(tm * 6) * 2, 0, 7);
+        g2.stroke();
+        for (let i = 0; i < 4; i++) {
+          const a = i * 1.5708 + tm;
+          g2.beginPath();
+          g2.moveTo(x + Math.cos(a) * 11, y + Math.sin(a) * 11);
+          g2.lineTo(x + Math.cos(a) * 19, y + Math.sin(a) * 19);
+          g2.stroke();
+        }
+      }
+      const s = H3.statusOf(b, "salt");
+      if (s) {
+        g2.fillStyle = SCOL.salt;
+        for (let i = 0; i < s.n; i++) {
+          g2.fillRect(x - 8 + i * 6, y - 18, 3, 3);
+        }
+      }
+      if (H3.statusOf(b, "thorned")) {
+        g2.strokeStyle = SCOL.thorned;
+        g2.lineWidth = 1.5;
+        for (let i = 0; i < 3; i++) {
+          const a = i * 2.1 + tm * 2;
+          g2.beginPath();
+          g2.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8);
+          g2.lineTo(x + Math.cos(a) * 13, y + Math.sin(a) * 13);
+          g2.stroke();
+        }
+      }
+      if (H3.statusOf(b, "rust")) {
+        g2.strokeStyle = SCOL.rust;
+        g2.lineWidth = 2;
+        g2.setLineDash([3, 3]);
+        g2.beginPath();
+        g2.arc(x, y, 11, 0, 7);
+        g2.stroke();
+        g2.setLineDash([]);
+      }
+      if (H3.statusOf(b, "debt")) {
+        g2.fillStyle = SCOL.debt;
+        g2.beginPath();
+        g2.moveTo(x - 5, y - 22);
+        g2.lineTo(x, y - 17);
+        g2.lineTo(x + 5, y - 22);
+        g2.closePath();
+        g2.fill();
+      }
+    }
+    g2.restore();
+  }
+  var PATHCOL, GEAR, SCOL;
+  var init_gamebot_common = __esm({
+    "src/render/kits/gamebot-common.js"() {
+      PATHCOL = ["#ffd23a", "#4fd1ff", "#ff6b9a"];
+      GEAR = {
+        bramwell: [["blade", "#e8e2d0"], ["flask", "#ffb347"], ["shield", "#9fc4ff"]],
+        caldric: [["bars", "#c9b48a"], ["blade", "#f2ecdc"], ["flame", "#ff8a3a"]],
+        vellin: [["lance", "#bfe3ff"], ["scale", "#c58cff"], ["boot", "#d8c9a8"]],
+        kaed: [["leaf", "#7fc95a"], ["spear", "#c9e7a0"], ["eye", "#9fd36a"]],
+        kerrig: [["salt", "#ffffff"], ["wave", "#6fc8ff"], ["feet", "#bfe8ff"]],
+        halvard: [["crack", "#c46a2a"], ["anvil", "#d0884a"], ["shield", "#b08a5a"]],
+        brae: [["boot", "#c9c9d6"], ["hammer", "#ffcf6a"], ["flame", "#ffb04a"]],
+        ondra: [["hook", "#c9d8e8"], ["lens", "#ffd23a"], ["shard", "#d8c0a0"]],
+        syla: [["target", "#ffe08a"], ["rail", "#fff2c0"], ["coin", "#ffd23a"]],
+        orrin: [["moon", "#b9a8ff"], ["scroll", "#e6dcff"], ["star", "#fff0a0"]],
+        rhedan: [["rule", "#e9d27a"], ["quill", "#f4ead0"], ["compass", "#d9b45a"]],
+        drosk: [["scale", "#ffd23a"], ["coin", "#ffe066"], ["mask", "#ffb85a"]],
+        sael: [["shard", "#8fe3ff"], ["wave", "#9fd8ff"], ["glass", "#a8ffe0"]],
+        corvin: [["cannon", "#ffd27a"]],
+        aurel: [["star", "#ffe9a8"]],
+        edran: [["bolt", "#a8d8ff"]],
+        qorin: [["eye", "#9a8cff"]]
+      };
+      SCOL = { mark: "#ffe08a", salt: "#ffffff", thorned: "#7fc95a", rust: "#d0703a", debt: "#c58cff", hold: "#cfcfcf" };
+    }
+  });
+
+  // src/kits/vanguard/_gb.js
+  var gb_exports = {};
+  __export(gb_exports, {
+    GB: () => GB,
+    ctx: () => ctx,
+    registerGB: () => registerGB
+  });
+  function setK(b, id, until, p) {
+    const kx = b.kx || (b.kx = {});
+    kx[id] = Object.assign({}, p, { until });
+    if (!b.kTracked) {
+      b.kTracked = true;
+      G().gbKx.push(b);
+    }
+  }
+  function getK(b, id) {
+    const e = b.kx && b.kx[id];
+    if (!e) return null;
+    if (e.until < G().time) {
+      delete b.kx[id];
+      return null;
+    }
+    return e;
+  }
+  function trackSamples() {
+    const g2 = G();
+    if (sampleMap === g2.map && samples) return samples;
+    samples = [];
+    sampleMap = g2.map;
+    g2.map.built.forEach((p, pi) => {
+      for (let d = 0; d <= p.length; d += 8) {
+        const q = K.posAt(pi, d);
+        samples.push({ path: pi, d, x: q[0], y: q[1], ang: q[2] });
+      }
+    });
+    return samples;
+  }
+  function hookGame() {
+    const g2 = G();
+    g2.gbShots = [];
+    g2.gbFx = [];
+    g2.gbKx = [];
+    g2.gbLeakShield = 0;
+    lastStep = -1;
+    lastG = g2;
+    K.on("preHit", (b, src) => {
+      if (b.type === "lead" && src && src.dtype === "pierce" && getK(b, "rust")) return Object.assign({}, src, { lead: true });
+      return src;
+    });
+    K.on("hitAny", (b, total, src) => {
+      if (!b.kx || !(total > 0)) return total;
+      const h = { add: 0, mul: 1, kit: src && src.kitId, tower: src && src.tower, tag: src && src.kitTag };
+      for (const id in GB) if (GB[id].modify) GB[id].modify(b, h, ctx);
+      return (total + h.add) * h.mul;
+    });
+    K.on("leak", (b, ev) => {
+      const gg = G();
+      if (gg.gbLeakShield > 0) {
+        gg.gbLeakShield--;
+        const l = typeof ev === "number" ? ev : 1;
+        gg.lives += l;
+        gg.livesLost = Math.max(0, (gg.livesLost || 0) - l);
+        K.fx({ k: "text", x: 1180, y: 80, txt: "Leak blocked", col: "#ffcf6a", life: 1, max: 1 });
+      }
+    });
+    K.on("kill", (b) => {
+      if (!b.kx) return;
+      for (const id in GB) if (GB[id].onAnyKill && G().towers.some((t) => t.def.id === id)) GB[id].onAnyKill(b, ctx);
+    });
+  }
+  function ensure(kctx2) {
+    K = kctx2;
+    if (lastG !== G()) hookGame();
+  }
+  function globalTick(dt) {
+    const g2 = G();
+    if (g2.stepN === lastStep) return;
+    lastStep = g2.stepN;
+    enemiesCache = g2.bloons.filter((b) => !b.dead);
+    for (const b of enemiesCache) {
+      b.kprev = b.kcur != null ? b.kcur : b.d;
+      b.kcur = b.d;
+    }
+    g2.gbKx = g2.gbKx.filter((b) => !b.dead);
+    for (const p of g2.gbShots) stepShot(p, dt);
+    g2.gbShots = g2.gbShots.filter((p) => !p.dead);
+    for (const f of g2.gbFx) f.life -= dt;
+    g2.gbFx = g2.gbFx.filter((f) => f.life > 0);
+  }
+  function stepShot(p, dt) {
+    const g2 = G();
+    p.life -= dt;
+    if (p.boomer) {
+      if (!p.turned && p.life <= p.life0 / 2) {
+        p.turned = true;
+        p.hits.clear();
+        if (p.turn) p.turn(p);
+      }
+      if (p.turned) {
+        const a = Math.atan2(p.t.y - 24 - p.y, p.t.x - p.x);
+        p.vx = Math.cos(a) * p.sp;
+        p.vy = Math.sin(a) * p.sp;
+        if (Math.hypot(p.t.x - p.x, p.t.y - 24 - p.y) < 12) p.life = 0;
+      }
+    } else if (p.seek) {
+      let tg = p.target;
+      if (!tg || tg.dead) {
+        tg = null;
+        let bd = 1e9;
+        for (const b of g2.bloons) {
+          if (b.dead || p.hits.has(b) || b.camo && !(p.t.s || {}).camo) continue;
+          const d = Math.hypot(b.x - p.x, b.y - p.y);
+          if (d < bd && d < 260) {
+            bd = d;
+            tg = b;
+          }
+        }
+        p.target = tg;
+      }
+      if (tg) {
+        const want = Math.atan2(tg.y - p.y, tg.x - p.x);
+        let cur = Math.atan2(p.vy, p.vx), da = want - cur;
+        while (da > Math.PI) da -= 6.2832;
+        while (da < -Math.PI) da += 6.2832;
+        cur += Math.max(-10 * dt, Math.min(10 * dt, da));
+        p.vx = Math.cos(cur) * p.sp;
+        p.vy = Math.sin(cur) * p.sp;
+      }
+    }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    const camo = !!(p.t.s || {}).camo;
+    for (const b of g2.bloons) {
+      if (b.dead || p.hits.has(b) || b.camo && !camo) continue;
+      if (Math.abs(b.x - p.x) > 30 || Math.abs(b.y - p.y) > 30 || Math.hypot(b.x - p.x, b.y - p.y) > rOf(b) + 6) continue;
+      p.hits.add(b);
+      p.any = true;
+      if (p.hit) p.hit(b);
+      if (--p.pierce <= 0) {
+        p.dead = true;
+        break;
+      }
+    }
+    if (p.life <= 0 || p.x < -60 || p.x > 1340 || p.y < -60 || p.y > 780) {
+      p.dead = true;
+      if (!p.any && p.miss) p.miss(p);
+    }
+  }
+  function prep(t) {
+    const kit18 = GB[t.def.id], s = Object.assign({}, kit18 && kit18.params, t.eff || t.base);
+    t.s = s;
+    t.k = t.k || {};
+    return s;
+  }
+  function registerGB(kit18) {
+    const GBK = globalThis.__gamebotKits || (globalThis.__gamebotKits = {});
+    GBK[kit18.id] = kit18;
+    const D = { get ground() {
+      return drawFor(kit18.id).ground;
+    }, get top() {
+      return drawFor(kit18.id).top;
+    } };
+    registerKind(kit18.id, {
+      params: Object.keys(kit18.params || {}),
+      init(t, kctx2) {
+        ensure(kctx2);
+        prep(t);
+        if (kit18.init) kit18.init(t, ctx);
+      },
+      update(t, dt, kctx2) {
+        ensure(kctx2);
+        globalTick(dt);
+        prep(t);
+        kit18.update(t, dt, ctx);
+      },
+      onRoundStart(t, kctx2) {
+        ensure(kctx2);
+        prep(t);
+        if (kit18.onRoundStart) kit18.onRoundStart(t, ctx);
+      },
+      onRoundEnd(t, kctx2) {
+        ensure(kctx2);
+        prep(t);
+        if (kit18.onRoundEnd) kit18.onRoundEnd(t, ctx);
+      },
+      drawUnder(t, g2, time) {
+        if (!K || lastG !== G() || !t.k) return;
+        if (D.ground) D.ground(g2, t, H2, time);
+      },
+      draw(t, g2, time) {
+        if (!K || lastG !== G()) return;
+        drawTierGear(g2, t, time);
+        if (D.top && t.k) D.top(g2, t, H2, time);
+        const gg = G();
+        if (gg.gbFrame !== time) {
+          gg.gbFrame = time;
+          drawStatuses(g2, gg.gbKx, H2, time);
+          for (const p of gg.gbShots) drawShot(g2, p, time);
+          for (const f of gg.gbFx) drawFx(g2, f, H2, time);
+        }
+      }
+    });
+    for (const [id, a] of Object.entries(kit18.abilities || {})) {
+      registerAbility(kit18.id + ":" + id, { name: a.name, icon: a.icon, cd: a.cd, run(t, ab, kctx2) {
+        ensure(kctx2);
+        prep(t);
+        if (!t.kinit && kit18.init) {
+          t.kinit = 1;
+          kit18.init(t, ctx);
+        }
+        if (kit18.abilityCd) t.acd[ab.id] = kit18.abilityCd(t, { cd: t.acd[ab.id] });
+        kit18.ability(t, id, ctx);
+      } });
+    }
+    return kit18;
+  }
+  var GB, drawFor, K, lastStep, lastG, enemiesCache, G, rOf, isBoss, rank, samples, sampleMap, NOBUFF, ctx, H2;
+  var init_gb = __esm({
+    "src/kits/vanguard/_gb.js"() {
+      init_registry();
+      init_vanguard();
+      init_marksmen();
+      init_heroes();
+      init_gamebot_common();
+      GB = globalThis.__gamebotKits = globalThis.__gamebotKits || {};
+      drawFor = (id) => DRAW && DRAW[id] || DRAW2 && DRAW2[id] || DRAW3 && DRAW3[id] || {};
+      K = null;
+      lastStep = -1;
+      lastG = null;
+      enemiesCache = [];
+      G = () => K.G;
+      rOf = (b) => K.BT[b.type] && K.BT[b.type].r || 10;
+      isBoss = (b) => K.isBoss(b) || !!(K.BT[b.type] && K.BT[b.type].bad);
+      rank = (b) => {
+        const d = K.BT[b.type] || {};
+        return (isBoss(b) ? 1e3 : 0) + (d.tier || 0) * 10 + (b.fort ? 1 : 0);
+      };
+      samples = null;
+      sampleMap = null;
+      NOBUFF = { atk: 0, dmg: 0, dmgMul: 0, pierce: 0, range: 0, crit: 0, camo: false };
+      ctx = {
+        get time() {
+          return G().time;
+        },
+        get round() {
+          return G().round;
+        },
+        get running() {
+          return !!G().running;
+        },
+        rand: () => Math.random(),
+        targets(t, mode2 = "first", o = {}) {
+          return K.targets(t, mode2, { range: o.range != null ? o.range : t.s.range, camo: o.camo != null ? o.camo : !!t.s.camo });
+        },
+        project(t, target2, o = {}) {
+          const x = o.x != null ? o.x : t.x, y = o.y != null ? o.y : t.y - 24, sp = o.speed || 600;
+          const ang = o.ang != null ? o.ang : target2 ? Math.atan2(target2.y - y, target2.x - x) : 0;
+          const p = {
+            t,
+            x,
+            y,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp,
+            sp,
+            life: o.life || 1,
+            life0: o.life || 1,
+            pierce: o.pierce || 1,
+            hits: /* @__PURE__ */ new Set(),
+            any: false,
+            seek: !!o.seek,
+            target: target2,
+            look: o.look || "bolt",
+            col: o.col || "#fff",
+            hit: o.hit,
+            miss: o.miss,
+            boomer: !!o.boomer,
+            turn: o.turn,
+            turned: false
+          };
+          G().gbShots.push(p);
+          return p;
+        },
+        damage(b, amt, dtype, src = {}) {
+          if (!b || b.dead || !(amt > 0)) return { dealt: 0, killed: false };
+          const t = src.tower, hp0 = b.hp;
+          const s = { tower: t && G().towers.includes(t) ? t : null, dtype: dtype || "true", camo: true, popFrozen: true, noHook: true, kitId: src.kit, kitTag: src.tag };
+          K.damage(b, amt, null, s);
+          return { dealt: Math.max(0, hp0 - (b.dead ? 0 : b.hp)), killed: !!b.dead && !b.leaked };
+        },
+        status(b, id, dur, p = {}) {
+          if (!b || b.dead) return;
+          const g2 = G(), carrier = K.isCarrier(b);
+          if (id === "slow") {
+            if (isBoss(b)) return;
+            if (carrier && !p.carrier) return;
+            b.slowT = Math.max(b.slowT, dur);
+            b.slowM = Math.min(b.slowM, 1 - (p.amt || 0.3));
+            return;
+          }
+          if (id === "stun") {
+            if (isBoss(b)) return;
+            b.stun = Math.max(b.stun, dur);
+            return;
+          }
+          if (id === "freeze") {
+            if (carrier) return;
+            b.frozen = Math.max(b.frozen, dur);
+            return;
+          }
+          if (id === "burn") {
+            b.burnDps = Math.max(b.burnDps, p.dps || 1);
+            b.burnT = Math.max(b.burnT, dur);
+            b.burnSrc = { tower: p.tower && g2.towers.includes(p.tower) ? p.tower : null, dtype: "true", camo: true, noHook: true };
+            return;
+          }
+          if (id === "hold") {
+            if (isBoss(b) && !p.boss) return;
+            b.stun = Math.max(b.stun, dur);
+            setK(b, "hold", g2.time + dur, p);
+            return;
+          }
+          if (id === "unveil" || id === "unplate" || id === "unregrow") {
+            K.status(b, id, dur, { carriers: true });
+            return;
+          }
+          if (id === "brittle") {
+            b.brittle = Math.max(b.brittle || 0, p.amt || 1);
+            return;
+          }
+          setK(b, id, g2.time + dur, p);
+        },
+        // Kit buffs map onto ctx.buff (engine kbuf): attack speed -> rate multiplier, damage multiplier -> flat
+        // damage of that share of the tower's base damage, crit chance -> its expected extra damage.
+        buff(list, mods, dur, key = "gb") {
+          for (const o of list) {
+            if (!o || !o.base) continue;
+            const bd = o.base.dmg || 1;
+            const dmg = (mods.dmg || 0) + (mods.dmgMul || 0) * bd + (mods.crit || 0) * bd;
+            K.buff([o], { id: key, rate: mods.atk ? 1 / (1 + mods.atk) : 0, dmg, pierce: mods.pierce || 0, camo: !!mods.camo }, dur);
+          }
+        },
+        buffsOf() {
+          return NOBUFF;
+        },
+        // engine already folds buffs into t.eff
+        cash(n) {
+          if (n >= 0) K.cash(n);
+          else G().cash = Math.max(0, G().cash + n);
+        },
+        cashNow() {
+          return G().cash;
+        },
+        lives(n) {
+          K.lives(n);
+        },
+        spawnAlly(a) {
+          return K.spawnAlly(a);
+        },
+        on(ev, fn) {
+          K.on(ev, fn);
+        },
+        info(b) {
+          const def = K.BT[b.type] || {};
+          return {
+            alive: !b.dead,
+            x: b.x,
+            y: b.y,
+            d: b.d,
+            prevD: b.kprev != null ? b.kprev : b.d,
+            path: b.path,
+            hp: b.hp,
+            r: def.r || 10,
+            carrier: !!def.moab,
+            boss: isBoss(b),
+            tank: K.isTank(b) || b.type === "ceramic",
+            rustplate: b.type === "lead",
+            plated: !!b.fort,
+            veiled: !!b.camo,
+            layers: def.moab ? 20 : Math.max(1, (def.tier || 0) + 1),
+            rank: rank(b),
+            slowed: b.slowT > 0,
+            stunned: b.stun > 0,
+            frozen: b.frozen > 0,
+            held: !!getK(b, "hold")
+          };
+        },
+        statusOf: (b, id) => getK(b, id),
+        clearStatus(b, id) {
+          if (b.kx) delete b.kx[id];
+        },
+        enemies() {
+          return enemiesCache;
+        },
+        towers() {
+          return G().towers;
+        },
+        statsOf(t) {
+          return t.s || t.eff || {};
+        },
+        near(x, y, R2) {
+          const out2 = [];
+          for (const b of G().bloons) if (!b.dead && Math.hypot(b.x - x, b.y - y) <= R2 + rOf(b) * 0.5) out2.push(b);
+          return out2;
+        },
+        trackNear(x, y) {
+          let best = null, bd = 1e18;
+          for (const s of trackSamples()) {
+            const d = (s.x - x) ** 2 + (s.y - y) ** 2;
+            if (d < bd) {
+              bd = d;
+              best = s;
+            }
+          }
+          return Object.assign({}, best);
+        },
+        trackPoints(x, y, R2) {
+          return trackSamples().filter((s) => Math.hypot(s.x - x, s.y - y) <= R2);
+        },
+        trackAt(path, d) {
+          const L = G().map.built[path].length, q = K.posAt(path, Math.max(0, Math.min(L, d)));
+          return { x: q[0], y: q[1], ang: q[2] };
+        },
+        trackLen(path) {
+          return G().map.built[path].length;
+        },
+        lastBend(path, d) {
+          const a0 = K.posAt(path, d)[2];
+          for (let x = d - 40; x > 0; x -= 8) {
+            let da = K.posAt(path, x)[2] - a0;
+            while (da > Math.PI) da -= 6.2832;
+            while (da < -Math.PI) da += 6.2832;
+            if (Math.abs(da) > 0.6) return x;
+          }
+          return 0;
+        },
+        push(b, px2) {
+          if (!b || b.dead || isBoss(b)) return;
+          b.d = Math.max(0, b.d - px2);
+        },
+        setD(b, d) {
+          if (!b || b.dead) return;
+          b.d = Math.max(0, d);
+        },
+        resistDisable(t, chance) {
+          const g2 = G();
+          if (!(t.stunT > g2.time) || t.kResist === t.stunT) return;
+          t.kResist = t.stunT;
+          if (Math.random() < chance) {
+            t.stunT = 0;
+            K.fx({ k: "text", x: t.x, y: t.y - 50, txt: "Resisted", col: "#ffcf6a", life: 0.8, max: 0.8 });
+          }
+        },
+        shield(n, mode2) {
+          const g2 = G();
+          if (mode2 === "seconds") g2.noLeakUntil = Math.max(g2.noLeakUntil || 0, g2.time + n);
+          else g2.gbLeakShield = (g2.gbLeakShield || 0) + n;
+        },
+        shake(n) {
+          G().shake = Math.max(G().shake || 0, n);
+        },
+        fx(o) {
+          const life = o.life || 0.3, f = Object.assign({ max: life }, o, { life });
+          if (o.k === "text" || o.k === "boom" || o.k === "ring" || o.k === "flash" || o.k === "spark" && o.vx != null) {
+            if (o.k === "ring" && f.r == null) f.r = 4;
+            K.fx(f);
+            return;
+          }
+          if (G().gbFx.length < 500) G().gbFx.push(f);
+        }
+      };
+      H2 = { ctx, get time() {
+        return G().time;
+      }, trackAt: (p, d) => ctx.trackAt(p, d), statusOf: (b, id) => getK(b, id) };
+    }
+  });
+
+  // src/kits/heroes/corvin.js
+  var corvin_exports = {};
+  __export(corvin_exports, {
+    default: () => corvin_default2
+  });
+  var kit, corvin_default2;
+  var init_corvin2 = __esm({
+    "src/kits/heroes/corvin.js"() {
+      init_lib();
+      init_gb();
+      kit = {
+        id: "corvin",
+        kind: "handcannon",
+        hero: true,
+        params: { critPer: 0.015, critMax: 0.3, critMult: 3, critCash: 0 },
+        abilities: {
+          quickdraw: abil("quickdraw", "Quickdraw", 35, "brass-thunder", "6 shots in 1s at the strongest enemy."),
+          bonedice: abil("bonedice", "Bone Dice", 60, "lucky-star", "Roll 2d6. For 10s every tower crits on that roll.")
+        },
+        init(t) {
+          k(t).quick = 0;
+        },
+        critChance(t) {
+          const s = S(t);
+          return Math.min(s.critMax, s.critPer * (t.lvl || 1));
+        },
+        update(t, dt, ctx4) {
+          const st = k(t);
+          if (st.quick > 0) {
+            st.qT = (st.qT || 0) - dt;
+            if (st.qT <= 0) {
+              st.qT = 1 / 6;
+              st.quick--;
+              const e2 = ctx4.targets(t, "strong", { range: 9999 })[0];
+              if (e2) kit.fire(t, e2, ctx4);
+            }
+          }
+          if (!ready(t, dt, ctx4)) return;
+          const e = target(t, ctx4);
+          if (!e) {
+            st.cd = 0;
+            return;
+          }
+          kit.fire(t, e, ctx4);
+          t.anim = 1;
+        },
+        fire(t, e, ctx4) {
+          const s = S(t);
+          ctx4.project(t, e, { speed: s.speed, pierce: pierce(t, ctx4), life: 1.2, seek: true, look: "shell", col: "#ffd27a", hit: (o) => {
+            const crit = ctx4.rand() < kit.critChance(t);
+            const r = strike(t, o, ctx4, kit, { mul: crit ? s.critMult : 1 });
+            if (crit && s.critCash) ctx4.cash(1);
+            return r;
+          } });
+        },
+        ability(t, id, ctx4) {
+          if (id === "quickdraw") {
+            k(t).quick = 6;
+            k(t).qT = 0;
+          }
+          if (id === "bonedice") {
+            const roll = 1 + Math.floor(ctx4.rand() * 6) + 1 + Math.floor(ctx4.rand() * 6);
+            ctx4.buff(ctx4.towers(), { crit: roll / 12 }, 10, "corvin-dice");
+            ctx4.fx({ k: "text", x: t.x, y: t.y - 80, txt: "Bone Dice: " + roll, col: "#ffd27a", life: 2 });
+          }
+        }
+      };
+      registerGB(kit);
+      corvin_default2 = kit;
+    }
+  });
+
+  // src/kits/heroes/chainspark.js
+  var chainspark_exports = {};
+  __export(chainspark_exports, {
+    chain: () => chain
+  });
+  function chain(t, first, ctx4, kit18, jumps, col) {
+    const hit2 = /* @__PURE__ */ new Set();
+    let cur = first, x0 = t.x, y0 = t.y - 30;
+    for (let j = 0; j <= jumps && cur; j++) {
+      hit2.add(cur);
+      ctx4.fx({ k: "tether", x0, y0, x1: cur.x, y1: cur.y, col, life: 0.15 });
+      x0 = cur.x;
+      y0 = cur.y;
+      const cx = cur.x, cy = cur.y;
+      strike(t, cur, ctx4, kit18);
+      cur = ctx4.near(cx, cy, 90).find((o) => !hit2.has(o) && canSee(t, o, ctx4)) || null;
+    }
+    return hit2.size;
+  }
+  var init_chainspark = __esm({
+    "src/kits/heroes/chainspark.js"() {
+      init_lib();
+    }
+  });
+
+  // src/kits/heroes/aurel.js
+  var aurel_exports = {};
+  __export(aurel_exports, {
+    default: () => aurel_default2
+  });
+  var kit2, aurel_default2;
+  var init_aurel2 = __esm({
+    "src/kits/heroes/aurel.js"() {
+      init_lib();
+      init_chainspark();
+      init_gb();
+      kit2 = {
+        id: "aurel",
+        kind: "chainspark",
+        hero: true,
+        params: { jumps: 4, hymn: 0.015, hymnGlobal: false },
+        abilities: {
+          embershield: abil("embershield", "Ember Shield", 45, "ember-aegis", "Blocks the next 5 leaks."),
+          deadstar: abil("deadstar", "Dead Star Storm", 60, "starfall", "Lightning hits 100 enemies for 40.")
+        },
+        init() {
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), lv = t.lvl || 1;
+          const list = s.hymnGlobal ? ctx4.towers().filter((o) => o !== t) : towersNear(ctx4, t.x, t.y, range(t, ctx4), t);
+          ctx4.buff(list, { dmgMul: s.hymn * lv }, 0.3, "aurel-hymn");
+          if (!ready(t, dt, ctx4)) return;
+          const e = target(t, ctx4);
+          if (!e) {
+            k(t).cd = 0;
+            return;
+          }
+          chain(t, e, ctx4, kit2, s.jumps, "#ffe9a8");
+          t.anim = 1;
+        },
+        ability(t, id, ctx4) {
+          if (id === "embershield") ctx4.shield(5, "leaks");
+          if (id === "deadstar") {
+            const list = ctx4.enemies().slice(0, 100);
+            for (const e of list) {
+              ctx4.fx({ k: "bolt", x: e.x, y: e.y, col: "#ffe9a8", life: 0.3 });
+              ctx4.damage(e, 40, "star", { tower: t, kit: "aurel", tag: "ability" });
+            }
+          }
+        }
+      };
+      registerGB(kit2);
+      aurel_default2 = kit2;
+    }
+  });
+
+  // src/kits/heroes/edran.js
+  var edran_exports = {};
+  __export(edran_exports, {
+    default: () => edran_default2
+  });
+  var kit3, edran_default2;
+  var init_edran2 = __esm({
+    "src/kits/heroes/edran.js"() {
+      init_lib();
+      init_chainspark();
+      init_gb();
+      kit3 = {
+        id: "edran",
+        kind: "chainspark",
+        hero: true,
+        params: { jumps: 3, firstWatch: 30, firstRate: 0.5, tired: 0.15, globalSight: false },
+        abilities: {
+          overcharge: abil("overcharge", "Overcharge", 40, "overclock-core", "Nearby towers +30% attack speed for 8s."),
+          stormwatch: abil("stormwatch", "Storm Watch", 70, "tempest-diadem", "A 15s storm strikes enemies along the whole track.")
+        },
+        init(t) {
+          const st = k(t);
+          st.rt = 0;
+          st.storm = 0;
+        },
+        speed(t, ctx4) {
+          const s = S(t), st = k(t);
+          if (!ctx4.running) return 1;
+          return st.rt < s.firstWatch ? 1 + s.firstRate : 1 - s.tired;
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t);
+          if (ctx4.running) st.rt += dt;
+          if (s.globalSight) ctx4.buff(ctx4.towers(), { camo: true }, 0.3, "edran-sight");
+          if (st.storm > 0) {
+            st.storm -= dt;
+            st.sT = (st.sT || 0) - dt;
+            if (st.sT <= 0) {
+              st.sT = 0.5;
+              const list = ctx4.enemies().slice().sort(() => ctx4.rand() - 0.5).slice(0, 6);
+              for (const e2 of list) {
+                ctx4.fx({ k: "bolt", x: e2.x, y: e2.y, col: "#a8d8ff", life: 0.3 });
+                ctx4.damage(e2, 6 + (t.lvl || 1), "star", { tower: t, kit: "edran", tag: "ability" });
+              }
+            }
+          }
+          if (!ready(t, dt, ctx4, kit3.speed(t, ctx4))) return;
+          const e = target(t, ctx4);
+          if (!e) {
+            st.cd = 0;
+            return;
+          }
+          chain(t, e, ctx4, kit3, s.jumps, "#a8d8ff");
+          t.anim = 1;
+        },
+        onRoundStart(t) {
+          k(t).rt = 0;
+        },
+        ability(t, id, ctx4) {
+          if (id === "overcharge") ctx4.buff(towersNear(ctx4, t.x, t.y, range(t, ctx4), t), { atk: 0.3 }, 8, "edran-over:" + t.id);
+          if (id === "stormwatch") {
+            k(t).storm = 15;
+            k(t).sT = 0;
+          }
+        }
+      };
+      registerGB(kit3);
+      edran_default2 = kit3;
+    }
+  });
+
+  // src/kits/heroes/qorin.js
+  var qorin_exports = {};
+  __export(qorin_exports, {
+    default: () => qorin_default2
+  });
+  var kit4, qorin_default2;
+  var init_qorin2 = __esm({
+    "src/kits/heroes/qorin.js"() {
+      init_lib();
+      init_gb();
+      kit4 = {
+        id: "qorin",
+        kind: "coil",
+        hero: true,
+        params: { closedEye: 0.05 },
+        abilities: {
+          nullward: abil("nullward", "Null Ward", 50, "myrrh-veil", "Blocks every leak for 5s."),
+          dusk: abil("dusk", "Dusk", 70, "eclipse-shift", "Strips Veiled from every enemy on the map for 10s.")
+        },
+        init(t) {
+          k(t).dusk = 0;
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t);
+          s.camo = false;
+          if (st.dusk > 0) {
+            st.dusk -= dt;
+            for (const e2 of ctx4.enemies()) ctx4.status(e2, "unveil", 0);
+          }
+          if (!ready(t, dt, ctx4)) return;
+          const list = ctx4.targets(t, "strong", { camo: false });
+          if (!list.length) {
+            st.cd = 0;
+            return;
+          }
+          const e = list[0];
+          ctx4.fx({ k: "coil", x0: t.x, y0: t.y - 30, x1: e.x, y1: e.y, col: "#9a8cff", life: 0.25 });
+          strike(t, e, ctx4, kit4, { mul: 1 + s.closedEye * (t.lvl || 1) });
+          t.anim = 1;
+        },
+        ability(t, id, ctx4) {
+          if (id === "nullward") ctx4.shield(5, "seconds");
+          if (id === "dusk") {
+            k(t).dusk = 10;
+            ctx4.fx({ k: "flash", col: "rgba(60,40,120,.35)", life: 0.8 });
+          }
+        }
+      };
+      registerGB(kit4);
+      qorin_default2 = kit4;
+    }
+  });
+
+  // src/kits/heroes/_install.js
+  var install_exports = {};
+  __export(install_exports, {
+    GAMEBOT_HEROES: () => GAMEBOT_HEROES,
+    adaptHero: () => adaptHero
+  });
+  function adaptHero(d) {
+    return {
+      id: d.id,
+      schema: true,
+      hero: true,
+      group: "hero",
+      legacyId: LEGACY[d.id],
+      name: d.name.split(" ")[0],
+      fullName: d.name,
+      role: d.role,
+      cost: d.cost,
+      sprite: d.sprite.split("/").pop().replace(".png", ""),
+      key: "0",
+      foot: 20,
+      fx: "spark",
+      desc: d.mechanic,
+      mechanic: d.mechanic,
+      original: d.original,
+      counters: d.counters || {},
+      data: d,
+      base: Object.assign({ dtype: "true" }, d.base),
+      perks: d.levels.map((l) => l.text),
+      lv(s, lvl) {
+        for (const L of d.levels) if (L.lvl <= lvl) applyOps(s, L.stats);
+        s.moab = (s.moab || 0) + (s.carrier || 0);
+        s.cer = (s.cer || 0) + (s.tank || 0);
+        s.abils = d.abilities.filter((a) => lvl >= a.lvl).map((a) => ({ id: d.id + ":" + a.id, kit: a.id, name: a.name, icon: a.icon, cd: a.cd, dur: 0, type: "kit" }));
+      }
+    };
+  }
+  var LEGACY, GAMEBOT_HEROES;
+  var init_install = __esm({
+    "src/kits/heroes/_install.js"() {
+      init_registry();
+      init_corvin();
+      init_aurel();
+      init_edran();
+      init_qorin();
+      init_corvin2();
+      init_aurel2();
+      init_edran2();
+      init_qorin2();
+      LEGACY = { corvin: "corvin", aurel: "aurel", edran: "edran", qorin: "oryn" };
+      GAMEBOT_HEROES = [corvin_default, aurel_default, edran_default, qorin_default].map(adaptHero);
+    }
+  });
+
+  // src/kits/marksmen/drosk.js
+  var drosk_exports = {};
+  __export(drosk_exports, {
+    default: () => drosk_default
+  });
+  var kit5, drosk_default;
+  var init_drosk = __esm({
+    "src/kits/marksmen/drosk.js"() {
+      init_lib();
+      init_gb();
+      kit5 = {
+        id: "drosk",
+        kind: "proj",
+        params: { critMult: 3, critChance: 0.25, coin: 1, roundCash: 0 },
+        abilities: { gamble: abil("gamble", "Clean Face Is a Lie", 60, "last-wager", "50%: double your cash (up to $5000). Otherwise lose $500.") },
+        init() {
+        },
+        update(t, dt, ctx4) {
+          const s = S(t);
+          if (!ready(t, dt, ctx4)) return;
+          const e = target(t, ctx4);
+          if (!e) {
+            k(t).cd = 0;
+            return;
+          }
+          const a0 = angTo(t, e), n = s.count || 1;
+          for (let i = 0; i < n; i++) {
+            const a = a0 + (i - (n - 1) / 2) * (s.spread || 0) * Math.PI / 180;
+            ctx4.project(t, e, { ang: a, speed: s.speed, pierce: pierce(t, ctx4), life: range(t, ctx4) / s.speed * 1.3, look: "shell", col: "#ffb85a", hit: (o) => kit5.shot(t, o, ctx4) });
+          }
+          t.anim = 1;
+        },
+        roll(t, ctx4) {
+          return ctx4.rand() < S(t).critChance;
+        },
+        shot(t, e, ctx4) {
+          const s = S(t), crit = kit5.roll(t, ctx4), x = e.x, y = e.y;
+          const r = strike(t, e, ctx4, kit5, { mul: crit ? s.critMult : 1, crit });
+          if (s.splash) splash(t, x, y, s.splash, ctx4, kit5, e, { skipHook: true });
+          if (crit) ctx4.fx({ k: "text", x, y: y - 16, txt: "x" + s.critMult, col: "#ffd23a", life: 0.5 });
+          return r;
+        },
+        onKill(t, e, ctx4, r, opts) {
+          if (opts && opts.crit) {
+            const v = S(t).coin;
+            ctx4.cash(v);
+            ctx4.fx({ k: "coin", x: e.x, y: e.y, txt: "+$" + v, col: "#ffe066", life: 0.9 });
+          }
+        },
+        onRoundEnd(t, ctx4) {
+          const s = S(t);
+          if (s.roundCash) ctx4.cash(s.roundCash);
+        },
+        ability(t, id, ctx4) {
+          if (id !== "gamble") return;
+          const cash = ctx4.cashNow();
+          if (ctx4.rand() < 0.5) {
+            const g2 = Math.min(5e3, cash);
+            ctx4.cash(g2);
+            ctx4.fx({ k: "text", x: t.x, y: t.y - 70, txt: "Won $" + g2, col: "#ffe066", life: 1.6 });
+          } else {
+            const l = Math.min(500, cash);
+            ctx4.cash(-l);
+            ctx4.fx({ k: "text", x: t.x, y: t.y - 70, txt: "Lost $" + l, col: "#ff7a7a", life: 1.6 });
+          }
+        }
+      };
+      registerGB(kit5);
+      drosk_default = kit5;
+    }
+  });
+
+  // src/kits/marksmen/ondra.js
+  var ondra_exports = {};
+  __export(ondra_exports, {
+    default: () => ondra_default
+  });
+  var kit6, ondra_default;
+  var init_ondra = __esm({
+    "src/kits/marksmen/ondra.js"() {
+      init_lib();
+      init_gb();
+      kit6 = {
+        id: "ondra",
+        kind: "hitscan",
+        params: { drag: 20, dragCarrier: 0, critEvery: 0, critDmg: 0, frag: 0 },
+        abilities: {
+          reel: abil("reel", "Fleet Flagship", 90, "navarch", "Drags the strongest carrier back to the start."),
+          bombard: abil("bombard", "Fleet Bombard", 60, "rocket-storm", "40 harpoons across the map.")
+        },
+        init(t) {
+          k(t).throws = 0;
+        },
+        update(t, dt, ctx4) {
+          const st = k(t);
+          if (!ready(t, dt, ctx4)) return;
+          let chain3 = 0;
+          while (chain3 < 8) {
+            const e = target(t, ctx4);
+            if (!e) {
+              if (!chain3) st.cd = 0;
+              break;
+            }
+            const r = kit6.throwAt(t, e, ctx4);
+            chain3++;
+            if (!r.killed) break;
+          }
+          t.anim = 1;
+        },
+        throwAt(t, e, ctx4, mulx = 1) {
+          const s = S(t), st = k(t);
+          st.throws = (st.throws || 0) + 1;
+          const crit = s.critEvery && st.throws % s.critEvery === 0;
+          ctx4.fx({ k: "tether", x0: t.x, y0: t.y - 24, x1: e.x, y1: e.y, col: crit ? "#ffd23a" : "#c9d8e8", life: 0.18 });
+          const ex = e.x, ey = e.y;
+          const r = strike(t, e, ctx4, kit6, { extra: crit ? s.critDmg : 0, mul: mulx });
+          if (crit) ctx4.fx({ k: "text", x: ex, y: ey - 18, txt: "Crit", col: "#ffd23a", life: 0.6 });
+          if (s.splash) splash(t, ex, ey, s.splash, ctx4, kit6, e, { skipHook: true });
+          for (let i = 0; i < (s.frag || 0); i++) ctx4.project(t, null, { x: ex, y: ey, ang: i * TAU / s.frag, speed: 420, pierce: 1, life: 0.35, look: "shard", col: "#d8c0a0", dmg: 1, hit: (o) => strike(t, o, ctx4, kit6, { fixed: 1, skipHook: true, noStatus: true }) });
+          return r;
+        },
+        onHit(t, e, ctx4) {
+          const s = S(t), inf = ctx4.info(e);
+          if (!inf.alive || inf.boss) return;
+          if (inf.carrier) {
+            if (s.dragCarrier) ctx4.push(e, s.dragCarrier);
+          } else if (s.drag) ctx4.push(e, s.drag);
+        },
+        ability(t, id, ctx4) {
+          if (id === "reel") {
+            let best = null;
+            for (const e of ctx4.enemies()) {
+              const inf = ctx4.info(e);
+              if (!inf.carrier || inf.boss) continue;
+              if (!best || inf.rank > ctx4.info(best).rank) best = e;
+            }
+            if (best) {
+              ctx4.fx({ k: "tether", x0: t.x, y0: t.y - 24, x1: best.x, y1: best.y, col: "#7fd0ff", life: 0.6 });
+              ctx4.setD(best, 0);
+            }
+          }
+          if (id === "bombard") {
+            const list = ctx4.enemies().slice().sort(() => ctx4.rand() - 0.5).slice(0, 40);
+            for (const e of list) kit6.throwAt(t, e, ctx4, 3);
+          }
+        }
+      };
+      registerGB(kit6);
+      ondra_default = kit6;
+    }
+  });
+
+  // src/kits/marksmen/orrin.js
+  var orrin_exports = {};
+  __export(orrin_exports, {
+    default: () => orrin_default
+  });
+  var kit7, orrin_default;
+  var init_orrin = __esm({
+    "src/kits/marksmen/orrin.js"() {
+      init_lib();
+      init_gb();
+      kit7 = {
+        id: "orrin",
+        kind: "orbit",
+        params: { sigils: 2, rampMax: 0.4, globalLane: false, unveil: false },
+        abilities: {
+          constellation: abil("constellation", "Constellation", 45, "hundred-stars", "30 star needles at 30 enemies."),
+          constellation2: abil("constellation2", "Observatory Rises", 45, "collapsing-firmament", "50 star needles at 50 enemies, 40 damage each."),
+          skymoved: abil("skymoved", "Sky Moved", 90, "solar-cataclysm", "Every enemy on screen takes 1500.")
+        },
+        init(t) {
+          const st = k(t);
+          st.ramp = 0;
+          st.sig = [];
+        },
+        sigilPos(t, i, n, time) {
+          const a = time * 1.6 + i * TAU / n;
+          return { x: t.x + Math.cos(a) * 34, y: t.y - 24 + Math.sin(a) * 14 };
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t), n = s.sigils;
+          if (ctx4.running) st.ramp = Math.min(s.rampMax, st.ramp + 0.02 * dt);
+          while (st.sig.length < n) st.sig.push(st.sig.length / n * s.rate);
+          st.sig.length = n;
+          const R2 = s.globalLane ? 9999 : range(t, ctx4);
+          const list = ctx4.targets(t, "first", { range: R2 });
+          if (!list.length) return;
+          for (let i = 0; i < n; i++) {
+            st.sig[i] -= dt * (1 + st.ramp) * (1 + (ctx4.buffsOf ? ctx4.buffsOf(t).atk || 0 : 0));
+            if (st.sig[i] > 0) continue;
+            st.sig[i] += s.rate;
+            const p = kit7.sigilPos(t, i, n, ctx4.time), e = list[i % list.length];
+            ctx4.project(t, e, { x: p.x, y: p.y, speed: 560, pierce: pierce(t, ctx4), life: 2.5, seek: true, look: "needle", col: "#b9a8ff", hit: (o) => strike(t, o, ctx4, kit7) });
+          }
+        },
+        onHit(t, e, ctx4) {
+          if (S(t).unveil) ctx4.status(e, "unveil", 0);
+        },
+        onRoundEnd(t) {
+          k(t).ramp = 0;
+        },
+        ability(t, id, ctx4) {
+          const s = S(t);
+          if (id === "constellation" || id === "constellation2") {
+            const n = id === "constellation" ? 30 : 50, dmg = id === "constellation" ? 10 : 40;
+            const list = ctx4.enemies().slice().sort((a, b) => ctx4.info(b).rank - ctx4.info(a).rank).slice(0, n);
+            for (const e of list) {
+              ctx4.fx({ k: "star", x: e.x, y: e.y, col: "#b9a8ff", life: 0.5 });
+              ctx4.damage(e, dmg + (ctx4.info(e).tank ? s.tank || 0 : 0), "true", { tower: t, kit: "orrin", tag: "ability" });
+            }
+          }
+          if (id === "skymoved") {
+            for (const e of ctx4.enemies()) ctx4.damage(e, 1500, "true", { tower: t, kit: "orrin", tag: "ability" });
+            ctx4.fx({ k: "flash", col: "rgba(185,168,255,.45)", life: 0.8 });
+          }
+        }
+      };
+      registerGB(kit7);
+      orrin_default = kit7;
+    }
+  });
+
+  // src/kits/marksmen/rhedan.js
+  var rhedan_exports = {};
+  __export(rhedan_exports, {
+    default: () => rhedan_default
+  });
+  var kit8, rhedan_default;
+  var init_rhedan = __esm({
+    "src/kits/marksmen/rhedan.js"() {
+      init_lib();
+      init_gb();
+      kit8 = {
+        id: "rhedan",
+        kind: "ruled",
+        params: { lines: 1, redraw: 0, circleSlow: 0, circleStun: 0, circleCarrier: 0 },
+        abilities: { circle: abil("circle", "Perfect Circle", 50, "votive-charge", "Holds everything in the circle for 4s.") },
+        init(t, ctx4) {
+          kit8.rule(t, ctx4);
+        },
+        rule(t, ctx4) {
+          const s = S(t), st = k(t), pts = ctx4.trackPoints(t.x, t.y, range(t, ctx4));
+          st.lines = [];
+          const n = s.lines;
+          for (let i = 0; i < n && pts.length; i++) {
+            const p = pts[Math.floor((i + 0.5) * pts.length / n)];
+            st.lines.push({ path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang, left: pierce(t, ctx4) });
+          }
+          const c = pts.length ? pts[Math.floor(pts.length * 0.5)] : null;
+          st.circle = c ? { x: c.x, y: c.y, r: 48, inside: /* @__PURE__ */ new Set() } : null;
+          st.key = n + ":" + range(t, ctx4);
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t);
+          if (st.key !== s.lines + ":" + range(t, ctx4)) kit8.rule(t, ctx4);
+          for (const L of st.lines) for (const e2 of ctx4.enemies()) {
+            const inf = ctx4.info(e2);
+            if (inf.path !== L.path || L.left <= 0) continue;
+            if (inf.prevD < L.d && inf.d >= L.d) {
+              if (inf.veiled && !s.camo) continue;
+              L.left--;
+              strike(t, e2, ctx4, kit8, { tag: "line" });
+              ctx4.fx({ k: "spark", x: e2.x, y: e2.y, col: "#e9d27a", life: 0.2 });
+            }
+          }
+          if (st.circle && (s.circleSlow || s.circleStun || s.circleCarrier || st.hold > 0)) {
+            const c = st.circle, now2 = /* @__PURE__ */ new Set();
+            for (const e2 of ctx4.near(c.x, c.y, c.r)) {
+              const inf = ctx4.info(e2);
+              now2.add(e2);
+              if (st.hold > 0) {
+                ctx4.status(e2, "hold", 0.1);
+                continue;
+              }
+              if (inf.carrier) {
+                if (s.circleCarrier) ctx4.status(e2, "slow", 0.3, { amt: s.circleCarrier, carrier: true });
+                continue;
+              }
+              if (s.circleSlow) ctx4.status(e2, "slow", 0.3, { amt: s.circleSlow });
+              if (s.circleStun && !c.inside.has(e2)) ctx4.status(e2, "stun", s.circleStun);
+            }
+            c.inside = now2;
+          }
+          st.hold = Math.max(0, (st.hold || 0) - dt);
+          if (!ready(t, dt, ctx4)) return;
+          for (const L of st.lines) L.left = pierce(t, ctx4);
+          const e = target(t, ctx4);
+          if (!e) {
+            st.cd = 0;
+            return;
+          }
+          for (let i = 0; i < (s.count || 1); i++) kit8.needle(t, e, ctx4, s.redraw || 0, i);
+          t.anim = 1;
+        },
+        needle(t, e, ctx4, redraws, i) {
+          const s = S(t), R2 = range(t, ctx4);
+          ctx4.project(t, e, {
+            speed: 600,
+            pierce: 1,
+            life: R2 / 600 * 1.5,
+            seek: !!s.seek,
+            look: "needle",
+            col: "#e9d27a",
+            spreadIdx: i,
+            hit: (o) => strike(t, o, ctx4, kit8),
+            miss: (p) => {
+              if (redraws <= 0) return;
+              const n = ctx4.targets(t, "first")[0];
+              if (n) kit8.needle(t, n, ctx4, redraws - 1, 0);
+            }
+          });
+        },
+        ability(t, id) {
+          if (id === "circle") k(t).hold = 4;
+        }
+      };
+      registerGB(kit8);
+      rhedan_default = kit8;
+    }
+  });
+
+  // src/kits/marksmen/sael.js
+  var sael_exports = {};
+  __export(sael_exports, {
+    default: () => sael_default
+  });
+  var kit9, sael_default;
+  var init_sael = __esm({
+    "src/kits/marksmen/sael.js"() {
+      init_lib();
+      init_gb();
+      kit9 = {
+        id: "sael",
+        kind: "boomer",
+        params: { returns: true, carrierSlow: 0, glassMark: 1, glassDmg: 1, glassMarks: 2, glassTank: false, glassCarrier: false },
+        abilities: { lowtide: abil("lowtide", "Low Tide", 70, "time-stop", "All enemies frozen for 3s.") },
+        init(t) {
+          k(t).glass = [];
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t);
+          for (const gm of st.glass) {
+            gm.life -= dt;
+            for (const e2 of ctx4.near(gm.x, gm.y, 14)) {
+              if (gm.left <= 0 || gm.seen.has(e2)) continue;
+              const inf = ctx4.info(e2);
+              if (inf.carrier && !s.glassCarrier) continue;
+              if (inf.veiled && !s.camo) continue;
+              gm.seen.add(e2);
+              gm.left--;
+              ctx4.damage(e2, s.glassDmg + (s.glassTank && inf.tank ? 3 : 0), s.glassTank ? "true" : s.dtype, { tower: t, kit: "sael", tag: "glass" });
+            }
+          }
+          st.glass = st.glass.filter((g2) => g2.life > 0 && g2.left > 0);
+          if (!ready(t, dt, ctx4)) return;
+          const e = target(t, ctx4);
+          if (!e) {
+            st.cd = 0;
+            return;
+          }
+          const a0 = angTo(t, e), n = s.count || 1, R2 = range(t, ctx4);
+          for (let i = 0; i < n; i++) {
+            const a = a0 + (i - (n - 1) / 2) * 0.35;
+            ctx4.project(t, null, {
+              ang: a,
+              speed: 380,
+              pierce: pierce(t, ctx4),
+              life: R2 / 380 * 2,
+              boomer: true,
+              look: "shard",
+              col: "#8fe3ff",
+              hit: (o) => strike(t, o, ctx4, kit9),
+              turn: (p) => kit9.leaveGlass(t, p.x, p.y)
+            });
+          }
+          t.anim = 1;
+        },
+        leaveGlass(t, x, y) {
+          const s = S(t), st = k(t);
+          st.glass.push({ x, y, life: 6, left: s.glassMark, seen: /* @__PURE__ */ new Set() });
+          while (st.glass.length > s.glassMarks) st.glass.shift();
+        },
+        onHit(t, e, ctx4) {
+          const s = S(t), inf = ctx4.info(e);
+          if (inf.carrier && s.carrierSlow && inf.alive) ctx4.status(e, "slow", 1.5, { amt: s.carrierSlow, carrier: true });
+        },
+        ability(t, id, ctx4) {
+          if (id !== "lowtide") return;
+          for (const e of ctx4.enemies()) {
+            const inf = ctx4.info(e);
+            if (inf.carrier) ctx4.status(e, "stun", inf.boss ? 1 : 3);
+            else ctx4.status(e, "freeze", 3);
+          }
+          ctx4.fx({ k: "flash", col: "rgba(150,220,255,.45)", life: 0.6 });
+        }
+      };
+      registerGB(kit9);
+      sael_default = kit9;
+    }
+  });
+
+  // src/kits/marksmen/syla.js
+  var syla_exports = {};
+  __export(syla_exports, {
+    default: () => syla_default
+  });
+  var kit10, syla_default;
+  var init_syla = __esm({
+    "src/kits/marksmen/syla.js"() {
+      init_lib();
+      init_gb();
+      kit10 = {
+        id: "syla",
+        kind: "proj",
+        kinds: ["proj", "line"],
+        params: { markDmg: 1, marks: 1, markCarrier: 0, bounty: 0, roundBounty: 0, carrierBounty: 0 },
+        abilities: { volley: abil("volley", "The Last Rail", 50, "obliteration-beam", "Every tower fires at the Mark.") },
+        init(t) {
+          k(t).markT = 0;
+          k(t).marked = [];
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t);
+          st.markT -= dt;
+          if (st.markT <= 0) {
+            st.markT = 0.25;
+            const list = ctx4.targets(t, "strong").slice(0, s.marks);
+            st.marked = list;
+            for (const e2 of list) ctx4.status(e2, "mark", 0.6, { dmg: s.markDmg, carrier: s.markCarrier, bounty: s.bounty, carrierBounty: s.carrierBounty, by: t.id });
+          }
+          if (!ready(t, dt, ctx4)) return;
+          const e = st.marked.find((o) => ctx4.info(o).alive) || ctx4.targets(t, "strong")[0];
+          if (!e) {
+            st.cd = 0;
+            return;
+          }
+          if (s.kind === "line") {
+            const a = Math.atan2(e.y - (t.y - 20), e.x - t.x), L = range(t, ctx4);
+            for (const o of inLine(ctx4, t.x, t.y - 20, a, L, 10).slice(0, pierce(t, ctx4))) strike(t, o, ctx4, kit10);
+            ctx4.fx({ k: "line", x: t.x, y: t.y - 20, a, len: L, w: s.dmg >= 15 ? 10 : 5, col: "#ffe08a", life: 0.2 });
+          } else ctx4.project(t, e, { speed: s.speed, pierce: pierce(t, ctx4), life: range(t, ctx4) / s.speed * 1.4, look: "rail", col: "#ffe08a", hit: (o) => strike(t, o, ctx4, kit10) });
+          t.anim = 1;
+        },
+        // Mark: +dmg from every tower; marked carriers take +markCarrier% from everything.
+        modify(e, h, ctx4) {
+          const m = ctx4.statusOf(e, "mark");
+          if (!m) return;
+          h.add += m.dmg;
+          if (m.carrier && ctx4.info(e).carrier) h.mul += m.carrier;
+        },
+        // Marked kills pay bounty (kills by any tower).
+        onAnyKill(e, ctx4) {
+          const m = ctx4.statusOf(e, "mark");
+          if (!m) return;
+          let n = m.bounty || 0;
+          const inf = ctx4.info(e);
+          if (m.carrierBounty && inf.carrier) n += Math.min(2e3, Math.round(m.carrierBounty * inf.layers));
+          if (n) {
+            ctx4.cash(n);
+            ctx4.fx({ k: "text", x: e.x, y: e.y - 20, txt: "+$" + n, col: "#ffe066", life: 1 });
+          }
+        },
+        onRoundEnd(t, ctx4) {
+          const s = S(t);
+          if (s.roundBounty) {
+            ctx4.cash(s.roundBounty);
+            ctx4.fx({ k: "text", x: t.x, y: t.y - 70, txt: "Fleet Ledger +$" + s.roundBounty, col: "#ffe066", life: 1.6 });
+          }
+        },
+        ability(t, id, ctx4) {
+          if (id !== "volley") return;
+          const e = k(t).marked.find((o) => ctx4.info(o).alive);
+          if (!e) return;
+          for (const o of ctx4.towers()) {
+            if (!ctx4.info(e).alive) break;
+            const d = Math.max(1, ctx4.statsOf(o).dmg || 1) * 3;
+            ctx4.fx({ k: "tether", x0: o.x, y0: o.y - 20, x1: e.x, y1: e.y, col: "#ffe08a", life: 0.3 });
+            ctx4.damage(e, d, "true", { tower: o, kit: "syla", tag: "ability" });
+          }
+        }
+      };
+      registerGB(kit10);
+      syla_default = kit10;
     }
   });
 
   // src/core/kitlib.js
   function every(t, key, period, dt, first) {
-    const k = t.kt || (t.kt = {});
-    k[key] = (k[key] ?? (first ?? period)) - dt;
-    if (k[key] <= 0) {
-      k[key] = period;
+    const k2 = t.kt || (t.kt = {});
+    k2[key] = (k2[key] ?? (first ?? period)) - dt;
+    if (k2[key] <= 0) {
+      k2[key] = period;
       return true;
     }
     return false;
   }
-  function ready(t, dt) {
+  function ready2(t, dt) {
     t.cd -= dt;
     return t.cd <= 0;
   }
-  function fireProj(ctx3, t, b, extra2 = {}) {
+  function fireProj(ctx4, t, b, extra2 = {}) {
     const e = t.eff, n = extra2.count ?? e.count ?? 1, sp = (extra2.spread ?? e.spread ?? 12) * Math.PI / 180;
     const ang = Math.atan2(b.y - (t.y - 14), b.x - t.x), out2 = [];
-    for (let i = 0; i < n; i++) out2.push(ctx3.project(t, b, Object.assign({ proj: e.proj || "bolt", seek: true, hom: 7, life: Math.max(0.6, e.range / (e.speed || 500) * 1.4) }, extra2, { ang: ang + (n > 1 ? (i - (n - 1) / 2) * sp : 0) })));
+    for (let i = 0; i < n; i++) out2.push(ctx4.project(t, b, Object.assign({ proj: e.proj || "bolt", seek: true, hom: 7, life: Math.max(0.6, e.range / (e.speed || 500) * 1.4) }, extra2, { ang: ang + (n > 1 ? (i - (n - 1) / 2) * sp : 0) })));
     return out2;
   }
-  function shock(ctx3, x, y, r, dmg, src, pierce = 999, col = "#ffe6a8", seeVeiled) {
+  function shock(ctx4, x, y, r, dmg, src, pierce2 = 999, col = "#ffe6a8", seeVeiled) {
     const hit2 = [];
-    let n = pierce;
-    for (const e of ctx3.inRadius(x, y, r, seeVeiled ?? !!src.camo)) {
+    let n = pierce2;
+    for (const e of ctx4.inRadius(x, y, r, seeVeiled ?? !!src.camo)) {
       if (n-- <= 0) break;
-      ctx3.damage(e, dmg, null, src);
+      ctx4.damage(e, dmg, null, src);
       hit2.push(e);
     }
-    ctx3.fx({ k: "ring", x, y: y - 6, r: 8, R: r, life: 0.4, max: 0.4, col });
+    ctx4.fx({ k: "ring", x, y: y - 6, r: 8, R: r, life: 0.4, max: 0.4, col });
     return hit2;
   }
-  function boom(ctx3, x, y, r, dmg, src, pierce = 999, col) {
-    ctx3.fx({ k: "boom", x, y, r, life: 0.35, max: 0.35, col });
+  function boom(ctx4, x, y, r, dmg, src, pierce2 = 999, col) {
+    ctx4.fx({ k: "boom", x, y, r, life: 0.35, max: 0.35, col });
     const out2 = [];
-    let n = pierce;
-    for (const e of ctx3.inRadius(x, y, r, true)) {
+    let n = pierce2;
+    for (const e of ctx4.inRadius(x, y, r, true)) {
       if (n-- <= 0) break;
-      ctx3.damage(e, dmg, null, src);
+      ctx4.damage(e, dmg, null, src);
       out2.push(e);
     }
     return out2;
   }
-  function chain(ctx3, t, first, jumps, dmg, src, o = {}) {
+  function chain2(ctx4, t, first, jumps, dmg, src, o = {}) {
     const seen = /* @__PURE__ */ new Set([first.id]), hit2 = [first], col = o.col || "#bfe8ff";
-    ctx3.fx({ k: "bolt", x: o.x ?? t.x, y: o.y ?? t.y - 30, x2: first.x, y2: first.y, life: 0.2, max: 0.2, col });
-    ctx3.damage(first, dmg, null, src);
+    ctx4.fx({ k: "bolt", x: o.x ?? t.x, y: o.y ?? t.y - 30, x2: first.x, y2: first.y, life: 0.2, max: 0.2, col });
+    ctx4.damage(first, dmg, null, src);
     let cur = first;
     for (let i = 0; i < jumps; i++) {
-      const nb = ctx3.nearest(cur.x, cur.y, o.jump || 120, seen, !!src.camo);
+      const nb = ctx4.nearest(cur.x, cur.y, o.jump || 120, seen, !!src.camo);
       if (!nb) break;
       seen.add(nb.id);
-      if (o.fx !== false && i < 24) ctx3.fx({ k: "bolt", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.2, max: 0.2, col });
-      ctx3.damage(nb, dmg, null, src);
+      if (o.fx !== false && i < 24) ctx4.fx({ k: "bolt", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.2, max: 0.2, col });
+      ctx4.damage(nb, dmg, null, src);
       hit2.push(nb);
       cur = nb;
     }
@@ -2296,20 +9481,20 @@
   function addZone(t, z) {
     (t.zones || (t.zones = [])).push(Object.assign({ tick: 0, max: z.life }, z));
   }
-  function zonesStep(ctx3, t, dt) {
+  function zonesStep(ctx4, t, dt) {
     if (!t.zones || !t.zones.length) return;
     for (const z of t.zones) {
       z.life -= dt;
       z.tick -= dt;
       if (z.tick <= 0) {
         z.tick = z.every || 0.25;
-        z.fn(z, ctx3);
+        z.fn(z, ctx4);
       }
     }
     t.zones = t.zones.filter((z) => z.life > 0);
   }
-  function predict(ctx3, b, sec) {
-    const p = ctx3.posAt(b.path, b.d + ctx3.def(b).speed * 72 * sec);
+  function predict(ctx4, b, sec) {
+    const p = ctx4.posAt(b.path, b.d + ctx4.def(b).speed * 72 * sec);
     return { x: p[0], y: p[1] };
   }
   var aim;
@@ -2447,37 +9632,37 @@
       R = (t) => t.eff.range * (t.zs || 1);
       registerKind("adeyo", {
         params: ["zoneGrow", "zoneMax", "zoneSlow", "star", "starPull", "restStun", "restCarrier"],
-        update(t, dt, ctx3) {
+        update(t, dt, ctx4) {
           const e = t.eff;
           t.zs = t.zs || 1;
-          const inside = ctx3.inRadius(t.x, t.y, R(t), !!e.camo);
+          const inside = ctx4.inRadius(t.x, t.y, R(t), !!e.camo);
           const max = TUNE.baseMax + (e.zoneMax || 0);
           t.zs = inside.length ? Math.min(max, t.zs * (1 + TUNE.grow * dt)) : Math.max(1, t.zs - TUNE.shrink * dt);
-          if (ready(t, dt)) {
+          if (ready2(t, dt)) {
             t.cd = e.rate;
             let n = e.pierce;
-            const s = ctx3.src(t);
+            const s = ctx4.src(t);
             for (const b of inside) {
               if (n-- <= 0) break;
-              ctx3.damage(b, e.dmg, null, s);
-              if (e.zoneSlow) ctx3.status(b, "slow", 0.4, { amt: e.zoneSlow });
+              ctx4.damage(b, e.dmg, null, s);
+              if (e.zoneSlow) ctx4.status(b, "slow", 0.4, { amt: e.zoneSlow });
             }
           }
           if (e.star && every(t, "star", TUNE.starEvery, dt, 1)) {
             const used = [];
             for (let i = 0; i < e.star; i++) {
-              const list = ctx3.targets(t, "strong", { range: R(t) * 1.6 }).filter((b) => used.every((u) => Math.hypot(u.x - b.x, u.y - b.y) > TUNE.starR));
+              const list = ctx4.targets(t, "strong", { range: R(t) * 1.6 }).filter((b) => used.every((u) => Math.hypot(u.x - b.x, u.y - b.y) > TUNE.starR));
               const c = list[0];
               if (!c) break;
               used.push(c);
-              ctx3.fx({ k: "meteor", x: c.x, y: c.y, r: TUNE.starR, life: 0.5, max: 0.5 });
-              const hit2 = boom(ctx3, c.x, c.y, TUNE.starR, 3 + e.dmg * 3, ctx3.src(t, { noHook: true }), 40, "#c8b0ff");
-              if (e.starPull) for (const b of hit2) ctx3.status(b, "knock", 0, { amt: 14 });
+              ctx4.fx({ k: "meteor", x: c.x, y: c.y, r: TUNE.starR, life: 0.5, max: 0.5 });
+              const hit2 = boom(ctx4, c.x, c.y, TUNE.starR, 3 + e.dmg * 3, ctx4.src(t, { noHook: true }), 40, "#c8b0ff");
+              if (e.starPull) for (const b of hit2) ctx4.status(b, "knock", 0, { amt: 14 });
             }
           }
           if (e.restStun && every(t, "rest", TUNE.restEvery, dt, 2) && inside.length) {
-            for (const b of inside) ctx3.status(b, e.restCarrier ? "hold" : "stun", e.restStun, { carriers: !!e.restCarrier });
-            ctx3.fx({ k: "nova", x: t.x, y: t.y, r: R(t), life: 0.4, max: 0.4, col: "#e6dcff" });
+            for (const b of inside) ctx4.status(b, e.restCarrier ? "hold" : "stun", e.restStun, { carriers: !!e.restCarrier });
+            ctx4.fx({ k: "nova", x: t.x, y: t.y, r: R(t), life: 0.4, max: 0.4, col: "#e6dcff" });
           }
         },
         drawUnder(t, g2, time) {
@@ -2502,30 +9687,30 @@
           pathGlyph(g2, t, time, ["#c8b0ff", "#fff0b0", "#e6dcff"]);
         }
       });
-      registerAbility("adeyo:firmament", { name: "Collapsing Firmament", icon: "collapsing-firmament", cd: 75, run(t, a, ctx3) {
-        const s = ctx3.src(t, { noHook: true, dtype: "true" });
-        const list = ctx3.enemies();
+      registerAbility("adeyo:firmament", { name: "Collapsing Firmament", icon: "collapsing-firmament", cd: 75, run(t, a, ctx4) {
+        const s = ctx4.src(t, { noHook: true, dtype: "true" });
+        const list = ctx4.enemies();
         for (let i = 0; i < 40 && list.length; i++) {
-          const b = list[Math.floor(ctx3.rng() * list.length)];
-          boom(ctx3, b.x, b.y, 60, 150, s, 999, "#8a6aff");
+          const b = list[Math.floor(ctx4.rng() * list.length)];
+          boom(ctx4, b.x, b.y, 60, 150, s, 999, "#8a6aff");
         }
-        ctx3.fx({ k: "flash", col: "rgba(40,20,90,.45)", life: 0.7, max: 0.7 });
+        ctx4.fx({ k: "flash", col: "rgba(40,20,90,.45)", life: 0.7, max: 0.7 });
       } });
-      registerAbility("adeyo:silence", { name: "Silence", icon: "time-stop", cd: 90, run(t, a, ctx3) {
-        for (const b of ctx3.enemies()) ctx3.status(b, "hold", 4, { carriers: true });
-        ctx3.fx({ k: "flash", col: "rgba(230,220,255,.5)", life: 0.8, max: 0.8 });
+      registerAbility("adeyo:silence", { name: "Silence", icon: "time-stop", cd: 90, run(t, a, ctx4) {
+        for (const b of ctx4.enemies()) ctx4.status(b, "hold", 4, { carriers: true });
+        ctx4.fx({ k: "flash", col: "rgba(230,220,255,.5)", life: 0.8, max: 0.8 });
       } });
     }
   });
 
   // src/kits/starcallers/ismer.js
   var ismer_exports = {};
-  function dropPage(t, ctx3, x, y, life, dmg) {
-    addZone(t, { x, y, r: TUNE2.pageR, life, every: 0.4, look: "page", fn: (z, ctx4) => {
-      const e = t.eff, s = ctx4.src(t, { noHook: true, dtype: "flame", burn: 0 });
-      for (const en of ctx4.inRadius(z.x, z.y, z.r, true)) {
-        if (!e.pageCarrier && ctx4.isCarrier(en)) continue;
-        ctx4.damage(en, dmg, null, s);
+  function dropPage(t, ctx4, x, y, life, dmg) {
+    addZone(t, { x, y, r: TUNE2.pageR, life, every: 0.4, look: "page", fn: (z, ctx5) => {
+      const e = t.eff, s = ctx5.src(t, { noHook: true, dtype: "flame", burn: 0 });
+      for (const en of ctx5.inRadius(z.x, z.y, z.r, true)) {
+        if (!e.pageCarrier && ctx5.isCarrier(en)) continue;
+        ctx5.damage(en, dmg, null, s);
       }
     } });
   }
@@ -2538,45 +9723,45 @@
       TUNE2 = { pageEvery: 6, pageR: 26, pageLife: 6, strikeEvery: 5, strikeR: 50 };
       registerKind("ismer", {
         params: ["branch", "branchDmg", "page", "pageDmg", "pageCarrier", "strike"],
-        update(t, dt, ctx3) {
+        update(t, dt, ctx4) {
           const e = t.eff;
-          zonesStep(ctx3, t, dt);
-          if (ready(t, dt)) {
-            const b = ctx3.target(t);
+          zonesStep(ctx4, t, dt);
+          if (ready2(t, dt)) {
+            const b = ctx4.target(t);
             if (b) {
               t.cd = e.rate;
               aim(t, b);
-              fireProj(ctx3, t, b, { proj: "orb", seek: true, hom: 40, life: 1.4 });
+              fireProj(ctx4, t, b, { proj: "orb", seek: true, hom: 40, life: 1.4 });
             }
           }
-          if (e.page && every(t, "page", TUNE2.pageEvery, dt, 1) && ctx3.enemies().length) {
-            const pts = ctx3.trackPoints(t, e.range);
+          if (e.page && every(t, "page", TUNE2.pageEvery, dt, 1) && ctx4.enemies().length) {
+            const pts = ctx4.trackPoints(t, e.range);
             for (let i = 0; i < e.page && pts.length; i++) {
-              const p = pts[Math.floor(ctx3.rng() * pts.length)];
-              dropPage(t, ctx3, p.x, p.y, TUNE2.pageLife, e.pageDmg || 2);
+              const p = pts[Math.floor(ctx4.rng() * pts.length)];
+              dropPage(t, ctx4, p.x, p.y, TUNE2.pageLife, e.pageDmg || 2);
             }
           }
           if (e.strike && every(t, "strike", TUNE2.strikeEvery, dt, 1.5)) {
-            const lead = ctx3.targets(t, "first", { range: 2e3 });
+            const lead = ctx4.targets(t, "first", { range: 2e3 });
             for (let i = 0; i < e.strike && i < Math.max(1, lead.length); i++) {
               const b = lead[i % lead.length];
               if (!b) break;
-              const q = predict(ctx3, b, 0.25);
-              ctx3.fx({ k: "bolt", x: q.x, y: -20, x2: q.x, y2: q.y, life: 0.35, max: 0.35, col: "#ffd27a" });
-              boom(ctx3, q.x, q.y, TUNE2.strikeR, 4 + e.dmg * 2, ctx3.src(t, { noHook: true }), 30, "#ffd27a");
+              const q = predict(ctx4, b, 0.25);
+              ctx4.fx({ k: "bolt", x: q.x, y: -20, x2: q.x, y2: q.y, life: 0.35, max: 0.35, col: "#ffd27a" });
+              boom(ctx4, q.x, q.y, TUNE2.strikeR, 4 + e.dmg * 2, ctx4.src(t, { noHook: true }), 30, "#ffd27a");
             }
           }
         },
-        onHit(t, b, ctx3, info) {
+        onHit(t, b, ctx4, info) {
           const e = t.eff;
           if (!e.branch || !info.proj || info.proj.branchKid) return;
           const seen = new Set(info.proj.hitSet);
           seen.add(b.id);
           for (let i = 0; i < e.branch; i++) {
-            const nb = ctx3.nearest(b.x, b.y, 140, seen, !!e.camo);
+            const nb = ctx4.nearest(b.x, b.y, 140, seen, !!e.camo);
             if (!nb) break;
             seen.add(nb.id);
-            const p = ctx3.project(t, nb, { x: b.x, y: b.y, noHook: true, dmg: e.branchDmg ? e.dmg : 1, pierce: 1, seek: true, hom: 40, life: 0.6, proj: "orb", burn: e.burn });
+            const p = ctx4.project(t, nb, { x: b.x, y: b.y, noHook: true, dmg: e.branchDmg ? e.dmg : 1, pierce: 1, seek: true, hom: 40, life: 0.6, proj: "orb", burn: e.burn });
             if (p) p.branchKid = true;
           }
         },
@@ -2587,21 +9772,21 @@
           pathGlyph(g2, t, time, ["#ffb35a", "#ff6a2a", "#9fd8ff"]);
         }
       });
-      registerAbility("ismer:firestorm", { name: "The Ninth Spire Burns", icon: "sunforged-requiem", cd: 60, run(t, a, ctx3) {
-        ctx3.paths().forEach((p, pi) => {
+      registerAbility("ismer:firestorm", { name: "The Ninth Spire Burns", icon: "sunforged-requiem", cd: 60, run(t, a, ctx4) {
+        ctx4.paths().forEach((p, pi) => {
           for (let d = 30; d < p.length; d += 50) {
-            const q = ctx3.posAt(pi, d);
-            dropPage(t, ctx3, q[0], q[1], 8, (t.eff.pageDmg || 2) * 2);
+            const q = ctx4.posAt(pi, d);
+            dropPage(t, ctx4, q[0], q[1], 8, (t.eff.pageDmg || 2) * 2);
           }
         });
-        ctx3.fx({ k: "flash", col: "rgba(255,120,40,.35)", life: 0.6, max: 0.6 });
+        ctx4.fx({ k: "flash", col: "rgba(255,120,40,.35)", life: 0.6, max: 0.6 });
       } });
-      registerAbility("ismer:rewrite", { name: "Rewrite", icon: "time-stop", cd: 70, run(t, a, ctx3) {
-        for (const b of ctx3.enemies()) {
-          if (ctx3.isBoss(b)) continue;
-          b.d = Math.max(0, b.d - ctx3.def(b).speed * 72 * 3);
+      registerAbility("ismer:rewrite", { name: "Rewrite", icon: "time-stop", cd: 70, run(t, a, ctx4) {
+        for (const b of ctx4.enemies()) {
+          if (ctx4.isBoss(b)) continue;
+          b.d = Math.max(0, b.d - ctx4.def(b).speed * 72 * 3);
         }
-        ctx3.fx({ k: "flash", col: "rgba(160,200,255,.45)", life: 0.7, max: 0.7 });
+        ctx4.fx({ k: "flash", col: "rgba(160,200,255,.45)", life: 0.7, max: 0.7 });
       } });
     }
   });
@@ -2617,37 +9802,37 @@
       TUNE3 = { exitAt: 0.75, exitBase: 1, lowLifeBase: 2, exitCarrierAt: 0.6 };
       registerKind("nessa", {
         params: ["exitBonus", "lowLifeBonus", "exitRange", "exitCarrier"],
-        update(t, dt, ctx3) {
+        update(t, dt, ctx4) {
           const e = t.eff;
-          if (!ready(t, dt)) return;
-          const b = e.exitRange ? ctx3.targets(t, "first", { range: e.range * 1.25 })[0] : ctx3.target(t);
+          if (!ready2(t, dt)) return;
+          const b = e.exitRange ? ctx4.targets(t, "first", { range: e.range * 1.25 })[0] : ctx4.target(t);
           if (!b) return;
           t.cd = e.rate;
           aim(t, b);
-          fireProj(ctx3, t, b, { proj: "arc", spread: 10 });
+          fireProj(ctx4, t, b, { proj: "arc", spread: 10 });
         },
-        modDmg(t, b, total, ctx3) {
-          const e = t.eff, p = ctx3.progress(b);
+        modDmg(t, b, total, ctx4) {
+          const e = t.eff, p = ctx4.progress(b);
           let add2 = 0;
           if (p > TUNE3.exitAt) add2 += TUNE3.exitBase + (e.exitBonus || 0);
-          if (ctx3.G.lives < (ctx3.G.startLives || 150) / 2) add2 += TUNE3.lowLifeBase + (e.lowLifeBonus || 0);
-          if (e.exitCarrier && p > TUNE3.exitCarrierAt && ctx3.isCarrier(b)) add2 += e.exitCarrier;
+          if (ctx4.G.lives < (ctx4.G.startLives || 150) / 2) add2 += TUNE3.lowLifeBase + (e.lowLifeBonus || 0);
+          if (e.exitCarrier && p > TUNE3.exitCarrierAt && ctx4.isCarrier(b)) add2 += e.exitCarrier;
           return total + add2;
         },
         draw(t, g2, time) {
           pathGlyph(g2, t, time, ["#7fe3ff", "#ffd23a", "#ff9a5a"]);
         }
       });
-      registerAbility("nessa:laststand", { name: "Last Stand", icon: "second-wind", cd: 75, run(t, a, ctx3) {
-        ctx3.G.noLeakUntil = ctx3.time + 5;
-        ctx3.fx({ k: "flash", col: "rgba(255,220,120,.35)", life: 0.6, max: 0.6 });
+      registerAbility("nessa:laststand", { name: "Last Stand", icon: "second-wind", cd: 75, run(t, a, ctx4) {
+        ctx4.G.noLeakUntil = ctx4.time + 5;
+        ctx4.fx({ k: "flash", col: "rgba(255,220,120,.35)", life: 0.6, max: 0.6 });
       } });
-      registerAbility("nessa:rain", { name: "Bolt Rain", icon: "hundred-stars", cd: 45, run(t, a, ctx3) {
-        const s = ctx3.src(t, { noHook: true, dtype: "true" });
-        const list = ctx3.enemies().filter((b) => !b.camo || t.eff.camo).sort(() => ctx3.rng() - 0.5).slice(0, 60);
+      registerAbility("nessa:rain", { name: "Bolt Rain", icon: "hundred-stars", cd: 45, run(t, a, ctx4) {
+        const s = ctx4.src(t, { noHook: true, dtype: "true" });
+        const list = ctx4.enemies().filter((b) => !b.camo || t.eff.camo).sort(() => ctx4.rng() - 0.5).slice(0, 60);
         for (const b of list) {
-          ctx3.fx({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
-          ctx3.damage(b, 20, null, s);
+          ctx4.fx({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
+          ctx4.damage(b, 20, null, s);
         }
       } });
     }
@@ -2655,22 +9840,22 @@
 
   // src/kits/starcallers/vessa.js
   var vessa_exports = {};
-  function impact(t, ctx3, x, y, r, dmg, pierce) {
+  function impact(t, ctx4, x, y, r, dmg, pierce2) {
     const e = t.eff, slow = e.fleckSlow || TUNE4.fleckSlow, dur = e.fleckDur || TUNE4.fleckDur;
-    ctx3.fx({ k: "meteor", x, y, r, life: 0.5, max: 0.5 });
-    const hit2 = boom(ctx3, x, y, r, dmg, ctx3.src(t), pierce, "#ffe6a8");
+    ctx4.fx({ k: "meteor", x, y, r, life: 0.5, max: 0.5 });
+    const hit2 = boom(ctx4, x, y, r, dmg, ctx4.src(t), pierce2, "#ffe6a8");
     for (const b of hit2) {
-      if (ctx3.isCarrier(b)) {
-        if (e.fleckCarrier) ctx3.status(b, "slow", dur, { amt: e.fleckCarrier, carriers: true });
+      if (ctx4.isCarrier(b)) {
+        if (e.fleckCarrier) ctx4.status(b, "slow", dur, { amt: e.fleckCarrier, carriers: true });
       } else {
-        ctx3.status(b, "slow", dur, { amt: slow });
-        if (e.fleckStun) ctx3.status(b, "stun", e.fleckStun);
-        if (e.pull) ctx3.status(b, "knock", 0, { amt: e.pull * 0.5 });
+        ctx4.status(b, "slow", dur, { amt: slow });
+        if (e.fleckStun) ctx4.status(b, "stun", e.fleckStun);
+        if (e.pull) ctx4.status(b, "knock", 0, { amt: e.pull * 0.5 });
       }
     }
-    addZone(t, { x, y, r: r * 0.8, life: dur, every: 0.25, look: "fleck", fn: (z, ctx4) => {
-      for (const b of ctx4.inRadius(z.x, z.y, z.r, true)) if (!ctx4.isCarrier(b)) ctx4.status(b, "slow", 0.3, { amt: slow });
-      else if (e.fleckCarrier) ctx4.status(b, "slow", 0.3, { amt: e.fleckCarrier, carriers: true });
+    addZone(t, { x, y, r: r * 0.8, life: dur, every: 0.25, look: "fleck", fn: (z, ctx5) => {
+      for (const b of ctx5.inRadius(z.x, z.y, z.r, true)) if (!ctx5.isCarrier(b)) ctx5.status(b, "slow", 0.3, { amt: slow });
+      else if (e.fleckCarrier) ctx5.status(b, "slow", 0.3, { amt: e.fleckCarrier, carriers: true });
     } });
   }
   var TUNE4;
@@ -2682,13 +9867,13 @@
       TUNE4 = { wider: 1.2, fleckSlow: 0.3, fleckDur: 2 };
       registerKind("vessa", {
         params: ["pull", "fleckSlow", "fleckDur", "fleckStun", "fleckCarrier"],
-        update(t, dt, ctx3) {
+        update(t, dt, ctx4) {
           const e = t.eff;
-          zonesStep(ctx3, t, dt);
-          if (!ready(t, dt)) return;
+          zonesStep(ctx4, t, dt);
+          if (!ready2(t, dt)) return;
           const r = (e.splash || 45) * TUNE4.wider, used = [];
           for (let i = 0; i < (e.count || 1); i++) {
-            const list = ctx3.targets(t, "first", {}).filter((b) => used.every((u) => Math.hypot(u.x - b.x, u.y - b.y) > r));
+            const list = ctx4.targets(t, "first", {}).filter((b) => used.every((u) => Math.hypot(u.x - b.x, u.y - b.y) > r));
             let best = null, bn = 0;
             for (const a of list.slice(0, 40)) {
               let n = 0;
@@ -2704,7 +9889,7 @@
           if (!used.length) return;
           t.cd = e.rate;
           t.anim = 1;
-          for (const c of used) impact(t, ctx3, c.x, c.y, r, e.dmg, e.pierce);
+          for (const c of used) impact(t, ctx4, c.x, c.y, r, e.dmg, e.pierce);
         },
         drawUnder(t, g2, time) {
           drawZones(g2, t, time);
@@ -2713,17 +9898,638 @@
           pathGlyph(g2, t, time, ["#fff0b0", "#9fd8ff", "#c8b0ff"]);
         }
       });
-      registerAbility("vessa:mire", { name: "Star Mire", icon: "mire-cataclysm", cd: 60, run(t, a, ctx3) {
-        for (const b of ctx3.enemies()) ctx3.status(b, "slow", 8, ctx3.isCarrier(b) ? { amt: t.eff.fleckCarrier || 0.3, carriers: true } : { amt: 0.5 });
-        ctx3.fx({ k: "flash", col: "rgba(160,200,255,.35)", life: 0.6, max: 0.6 });
+      registerAbility("vessa:mire", { name: "Star Mire", icon: "mire-cataclysm", cd: 60, run(t, a, ctx4) {
+        for (const b of ctx4.enemies()) ctx4.status(b, "slow", 8, ctx4.isCarrier(b) ? { amt: t.eff.fleckCarrier || 0.3, carriers: true } : { amt: 0.5 });
+        ctx4.fx({ k: "flash", col: "rgba(160,200,255,.35)", life: 0.6, max: 0.6 });
       } });
-      registerAbility("vessa:starrain", { name: "Abbess of Stars", icon: "collapsing-firmament", cd: 70, run(t, a, ctx3) {
-        const list = ctx3.enemies();
+      registerAbility("vessa:starrain", { name: "Abbess of Stars", icon: "collapsing-firmament", cd: 70, run(t, a, ctx4) {
+        const list = ctx4.enemies();
         for (let i = 0; i < 60 && list.length; i++) {
-          const b = list[Math.floor(ctx3.rng() * list.length)];
-          impact(t, ctx3, b.x, b.y, 50, 6 + t.eff.dmg * 2, 40);
+          const b = list[Math.floor(ctx4.rng() * list.length)];
+          impact(t, ctx4, b.x, b.y, 50, 6 + t.eff.dmg * 2, 40);
         }
       } });
+    }
+  });
+
+  // src/kits/vanguard/brae.js
+  var brae_exports = {};
+  __export(brae_exports, {
+    default: () => brae_default
+  });
+  var kit11, brae_default;
+  var init_brae = __esm({
+    "src/kits/vanguard/brae.js"() {
+      init_lib();
+      init_gb();
+      kit11 = {
+        id: "brae",
+        kind: "patrol",
+        params: { patrolLen: 120, moveSpeed: 60, charge: 0, patrolAnywhere: false, stunCarrier: 0, forgeBuff: 0, forgeReveal: false, forgePierce: 0, forgeDmg: 0 },
+        abilities: { charge: abil("charge", "The Walking Anvil", 45, "sword-charge", "Crashes along the whole rail for 3000.") },
+        init(t, ctx4) {
+          const st = k(t);
+          if (!st.home) st.home = { x: t.x, y: t.y };
+          kit11.layRail(t, ctx4);
+        },
+        layRail(t, ctx4) {
+          const s = S(t), st = k(t), p = ctx4.trackNear(st.home.x, st.home.y), len = ctx4.trackLen(p.path);
+          const L = s.patrolAnywhere ? len : Math.min(len, s.patrolLen);
+          let d0 = p.d - L / 2, d1 = p.d + L / 2;
+          if (d0 < 0) {
+            d1 -= d0;
+            d0 = 0;
+          }
+          if (d1 > len) {
+            d0 -= d1 - len;
+            d1 = len;
+          }
+          d0 = Math.max(0, d0);
+          st.rail = { path: p.path, d0, d1 };
+          st.pos = st.pos == null ? p.d : Math.min(d1, Math.max(d0, st.pos));
+          st.dir = st.dir || 1;
+          st.railKey = L;
+          kit11.place(t, ctx4);
+        },
+        place(t, ctx4) {
+          const st = k(t), q = ctx4.trackAt(st.rail.path, st.pos);
+          t.x = q.x;
+          t.y = q.y;
+          t.face = Math.cos(q.ang) * st.dir >= 0 ? 1 : -1;
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t);
+          const want = s.patrolAnywhere ? ctx4.trackLen(st.rail.path) : s.patrolLen;
+          if (want !== st.railKey) kit11.layRail(t, ctx4);
+          st.pos += st.dir * s.moveSpeed * dt;
+          if (st.pos >= st.rail.d1) {
+            st.pos = st.rail.d1;
+            st.dir = -1;
+          } else if (st.pos <= st.rail.d0) {
+            st.pos = st.rail.d0;
+            st.dir = 1;
+          }
+          kit11.place(t, ctx4);
+          if (s.charge) for (const e of ctx4.near(t.x, t.y, 18)) {
+            const inf = ctx4.info(e);
+            if (inf.carrier || (e.kBraeT || 0) > ctx4.time) continue;
+            e.kBraeT = ctx4.time + 0.8;
+            ctx4.push(e, 12);
+          }
+          if (s.forgeBuff) ctx4.buff(towersNear(ctx4, t.x, t.y, 60, t), { atk: s.forgeBuff, pierce: s.forgePierce, dmg: s.forgeDmg }, 5, "brae-forge:" + t.id);
+          if (s.forgeReveal) for (const e of ctx4.near(t.x, t.y, 80)) ctx4.status(e, "unveil", 0);
+          if (!ready(t, dt, ctx4)) return;
+          const list = ctx4.targets(t, "close");
+          if (!list.length) {
+            st.cd = 0;
+            return;
+          }
+          for (const e of list.slice(0, pierce(t, ctx4))) {
+            strike(t, e, ctx4, kit11);
+            if (s.splash) splash(t, e.x, e.y, s.splash, ctx4, kit11, e, { skipHook: true });
+          }
+          ctx4.fx({ k: "boom", x: list[0].x, y: list[0].y, r: Math.max(18, s.splash || 0), col: "#ffcf6a", life: 0.25 });
+          t.anim = 1;
+        },
+        onHit(t, e, ctx4) {
+          const s = S(t), inf = ctx4.info(e);
+          if (inf.carrier && s.stunCarrier && inf.alive && !inf.boss) ctx4.status(e, "stun", s.stunCarrier);
+        },
+        ability(t, id, ctx4) {
+          if (id !== "charge") return;
+          const st = k(t), r = st.rail;
+          for (const e of ctx4.enemies()) {
+            const inf = ctx4.info(e);
+            if (inf.path === r.path && inf.d >= r.d0 - 20 && inf.d <= r.d1 + 20) ctx4.damage(e, 3e3, "true", { tower: t, kit: "brae", tag: "ability" });
+          }
+          ctx4.fx({ k: "fault", path: r.path, d0: r.d0, d1: r.d1, col: "#ffcf6a", life: 0.6 });
+          ctx4.shake(10);
+        }
+      };
+      registerGB(kit11);
+      brae_default = kit11;
+    }
+  });
+
+  // src/kits/vanguard/bramwell.js
+  var bramwell_exports = {};
+  __export(bramwell_exports, {
+    default: () => bramwell_default
+  });
+  var kit12, bramwell_default;
+  var init_bramwell = __esm({
+    "src/kits/vanguard/bramwell.js"() {
+      init_lib();
+      init_gb();
+      kit12 = {
+        id: "bramwell",
+        kind: "cleave",
+        params: { arc: 120, toast: 0, abilityCd: 1, watchMax: 10, watchDmg: 0 },
+        abilities: { feast: abil("feast", "Barrow Feast", 45, "first-strike", "Nearby towers +50% damage for 10s.") },
+        init(t) {
+          const st = k(t);
+          st.watch = st.watch || 0;
+          st.swing = 0;
+        },
+        watch(t) {
+          const s = S(t);
+          return Math.min(k(t).watch || 0, s.watchMax);
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t), w = kit12.watch(t);
+          st.swing = Math.max(0, (st.swing || 0) - dt);
+          if (!ready(t, dt, ctx4, 1 + 0.03 * w)) return;
+          const e = target(t, ctx4);
+          if (!e) {
+            k(t).cd = 0;
+            return;
+          }
+          const a = angTo(t, e);
+          st.ang = a;
+          st.swing = 0.25;
+          const hits = inArc(ctx4, t.x, t.y, a, range(t, ctx4), s.arc).slice(0, pierce(t, ctx4));
+          const mul2 = 1 + s.watchDmg * w;
+          for (const o of hits) strike(t, o, ctx4, kit12, { mul: mul2 });
+          ctx4.fx({ k: "arc", x: t.x, y: t.y, a, r: range(t, ctx4), deg: s.arc, col: s.dtype === "true" ? "#ffd27a" : "#e8e2d0", life: 0.22 });
+          t.anim = 1;
+        },
+        onRoundStart(t, ctx4) {
+          const s = S(t);
+          if (s.toast && ctx4.round % s.toast === 0) {
+            ctx4.buff(towersNear(ctx4, t.x, t.y, s.buffR || 120, t), { dmgMul: 0.2 }, 60, "bramwell-toast:" + t.id);
+            ctx4.fx({ k: "text", x: t.x, y: t.y - 60, txt: "Another Round", col: "#ffcf6a", life: 1.4 });
+          }
+        },
+        onRoundEnd(t) {
+          const st = k(t);
+          st.watch = Math.min(S(t).watchMax, (st.watch || 0) + 1);
+        },
+        ability(t, id, ctx4) {
+          if (id === "feast") ctx4.buff(towersNear(ctx4, t.x, t.y, S(t).buffR || 120, t), { dmgMul: 0.5 }, 10, "bramwell-feast:" + t.id);
+        },
+        abilityCd(t, a) {
+          return a.cd * (S(t).abilityCd || 1);
+        }
+      };
+      registerGB(kit12);
+      bramwell_default = kit12;
+    }
+  });
+
+  // src/kits/vanguard/caldric.js
+  var caldric_exports = {};
+  __export(caldric_exports, {
+    default: () => caldric_default
+  });
+  var kit13, caldric_default;
+  var init_caldric = __esm({
+    "src/kits/vanguard/caldric.js"() {
+      init_lib();
+      init_gb();
+      kit13 = {
+        id: "caldric",
+        kind: "gate",
+        params: { gateHp: 20, gateRebuild: 6, gateCarrier: 0, gateBoss: 0, roundDmg: 0, gateBurn: 0, burnCarrier: false },
+        abilities: { shut: abil("shut", "The Gate Stays Shut", 50, "sunken-nave", "The gate holds everything for 5s.") },
+        init(t, ctx4) {
+          const st = k(t);
+          st.rounds = st.rounds || 0;
+          const p = ctx4.trackNear(t.x, t.y);
+          st.gate = { path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang };
+          st.hp = S(t).gateHp;
+          st.down = 0;
+          st.held = /* @__PURE__ */ new Map();
+          st.shut = 0;
+        },
+        holds(t, e, ctx4) {
+          const s = S(t), st = k(t), inf = ctx4.info(e);
+          if (st.shut > 0) return true;
+          if (inf.boss) return s.gateBoss > 0 && (st.held.get(e) || 0) < s.gateBoss;
+          if (inf.carrier) return s.gateCarrier > 0 && (st.held.get(e) || 0) < s.gateCarrier;
+          return true;
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t), g2 = st.gate;
+          st.shut = Math.max(0, st.shut - dt);
+          if (st.down > 0) {
+            st.down -= dt;
+            if (st.down <= 0) {
+              st.hp = s.gateHp;
+              st.held.clear();
+              ctx4.fx({ k: "text", x: g2.x, y: g2.y - 30, txt: "Gate rebuilt", col: "#ffcf6a", life: 1 });
+            }
+          }
+          st.heldNow = [];
+          if (st.down <= 0) {
+            for (const e of ctx4.enemies()) {
+              const inf = ctx4.info(e);
+              if (inf.path !== g2.path) continue;
+              if (inf.d < g2.d - 2 || inf.d > g2.d + 14) continue;
+              if (!kit13.holds(t, e, ctx4)) continue;
+              ctx4.setD(e, Math.min(inf.d, g2.d));
+              ctx4.status(e, "hold", 0.1);
+              st.held.set(e, (st.held.get(e) || 0) + dt);
+              st.heldNow.push(e);
+              if (st.shut <= 0) st.hp -= (inf.layers || 1) * dt;
+              if (s.gateBurn && (!inf.carrier || s.burnCarrier)) {
+                e.kGateAcc = (e.kGateAcc || 0) + s.gateBurn * dt;
+                if (e.kGateAcc >= 1) {
+                  const n = Math.floor(e.kGateAcc);
+                  e.kGateAcc -= n;
+                  ctx4.damage(e, n, "flame", { tower: t, kit: "caldric", tag: "gateburn" });
+                }
+              }
+            }
+            if (st.hp <= 0) {
+              st.down = s.gateRebuild;
+              st.hp = 0;
+              ctx4.fx({ k: "boom", x: g2.x, y: g2.y, r: 40, col: "#ff9a3a", life: 0.4 });
+            }
+          }
+          if (!ready(t, dt, ctx4)) return;
+          let list = st.heldNow.length ? st.heldNow.slice() : ctx4.targets(t, "first");
+          if (!list.length) {
+            st.cd = 0;
+            return;
+          }
+          const mul2 = 1 + Math.min(s.roundDmg >= 0.03 ? 0.9 : 0.45, s.roundDmg * st.rounds);
+          for (const e of list.slice(0, pierce(t, ctx4))) strike(t, e, ctx4, kit13, { mul: mul2 });
+          ctx4.fx({ k: "slash", x: list[0].x, y: list[0].y, col: s.dtype === "flame" ? "#ff8a3a" : "#f2ecdc", life: 0.18 });
+          t.anim = 1;
+        },
+        onRoundEnd(t) {
+          k(t).rounds = (k(t).rounds || 0) + 1;
+        },
+        ability(t, id) {
+          if (id === "shut") {
+            const st = k(t);
+            st.shut = 5;
+            st.down = 0;
+            st.hp = Math.max(st.hp, 1);
+          }
+        }
+      };
+      registerGB(kit13);
+      caldric_default = kit13;
+    }
+  });
+
+  // src/kits/vanguard/halvard.js
+  var halvard_exports = {};
+  __export(halvard_exports, {
+    default: () => halvard_default
+  });
+  var kit14, halvard_default;
+  var init_halvard = __esm({
+    "src/kits/vanguard/halvard.js"() {
+      init_lib();
+      init_gb();
+      kit14 = {
+        id: "halvard",
+        kind: "fault",
+        params: { faultLen: 70, faults: 1, rustDur: 3, rustAura: 0, rustCarrier: false, resistR: 0, resolve: 0 },
+        abilities: {
+          worldfault: abil("worldfault", "World Fault", 60, "cataclysm-battery", "The whole track erupts."),
+          anvil: abil("anvil", "Did Not Outlive the Anvil", 55, "riven-anvil", "Nearby towers deal double damage for 8s.")
+        },
+        init(t) {
+          k(t).auraT = 0;
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t), R2 = range(t, ctx4);
+          if (s.resistR) for (const o of towersNear(ctx4, t.x, t.y, s.resistR, t)) ctx4.resistDisable(o, s.resolve ? 1 : 0.5);
+          if (s.rustAura) {
+            st.auraT -= dt;
+            if (st.auraT <= 0) {
+              st.auraT = 0.5;
+              for (const e of ctx4.near(t.x, t.y, s.rustAura)) kit14.rust(t, e, ctx4);
+            }
+          }
+          if (!ready(t, dt, ctx4)) return;
+          const list = ctx4.targets(t, "strong");
+          if (!list.length) {
+            st.cd = 0;
+            return;
+          }
+          for (let i = 0; i < (s.faults || 1) && i < list.length; i++) kit14.fault(t, list[i], ctx4);
+          t.anim = 1;
+        },
+        fault(t, e, ctx4) {
+          const s = S(t), inf = ctx4.info(e), half = s.faultLen / 2;
+          const hits = ctx4.enemies().filter((o) => {
+            const io = ctx4.info(o);
+            return io.path === inf.path && Math.abs(io.d - inf.d) <= half;
+          }).slice(0, pierce(t, ctx4));
+          for (const o of hits) {
+            kit14.rust(t, o, ctx4);
+            strike(t, o, ctx4, kit14, { extra: 0 });
+          }
+          ctx4.fx({ k: "fault", path: inf.path, d0: inf.d - half, d1: inf.d + half, col: "#c46a2a", life: 0.45 });
+        },
+        rust(t, e, ctx4) {
+          const s = S(t);
+          ctx4.status(e, "rust", s.rustDur, { carrier: s.rustCarrier });
+          if (s.unplate) ctx4.status(e, "unplate", 0);
+        },
+        onHit(t, e, ctx4) {
+          const s = S(t), inf = ctx4.info(e);
+          if (inf.carrier && s.carrierStun && !inf.boss) ctx4.status(e, "stun", s.carrierStun);
+        },
+        // Rust: Rustplate armor is gone, so pierce hits land; rusted carriers take +25% (Last of the Barons).
+        modify(e, h, ctx4) {
+          const r = ctx4.statusOf(e, "rust");
+          if (!r) return;
+          const inf = ctx4.info(e);
+          if (inf.rustplate) h.pierceOk = true;
+          if (r.carrier && inf.carrier) h.mul += 0.25;
+        },
+        ability(t, id, ctx4) {
+          const s = S(t);
+          if (id === "worldfault") {
+            for (const e of ctx4.enemies()) {
+              const inf = ctx4.info(e);
+              kit14.rust(t, e, ctx4);
+              ctx4.damage(e, 80, "true", { tower: t, kit: "halvard", tag: "ability" });
+              if (inf.alive && !inf.boss) ctx4.status(e, "stun", inf.carrier ? s.carrierStun || 1 : 1);
+            }
+            ctx4.fx({ k: "flash", col: "rgba(200,110,40,.35)", life: 0.6 });
+            ctx4.shake(14);
+          }
+          if (id === "anvil") ctx4.buff(towersNear(ctx4, t.x, t.y, range(t, ctx4), t).concat([t]), { dmgMul: 1 }, 8, "halvard-anvil:" + t.id);
+        }
+      };
+      registerGB(kit14);
+      halvard_default = kit14;
+    }
+  });
+
+  // src/kits/vanguard/kaed.js
+  var kaed_exports = {};
+  __export(kaed_exports, {
+    default: () => kaed_default
+  });
+  var kit15, kaed_default;
+  var init_kaed = __esm({
+    "src/kits/vanguard/kaed.js"() {
+      init_lib();
+      init_gb();
+      kit15 = {
+        id: "kaed",
+        kind: "proj",
+        params: { hedgePierce: 10, hedges: 1, hedgeDmg: 0, hedgeSlow: 0, hedgeTank: false, hedgeCarrier: 0, thornBonus: 1 },
+        abilities: { storm: abil("storm", "Thorn Storm", 45, "uncounted-needles", "4x attack speed for 8s.") },
+        init(t, ctx4) {
+          const st = k(t);
+          st.storm = 0;
+          kit15.layHedges(t, ctx4);
+        },
+        layHedges(t, ctx4) {
+          const s = S(t), st = k(t), n = s.hedges || 1;
+          const pts = ctx4.trackPoints(t.x, t.y, range(t, ctx4) * 0.9);
+          const old = st.hedgeList || [];
+          st.hedgeList = [];
+          for (let i = 0; i < n && pts.length; i++) {
+            const p = pts[Math.floor((i + 0.5) * pts.length / n)];
+            st.hedgeList.push({ path: p.path, d: p.d, x: p.x, y: p.y, ang: p.ang, left: old[i] ? old[i].left : s.hedgePierce, seen: /* @__PURE__ */ new Set() });
+          }
+          st.nHedges = n;
+          st.hedgeR = range(t, ctx4);
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t);
+          if (st.nHedges !== s.hedges || st.hedgeR !== range(t, ctx4)) kit15.layHedges(t, ctx4);
+          for (const h of st.hedgeList) {
+            for (const e2 of ctx4.near(h.x, h.y, 16)) {
+              if (h.seen.has(e2) || h.left <= 0) continue;
+              const inf = ctx4.info(e2);
+              if (inf.carrier) {
+                if (s.hedgeCarrier) {
+                  h.seen.add(e2);
+                  ctx4.status(e2, "slow", 2, { amt: s.hedgeCarrier, carrier: true });
+                }
+                continue;
+              }
+              h.seen.add(e2);
+              h.left--;
+              ctx4.status(e2, "thorned", 4, { by: t.id });
+              if (s.hedgeSlow) ctx4.status(e2, "slow", 1.2, { amt: s.hedgeSlow });
+              if (s.hedgeDmg) ctx4.damage(e2, s.hedgeDmg + (s.hedgeTank && inf.tank ? 3 : 0), s.hedgeTank ? "true" : s.dtype, { tower: t, kit: "kaed", tag: "hedge" });
+            }
+          }
+          st.storm = Math.max(0, st.storm - dt);
+          if (!ready(t, dt, ctx4, st.storm > 0 ? 4 : 1)) return;
+          const e = target(t, ctx4);
+          if (!e) {
+            st.cd = 0;
+            return;
+          }
+          const a0 = angTo(t, e), n = s.count || 1;
+          for (let i = 0; i < n; i++) {
+            const a = a0 + (i - (n - 1) / 2) * (s.spread || 0) * Math.PI / 180;
+            ctx4.project(t, e, { ang: a, speed: s.speed, pierce: pierce(t, ctx4), life: range(t, ctx4) / s.speed * 1.3, look: "spear", col: "#9fd36a", hit: (o) => strike(t, o, ctx4, kit15, { extra: kit15.thorn(t, o, ctx4) }) });
+          }
+          t.anim = 1;
+        },
+        thorn(t, e, ctx4) {
+          return ctx4.statusOf(e, "thorned") ? S(t).thornBonus : 0;
+        },
+        onRoundStart(t) {
+          for (const h of k(t).hedgeList || []) {
+            h.left = S(t).hedgePierce;
+            h.seen.clear();
+          }
+        },
+        ability(t, id) {
+          if (id === "storm") k(t).storm = 8;
+        }
+      };
+      registerGB(kit15);
+      kaed_default = kit15;
+    }
+  });
+
+  // src/kits/vanguard/kerrig.js
+  var kerrig_exports = {};
+  __export(kerrig_exports, {
+    default: () => kerrig_default
+  });
+  var kit16, kerrig_default;
+  var init_kerrig = __esm({
+    "src/kits/vanguard/kerrig.js"() {
+      init_lib();
+      init_gb();
+      kit16 = {
+        id: "kerrig",
+        kind: "ring",
+        kinds: ["ring", "wave"],
+        params: { saltDmg: 1, saltStack: 1, saltCarrier: false, saltSpread: false, carrierKnock: 0 },
+        abilities: {
+          riptide: abil("riptide", "Riptide Duel", 60, "tempest-sovereign", "A huge wave pushes everything back to the last bend."),
+          tempest: abil("tempest", "Shoal Tempest", 40, "tempest-diadem", "3x speed and +3 damage for 6s.")
+        },
+        init(t) {
+          k(t).tempest = 0;
+        },
+        update(t, dt, ctx4) {
+          const s = S(t), st = k(t);
+          st.tempest = Math.max(0, st.tempest - dt);
+          if (st.wave) {
+            kit16.waveStep(t, dt, ctx4);
+          }
+          if (!ready(t, dt, ctx4, st.tempest > 0 ? 3 : 1)) return;
+          if (!ctx4.targets(t, "first").length) {
+            st.cd = 0;
+            return;
+          }
+          const extra2 = st.tempest > 0 ? 3 : 0;
+          if (s.kind === "wave") {
+            st.wave = { r: 10, hit: /* @__PURE__ */ new Set(), left: pierce(t, ctx4), extra: extra2 };
+            t.anim = 1;
+            return;
+          }
+          const n = s.count || 8;
+          for (let i = 0; i < n; i++) {
+            const a = i * TAU / n + ctx4.time * 0.7 % TAU;
+            ctx4.project(t, null, { ang: a, speed: 520, pierce: pierce(t, ctx4), life: range(t, ctx4) / 520, look: "blade", col: "#dff4ff", hit: (o) => strike(t, o, ctx4, kit16, { extra: extra2 }) });
+          }
+          t.anim = 1;
+        },
+        waveStep(t, dt, ctx4) {
+          const st = k(t), w = st.wave, R2 = range(t, ctx4);
+          w.r += 420 * dt;
+          for (const e of ctx4.near(t.x, t.y, w.r)) {
+            if (w.hit.has(e) || w.left <= 0) continue;
+            if (!ctx4.info(e).alive) continue;
+            if (ctx4.info(e).veiled && !S(t).camo) continue;
+            w.hit.add(e);
+            w.left--;
+            strike(t, e, ctx4, kit16, { extra: w.extra });
+          }
+          ctx4.fx({ k: "ring", x: t.x, y: t.y, r: Math.max(4, w.r - 12), R: w.r, col: "#8fd8ff", life: 0.08 });
+          if (w.r >= R2) st.wave = null;
+        },
+        onHit(t, e, ctx4) {
+          const s = S(t), inf = ctx4.info(e);
+          if (!inf.alive) return;
+          if (s.carrierKnock && inf.carrier && !inf.boss) ctx4.push(e, s.carrierKnock);
+          if (inf.carrier && !s.saltCarrier) return;
+          const cur = ctx4.statusOf(e, "salt");
+          const n = Math.min(s.saltStack, (cur ? cur.n : 0) + 1);
+          ctx4.status(e, "salt", 6, { n, dmg: s.saltDmg, spread: s.saltSpread, carrier: s.saltCarrier });
+        },
+        // Global hit modifier: burst one Salt stack on the next hit from any tower.
+        modify(e, h, ctx4) {
+          const sl = ctx4.statusOf(e, "salt");
+          if (!sl || sl.n <= 0) return;
+          h.add += sl.dmg;
+          sl.n--;
+          if (sl.n <= 0) ctx4.clearStatus(e, "salt");
+          ctx4.fx({ k: "spark", x: e.x, y: e.y - 6, col: "#ffffff", life: 0.25 });
+          if (sl.spread) for (const o of ctx4.near(e.x, e.y, 40)) {
+            if (o === e) continue;
+            const io = ctx4.info(o);
+            if (io.carrier && !sl.carrier) continue;
+            if (!ctx4.statusOf(o, "salt")) ctx4.status(o, "salt", 6, { n: 1, dmg: sl.dmg, spread: false, carrier: sl.carrier });
+          }
+        },
+        ability(t, id, ctx4) {
+          if (id === "tempest") k(t).tempest = 6;
+          if (id === "riptide") {
+            for (const e of ctx4.enemies()) {
+              const inf = ctx4.info(e);
+              if (inf.boss) continue;
+              ctx4.setD(e, ctx4.lastBend(inf.path, inf.d));
+            }
+            ctx4.fx({ k: "flash", col: "rgba(120,200,255,.35)", life: 0.6 });
+          }
+        }
+      };
+      registerGB(kit16);
+      kerrig_default = kit16;
+    }
+  });
+
+  // src/kits/vanguard/vellin.js
+  var vellin_exports = {};
+  __export(vellin_exports, {
+    default: () => vellin_default
+  });
+  var kit17, vellin_default;
+  var init_vellin = __esm({
+    "src/kits/vanguard/vellin.js"() {
+      init_lib();
+      init_gb();
+      kit17 = {
+        id: "vellin",
+        kind: "lance",
+        params: { lineW: 22, lineInfinite: false, debtMark: 0, stomp: 0, stompR: 30, stompCarrier: 0 },
+        abilities: {
+          foreclose: abil("foreclose", "Foreclosure", 60, "final-strike", "6000 damage to the strongest carrier."),
+          march: abil("march", "Ashcourt March", 70, "ice-age", "Every enemy on the map is slowed 60% for 6s.")
+        },
+        init() {
+        },
+        update(t, dt, ctx4) {
+          const s = S(t);
+          if (!ready(t, dt, ctx4)) return;
+          const e = target(t, ctx4);
+          if (!e) {
+            k(t).cd = 0;
+            return;
+          }
+          const a0 = Math.atan2(e.y - (t.y - 10), e.x - t.x), n = s.count || 1, L = s.lineInfinite ? 2400 : range(t, ctx4);
+          for (let i = 0; i < n; i++) {
+            const a = a0 + (i - (n - 1) / 2) * (s.spread || 0) * Math.PI / 180;
+            const list = inLine(ctx4, t.x, t.y - 10, a, L, s.lineW / 2).slice(0, pierce(t, ctx4));
+            for (const o of list) strike(t, o, ctx4, kit17, { mul: kit17.mulFor(t, o, ctx4) });
+            ctx4.fx({ k: "line", x: t.x, y: t.y - 10, a, len: L, w: s.lineW, col: "#bfe3ff", life: 0.25 });
+          }
+          if (s.stomp) {
+            ctx4.fx({ k: "ring", x: e.x, y: e.y, r: 6, R: s.stompR, col: "#d8c9a8", life: 0.3 });
+            for (const o of ctx4.near(e.x, e.y, s.stompR)) {
+              const inf = ctx4.info(o);
+              if (inf.boss) continue;
+              if (inf.carrier) {
+                if (s.stompCarrier) ctx4.status(o, "stun", s.stompCarrier);
+              } else ctx4.status(o, "stun", s.stomp);
+            }
+          }
+          t.anim = 1;
+        },
+        mulFor(t, e, ctx4) {
+          const inf = ctx4.info(e);
+          return inf.slowed || inf.stunned || inf.held || inf.frozen ? 2 : 1;
+        },
+        onHit(t, e, ctx4) {
+          const s = S(t);
+          if (s.debtMark) ctx4.status(e, "debt", 3, { amt: s.debtMark, by: t.id });
+        },
+        // Debt: Vellin's own hits deal +debtMark% to indebted enemies.
+        modify(e, h, ctx4) {
+          const d = ctx4.statusOf(e, "debt");
+          if (d && h.kit === "vellin" && h.tower && d.by === h.tower.id) h.mul += d.amt;
+        },
+        ability(t, id, ctx4) {
+          if (id === "foreclose") {
+            let best = null;
+            for (const e of ctx4.enemies()) {
+              const inf = ctx4.info(e);
+              if (!inf.carrier) continue;
+              if (!best || inf.rank > ctx4.info(best).rank || inf.rank === ctx4.info(best).rank && inf.hp > ctx4.info(best).hp) best = e;
+            }
+            if (best) {
+              ctx4.fx({ k: "boom", x: best.x, y: best.y, r: 70, col: "#bfe3ff", life: 0.6 });
+              ctx4.damage(best, 6e3, "true", { tower: t, kit: "vellin", tag: "ability" });
+            }
+          }
+          if (id === "march") {
+            for (const e of ctx4.enemies()) ctx4.status(e, "slow", 6, { amt: 0.6, carrier: true });
+            ctx4.fx({ k: "flash", col: "rgba(200,190,160,.3)", life: 0.5 });
+          }
+        }
+      };
+      registerGB(kit17);
+      vellin_default = kit17;
     }
   });
 
@@ -2738,54 +10544,54 @@
       TUNE5 = { wetRange: 170 };
       registerKind("iskera", {
         params: ["unveilCarrier", "lifeGain"],
-        init(t, ctx3) {
-          const m = ctx3.G.map;
+        init(t, ctx4) {
+          const m = ctx4.G.map;
           t.wet = m.id === "pond" || (m.obstacles || []).some((o) => (o.k === "water" || o.k === "canal" || o.k === "river") && o.c && Math.hypot(o.c[0] - t.x, o.c[1] - t.y) < TUNE5.wetRange + o.c[2]);
         },
-        update(t, dt, ctx3) {
+        update(t, dt, ctx4) {
           const e = t.eff;
-          if (!ready(t, dt)) return;
-          const near2 = ctx3.inRadius(t.x, t.y, e.range, true);
+          if (!ready2(t, dt)) return;
+          const near2 = ctx4.inRadius(t.x, t.y, e.range, true);
           if (!near2.length) return;
           t.cd = e.rate;
           t.anim = 1;
           for (const b of near2) {
-            if (e.unveil) ctx3.status(b, "unveil", 0, { carriers: !!e.unveilCarrier });
-            if (e.unplate) ctx3.status(b, "unplate", 0);
-            if (e.unregrow) ctx3.status(b, "unregrow", 0);
-            if (ctx3.isCarrier(b)) {
-              if (e.carrierSlow) ctx3.status(b, "slow", e.slowDur || 2, { amt: e.carrierSlow, carriers: true });
+            if (e.unveil) ctx4.status(b, "unveil", 0, { carriers: !!e.unveilCarrier });
+            if (e.unplate) ctx4.status(b, "unplate", 0);
+            if (e.unregrow) ctx4.status(b, "unregrow", 0);
+            if (ctx4.isCarrier(b)) {
+              if (e.carrierSlow) ctx4.status(b, "slow", e.slowDur || 2, { amt: e.carrierSlow, carriers: true });
             } else {
-              if (e.slow) ctx3.status(b, "slow", e.slowDur || 2, { amt: e.slow });
-              if (e.freeze) ctx3.status(b, "freeze", e.freeze);
+              if (e.slow) ctx4.status(b, "slow", e.slowDur || 2, { amt: e.slow });
+              if (e.freeze) ctx4.status(b, "freeze", e.freeze);
             }
           }
-          shock(ctx3, t.x, t.y, e.range, e.dmg + (t.wet ? 1 : 0), ctx3.src(t, { slow: 0, freeze: 0 }), e.pierce, "#9fe3ff", true);
+          shock(ctx4, t.x, t.y, e.range, e.dmg + (t.wet ? 1 : 0), ctx4.src(t, { slow: 0, freeze: 0 }), e.pierce, "#9fe3ff", true);
         },
-        onRoundEnd(t, ctx3) {
-          if (t.eff.lifeGain) ctx3.lives(t.eff.lifeGain);
+        onRoundEnd(t, ctx4) {
+          if (t.eff.lifeGain) ctx4.lives(t.eff.lifeGain);
         },
         draw(t, g2, time) {
           pathGlyph(g2, t, time, ["#9fe3ff", "#6fb0ff", "#9dff9a"]);
         }
       });
-      registerAbility("iskera:truth", { name: "Nothing Hidden", icon: "open-eye-sermon", cd: 60, run(t, a, ctx3) {
-        for (const b of ctx3.enemies()) {
-          ctx3.status(b, "unveil", 0, { carriers: true });
-          ctx3.status(b, "unplate", 0, { carriers: true });
-          ctx3.status(b, "unregrow", 0);
+      registerAbility("iskera:truth", { name: "Nothing Hidden", icon: "open-eye-sermon", cd: 60, run(t, a, ctx4) {
+        for (const b of ctx4.enemies()) {
+          ctx4.status(b, "unveil", 0, { carriers: true });
+          ctx4.status(b, "unplate", 0, { carriers: true });
+          ctx4.status(b, "unregrow", 0);
         }
-        ctx3.fx({ k: "flash", col: "rgba(200,240,255,.45)", life: 0.6, max: 0.6 });
+        ctx4.fx({ k: "flash", col: "rgba(200,240,255,.45)", life: 0.6, max: 0.6 });
       } });
-      registerAbility("iskera:rain", { name: "Downpour", icon: "sovereign-tempest", cd: 60, run(t, a, ctx3) {
-        for (const b of ctx3.enemies()) {
-          if (ctx3.isCarrier(b)) ctx3.status(b, "slow", 8, { amt: t.eff.carrierSlow || 0.3, carriers: true });
+      registerAbility("iskera:rain", { name: "Downpour", icon: "sovereign-tempest", cd: 60, run(t, a, ctx4) {
+        for (const b of ctx4.enemies()) {
+          if (ctx4.isCarrier(b)) ctx4.status(b, "slow", 8, { amt: t.eff.carrierSlow || 0.3, carriers: true });
           else {
-            ctx3.status(b, "slow", 8, { amt: 0.5 });
-            ctx3.status(b, "freeze", 1);
+            ctx4.status(b, "slow", 8, { amt: 0.5 });
+            ctx4.status(b, "freeze", 1);
           }
         }
-        ctx3.fx({ k: "flash", col: "rgba(120,180,255,.35)", life: 0.8, max: 0.8 });
+        ctx4.fx({ k: "flash", col: "rgba(120,180,255,.35)", life: 0.8, max: 0.8 });
       } });
     }
   });
@@ -2801,19 +10607,19 @@
       TUNE6 = { jump: 115, breathNeed: 3, breathChain: 40, breathMult: 3, anyFrac: 1 / 20 };
       registerKind("liris", {
         params: ["chain", "tollEvery", "tollDmg", "tollStun", "breathNeed", "breathAny", "breathDmg", "breathCarrier"],
-        init(t, ctx3) {
+        init(t, ctx4) {
           t.breath = 0;
-          ctx3.on("kill", (b, tw, ctx4) => {
-            if (!ctx4.G.towers.includes(t) || !t.eff || Math.hypot(b.x - t.x, b.y - t.y) > t.eff.range + 20) return;
+          ctx4.on("kill", (b, tw, ctx5) => {
+            if (!ctx5.G.towers.includes(t) || !t.eff || Math.hypot(b.x - t.x, b.y - t.y) > t.eff.range + 20) return;
             const need = t.eff.breathNeed || TUNE6.breathNeed;
-            if (ctx4.isTank(b) || ctx4.isCarrier(b)) t.breath = Math.min(need, t.breath + 1);
+            if (ctx5.isTank(b) || ctx5.isCarrier(b)) t.breath = Math.min(need, t.breath + 1);
             else if (t.eff.breathAny) t.breath = Math.min(need, t.breath + TUNE6.anyFrac);
           });
         },
-        update(t, dt, ctx3) {
+        update(t, dt, ctx4) {
           const e = t.eff;
-          if (!ready(t, dt)) return;
-          const b = ctx3.target(t);
+          if (!ready2(t, dt)) return;
+          const b = ctx4.target(t);
           if (!b) return;
           t.cd = e.rate;
           aim(t, b);
@@ -2821,13 +10627,13 @@
           const need = e.breathNeed || TUNE6.breathNeed;
           if (t.breath >= need) {
             t.breath -= need;
-            chain(ctx3, t, b, TUNE6.breathChain, e.dmg * TUNE6.breathMult + (e.breathDmg || 0), ctx3.src(t, { breath: true }), { jump: TUNE6.jump * 1.3, col: "#fff3b0" });
-            ctx3.fx({ k: "ring", x: t.x, y: t.y - 10, r: 6, R: 60, life: 0.4, max: 0.4, col: "#fff3b0" });
-          } else if (e.tollEvery && t.shots % e.tollEvery === 0) chain(ctx3, t, b, e.chain || 5, e.tollDmg || e.dmg, ctx3.src(t, { stun: e.tollStun || 0 }), { jump: TUNE6.jump, col: "#ffd27a" });
-          else chain(ctx3, t, b, e.chain || 5, e.dmg, ctx3.src(t), { jump: TUNE6.jump });
+            chain2(ctx4, t, b, TUNE6.breathChain, e.dmg * TUNE6.breathMult + (e.breathDmg || 0), ctx4.src(t, { breath: true }), { jump: TUNE6.jump * 1.3, col: "#fff3b0" });
+            ctx4.fx({ k: "ring", x: t.x, y: t.y - 10, r: 6, R: 60, life: 0.4, max: 0.4, col: "#fff3b0" });
+          } else if (e.tollEvery && t.shots % e.tollEvery === 0) chain2(ctx4, t, b, e.chain || 5, e.tollDmg || e.dmg, ctx4.src(t, { stun: e.tollStun || 0 }), { jump: TUNE6.jump, col: "#ffd27a" });
+          else chain2(ctx4, t, b, e.chain || 5, e.dmg, ctx4.src(t), { jump: TUNE6.jump });
         },
-        modDmg(t, b, total, ctx3, src) {
-          return src.breath && t.eff.breathCarrier && ctx3.isCarrier(b) ? total + t.eff.breathCarrier : total;
+        modDmg(t, b, total, ctx4, src) {
+          return src.breath && t.eff.breathCarrier && ctx4.isCarrier(b) ? total + t.eff.breathCarrier : total;
         },
         draw(t, g2, time) {
           pathGlyph(g2, t, time, ["#bfe8ff", "#ffd27a", "#fff3b0"]);
@@ -2843,7 +10649,7 @@
           g2.restore();
         }
       });
-      registerAbility("liris:breath", { name: "A Breath She Did Not Have", icon: "spirit-surge", cd: 40, run(t, a, ctx3) {
+      registerAbility("liris:breath", { name: "A Breath She Did Not Have", icon: "spirit-surge", cd: 40, run(t, a, ctx4) {
         t.breath = t.eff.breathNeed || TUNE6.breathNeed;
       } });
     }
@@ -2851,9 +10657,9 @@
 
   // src/kits/wardens/wenna.js
   var wenna_exports = {};
-  function lostBonus(t, ctx3) {
+  function lostBonus(t, ctx4) {
     const e = t.eff;
-    return Math.min(e.lostMax || 6, Math.floor((ctx3.G.livesLost || 0) / (e.lostEvery || 25)));
+    return Math.min(e.lostMax || 6, Math.floor((ctx4.G.livesLost || 0) / (e.lostEvery || 25)));
   }
   function bellAura(g2, t, time, col) {
     if (!t.eff || !t.eff.support) return;
@@ -2872,19 +10678,19 @@
       init_airron();
       registerKind("wenna", {
         params: ["lifeGain", "lostMax", "lostEvery", "lostCarrier"],
-        update(t, dt, ctx3) {
+        update(t, dt, ctx4) {
           const e = t.eff;
-          if (!ready(t, dt)) return;
-          if (!ctx3.targets(t).length) return;
+          if (!ready2(t, dt)) return;
+          if (!ctx4.targets(t).length) return;
           t.cd = e.rate;
           t.anim = 1;
-          shock(ctx3, t.x, t.y, e.range, e.dmg + lostBonus(t, ctx3), ctx3.src(t), e.pierce, "#ffd27a");
+          shock(ctx4, t.x, t.y, e.range, e.dmg + lostBonus(t, ctx4), ctx4.src(t), e.pierce, "#ffd27a");
         },
-        modDmg(t, b, total, ctx3) {
-          return t.eff.lostCarrier && ctx3.isCarrier(b) ? total + lostBonus(t, ctx3) : total;
+        modDmg(t, b, total, ctx4) {
+          return t.eff.lostCarrier && ctx4.isCarrier(b) ? total + lostBonus(t, ctx4) : total;
         },
-        onRoundEnd(t, ctx3) {
-          if (t.eff.lifeGain) ctx3.lives(t.eff.lifeGain);
+        onRoundEnd(t, ctx4) {
+          if (t.eff.lifeGain) ctx4.lives(t.eff.lifeGain);
         },
         drawUnder(t, g2, time) {
           bellAura(g2, t, time, "#ffd27a");
@@ -2893,30 +10699,30 @@
           pathGlyph(g2, t, time, ["#ffd27a", "#9dff9a", "#c8b0ff"]);
         }
       });
-      registerAbility("wenna:toll", { name: "The Shockwave Is Not Small", icon: "unending-vigil", cd: 90, run(t, a, ctx3) {
-        const s = ctx3.src(t, { noHook: true, dtype: "true" });
-        for (const b of ctx3.enemies()) ctx3.damage(b, 2e3, null, s, true);
-        ctx3.fx({ k: "nova", x: t.x, y: t.y, r: 1400, life: 0.9, max: 0.9, col: "#ffe9a8" });
+      registerAbility("wenna:toll", { name: "The Shockwave Is Not Small", icon: "unending-vigil", cd: 90, run(t, a, ctx4) {
+        const s = ctx4.src(t, { noHook: true, dtype: "true" });
+        for (const b of ctx4.enemies()) ctx4.damage(b, 2e3, null, s, true);
+        ctx4.fx({ k: "nova", x: t.x, y: t.y, r: 1400, life: 0.9, max: 0.9, col: "#ffe9a8" });
       } });
-      registerAbility("wenna:mercy", { name: "Mercy", icon: "golden-bailout", cd: 120, run(t, a, ctx3) {
-        ctx3.lives(100);
-        ctx3.fx({ k: "text", x: t.x, y: t.y - 40, txt: "+100 lives", col: "#9dff9a", life: 1.4, max: 1.4 });
+      registerAbility("wenna:mercy", { name: "Mercy", icon: "golden-bailout", cd: 120, run(t, a, ctx4) {
+        ctx4.lives(100);
+        ctx4.fx({ k: "text", x: t.x, y: t.y - 40, txt: "+100 lives", col: "#9dff9a", life: 1.4, max: 1.4 });
       } });
     }
   });
 
   // src/kits/wardens/wess.js
   var wess_exports = {};
-  function shoot(t, ctx3, b, dmg) {
+  function shoot(t, ctx4, b, dmg) {
     const e = t.eff;
-    ctx3.fx({ k: "tracer", x: t.x, y: t.y - 16, x2: b.x, y2: b.y, life: 0.12, max: 0.12 });
-    const bx = b.x, by = b.y, killed = ctx3.damage(b, dmg, null, ctx3.src(t));
-    const storm = (t.storm || 0) > ctx3.time;
+    ctx4.fx({ k: "tracer", x: t.x, y: t.y - 16, x2: b.x, y2: b.y, life: 0.12, max: 0.12 });
+    const bx = b.x, by = b.y, killed = ctx4.damage(b, dmg, null, ctx4.src(t));
+    const storm = (t.storm || 0) > ctx4.time;
     if (killed || e.secondAlways || storm) {
-      for (let k = 0; k < (storm ? 2 : 1); k++) {
-        const start2 = b.dead ? ctx3.nearest(bx, by, TUNE7.coilJump, null, !!e.camo) : b;
+      for (let k2 = 0; k2 < (storm ? 2 : 1); k2++) {
+        const start2 = b.dead ? ctx4.nearest(bx, by, TUNE7.coilJump, null, !!e.camo) : b;
         if (!start2) return;
-        chain(ctx3, t, start2, TUNE7.coilJumps + (e.chain || 0), Math.max(1, Math.ceil(e.dmg / 2)), ctx3.src(t, { noHook: true }), { x: bx, y: by, jump: TUNE7.coilJump, col: "#ffe08a" });
+        chain2(ctx4, t, start2, TUNE7.coilJumps + (e.chain || 0), Math.max(1, Math.ceil(e.dmg / 2)), ctx4.src(t, { noHook: true }), { x: bx, y: by, jump: TUNE7.coilJump, col: "#ffe08a" });
       }
     }
   }
@@ -2929,27 +10735,27 @@
       TUNE7 = { coilJumps: 4, coilJump: 120, duelShots: 10, duelMult: 3 };
       registerKind("wess", {
         params: ["secondBarrel", "secondAlways", "chain"],
-        update(t, dt, ctx3) {
+        update(t, dt, ctx4) {
           const e = t.eff;
-          if (!ready(t, dt)) return;
-          const list = ctx3.targets(t);
+          if (!ready2(t, dt)) return;
+          const list = ctx4.targets(t);
           if (!list.length) return;
           t.cd = e.rate;
           aim(t, list[0]);
-          for (const b of list.slice(0, e.count || 1)) shoot(t, ctx3, b, e.dmg);
+          for (const b of list.slice(0, e.count || 1)) shoot(t, ctx4, b, e.dmg);
         },
         draw(t, g2, time) {
           pathGlyph(g2, t, time, ["#ffd27a", "#bfe8ff", "#ff9a5a"]);
         }
       });
-      registerAbility("wess:coilstorm", { name: "Not Only for Luck", icon: "tempest-sovereign", cd: 50, run(t, a, ctx3) {
-        t.storm = ctx3.time + 10;
+      registerAbility("wess:coilstorm", { name: "Not Only for Luck", icon: "tempest-sovereign", cd: 50, run(t, a, ctx4) {
+        t.storm = ctx4.time + 10;
       } });
-      registerAbility("wess:duel", { name: "Duel", icon: "first-strike", cd: 35, run(t, a, ctx3) {
+      registerAbility("wess:duel", { name: "Duel", icon: "first-strike", cd: 35, run(t, a, ctx4) {
         for (let i = 0; i < TUNE7.duelShots; i++) {
-          const b = ctx3.targets(t, "strong", { range: t.eff.range * 1.5 })[0];
+          const b = ctx4.targets(t, "strong", { range: t.eff.range * 1.5 })[0];
           if (!b) break;
-          shoot(t, ctx3, b, t.eff.dmg * TUNE7.duelMult);
+          shoot(t, ctx4, b, t.eff.dmg * TUNE7.duelMult);
         }
       } });
     }
@@ -2960,10 +10766,31 @@
   var init_2 = __esm({
     'require("../kits/**/*/**/*.js") in src/core/registry.js'() {
       globRequire_kits_js = __glob({
+        "../kits/heroes/_install.js": () => (init_install(), __toCommonJS(install_exports)),
+        "../kits/heroes/aurel.js": () => (init_aurel2(), __toCommonJS(aurel_exports)),
+        "../kits/heroes/chainspark.js": () => (init_chainspark(), __toCommonJS(chainspark_exports)),
+        "../kits/heroes/corvin.js": () => (init_corvin2(), __toCommonJS(corvin_exports)),
+        "../kits/heroes/edran.js": () => (init_edran2(), __toCommonJS(edran_exports)),
+        "../kits/heroes/qorin.js": () => (init_qorin2(), __toCommonJS(qorin_exports)),
+        "../kits/marksmen/drosk.js": () => (init_drosk(), __toCommonJS(drosk_exports)),
+        "../kits/marksmen/ondra.js": () => (init_ondra(), __toCommonJS(ondra_exports)),
+        "../kits/marksmen/orrin.js": () => (init_orrin(), __toCommonJS(orrin_exports)),
+        "../kits/marksmen/rhedan.js": () => (init_rhedan(), __toCommonJS(rhedan_exports)),
+        "../kits/marksmen/sael.js": () => (init_sael(), __toCommonJS(sael_exports)),
+        "../kits/marksmen/syla.js": () => (init_syla(), __toCommonJS(syla_exports)),
         "../kits/starcallers/adeyo.js": () => (init_adeyo(), __toCommonJS(adeyo_exports)),
         "../kits/starcallers/ismer.js": () => (init_ismer(), __toCommonJS(ismer_exports)),
         "../kits/starcallers/nessa.js": () => (init_nessa(), __toCommonJS(nessa_exports)),
         "../kits/starcallers/vessa.js": () => (init_vessa(), __toCommonJS(vessa_exports)),
+        "../kits/vanguard/_gb.js": () => (init_gb(), __toCommonJS(gb_exports)),
+        "../kits/vanguard/_lib.js": () => (init_lib(), __toCommonJS(lib_exports)),
+        "../kits/vanguard/brae.js": () => (init_brae(), __toCommonJS(brae_exports)),
+        "../kits/vanguard/bramwell.js": () => (init_bramwell(), __toCommonJS(bramwell_exports)),
+        "../kits/vanguard/caldric.js": () => (init_caldric(), __toCommonJS(caldric_exports)),
+        "../kits/vanguard/halvard.js": () => (init_halvard(), __toCommonJS(halvard_exports)),
+        "../kits/vanguard/kaed.js": () => (init_kaed(), __toCommonJS(kaed_exports)),
+        "../kits/vanguard/kerrig.js": () => (init_kerrig(), __toCommonJS(kerrig_exports)),
+        "../kits/vanguard/vellin.js": () => (init_vellin(), __toCommonJS(vellin_exports)),
         "../kits/wardens/iskera.js": () => (init_iskera(), __toCommonJS(iskera_exports)),
         "../kits/wardens/liris.js": () => (init_liris(), __toCommonJS(liris_exports)),
         "../kits/wardens/wenna.js": () => (init_wenna(), __toCommonJS(wenna_exports)),
@@ -2978,43 +10805,43 @@
     "src/core/kinds.js"() {
       init_registry();
       init_kitlib();
-      registerKind("proj", { params: ["proj", "hom", "life"], update(t, dt, ctx3) {
-        if (!ready(t, dt)) return;
-        const b = ctx3.target(t);
+      registerKind("proj", { params: ["proj", "hom", "life"], update(t, dt, ctx4) {
+        if (!ready2(t, dt)) return;
+        const b = ctx4.target(t);
         if (!b) return;
         t.cd = t.eff.rate;
         aim(t, b);
-        fireProj(ctx3, t, b);
+        fireProj(ctx4, t, b);
       } });
-      registerKind("bell", { params: [], update(t, dt, ctx3) {
-        if (!ready(t, dt)) return;
+      registerKind("bell", { params: [], update(t, dt, ctx4) {
+        if (!ready2(t, dt)) return;
         const e = t.eff;
-        if (!ctx3.targets(t).length) return;
+        if (!ctx4.targets(t).length) return;
         t.cd = e.rate;
         t.anim = 1;
-        shock(ctx3, t.x, t.y, e.range, e.dmg, ctx3.src(t), e.pierce);
+        shock(ctx4, t.x, t.y, e.range, e.dmg, ctx4.src(t), e.pierce);
       } });
-      registerKind("chain", { params: ["chain"], update(t, dt, ctx3) {
-        if (!ready(t, dt)) return;
-        const b = ctx3.target(t);
+      registerKind("chain", { params: ["chain"], update(t, dt, ctx4) {
+        if (!ready2(t, dt)) return;
+        const b = ctx4.target(t);
         if (!b) return;
         t.cd = t.eff.rate;
         aim(t, b);
-        chain(ctx3, t, b, t.eff.chain || 3, t.eff.dmg, ctx3.src(t));
+        chain2(ctx4, t, b, t.eff.chain || 3, t.eff.dmg, ctx4.src(t));
       } });
-      registerKind("zone", { params: [], update(t, dt, ctx3) {
-        if (!ready(t, dt)) return;
+      registerKind("zone", { params: [], update(t, dt, ctx4) {
+        if (!ready2(t, dt)) return;
         t.cd = t.eff.rate;
-        shock(ctx3, t.x, t.y, t.eff.range, t.eff.dmg, ctx3.src(t), t.eff.pierce, "rgba(160,120,255,.6)");
+        shock(ctx4, t.x, t.y, t.eff.range, t.eff.dmg, ctx4.src(t), t.eff.pierce, "rgba(160,120,255,.6)");
       } });
-      registerKind("meteor", { params: [], update(t, dt, ctx3) {
-        if (!ready(t, dt)) return;
-        const c = ctx3.densest(t, t.eff.range, t.eff.splash || 40);
+      registerKind("meteor", { params: [], update(t, dt, ctx4) {
+        if (!ready2(t, dt)) return;
+        const c = ctx4.densest(t, t.eff.range, t.eff.splash || 40);
         if (!c) return;
         t.cd = t.eff.rate;
         t.anim = 1;
-        ctx3.fx({ k: "meteor", x: c.x, y: c.y, r: t.eff.splash || 40, life: 0.5, max: 0.5 });
-        boom(ctx3, c.x, c.y, t.eff.splash || 40, t.eff.dmg, ctx3.src(t), t.eff.pierce);
+        ctx4.fx({ k: "meteor", x: c.x, y: c.y, r: t.eff.splash || 40, life: 0.5, max: 0.5 });
+        boom(ctx4, c.x, c.y, t.eff.splash || 40, t.eff.dmg, ctx4.src(t), t.eff.pierce);
       } });
     }
   });
@@ -3036,17 +10863,17 @@
     return ABILS[towerId + ":" + id] || ABILS[id] || null;
   }
   function applyOps(s, stats) {
-    for (const [k, o] of Object.entries(stats || {})) {
+    for (const [k2, o] of Object.entries(stats || {})) {
       const op = o && typeof o === "object" && "op" in o ? o : { op: "=", v: o };
-      if (k === "ability") {
+      if (k2 === "ability") {
         (s._abil || (s._abil = [])).push(op.v);
         continue;
       }
-      const cur = s[k];
-      if (op.op === "+") s[k] = (typeof cur === "number" ? cur : 0) + op.v;
-      else if (op.op === "-") s[k] = (typeof cur === "number" ? cur : 0) - op.v;
-      else if (op.op === "*") s[k] = (typeof cur === "number" ? cur : k === "rate" ? 1 : 0) * op.v;
-      else s[k] = op.v;
+      const cur = s[k2];
+      if (op.op === "+") s[k2] = (typeof cur === "number" ? cur : 0) + op.v;
+      else if (op.op === "-") s[k2] = (typeof cur === "number" ? cur : 0) - op.v;
+      else if (op.op === "*") s[k2] = (typeof cur === "number" ? cur : k2 === "rate" ? 1 : 0) * op.v;
+      else s[k2] = op.v;
     }
     return s;
   }
@@ -4708,7 +12535,7 @@
 
   // js/bloons.js
   var KEY2CODE = { red: "gn", blue: "mi", green: "as", yellow: "mo", pink: "cm", black: "pp", white: "rh", purple: "ch", lead: "gl", zebra: "ab", rainbow: "tc", ceramic: "kb", moab: "re", bfb: "cc", ddt: "gw", zomg: "aw", bad: "mc", dc: "dc", ur: "ur", boss: "bs" };
-  var CODE2KEY = Object.fromEntries(Object.entries(KEY2CODE).map(([k, c]) => [c, k]));
+  var CODE2KEY = Object.fromEntries(Object.entries(KEY2CODE).map(([k2, c]) => [c, k2]));
   var VIS = {
     red: { col: "#e8742b", r: 11, h: 24 },
     blue: { col: "#6b6f7a", r: 11.5, h: 26 },
@@ -4764,13 +12591,13 @@
   BT.red.rbe = 1;
   var rbeMemo = {};
   function rbe(t, fort) {
-    const k = t + (fort ? "f" : "");
-    if (rbeMemo[k]) return rbeMemo[k];
+    const k2 = t + (fort ? "f" : "");
+    if (rbeMemo[k2]) return rbeMemo[k2];
     const d = BT[t];
     let v = d.hp ? fort && d.fhp ? d.fhp : d.hp : 1;
     if (t === "lead") v = 1;
     for (const c of d.kids) v += rbe(c, fort && BT[c].moab);
-    return rbeMemo[k] = v;
+    return rbeMemo[k2] = v;
   }
   var REGROW_CHAIN = {
     base: ["red", "blue", "green", "yellow", "pink"],
@@ -4783,17 +12610,17 @@
     ceramic: ["black", "zebra", "rainbow", "ceramic"]
   };
   function regrowNext(cur, origin) {
-    const chain2 = REGROW_CHAIN.base.concat(REGROW_CHAIN[origin] || []);
-    const i = chain2.indexOf(cur), o = chain2.indexOf(origin);
+    const chain3 = REGROW_CHAIN.base.concat(REGROW_CHAIN[origin] || []);
+    const i = chain3.indexOf(cur), o = chain3.indexOf(origin);
     if (i < 0 || o < 0 || i >= o) return null;
-    return chain2[i + 1];
+    return chain3[i + 1];
   }
   var EIMG = {};
   function setEnemyImages(m) {
     EIMG = m || {};
     cache.clear();
   }
-  var ENEMY_ART = Object.keys(KEY2CODE).map((k) => KEY2CODE[k]);
+  var ENEMY_ART = Object.keys(KEY2CODE).map((k2) => KEY2CODE[k2]);
   var PLACEHOLDER = { cm: ["mo", "#ff7a1a", 0.55], rh: ["as", "#9fe3ff", 0.55], gw: ["mo", "#2a1640", 0.62] };
   var cache = /* @__PURE__ */ new Map();
   function enemyImage(code) {
@@ -4802,7 +12629,7 @@
     if (ph && EIMG["en_" + ph[0]]) return { img: EIMG["en_" + ph[0]], tint: ph[1], k: ph[2] };
     return null;
   }
-  function tinted(img, col, k) {
+  function tinted(img, col, k2) {
     const c = document.createElement("canvas");
     c.width = img.width;
     c.height = img.height;
@@ -4810,7 +12637,7 @@
     g2.imageSmoothingEnabled = false;
     g2.drawImage(img, 0, 0);
     g2.globalCompositeOperation = "source-atop";
-    g2.globalAlpha = k;
+    g2.globalAlpha = k2;
     g2.fillStyle = col;
     g2.fillRect(0, 0, c.width, c.height);
     return c;
@@ -4824,12 +12651,12 @@
     if (cache.has(key)) return cache.get(key);
     const d = BT[t];
     const h = d.h || d.r * 2.6;
-    const S2 = Math.ceil(Math.max(h, d.len || 0) * 1.25 + 14);
+    const S3 = Math.ceil(Math.max(h, d.len || 0) * 1.25 + 14);
     const c = document.createElement("canvas");
-    c.width = c.height = S2 * 2;
+    c.width = c.height = S3 * 2;
     const g2 = c.getContext("2d");
     g2.scale(2, 2);
-    g2.translate(S2 / 2, S2 / 2);
+    g2.translate(S3 / 2, S3 / 2);
     g2.imageSmoothingEnabled = false;
     const im = enemyImage(d.code);
     let w = h, top = -h / 2;
@@ -4899,7 +12726,7 @@
       g2.arc(hx, hy + s2 * 0.15, s2 * 0.35, 0, 7);
       g2.fill();
     }
-    const out2 = { c, S: S2 };
+    const out2 = { c, S: S3 };
     cache.set(key, out2);
     return out2;
   }
@@ -4912,8 +12739,9 @@
 
   // js/towers.js
   init_registry();
-  var mul = (s, k, v) => {
-    s[k] *= v;
+  init_install();
+  var mul = (s, k2, v) => {
+    s[k2] *= v;
   };
   var TOWERS = [
     {
@@ -7063,6 +14891,11 @@
   var HERO = HEROES[0];
   var HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
   var heroLevelCost = (t) => Math.max(50, Math.round((HERO_XP(t.lvl) - t.xp) * 0.9 / 5) * 5);
+  for (const h of GAMEBOT_HEROES) {
+    const i = HEROES.findIndex((x) => x.id === h.id || x.id === h.legacyId);
+    if (i >= 0) HEROES[i] = h;
+    else HEROES.push(h);
+  }
   var ALL = TOWERS.concat(HEROES);
   var PARAGONS = {
     kaed: { name: "Apex Javelineer", cost: 18e4, icon: "starfall", desc: "Triple plasma-bolt volleys that bounce off the map edges and shred blimps. Ability: Apex Volley.", stats: (s) => Object.assign(s, { kind: "proj", proj: "plasma", range: 320, rate: 0.14, dmg: 14, pierce: 45, speed: 1150, count: 3, spread: 10, dtype: "normal", camo: true, life: 1.6, edgeBounce: 3, bounce: 2, moab: 30, cer: 14, size: 1.6, abil: { id: "apex", name: "Apex Volley", icon: "armory-banish", cd: 30, dur: 8, type: "rate", mult: 0.3 } }) },
@@ -7102,18 +14935,18 @@
     });
   }
   var SETS = {};
-  for (const k of Object.keys(enemies_default.roundSets)) SETS[k] = enemies_default.roundSets[k].map((r) => parseGroups(r.groups));
+  for (const k2 of Object.keys(enemies_default.roundSets)) SETS[k2] = enemies_default.roundSets[k2].map((r) => parseGroups(r.groups));
   var setFor = (diff) => SETS[diff] || (diff === "easy" || diff === "medium" ? SETS[diff] : SETS.hard);
   var ROUNDS = SETS.hard;
   function roundSpec(r, diff) {
     const set = setFor(diff || "hard");
     if (r <= set.length) return set[r - 1];
-    const k = r - set.length, out2 = [];
+    const k2 = r - set.length, out2 = [];
     if (r % 20 === 0) out2.push({ n: Math.floor(r / 100) + 1, type: "bad", fort: r > 120, spacing: 3, start: 6 });
-    out2.push({ n: 10 + k, type: "ceramic", fort: true, regrow: true, camo: k % 2 === 0, spacing: 0.2, start: 0 });
-    out2.push({ n: 2 + Math.floor(k / 2), type: "bfb", fort: k > 4, spacing: 0.6, start: 3 });
-    out2.push({ n: 1 + Math.floor(k / 3), type: "zomg", fort: k > 6, spacing: 1.2, start: 6 });
-    out2.push({ n: 4 + k, type: "ddt", spacing: 0.4, start: 8 });
+    out2.push({ n: 10 + k2, type: "ceramic", fort: true, regrow: true, camo: k2 % 2 === 0, spacing: 0.2, start: 0 });
+    out2.push({ n: 2 + Math.floor(k2 / 2), type: "bfb", fort: k2 > 4, spacing: 0.6, start: 3 });
+    out2.push({ n: 1 + Math.floor(k2 / 3), type: "zomg", fort: k2 > 6, spacing: 1.2, start: 6 });
+    out2.push({ n: 4 + k2, type: "ddt", spacing: 0.4, start: 8 });
     return out2;
   }
   var FINALES = enemies_default.finales;
@@ -7125,24 +14958,24 @@
   }
 
   // js/audio.js
-  var ctx = null;
+  var ctx2 = null;
   var master = null;
   var sfxBus = null;
   var musBus = null;
   var comp = null;
   var verb = null;
   var verbIn = null;
-  var LS = (k, d) => {
+  var LS = (k2, d) => {
     try {
-      const v = localStorage.getItem(k);
+      const v = localStorage.getItem(k2);
       return v === null ? d : v;
     } catch (e) {
       return d;
     }
   };
-  var SS = (k, v) => {
+  var SS = (k2, v) => {
     try {
-      localStorage.setItem(k, String(v));
+      localStorage.setItem(k2, String(v));
     } catch (e) {
     }
   };
@@ -7152,41 +14985,41 @@
   var musVol = +LS("pf-mvol", 0.45);
   var musicOn = LS("pf-music", "1") !== "0";
   function apply() {
-    if (!ctx) return;
-    const t = ctx.currentTime;
+    if (!ctx2) return;
+    const t = ctx2.currentTime;
     master.gain.setTargetAtTime(muted ? 0 : mvol, t, 0.02);
     sfxBus.gain.setTargetAtTime(vol, t, 0.02);
     musBus.gain.setTargetAtTime(musicOn ? musVol * 0.6 : 0, t, 0.05);
   }
   function initAudio() {
-    if (ctx) {
-      if (ctx.state === "suspended") ctx.resume();
+    if (ctx2) {
+      if (ctx2.state === "suspended") ctx2.resume();
       return;
     }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    ctx = new AC();
-    comp = ctx.createDynamicsCompressor();
+    ctx2 = new AC();
+    comp = ctx2.createDynamicsCompressor();
     comp.threshold.value = -14;
     comp.knee.value = 10;
     comp.ratio.value = 6;
     comp.attack.value = 3e-3;
     comp.release.value = 0.2;
-    master = ctx.createGain();
-    sfxBus = ctx.createGain();
-    musBus = ctx.createGain();
+    master = ctx2.createGain();
+    sfxBus = ctx2.createGain();
+    musBus = ctx2.createGain();
     sfxBus.connect(master);
     musBus.connect(master);
     master.connect(comp);
-    comp.connect(ctx.destination);
-    verb = ctx.createConvolver();
-    const len = ctx.sampleRate * 1.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    comp.connect(ctx2.destination);
+    verb = ctx2.createConvolver();
+    const len = ctx2.sampleRate * 1.6, ir = ctx2.createBuffer(2, len, ctx2.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
     }
     verb.buffer = ir;
-    verbIn = ctx.createGain();
+    verbIn = ctx2.createGain();
     verbIn.gain.value = 0.22;
     verbIn.connect(verb);
     verb.connect(master);
@@ -7200,13 +15033,13 @@
   if (typeof document !== "undefined") {
     const unlock = () => {
       initAudio();
-      if (ctx && ctx.state === "suspended") ctx.resume();
+      if (ctx2 && ctx2.state === "suspended") ctx2.resume();
     };
     for (const ev of ["pointerdown", "keydown", "touchend"]) document.addEventListener(ev, unlock, { capture: true, passive: true });
     document.addEventListener("visibilitychange", () => {
-      if (!ctx) return;
-      if (document.hidden) ctx.suspend();
-      else ctx.resume();
+      if (!ctx2) return;
+      if (document.hidden) ctx2.suspend();
+      else ctx2.resume();
     });
   }
   function setMuted(m) {
@@ -7259,16 +15092,16 @@
     last[name] = t;
     return true;
   }
-  var ok = () => ctx && !muted && ctx.state !== "closed";
+  var ok = () => ctx2 && !muted && ctx2.state !== "closed";
   var jit = (a) => 1 + (Math.random() * 2 - 1) * a;
   var noiseBuf = null;
   function noise() {
     if (!noiseBuf) {
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      noiseBuf = ctx2.createBuffer(1, ctx2.sampleRate, ctx2.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    const s = ctx.createBufferSource();
+    const s = ctx2.createBufferSource();
     s.buffer = noiseBuf;
     s.loopStart = Math.random() * 0.5;
     return s;
@@ -7281,14 +15114,14 @@
   function out(node, wet) {
     node.connect(sfxBus);
     if (wet && verbIn) {
-      const s = ctx.createGain();
+      const s = ctx2.createGain();
       s.gain.value = wet;
       node.connect(s);
       s.connect(verbIn);
     }
   }
   function tone(type, f0, f1, dur, v, when = 0, wet = 0, dest) {
-    const t = ctx.currentTime + when, o = ctx.createOscillator(), g2 = ctx.createGain();
+    const t = ctx2.currentTime + when, o = ctx2.createOscillator(), g2 = ctx2.createGain();
     o.type = type;
     o.frequency.setValueAtTime(f0, t);
     if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -7300,7 +15133,7 @@
     return o;
   }
   function burst(dur, v, type, freq, q = 1, when = 0, f1, wet = 0) {
-    const t = ctx.currentTime + when, n = noise(), f = ctx.createBiquadFilter(), g2 = ctx.createGain();
+    const t = ctx2.currentTime + when, n = noise(), f = ctx2.createBiquadFilter(), g2 = ctx2.createGain();
     f.type = type;
     f.frequency.setValueAtTime(freq, t);
     if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -7341,25 +15174,25 @@
     // Enemy defeat by profile deathSfx: creature, shatter, dissolve, breakup, boss.
     defeat(kind) {
       if (!ok()) return;
-      const k = popAllowed();
-      if (!k) return;
+      const k2 = popAllowed();
+      if (!k2) return;
       const j = jit(0.14);
       switch (kind) {
         case "shatter":
-          burst(0.16, 0.2 * k, "highpass", 3500 * j, 1, 0, 9e3);
-          for (let i = 0; i < 4; i++) tone("triangle", (1800 + Math.random() * 2600) * j, 0, 0.09, 0.05 * k, 0.01 + i * 0.025, 0.25);
-          tone("square", 240 * j, 120, 0.06, 0.05 * k);
+          burst(0.16, 0.2 * k2, "highpass", 3500 * j, 1, 0, 9e3);
+          for (let i = 0; i < 4; i++) tone("triangle", (1800 + Math.random() * 2600) * j, 0, 0.09, 0.05 * k2, 0.01 + i * 0.025, 0.25);
+          tone("square", 240 * j, 120, 0.06, 0.05 * k2);
           break;
         case "dissolve":
-          burst(0.35, 0.09 * k, "highpass", 1500 * j, 2, 0, 8e3, 0.4);
-          tone("sine", 900 * j, 260, 0.4, 0.06 * k, 0, 0.4);
-          tone("sine", 1350 * j, 380, 0.36, 0.03 * k, 0.02, 0.4);
+          burst(0.35, 0.09 * k2, "highpass", 1500 * j, 2, 0, 8e3, 0.4);
+          tone("sine", 900 * j, 260, 0.4, 0.06 * k2, 0, 0.4);
+          tone("sine", 1350 * j, 380, 0.36, 0.03 * k2, 0.02, 0.4);
           break;
         case "breakup":
-          burst(0.5, 0.36 * k, "lowpass", 1100 * j, 1, 0, 100, 0.3);
-          tone("sine", 110 * j, 34, 0.45, 0.32 * k);
-          tone("sawtooth", 70 * j, 50, 0.6, 0.05 * k, 0.1);
-          for (let i = 0; i < 5; i++) burst(0.05, 0.08 * k, "bandpass", 600 + Math.random() * 1600, 3, 0.15 + i * 0.07);
+          burst(0.5, 0.36 * k2, "lowpass", 1100 * j, 1, 0, 100, 0.3);
+          tone("sine", 110 * j, 34, 0.45, 0.32 * k2);
+          tone("sawtooth", 70 * j, 50, 0.6, 0.05 * k2, 0.1);
+          for (let i = 0; i < 5; i++) burst(0.05, 0.08 * k2, "bandpass", 600 + Math.random() * 1600, 3, 0.15 + i * 0.07);
           break;
         case "boss":
           sfx.bossDown();
@@ -7367,9 +15200,9 @@
           tone("sine", 70, 28, 1.1, 0.35);
           break;
         default: {
-          burst(0.07, 0.2 * k, "lowpass", 700 * j, 1, 0, 200);
-          tone("sine", 150 * j, 60, 0.09, 0.2 * k);
-          const t = ctx.currentTime, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g2 = ctx.createGain();
+          burst(0.07, 0.2 * k2, "lowpass", 700 * j, 1, 0, 200);
+          tone("sine", 150 * j, 60, 0.09, 0.2 * k2);
+          const t = ctx2.currentTime, o = ctx2.createOscillator(), f = ctx2.createBiquadFilter(), g2 = ctx2.createGain();
           o.type = "sawtooth";
           o.frequency.setValueAtTime(190 * j, t);
           o.frequency.exponentialRampToValueAtTime(85 * j, t + 0.16);
@@ -7377,7 +15210,7 @@
           f.Q.value = 4;
           f.frequency.setValueAtTime(900 * j, t);
           f.frequency.exponentialRampToValueAtTime(420, t + 0.16);
-          env(g2, t, 0.01, 0.07 * k, 0.15);
+          env(g2, t, 0.01, 0.07 * k2, 0.15);
           o.connect(f);
           f.connect(g2);
           out(g2);
@@ -7531,7 +15364,7 @@
     },
     roundClear() {
       if (!ok()) return;
-      [[392, 494, 587], [523, 659, 784]].forEach((ch, k) => ch.forEach((f) => tone("triangle", f, f, 0.55, 0.07, k * 0.18, 0.4)));
+      [[392, 494, 587], [523, 659, 784]].forEach((ch, k2) => ch.forEach((f) => tone("triangle", f, f, 0.55, 0.07, k2 * 0.18, 0.4)));
       tone("sine", 1568, 1568, 0.35, 0.05, 0.4, 0.5);
     },
     leak() {
@@ -7559,13 +15392,13 @@
     },
     bossDown() {
       if (!ok()) return;
-      [[262, 330, 392], [349, 440, 523], [392, 494, 587, 784]].forEach((ch, k) => ch.forEach((f) => brass(f, 0.7 + k * 0.4, 0.07, k * 0.3)));
+      [[262, 330, 392], [349, 440, 523], [392, 494, 587, 784]].forEach((ch, k2) => ch.forEach((f) => brass(f, 0.7 + k2 * 0.4, 0.07, k2 * 0.3)));
       burst(1.2, 0.08, "highpass", 6e3, 1, 0.9, 0, 0.5);
     }
   };
   var FIRE = { jav: "whoosh", vdart: "whoosh", thorn: "whoosh", shuriken: "spin", blade: "blade", bullet: "gun", bomb: "launch", missile: "launch", potion: "launch", glob: "launch", bolt: "zap", arc: "zap", laser: "laser", ray: "laser", plasma: "laser", sunbeam: "laser", flash: "laser", spirit: "arcane", orb: "arcane", fireball: "fire", flame: "fire", ice: "frost", tornado: "wind", ring: "spin" };
   function brass(f, dur, v, when = 0) {
-    const t = ctx.currentTime + when, g2 = ctx.createGain(), fl = ctx.createBiquadFilter();
+    const t = ctx2.currentTime + when, g2 = ctx2.createGain(), fl = ctx2.createBiquadFilter();
     fl.type = "lowpass";
     fl.frequency.setValueAtTime(300, t);
     fl.frequency.linearRampToValueAtTime(1800, t + Math.min(0.6, dur * 0.4));
@@ -7574,7 +15407,7 @@
     g2.gain.setValueAtTime(v, t + dur * 0.6);
     g2.gain.exponentialRampToValueAtTime(1e-4, t + dur);
     for (const d of [-6, 6]) {
-      const o = ctx.createOscillator();
+      const o = ctx2.createOscillator();
       o.type = "sawtooth";
       o.frequency.setValueAtTime(f * 0.97, t);
       o.frequency.linearRampToValueAtTime(f, t + 0.15);
@@ -7605,12 +15438,12 @@
   var pendingTheme = null;
   var curName = "title";
   function mnote(type, f, t, dur, v, dest, wet) {
-    const g2 = ctx.createGain();
+    const g2 = ctx2.createGain();
     g2.gain.setValueAtTime(1e-4, t);
     g2.gain.exponentialRampToValueAtTime(v, t + (type === "pad" ? 0.25 : 0.01));
     g2.gain.exponentialRampToValueAtTime(1e-4, t + dur);
     const mk3 = (w, fr, det = 0) => {
-      const o = ctx.createOscillator();
+      const o = ctx2.createOscillator();
       o.type = w;
       o.frequency.value = fr;
       o.detune.value = det;
@@ -7621,9 +15454,9 @@
     };
     if (type === "bell") {
       mk3("sine", f);
-      const g22 = ctx.createGain();
+      const g22 = ctx2.createGain();
       g22.gain.value = 0.3;
-      const o2 = ctx.createOscillator();
+      const o2 = ctx2.createOscillator();
       o2.frequency.value = f * 2.76;
       o2.connect(g22);
       g22.connect(g2);
@@ -7642,7 +15475,7 @@
     } else mk3(type, f);
     let node = g2;
     if (type === "choir" || type === "organ" || type === "sawtooth") {
-      const fl = ctx.createBiquadFilter();
+      const fl = ctx2.createBiquadFilter();
       fl.type = "lowpass";
       fl.frequency.value = type === "choir" ? 900 : 1600;
       g2.connect(fl);
@@ -7650,7 +15483,7 @@
     }
     node.connect(dest || musBus);
     if (wet && verbIn) {
-      const s = ctx.createGain();
+      const s = ctx2.createGain();
       s.gain.value = wet;
       node.connect(s);
       s.connect(verbIn);
@@ -7658,10 +15491,10 @@
     }
   }
   function drumHit(kind, t, accent) {
-    const g2 = ctx.createGain();
+    const g2 = ctx2.createGain();
     g2.connect(musBus);
     if (kind === "timpani") {
-      const o = ctx.createOscillator();
+      const o = ctx2.createOscillator();
       o.type = "sine";
       o.frequency.setValueAtTime(accent ? 98 : 73, t);
       o.frequency.exponentialRampToValueAtTime(55, t + 0.4);
@@ -7670,7 +15503,7 @@
       o.start(t);
       o.stop(t + 0.6);
     } else {
-      const n = noise(), f = ctx.createBiquadFilter();
+      const n = noise(), f = ctx2.createBiquadFilter();
       f.type = kind === "hand" ? "bandpass" : "lowpass";
       f.frequency.value = kind === "hand" ? accent ? 260 : 420 : 200;
       f.Q.value = kind === "hand" ? 2 : 1;
@@ -7682,23 +15515,23 @@
     }
   }
   function schedule() {
-    if (!ctx) return;
-    const S2 = score, spb = 60 / S2.bpm / 2, running = !!(window.__pf && window.__pf.G && window.__pf.G.running);
-    while (nextT < ctx.currentTime + 0.35) {
-      const i = stepI % 32, bar = Math.floor(stepI / 8) % S2.prog.length, ch = S2.prog[bar], root2 = S2.root, t = nextT;
-      const ln = S2.lead[i];
-      if (ln) mnote(S2.leadWave, mtof(ln), t, spb * (S2.leadWave === "bell" ? 3 : 1.6), S2.leadVol, null, 0.3);
+    if (!ctx2) return;
+    const S3 = score, spb = 60 / S3.bpm / 2, running = !!(window.__pf && window.__pf.G && window.__pf.G.running);
+    while (nextT < ctx2.currentTime + 0.35) {
+      const i = stepI % 32, bar = Math.floor(stepI / 8) % S3.prog.length, ch = S3.prog[bar], root2 = S3.root, t = nextT;
+      const ln = S3.lead[i];
+      if (ln) mnote(S3.leadWave, mtof(ln), t, spb * (S3.leadWave === "bell" ? 3 : 1.6), S3.leadVol, null, 0.3);
       if (i % 8 === 0) {
-        mnote(S2.bass, mtof(root2 + ch[0] - 12), t, spb * 7.5, S2.bass === "sawtooth" ? 0.05 : 0.11);
-        for (const n of ch) mnote(S2.pad === "choir" ? "choir" : "pad", mtof(root2 + 12 + n), t, spb * 8, S2.padVol, null, 0.4);
-      } else if (!S2.arp && i % 2 === 0 && S2.drum === "pop") mnote(S2.bass, mtof(root2 + ch[0] - 12), t, spb * 1.8, 0.1);
-      if (S2.arp && i % 1 === 0) {
+        mnote(S3.bass, mtof(root2 + ch[0] - 12), t, spb * 7.5, S3.bass === "sawtooth" ? 0.05 : 0.11);
+        for (const n of ch) mnote(S3.pad === "choir" ? "choir" : "pad", mtof(root2 + 12 + n), t, spb * 8, S3.padVol, null, 0.4);
+      } else if (!S3.arp && i % 2 === 0 && S3.drum === "pop") mnote(S3.bass, mtof(root2 + ch[0] - 12), t, spb * 1.8, 0.1);
+      if (S3.arp && i % 1 === 0) {
         const n = ch[i % ch.length] + (i % 8 >= 4 ? 12 : 0);
-        mnote(S2.arp, mtof(root2 + 12 + n), t, spb * 2.2, 0.035, null, 0.3);
+        mnote(S3.arp, mtof(root2 + 12 + n), t, spb * 2.2, 0.035, null, 0.3);
       }
-      if (S2.drone && i === 0) mnote("pad", mtof(root2 - 12), t, spb * 32, 0.05);
-      if (S2.hat && i % 2 === 1) {
-        const n = noise(), f = ctx.createBiquadFilter(), g2 = ctx.createGain();
+      if (S3.drone && i === 0) mnote("pad", mtof(root2 - 12), t, spb * 32, 0.05);
+      if (S3.hat && i % 2 === 1) {
+        const n = noise(), f = ctx2.createBiquadFilter(), g2 = ctx2.createGain();
         f.type = "highpass";
         f.frequency.value = 7e3;
         g2.gain.setValueAtTime(0.025, t);
@@ -7709,8 +15542,8 @@
         n.start(t);
         n.stop(t + 0.06);
       }
-      if (running && S2.drum !== "pop") {
-        if (S2.drum === "timpani" ? i % 4 === 0 : S2.drum === "hand" ? i % 2 === 0 : i % 8 === 4) drumHit(S2.drum, t, i % 8 === 0);
+      if (running && S3.drum !== "pop") {
+        if (S3.drum === "timpani" ? i % 4 === 0 : S3.drum === "hand" ? i % 2 === 0 : i % 8 === 4) drumHit(S3.drum, t, i % 8 === 0);
       }
       nextT += spb;
       stepI++;
@@ -7718,20 +15551,20 @@
   }
   function startMusic(theme) {
     const name = theme === void 0 ? mTimer ? curName : pendingTheme ? MAP_SCORE[pendingTheme] || "title" : "title" : MAP_SCORE[theme] || "title";
-    if (!ctx) {
+    if (!ctx2) {
       if (theme !== void 0) pendingTheme = theme;
       return;
     }
     if (mTimer && name === curName) return;
     if (mTimer && name !== curName) {
-      const t = ctx.currentTime;
+      const t = ctx2.currentTime;
       musBus.gain.cancelScheduledValues(t);
       musBus.gain.setTargetAtTime(0, t, 0.15);
       setTimeout(() => {
         curName = name;
         score = SCORES[name];
         stepI = 0;
-        nextT = ctx.currentTime + 0.05;
+        nextT = ctx2.currentTime + 0.05;
         apply();
       }, 450);
       return;
@@ -7739,7 +15572,7 @@
     curName = name;
     score = SCORES[name];
     stepI = 0;
-    nextT = ctx.currentTime + 0.1;
+    nextT = ctx2.currentTime + 0.1;
     mTimer = setInterval(schedule, 100);
   }
 
@@ -7747,8 +15580,8 @@
   var RM = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)");
   var reducedMotion = () => !!(RM && RM.matches);
   var alpha = 1;
-  function snapBloons(G2) {
-    for (const b of G2.bloons) {
+  function snapBloons(G3) {
+    for (const b of G3.bloons) {
       b._px = b.x;
       b._py = b.y;
     }
@@ -7833,11 +15666,11 @@
     }
     return [0, 0, 0];
   }
-  function dark(col, k) {
+  function dark(col, k2) {
     const m = /^#?([0-9a-f]{6})$/i.exec(col || "");
     if (!m) return col || "#333";
     const n = parseInt(m[1], 16);
-    const r = (n >> 16) * k | 0, g2 = (n >> 8 & 255) * k | 0, b = (n & 255) * k | 0;
+    const r = (n >> 16) * k2 | 0, g2 = (n >> 8 & 255) * k2 | 0, b = (n & 255) * k2 | 0;
     return "rgb(" + r + "," + g2 + "," + b + ")";
   }
   function deathFx(x, y, col, r, pk) {
@@ -7908,9 +15741,9 @@
   }
   function drawParticles(g2) {
     for (const p of P) {
-      const k = p.life / p.max;
+      const k2 = p.life / p.max;
       if (p.k === "drop") {
-        g2.globalAlpha = Math.min(1, k * 2);
+        g2.globalAlpha = Math.min(1, k2 * 2);
         g2.fillStyle = p.col;
         g2.beginPath();
         g2.arc(p.x, p.y, p.s, 0, 7);
@@ -7920,17 +15753,17 @@
       }
       if (p.k === "ash") {
         g2.save();
-        g2.globalAlpha = 0.4 * k;
+        g2.globalAlpha = 0.4 * k2;
         g2.fillStyle = "#5a524c";
         g2.beginPath();
-        g2.arc(p.x, p.y, p.s * (1.5 - k * 0.5), 0, 7);
+        g2.arc(p.x, p.y, p.s * (1.5 - k2 * 0.5), 0, 7);
         g2.fill();
         g2.restore();
         continue;
       }
       if (p.k === "stain") {
         g2.save();
-        g2.globalAlpha = 0.35 * Math.min(1, k * 2);
+        g2.globalAlpha = 0.35 * Math.min(1, k2 * 2);
         g2.fillStyle = p.col;
         g2.translate(p.x, p.y);
         g2.rotate(p.rot);
@@ -7944,7 +15777,7 @@
         g2.save();
         g2.translate(p.x, p.y);
         g2.rotate(p.rot);
-        g2.globalAlpha = Math.min(1, k * 2.5);
+        g2.globalAlpha = Math.min(1, k2 * 2.5);
         g2.fillStyle = p.col;
         if (p.k === "plate") {
           g2.beginPath();
@@ -7967,10 +15800,10 @@
       if (p.k === "wisp") {
         g2.save();
         g2.globalCompositeOperation = "lighter";
-        g2.globalAlpha = k * 0.8;
+        g2.globalAlpha = k2 * 0.8;
         g2.fillStyle = p.col;
         g2.beginPath();
-        g2.arc(p.x + Math.sin(p.rot) * 4, p.y, p.s * (0.6 + k * 0.6), 0, 7);
+        g2.arc(p.x + Math.sin(p.rot) * 4, p.y, p.s * (0.6 + k2 * 0.6), 0, 7);
         g2.fill();
         g2.restore();
         continue;
@@ -7978,11 +15811,11 @@
       if (p.k === "ghost") {
         g2.save();
         g2.globalCompositeOperation = "lighter";
-        g2.globalAlpha = k * 0.5;
+        g2.globalAlpha = k2 * 0.5;
         g2.strokeStyle = p.col;
         g2.lineWidth = 2;
         g2.beginPath();
-        g2.arc(p.x, p.y, p.s * (1.6 - k * 0.6), 0, 7);
+        g2.arc(p.x, p.y, p.s * (1.6 - k2 * 0.6), 0, 7);
         g2.stroke();
         g2.restore();
         continue;
@@ -7992,7 +15825,7 @@
         g2.globalCompositeOperation = "lighter";
         const lg = g2.createLinearGradient(p.x - p.s, 0, p.x + p.s, 0);
         lg.addColorStop(0, "rgba(255,200,120,0)");
-        lg.addColorStop(0.5, "rgba(255,235,190," + 0.7 * k + ")");
+        lg.addColorStop(0.5, "rgba(255,235,190," + 0.7 * k2 + ")");
         lg.addColorStop(1, "rgba(255,200,120,0)");
         g2.fillStyle = lg;
         g2.fillRect(p.x - p.s, 0, p.s * 2, p.y + 20);
@@ -8003,7 +15836,7 @@
         g2.save();
         g2.translate(p.x, p.y);
         g2.rotate(p.rot);
-        g2.globalAlpha = Math.min(1, k * 2);
+        g2.globalAlpha = Math.min(1, k2 * 2);
         g2.fillStyle = p.col;
         g2.beginPath();
         g2.moveTo(-p.s, -p.s * 0.6);
@@ -8017,25 +15850,25 @@
       } else if (p.k === "flash") {
         g2.save();
         g2.globalCompositeOperation = "lighter";
-        g2.globalAlpha = k;
+        g2.globalAlpha = k2;
         g2.fillStyle = "#ffffff";
         g2.beginPath();
-        g2.arc(p.x, p.y, p.s * (1.2 - k * 0.4), 0, 7);
+        g2.arc(p.x, p.y, p.s * (1.2 - k2 * 0.4), 0, 7);
         g2.fill();
         g2.restore();
       } else if (p.k === "ring") {
         g2.save();
-        g2.globalAlpha = k * 0.85;
+        g2.globalAlpha = k2 * 0.85;
         g2.strokeStyle = p.col;
-        g2.lineWidth = 1 + 3 * k;
+        g2.lineWidth = 1 + 3 * k2;
         g2.beginPath();
-        g2.arc(p.x, p.y, p.s * (1 - k * 0.65), 0, 7);
+        g2.arc(p.x, p.y, p.s * (1 - k2 * 0.65), 0, 7);
         g2.stroke();
         g2.restore();
       } else if (p.k === "spark" || p.k === "ember") {
         g2.save();
         g2.globalCompositeOperation = "lighter";
-        g2.globalAlpha = k;
+        g2.globalAlpha = k2;
         g2.strokeStyle = p.col;
         g2.lineWidth = p.s;
         g2.lineCap = "round";
@@ -8046,18 +15879,18 @@
         g2.restore();
       } else if (p.k === "smoke") {
         g2.save();
-        g2.globalAlpha = 0.35 * k;
+        g2.globalAlpha = 0.35 * k2;
         g2.fillStyle = "#4a4248";
         g2.beginPath();
-        g2.arc(p.x, p.y, p.s * (1.6 - k * 0.6), 0, 7);
+        g2.arc(p.x, p.y, p.s * (1.6 - k2 * 0.6), 0, 7);
         g2.fill();
         g2.restore();
       }
     }
   }
-  function scanFx(G2) {
+  function scanFx(G3) {
     let pops = 0;
-    for (const f of G2.fx) {
+    for (const f of G3.fx) {
       if (f._j) continue;
       f._j = 1;
       if (f.k === "pop") {
@@ -8074,10 +15907,10 @@
   function kick(a) {
     extra = Math.max(extra, a);
   }
-  function shakeOffset(G2, dt, low2) {
+  function shakeOffset(G3, dt, low2) {
     extra = Math.max(0, extra - dt * 24);
     if (reducedMotion()) return [0, 0];
-    const m = Math.min(Math.max(G2.shake || 0, extra), 10) * (low2 ? 0.5 : 1);
+    const m = Math.min(Math.max(G3.shake || 0, extra), 10) * (low2 ? 0.5 : 1);
     if (m < 0.05) return [0, 0];
     const t = now() * 38;
     return [(Math.sin(t) + Math.sin(t * 1.7 + 1.3) * 0.5) * m * 0.55, (Math.cos(t * 1.3) + Math.sin(t * 2.3 + 0.7) * 0.5) * m * 0.55];
@@ -8198,16 +16031,16 @@
 
   // src/core/kitctx.js
   function makeCtx(api2) {
-    const G2 = () => api2.G();
-    const alive = () => G2().bloons.filter((b) => !b.dead);
-    const progress2 = (b) => b.d / G2().map.built[b.path].length;
-    const MODES2 = ["first", "last", "close", "strong"];
-    const ctx3 = {
+    const G3 = () => api2.G();
+    const alive = () => G3().bloons.filter((b) => !b.dead);
+    const progress2 = (b) => b.d / G3().map.built[b.path].length;
+    const MODES3 = ["first", "last", "close", "strong"];
+    const ctx4 = {
       get G() {
-        return G2();
+        return G3();
       },
       get time() {
-        return G2().time;
+        return G3().time;
       },
       sfx: api2.sfx,
       BT,
@@ -8219,11 +16052,11 @@
       isBoss: (e) => !!(BT[e.type].finale || BT[e.type].boss),
       progress: progress2,
       // enemies a tower can see in range, best first (mode: 'first' | 'last' | 'close' | 'strong', default = the tower's own mode)
-      targets(t, mode, o = {}) {
+      targets(t, mode2, o = {}) {
         const x = o.x ?? t.x, y = o.y ?? t.y, r = o.range ?? t.eff.range, camo = o.camo ?? t.eff.camo;
-        const m = mode || MODES2[t.mode || 0];
+        const m = mode2 || MODES3[t.mode || 0];
         const out2 = [];
-        for (const b of G2().bloons) {
+        for (const b of G3().bloons) {
           if (b.dead || b.camo && !camo) continue;
           const d = Math.hypot(b.x - x, b.y - y);
           if (d > r + BT[b.type].r) continue;
@@ -8237,13 +16070,13 @@
       },
       inRadius(x, y, r, camo = true) {
         const out2 = [];
-        for (const b of G2().bloons) if (!b.dead && (!b.camo || camo) && Math.hypot(b.x - x, b.y - y) <= r + BT[b.type].r * 0.6) out2.push(b);
+        for (const b of G3().bloons) if (!b.dead && (!b.camo || camo) && Math.hypot(b.x - x, b.y - y) <= r + BT[b.type].r * 0.6) out2.push(b);
         return out2;
       },
       nearest: (x, y, r, skip, camo) => api2.nearestBloon(x, y, r, skip, camo),
       // center of the densest group of visible enemies within range (for meteors, stars and the like)
-      densest(t, range, r = 50) {
-        const list = ctx3.targets(t, "first", { range });
+      densest(t, range2, r = 50) {
+        const list = ctx4.targets(t, "first", { range: range2 });
         let best = null, bn = 0;
         for (const a of list.slice(0, 60)) {
           let n = 0;
@@ -8262,16 +16095,16 @@
         api2.hit(e, amt, dtype ? Object.assign({}, src, { dtype }) : src, null, raw);
         return !!e.dead;
       },
-      project(t, target, o = {}) {
+      project(t, target2, o = {}) {
         const s = api2.srcOf(t, t.eff, o);
         const x = o.x ?? t.x, y = o.y ?? t.y - 14;
-        const ang = o.ang ?? Math.atan2(target.y - y, target.x - x);
-        api2.spawnProj(s, x, y, ang, target);
+        const ang = o.ang ?? Math.atan2(target2.y - y, target2.x - x);
+        api2.spawnProj(s, x, y, ang, target2);
         return api2.lastProj();
       },
       status(e, id, dur, p = {}) {
         if (!e || e.dead) return;
-        const d = BT[e.type], g2 = G2();
+        const d = BT[e.type], g2 = G3();
         if (id === "slow") {
           if (d.bad) return;
           if (d.moab && !p.carriers) return;
@@ -8312,11 +16145,11 @@
         }
       },
       towersNear(x, y, r, except) {
-        return G2().towers.filter((o) => o !== except && Math.hypot(o.x - x, o.y - y) <= r);
+        return G3().towers.filter((o) => o !== except && Math.hypot(o.x - x, o.y - y) <= r);
       },
       // timed buff on other towers: mods = { rate (multiplier, 0.8 = 20% faster), dmg, pierce, range (multiplier), camo }
       buff(towers, mods, dur) {
-        const g2 = G2();
+        const g2 = G3();
         for (const o of towers) {
           o.kbuf = o.kbuf || {};
           o.kbuf[mods.id || "k"] = Object.assign({ until: g2.time + dur }, mods);
@@ -8324,43 +16157,43 @@
         g2.dirty = true;
       },
       cash(n) {
-        if (G2().chimps) return;
+        if (G3().chimps) return;
         api2.earn(n);
       },
       lives(n) {
-        const g2 = G2();
+        const g2 = G3();
         if (g2.chimps && n > 0) return;
         g2.lives += n;
       },
       fx(o) {
-        const g2 = G2();
+        const g2 = G3();
         if (g2.fx.length < 430 || o.k === "banner" || o.k === "callout") g2.fx.push(o);
       },
       on(ev, fn) {
-        const g2 = G2();
+        const g2 = G3();
         (g2.kitOn[ev] || (g2.kitOn[ev] = [])).push(fn);
       },
       spawnAlly(a) {
-        const g2 = G2();
+        const g2 = G3();
         a.life = a.life ?? 1e9;
         g2.allies.push(a);
         return a;
       },
-      trackPoints: (t, range) => api2.trackPts(t, range),
-      posAt: (path, d) => api2.posAt(G2().map.built[path], d),
-      paths: () => G2().map.built,
+      trackPoints: (t, range2) => api2.trackPts(t, range2),
+      posAt: (path, d) => api2.posAt(G3().map.built[path], d),
+      paths: () => G3().map.built,
       rng: () => Math.random()
     };
-    return ctx3;
+    return ctx4;
   }
 
   // src/core/bosses.js
-  function bossTick(b, dt, G2, api2) {
+  function bossTick(b, dt, G3, api2) {
     const frac = b.maxhp ? b.hp / b.maxhp : 1;
     const spawn = (type, n, gap, mods) => {
       for (let i = 0; i < n; i++) {
         const c = api2.makeBloon(type, mods || {}, b.path, Math.max(0, b.d - 20 - i * gap));
-        G2.bloons.push(c);
+        G3.bloons.push(c);
       }
     };
     if (b.type === "dc") {
@@ -8369,27 +16202,27 @@
       while (b.tide < 3 && frac <= th[b.tide]) {
         b.tide++;
         spawn("ceramic", 6, 10);
-        G2.fx.push({ k: "banner", txt: "Tidecall", life: 1.4, max: 1.4 });
-        G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 20, R: 160, life: 0.8, max: 0.8, col: "#5ad0e0" });
+        G3.fx.push({ k: "banner", txt: "Tidecall", life: 1.4, max: 1.4 });
+        G3.fx.push({ k: "ring", x: b.x, y: b.y, r: 20, R: 160, life: 0.8, max: 0.8, col: "#5ad0e0" });
         api2.sfx && api2.sfx.horn && api2.sfx.horn();
       }
       b.croz = (b.croz ?? 8) - dt;
       if (b.croz <= 0) {
         b.croz = 15;
-        const near2 = G2.towers.filter((t) => !t.def.hero || true).filter((t) => !(t.base && t.base.boarHide)).sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, 3);
+        const near2 = G3.towers.filter((t) => !t.def.hero || true).filter((t) => !(t.base && t.base.boarHide)).sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y)).slice(0, 3);
         for (const t of near2) {
-          t.stunT = G2.time + 2;
-          G2.fx.push({ k: "bolt", x: b.x, y: b.y - 40, x2: t.x, y2: t.y - 20, life: 0.4, max: 0.4 });
+          t.stunT = G3.time + 2;
+          G3.fx.push({ k: "bolt", x: b.x, y: b.y - 40, x2: t.x, y2: t.y - 20, life: 0.4, max: 0.4 });
         }
-        G2.crozier = (G2.crozier || 0) + 1;
+        G3.crozier = (G3.crozier || 0) + 1;
       }
     } else if (b.type === "ur") {
-      G2.regnant = b;
+      G3.regnant = b;
       const ph = frac > 0.66 ? 1 : frac > 0.33 ? 2 : 3;
       if (ph !== b.phase) {
         b.phase = ph;
         if (ph > 1) {
-          G2.fx.push({ k: "banner", txt: ph === 2 ? "The Regnant calls the Gloamwings" : "The Regnant moves", life: 1.8, max: 1.8 });
+          G3.fx.push({ k: "banner", txt: ph === 2 ? "The Regnant calls the Gloamwings" : "The Regnant moves", life: 1.8, max: 1.8 });
           api2.sfx && api2.sfx.horn && api2.sfx.horn();
         }
       }
@@ -8420,50 +16253,50 @@
   // js/engine.js
   var STEP = 1 / 60;
   var BASE_SPEED = 72;
-  var MODES = ["First", "Last", "Close", "Strong"];
+  var MODES2 = ["First", "Last", "Close", "Strong"];
   var DIFFS = { easy: { name: "Easy", rounds: 40, lives: 200, cost: 0.85 }, medium: { name: "Medium", rounds: 60, lives: 150, cost: 1 }, hard: { name: "Hard", rounds: 80, lives: 100, cost: 1.08 }, elite: { name: "Elite", rounds: 100, lives: 50, cost: 1.2 }, chimps: { name: "CHIMPS", rounds: 100, lives: 1, cost: 1.08, chimps: true }, impop: { name: "Impoppable", rounds: 100, lives: 1, cost: 1.2, impop: true }, boss: { name: "Boss", rounds: 120, lives: 150, cost: 1, boss: true, cash: 850 }, halfcash: { name: "Half Cash", rounds: 60, lives: 150, cost: 1, half: true }, dblhp: { name: "Double HP MOABs", rounds: 60, lives: 150, cost: 1, dbl: true }, apop: { name: "Apopalypse", rounds: 60, lives: 150, cost: 1, apop: true }, deflation: { name: "Deflation", rounds: 60, lives: 150, cost: 1, defl: true, cash: 2e4, start: 30 }, sandbox: { name: "Sandbox", rounds: 1e9, lives: 99999, cost: 1, sandbox: true } };
-  var G = null;
+  var G2 = null;
   var uid = 1;
   var DEF = { range: 150, rate: 1, dmg: 1, pierce: 1, speed: 500, count: 1, spread: 0, dtype: "sharp", camo: false, seek: false, bounce: 0, splash: 0, moab: 0, cer: 0, slow: 0, slowDur: 0, burn: 0, burnDur: 0, stun: 0, moabStun: 0, knock: 0, moabKnock: 0, life: 1, size: 1, freeze: 0, frag: 0, cluster: 0, shards: 0, brittle: 0, critEvery: 0, critDmg: 0, cripple: 0 };
-  var price = (c) => Math.max(5, Math.round(c * DIFFS[G.diff].cost / 5) * 5);
+  var price = (c) => Math.max(5, Math.round(c * DIFFS[G2.diff].cost / 5) * 5);
   function newGame(mapIdx, diff, heroId) {
     const map = MAPS[mapIdx], d = DIFFS[diff];
     const M = d.chimps ? {} : loadM().owned;
-    G = { M, powers: { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 }, timeStop: 0, bossMode: !!d.boss, boss: null, bossKills: 0, surges: 0, chimps: !!d.chimps, livesLost: 0, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: d.cash || 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
-    if (M.cash) G.cash += 200;
-    G.impop = !!d.impop;
-    G.cleared = [];
-    G.totems = [];
-    G.guards = [];
-    G.shards = [];
-    G.kitOn = {};
-    G.allies = [];
-    G.startLives = d.lives;
-    G.noLeakUntil = 0;
-    G.regnant = null;
-    G.halfCash = !!d.half;
-    G.dblHp = !!d.dbl;
-    G.apop = !!d.apop;
-    G.defl = !!d.defl;
-    if (d.defl) G.cash = d.cash;
-    if (d.start) G.round = d.start;
-    if (d.sandbox) G.cash = 999999;
-    return G;
+    G2 = { M, powers: { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 }, timeStop: 0, bossMode: !!d.boss, boss: null, bossKills: 0, surges: 0, chimps: !!d.chimps, livesLost: 0, sandbox: !!d.sandbox, freeKaed: !!M.freekaed, shield: M.shield ? M.deepmana ? 50 : 25 : 0, shieldMax: M.shield ? M.deepmana ? 50 : 25 : 0, sbQueue: [], blackHoleCd: 0, map, mapIdx, diff, heroId: heroId || "corvin", coins: [], cashEarned: 0, sabotage: 0, sabMult: 1, sabWeaken: 1, showNums: true, hover: null, stickies: [], cash: d.cash || 650, lives: d.lives, round: 0, maxRound: d.rounds, towers: [], bloons: [], projs: [], fx: [], fields: [], phoenixes: [], spawns: [], running: false, time: 0, rtime: 0, speed: 1, auto: false, pops: 0, over: false, won: false, freeplay: false, paused: false, spawnIdx: 0, events: [], dirty: true, stepN: 0, heroPlaced: false };
+    if (M.cash) G2.cash += 200;
+    G2.impop = !!d.impop;
+    G2.cleared = [];
+    G2.totems = [];
+    G2.guards = [];
+    G2.shards = [];
+    G2.kitOn = {};
+    G2.allies = [];
+    G2.startLives = d.lives;
+    G2.noLeakUntil = 0;
+    G2.regnant = null;
+    G2.halfCash = !!d.half;
+    G2.dblHp = !!d.dbl;
+    G2.apop = !!d.apop;
+    G2.defl = !!d.defl;
+    if (d.defl) G2.cash = d.cash;
+    if (d.start) G2.round = d.start;
+    if (d.sandbox) G2.cash = 999999;
+    return G2;
   }
   function emit(type, data) {
-    G.events.push({ type, ...data });
+    G2.events.push({ type, ...data });
   }
   function defOf(id) {
     return HEROES.find((h) => h.id === id) || TOWERS.find((t) => t.id === id) || TOWERS.find((t) => t.legacyId === id);
   }
   function earn(n) {
-    if (G.defl) {
-      G.deflBlocked = (G.deflBlocked || 0) + n;
+    if (G2.defl) {
+      G2.deflBlocked = (G2.deflBlocked || 0) + n;
       return;
     }
-    if (G.halfCash) n *= 0.5;
-    G.cash += n;
-    G.cashEarned += n;
+    if (G2.halfCash) n *= 0.5;
+    G2.cash += n;
+    G2.cashEarned += n;
   }
   function baseStats(t) {
     const s = Object.assign({}, DEF, JSON.parse(JSON.stringify(t.def.base)), { alts: [] });
@@ -8476,7 +16309,7 @@
       paragonScale(s, t.degree || 1);
       return s;
     }
-    for (let tier = 1; tier <= 5; tier++) for (let p = 0; p < 3; p++) if (t.tiers[p] >= tier) t.def.paths[p][tier - 1][4](s);
+    for (let tier2 = 1; tier2 <= 5; tier2++) for (let p = 0; p < 3; p++) if (t.tiers[p] >= tier2) t.def.paths[p][tier2 - 1][4](s);
     if (t.def.schema) finalizeStats(t.def, s);
     return s;
   }
@@ -8487,21 +16320,21 @@
   function refresh(t) {
     t.base = baseStats(t);
     for (const a of abilitiesOf(t)) if (!(a.id in t.acd)) t.acd[a.id] = a.cd * 0.35;
-    G.dirty = true;
+    G2.dirty = true;
   }
   function canPlace(def, x, y) {
     const f = def.foot;
     if (x < f || y < f || x > W - f || y > H - f) return false;
-    const tw = G.map.trackW / 2 + f * 0.55;
-    for (const p of G.map.built) if (distToPath(p, x, y) < tw) return false;
+    const tw = G2.map.trackW / 2 + f * 0.55;
+    for (const p of G2.map.built) if (distToPath(p, x, y) < tw) return false;
     const wet = (o) => o.k === "water" || o.k === "canal";
-    if (G.map.sea) {
-      const onIsl = G.map.obstacles.some((o) => o.k === "island" && inObs(o, x, y, def.waterOnly ? f * 0.3 : -f * 0.35));
+    if (G2.map.sea) {
+      const onIsl = G2.map.obstacles.some((o) => o.k === "island" && inObs(o, x, y, def.waterOnly ? f * 0.3 : -f * 0.35));
       if (def.waterOnly ? onIsl : !def.amphibious && !onIsl) return false;
-    } else if (def.waterOnly && !G.map.obstacles.some((o) => wet(o) && inObs(o, x, y, -f * 0.35))) return false;
-    for (const o of G.map.obstacles) {
+    } else if (def.waterOnly && !G2.map.obstacles.some((o) => wet(o) && inObs(o, x, y, -f * 0.35))) return false;
+    for (const o of G2.map.obstacles) {
       if (o.k === "island") continue;
-      if (o.rem && G.cleared && G.cleared.includes(o.rid)) continue;
+      if (o.rem && G2.cleared && G2.cleared.includes(o.rid)) continue;
       if (def.waterOnly && o.k === "river") continue;
       if ((def.waterOnly || def.amphibious) && wet(o)) continue;
       if (o.c) {
@@ -8512,25 +16345,25 @@
         if (Math.hypot(x - cx, y - cy) < f * 0.6) return false;
       }
     }
-    for (const t of G.towers) if (Math.hypot(t.x - x, t.y - y) < (f + t.def.foot) * 0.92) return false;
+    for (const t of G2.towers) if (Math.hypot(t.x - x, t.y - y) < (f + t.def.foot) * 0.92) return false;
     return true;
   }
   function buyCost(def, x, y) {
     let disc = 0;
-    for (const w of G.towers) if (w.base.support && w.base.support.buyDiscount && Math.hypot(w.x - x, w.y - y) <= w.base.range) disc = Math.max(disc, w.base.support.buyDiscount);
-    if (def.id === "kaed" && G.freeKaed) return 0;
-    return price(def.cost * (1 - disc) * (G.M.discount ? 0.95 : 1));
+    for (const w of G2.towers) if (w.base.support && w.base.support.buyDiscount && Math.hypot(w.x - x, w.y - y) <= w.base.range) disc = Math.max(disc, w.base.support.buyDiscount);
+    if (def.id === "kaed" && G2.freeKaed) return 0;
+    return price(def.cost * (1 - disc) * (G2.M.discount ? 0.95 : 1));
   }
   function place(def, x, y) {
-    if (def.hero && G.towers.some((t2) => t2.def.hero)) return null;
+    if (def.hero && G2.towers.some((t2) => t2.def.hero)) return null;
     const cost = buyCost(def, x, y);
-    if (!canPlace(def, x, y) || G.cash < cost) return null;
-    G.cash -= cost;
+    if (!canPlace(def, x, y) || G2.cash < cost) return null;
+    G2.cash -= cost;
     const t = { id: uid++, def, x, y, tiers: [0, 0, 0], spent: cost, pops: 0, cd: 0.2, altT: {}, mode: 0, camoPri: false, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
-    if (def.id === "kaed" && G.freeKaed) G.freeKaed = false;
-    if (def.hero && G.M.heroic) t.lvl = 3;
+    if (def.id === "kaed" && G2.freeKaed) G2.freeKaed = false;
+    if (def.hero && G2.M.heroic) t.lvl = 3;
     refresh(t);
-    G.towers.push(t);
+    G2.towers.push(t);
     sfx.place();
     emit("place", { t });
     return t;
@@ -8545,7 +16378,7 @@
     const u = t.def.paths[p][cur];
     const cost = price(u[1] * (1 - (t.eff ? t.eff.discount || 0 : 0)));
     if (lockedOther || capped) return { state: "locked", u, cost, tier: cur + 1 };
-    return { state: G.cash >= cost ? "ok" : "poor", u, cost, tier: cur + 1 };
+    return { state: G2.cash >= cost ? "ok" : "poor", u, cost, tier: cur + 1 };
   }
   function upgrade(t, p) {
     const inf = upgradeInfo(t, p);
@@ -8553,7 +16386,7 @@
       sfx.deny();
       return false;
     }
-    G.cash -= inf.cost;
+    G2.cash -= inf.cost;
     t.spent += inf.cost;
     t.tiers[p]++;
     refresh(t);
@@ -8563,21 +16396,21 @@
     return true;
   }
   function burst2(t, col, txt) {
-    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 70, life: 0.5, max: 0.5, col });
+    G2.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 70, life: 0.5, max: 0.5, col });
     for (let i = 0; i < 16; i++) {
       const a = i / 16 * 6.283;
-      G.fx.push({ k: "spark", x: t.x, y: t.y - 20, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 60, col, life: 0.6, max: 0.6 });
+      G2.fx.push({ k: "spark", x: t.x, y: t.y - 20, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160 - 60, col, life: 0.6, max: 0.6 });
     }
-    if (txt) G.fx.push({ k: "callout", x: t.x, y: t.y - 70, txt, col, life: 1.4, max: 1.4 });
+    if (txt) G2.fx.push({ k: "callout", x: t.x, y: t.y - 70, txt, col, life: 1.4, max: 1.4 });
   }
   function heroLevelUp(t) {
     if (!t.def.hero || t.lvl >= 20) return false;
     const c = heroLevelCost(t);
-    if (G.cash < c) {
+    if (G2.cash < c) {
       sfx.deny();
       return false;
     }
-    G.cash -= c;
+    G2.cash -= c;
     t.spent += c;
     t.xp = HERO_XP(t.lvl);
     t.lvl++;
@@ -8587,25 +16420,25 @@
     return true;
   }
   function paragonScale(s, deg) {
-    const k = 1 + deg / 100;
-    s.dmg = Math.round(s.dmg * k + Math.floor(deg / 10));
+    const k2 = 1 + deg / 100;
+    s.dmg = Math.round(s.dmg * k2 + Math.floor(deg / 10));
     s.pierce = Math.round(s.pierce * (1 + deg / 50));
     s.rate /= 1 + deg * 6e-3;
-    s.moab = Math.round((s.moab || 0) * k);
+    s.moab = Math.round((s.moab || 0) * k2);
     s.boss = 1 + deg * 0.02;
-    if (s.orbit) s.orbit.dmg = Math.round(s.orbit.dmg * k);
-    for (const a of s.alts || []) if (a.dmg) a.dmg = Math.round(a.dmg * k);
+    if (s.orbit) s.orbit.dmg = Math.round(s.orbit.dmg * k2);
+    for (const a of s.alts || []) if (a.dmg) a.dmg = Math.round(a.dmg * k2);
   }
   function paragonInfo(t) {
     const P2 = t.def.paragon;
-    if (!P2 || t.paragon || t.def.hero || !G) return null;
+    if (!P2 || t.paragon || t.def.hero || !G2) return null;
     if (!t.tiers.some((x) => x >= 5)) return null;
-    if (G.towers.some((o) => o.paragon && o.def.id === t.def.id)) return null;
-    const same = G.towers.filter((o) => o.def.id === t.def.id && !o.paragon);
+    if (G2.towers.some((o) => o.paragon && o.def.id === t.def.id)) return null;
+    const same = G2.towers.filter((o) => o.def.id === t.def.id && !o.paragon);
     const has = [0, 1, 2].map((p) => same.some((o) => o.tiers[p] >= 5));
-    const cost = G.sandbox ? 0 : price(P2.cost);
-    const ready2 = has.every(Boolean);
-    return { ready: ready2, has, cost, ok: ready2 && G.cash >= cost, P: P2, same, degree: paragonDegree(same) };
+    const cost = G2.sandbox ? 0 : price(P2.cost);
+    const ready3 = has.every(Boolean);
+    return { ready: ready3, has, cost, ok: ready3 && G2.cash >= cost, P: P2, same, degree: paragonDegree(same) };
   }
   function paragonDegree(list) {
     let pops = 0, spent = 0, tiers = 0;
@@ -8623,61 +16456,61 @@
       sfx.deny();
       return null;
     }
-    G.cash -= inf.cost;
+    G2.cash -= inf.cost;
     let pops = 0, spent = inf.cost;
     for (const o of inf.same) {
       pops += o.pops;
       spent += o.spent;
     }
-    G.towers = G.towers.filter((o) => !inf.same.includes(o));
-    G.phoenixes = G.phoenixes.filter((p2) => !inf.same.includes(p2.t));
+    G2.towers = G2.towers.filter((o) => !inf.same.includes(o));
+    G2.phoenixes = G2.phoenixes.filter((p2) => !inf.same.includes(p2.t));
     const p = { id: uid++, def: t.def, x: t.x, y: t.y, tiers: [5, 5, 5], paragon: true, degree: inf.degree, spent, pops, dmgDone: 0, cd: 0.4, altT: {}, mode: t.mode, camoPri: false, face: t.face, anim: 0, acd: {}, aact: {}, shots: 0, lvl: 1, xp: 0, ang: 0, coinQ: [] };
     refresh(p);
-    G.towers.push(p);
-    G.paragons = (G.paragons || 0) + 1;
-    G.fx.push({ k: "flash", col: "rgba(255,240,255,.75)", life: 0.8, max: 0.8 });
-    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: p.x, y: p.y, r: 10 + i * 20, R: 260 + i * 120, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, col: ["#ffd23a", "#c58cff", "#7df1ff"][i] });
+    G2.towers.push(p);
+    G2.paragons = (G2.paragons || 0) + 1;
+    G2.fx.push({ k: "flash", col: "rgba(255,240,255,.75)", life: 0.8, max: 0.8 });
+    for (let i = 0; i < 3; i++) G2.fx.push({ k: "ring", x: p.x, y: p.y, r: 10 + i * 20, R: 260 + i * 120, life: 0.9 + i * 0.25, max: 0.9 + i * 0.25, col: ["#ffd23a", "#c58cff", "#7df1ff"][i] });
     for (let i = 0; i < 36; i++) {
       const a = i / 36 * 6.283;
-      G.fx.push({ k: "spark", x: p.x, y: p.y - 20, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320 - 60, col: i % 2 ? "#ffd23a" : "#c58cff", life: 0.9, max: 0.9 });
+      G2.fx.push({ k: "spark", x: p.x, y: p.y - 20, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320 - 60, col: i % 2 ? "#ffd23a" : "#c58cff", life: 0.9, max: 0.9 });
     }
-    G.fx.push({ k: "callout", x: p.x, y: p.y - 90, txt: inf.P.name + "  Degree " + inf.degree, col: "#ffd23a", life: 2.4, max: 2.4 });
-    G.shake = 14;
+    G2.fx.push({ k: "callout", x: p.x, y: p.y - 90, txt: inf.P.name + "  Degree " + inf.degree, col: "#ffd23a", life: 2.4, max: 2.4 });
+    G2.shake = 14;
     sfx.horn();
     sfx.ability();
     emit("paragon", { t: p });
     return p;
   }
-  var sellValue = (t) => Math.floor(t.spent * ((G.M.discount ? 0.75 : 0.7) + (G.towers.some((w) => w !== t && w.base && w.base.favored && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) ? 0.1 : 0)));
+  var sellValue = (t) => Math.floor(t.spent * ((G2.M.discount ? 0.75 : 0.7) + (G2.towers.some((w) => w !== t && w.base && w.base.favored && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) ? 0.1 : 0)));
   function sell(t) {
-    if (G.chimps) {
+    if (G2.chimps) {
       sfx.deny();
       return false;
     }
-    G.cash += sellValue(t);
-    G.towers = G.towers.filter((x) => x !== t);
-    G.phoenixes = G.phoenixes.filter((p) => p.t !== t);
-    G.dirty = true;
+    G2.cash += sellValue(t);
+    G2.towers = G2.towers.filter((x) => x !== t);
+    G2.phoenixes = G2.phoenixes.filter((p) => p.t !== t);
+    G2.dirty = true;
     sfx.sell();
-    G.fx.push({ k: "text", x: t.x, y: t.y - 30, txt: "+$" + sellValue(t), col: "#ffe066", life: 1, max: 1 });
+    G2.fx.push({ k: "text", x: t.x, y: t.y - 30, txt: "+$" + sellValue(t), col: "#ffe066", life: 1, max: 1 });
   }
   function computeEff() {
-    G.cdMul = 1 + (G.towers.some((w) => w.paragon && w.def.id === "wenna") ? 0.25 : 0) + (G.towers.some((w) => w.base.energizer) ? 0.25 : 0) + (G.towers.some((w) => w.base.leviathan) ? 0.43 : 0);
-    G.reactor = G.towers.some((w) => w.base.reactor);
-    const globalRate = G.towers.some((w) => abilitiesOf(w).some((a) => a.type === "globalRate" && w.aact[a.id] > 0));
-    for (const t of G.towers) {
+    G2.cdMul = 1 + (G2.towers.some((w) => w.paragon && w.def.id === "wenna") ? 0.25 : 0) + (G2.towers.some((w) => w.base.energizer) ? 0.25 : 0) + (G2.towers.some((w) => w.base.leviathan) ? 0.43 : 0);
+    G2.reactor = G2.towers.some((w) => w.base.reactor);
+    const globalRate = G2.towers.some((w) => abilitiesOf(w).some((a) => a.type === "globalRate" && w.aact[a.id] > 0));
+    for (const t of G2.towers) {
       const e = Object.assign({}, t.base);
-      let rMul = 1, rate = 1, pierce = 0, dmg = 0, disc = 0, pc = 0;
-      if (t.base.kind !== "support") for (const w of G.towers) {
+      let rMul = 1, rate = 1, pierce2 = 0, dmg = 0, disc = 0, pc = 0;
+      if (t.base.kind !== "support") for (const w of G2.towers) {
         const sp = w.base.support;
         if (!sp || w === t) continue;
         if (sp.water && !t.def.waterOnly) continue;
         if (!sp.global && Math.hypot(w.x - t.x, w.y - t.y) > w.base.range) continue;
         rMul = Math.max(rMul, sp.range || 1);
         rate = Math.min(rate, sp.rate || 1);
-        pierce = Math.max(pierce, sp.pierce || 0);
+        pierce2 = Math.max(pierce2, sp.pierce || 0);
         dmg = Math.max(dmg, sp.dmg || 0);
-        if (sp.camo && !(t.jamT > G.time)) e.camo = true;
+        if (sp.camo && !(t.jamT > G2.time)) e.camo = true;
         if (sp.lead) e.lead = true;
         if (sp.popFrozen) e.popFrozen = true;
         if (sp.allTypes) {
@@ -8692,81 +16525,81 @@
         rate *= a.mult;
         dmg += a.dmg || 0;
       }
-      if (t.brew && t.brew.until > G.time) {
+      if (t.brew && t.brew.until > G2.time) {
         const b = t.brew;
         dmg += b.dmg;
-        pierce += b.pierce;
+        pierce2 += b.pierce;
         rMul *= b.range;
         rate *= b.rate;
         if (b.lead) e.lead = true;
         e.moab = (e.moab || 0) + (b.moab || 0);
       }
-      if (t.overclock > G.time) rate /= t.ocMul || 1.8;
+      if (t.overclock > G2.time) rate /= t.ocMul || 1.8;
       if (t.ubStacks) rate /= 1 + 0.04 * t.ubStacks;
       if (t.selfStacks) rate /= 1 + 0.1 * t.selfStacks;
-      if (t.transform && t.transform.until > G.time) {
+      if (t.transform && t.transform.until > G2.time) {
         rate *= t.transform.mult;
         dmg += t.transform.dmg;
       }
       if (t.def.id === "syla") {
         let n = 0;
-        for (const w of G.towers) if (w.base.shinobi && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) n++;
+        for (const w of G2.towers) if (w.base.shinobi && Math.hypot(w.x - t.x, w.y - t.y) <= w.base.range) n++;
         rate *= Math.pow(0.9, Math.min(20, n));
       }
-      for (const w of G.towers) for (const a of abilitiesOf(w)) if (a.type === "zoneRate" && w.aact[a.id] > 0 && Math.hypot(w.x - t.x, w.y - t.y) <= a.r) rate *= a.mult;
-      if (G.totems && !t.def.hero) {
-        for (const k of G.totems) if (k.kind === "valor" && Math.hypot(k.x - t.x, k.y - t.y) < 140) {
-          const m = k.t.surgeT > G.time ? 2 : 1;
+      for (const w of G2.towers) for (const a of abilitiesOf(w)) if (a.type === "zoneRate" && w.aact[a.id] > 0 && Math.hypot(w.x - t.x, w.y - t.y) <= a.r) rate *= a.mult;
+      if (G2.totems && !t.def.hero) {
+        for (const k2 of G2.totems) if (k2.kind === "valor" && Math.hypot(k2.x - t.x, k2.y - t.y) < 140) {
+          const m = k2.t.surgeT > G2.time ? 2 : 1;
           dmg = Math.max(dmg, m);
-          pierce = Math.max(pierce, 2 * m);
+          pierce2 = Math.max(pierce2, 2 * m);
           e.valor = m;
         }
       }
       if (globalRate) rate *= 0.5;
-      if (t.eclipseT > G.time) rate /= 1.6;
-      if (G.airSup > G.time && (t.base.kind === "ace" || t.base.kind === "heli")) rate *= 0.6;
-      if (G.overdrive > G.time) rate /= 1.6;
-      if (G.boostT > G.time) rate *= 0.5;
-      if (t.naval && t.naval.until > G.time) {
+      if (t.eclipseT > G2.time) rate /= 1.6;
+      if (G2.airSup > G2.time && (t.base.kind === "ace" || t.base.kind === "heli")) rate *= 0.6;
+      if (G2.overdrive > G2.time) rate /= 1.6;
+      if (G2.boostT > G2.time) rate *= 0.5;
+      if (t.naval && t.naval.until > G2.time) {
         rate *= t.naval.w ? 0.45 : 0.667;
-        pierce += t.naval.w ? 4 : 2;
+        pierce2 += t.naval.w ? 4 : 2;
         e.camo = true;
         e.lead = true;
       }
-      if (e.eliteDef && G.bloons.some((b) => b.d / G.map.built[b.path].length > 0.75)) rate *= 0.5;
+      if (e.eliteDef && G2.bloons.some((b) => b.d / G2.map.built[b.path].length > 0.75)) rate *= 0.5;
       e.range = t.base.kind === "hitscan" || t.base.kind === "support" || t.base.kind === "farm" ? t.base.range : t.base.range * rMul;
       e.rate = t.base.rate * rate;
-      e.pierce = t.base.pierce + pierce;
+      e.pierce = t.base.pierce + pierce2;
       e.dmg = (t.base.dmg || 0) + dmg;
       e.discount = disc;
       e.popBonus = pc;
       if (t.base.wrath) e.rate /= 1 + 0.1 * (t.wrath || 0);
-      if (t.base.vengeance) e.rate /= 1 + Math.min(1, G.livesLost * 0.02);
+      if (t.base.vengeance) e.rate /= 1 + Math.min(1, G2.livesLost * 0.02);
       if (t.base.poplust) {
         let n = 1;
-        for (const w of G.towers) if (w !== t && w.base.poplust && Math.hypot(w.x - t.x, w.y - t.y) <= 220) n++;
+        for (const w of G2.towers) if (w !== t && w.base.poplust && Math.hypot(w.x - t.x, w.y - t.y) <= 220) n++;
         n = Math.min(5, n);
         e.rate *= Math.pow(0.88, n);
         e.pierce = Math.round(e.pierce * (1 + 0.15 * n));
         e.poplustN = n;
       }
       if (t.base.avatar) {
-        if (G._rbeStep !== G.stepN) {
-          G._rbeStep = G.stepN;
-          G._rbe = 0;
-          for (const b of G.bloons) if (!b.dead) G._rbe += rbe(b.type, b.fort);
+        if (G2._rbeStep !== G2.stepN) {
+          G2._rbeStep = G2.stepN;
+          G2._rbe = 0;
+          for (const b of G2.bloons) if (!b.dead) G2._rbe += rbe(b.type, b.fort);
         }
-        e.dmg += Math.min(40, Math.floor(G._rbe / 250));
+        e.dmg += Math.min(40, Math.floor(G2._rbe / 250));
       }
-      if (t.def.id === "depth" && G.towers.some((w) => w.base.subCmd && (w === t || Math.hypot(w.x - t.x, w.y - t.y) <= 320))) {
+      if (t.def.id === "depth" && G2.towers.some((w) => w.base.subCmd && (w === t || Math.hypot(w.x - t.x, w.y - t.y) <= 320))) {
         e.dmg *= 2;
         e.pierce += 4;
       }
-      if (t.base.merchant && !t.base.tradeEmpire && G.towers.some((w) => w.base.tradeEmpire)) {
+      if (t.base.merchant && !t.base.tradeEmpire && G2.towers.some((w) => w.base.tradeEmpire)) {
         e.dmg += 1;
         e.pierce += 1;
       }
-      const cat = CAT[t.def.id], M = G.M;
+      const cat = CAT[t.def.id], M = G2.M;
       if (cat === "primary") {
         if (M.edges) e.pierce += 1;
         if (M.hands) e.rate *= 0.95;
@@ -8783,10 +16616,10 @@
         e.pierce += 3;
         e.pileLife *= 1.5;
       }
-      if (t.kbuf) for (const k in t.kbuf) {
-        const kb = t.kbuf[k];
-        if (kb.until <= G.time) {
-          delete t.kbuf[k];
+      if (t.kbuf) for (const k2 in t.kbuf) {
+        const kb = t.kbuf[k2];
+        if (kb.until <= G2.time) {
+          delete t.kbuf[k2];
           continue;
         }
         if (kb.rate) e.rate *= kb.rate;
@@ -8795,14 +16628,14 @@
         if (kb.range && e.range < 1e3) e.range *= kb.range;
         if (kb.camo) e.camo = true;
       }
-      if (G.regnant && !G.regnant.dead && e.range < 1e3 && Math.hypot(G.regnant.x - t.x, G.regnant.y - t.y) < 200) e.range *= 0.8;
+      if (G2.regnant && !G2.regnant.dead && e.range < 1e3 && Math.hypot(G2.regnant.x - t.x, G2.regnant.y - t.y) < 200) e.range *= 0.8;
       t.eff = e;
     }
   }
   function makeBloon(type, o, path, d) {
     const def = BT[type], fort = !!o.fort && !!def.hp;
-    const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G.round) * (G.sabotage > 0 ? G.sabWeaken : 1) : 1)) : 0;
-    const b = { id: uid++, type, code: def.code, hp, maxhp: hp, camo: !!o.camo || type === "ddt", regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
+    const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G2.round) * (G2.sabotage > 0 ? G2.sabWeaken : 1) : 1)) : 0;
+    const b = { id: uid++, type, code: def.code, hp, maxhp: hp, camo: !!o.camo || type === "ddt", regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G2.time };
     if (type === "boss") {
       b.bossTier = o.bossTier || 1;
       b.hp = b.maxhp = BOSS_HP[b.bossTier - 1];
@@ -8810,53 +16643,54 @@
       b.vortex = !!o.vortex;
       b.phantom = !!o.phantom;
       if (b.phantom) b.camo = true;
-      G.boss = b;
+      G2.boss = b;
       sfx.bossIn();
     }
-    if (G.dblHp && def.moab && type !== "boss") {
+    if (G2.dblHp && def.moab && type !== "boss") {
       b.hp *= 2;
       b.maxhp = b.hp;
     }
-    const p = posAt(G.map.built[path], d);
+    const p = posAt(G2.map.built[path], d);
     b.x = p[0];
     b.y = p[1];
     b.ang = p[2];
     return b;
   }
-  var popCash = () => G.round <= 50 ? 1 : G.round <= 60 ? 0.5 : G.round <= 85 ? 0.2 : G.round <= 100 ? 0.1 : 0.05;
+  var popCash = () => G2.round <= 50 ? 1 : G2.round <= 60 ? 0.5 : G2.round <= 85 ? 0.2 : G2.round <= 100 ? 0.1 : 0.05;
   var ENERGY = ["fireball", "plasma", "laser", "arc", "sunbeam", "flame", "orb"];
   function immune(b, src) {
     const imm = BT[b.type].imm;
     if (!imm || !imm.length || src.allTypes) return false;
     const dt = normDtype(src.dtype);
     if (imm.includes("star") && !(src.tower && src.tower.def && src.tower.def.schema) && ENERGY.includes(src.proj) && dt !== "true") {
-      G.purpleBlocks = (G.purpleBlocks || 0) + 1;
+      G2.purpleBlocks = (G2.purpleBlocks || 0) + 1;
       return true;
     }
     if (dt === "true") return false;
     if (dt === "pierce" && src.lead && b.type === "lead") return false;
     if (imm.includes(dt)) {
-      if ((dt === "star" || dt === "flame") && G.fx.length < 400) G.fx.push({ k: "spark", x: b.x, y: b.y - 6, vx: (Math.random() - 0.5) * 80, vy: -90, col: "#c9a8ff", life: 0.3, max: 0.3 });
-      G.immBlocks = (G.immBlocks || 0) + 1;
+      if ((dt === "star" || dt === "flame") && G2.fx.length < 400) G2.fx.push({ k: "spark", x: b.x, y: b.y - 6, vx: (Math.random() - 0.5) * 80, vy: -90, col: "#c9a8ff", life: 0.3, max: 0.3 });
+      G2.immBlocks = (G2.immBlocks || 0) + 1;
       return true;
     }
     return false;
   }
   function hit(b, dmg, src, proj, raw) {
-    if (dmg >= 1500 && b.type !== void 0 && G.fx.length < 430 && (G.critT || 0) < G.time) {
-      G.critT = G.time + 0.3;
-      G.fx.push({ k: "crit", x: b.x, y: b.y - (BT[b.type].r || 12) - 10, txt: (dmg >= 1e6 ? (dmg / 1e6).toFixed(1) + "M" : dmg >= 1e4 ? Math.round(dmg / 1e3) + "K" : String(Math.round(dmg))) + (b.type === "boss" ? " BOSS HIT" : " CRIT"), big: dmg >= 5e3, col: b.type === "boss" ? "#ff5a5a" : "#ff9a2a", life: 0.9, max: 0.9 });
-      G.crits = (G.crits || 0) + 1;
+    if (dmg >= 1500 && b.type !== void 0 && G2.fx.length < 430 && (G2.critT || 0) < G2.time) {
+      G2.critT = G2.time + 0.3;
+      G2.fx.push({ k: "crit", x: b.x, y: b.y - (BT[b.type].r || 12) - 10, txt: (dmg >= 1e6 ? (dmg / 1e6).toFixed(1) + "M" : dmg >= 1e4 ? Math.round(dmg / 1e3) + "K" : String(Math.round(dmg))) + (b.type === "boss" ? " BOSS HIT" : " CRIT"), big: dmg >= 5e3, col: b.type === "boss" ? "#ff5a5a" : "#ff9a2a", life: 0.9, max: 0.9 });
+      G2.crits = (G2.crits || 0) + 1;
     }
     if (b.dead) return;
+    if (G2.kitOn.preHit && !raw) for (const fn of G2.kitOn.preHit) src = fn(b, src, kctx) || src;
     if (immune(b, src)) {
       if (b.type === "lead" || b.type === "ddt") sfx.clang();
       return;
     }
     if (b.frozen > 0 && src.dtype === "sharp" && !src.popFrozen) {
       sfx.clink();
-      G.fx.push({ k: "spark", x: b.x, y: b.y, vx: 0, vy: -60, col: "#dff8ff", life: 0.25, max: 0.25 });
-      G.frozenBounces = (G.frozenBounces || 0) + 1;
+      G2.fx.push({ k: "spark", x: b.x, y: b.y, vx: 0, vy: -60, col: "#dff8ff", life: 0.25, max: 0.25 });
+      G2.frozenBounces = (G2.frozenBounces || 0) + 1;
       return "frozen";
     }
     if (src.decamoHit && b.type !== "ddt") b.camo = false;
@@ -8868,7 +16702,7 @@
       b.hp = b.maxhp = 0;
       b.fort = false;
       b.regrow = false;
-      G.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 26, life: 0.3, max: 0.3, col: "#ffd23a" });
+      G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 26, life: 0.3, max: 0.3, col: "#ffd23a" });
     }
     const def = BT[b.type];
     let total = dmg;
@@ -8878,18 +16712,19 @@
       if (b.frozen > 0) total += b.brittle;
       total += b.cripple;
       if (def.moab && src.moabMul) total *= src.moabMul;
-      if (dmg > 0 && b.mired > G.time) total += b.miredAmt || 2;
+      if (dmg > 0 && b.mired > G2.time) total += b.miredAmt || 2;
       if (src.vsStun && (b.stun > 0 || b.slowT > 0 || b.frozen > 0)) total += src.vsStun;
-      if (b.shockT > G.time) total += 1;
-      if (src.shock) b.shockT = G.time + 1;
+      if (b.shockT > G2.time) total += 1;
+      if (src.shock) b.shockT = G2.time + 1;
     }
     if (def.moab && src.carrierPct) total *= 1 + src.carrierPct;
     const kt = src.tower && src.tower.def && src.tower.def.schema && !src.noHook ? src.tower : null, kk = kt && kt.eff ? kindFor(kt) : null;
     if (kk && kk.modDmg) total = kk.modDmg(kt, b, total, kctx, src);
+    if (G2.kitOn.hitAny && !raw) for (const fn of G2.kitOn.hitAny) total = fn(b, total, src, kctx);
     if (def.bad && src.boss) total *= src.boss;
     if (b.frozen > 0 && src.shatter) {
       total *= src.shatter;
-      G.shatters = (G.shatters || 0) + 1;
+      G2.shatters = (G2.shatters || 0) + 1;
     }
     if (total <= 0) {
       status(b, src);
@@ -8938,9 +16773,9 @@
     }
     if (src.cripple) b.cripple = Math.max(b.cripple, src.cripple);
     if (src.soak) b.soak = true;
-    if (src.moabPin && moab && !(b.pinCd > G.time)) {
+    if (src.moabPin && moab && !(b.pinCd > G2.time)) {
       b.stun = Math.max(b.stun, src.moabPin);
-      b.pinCd = G.time + 5;
+      b.pinCd = G2.time + 5;
     }
     if (src.strip) {
       b.regrow = false;
@@ -8954,42 +16789,42 @@
   }
   function popInto(b, left, src, proj) {
     b.dead = true;
-    G.pops++;
+    G2.pops++;
     if (b.type === "boss") bossDown(b);
     if (src.popStun && b.slowT > 0) {
-      for (const o of G.bloons) if (!o.dead && o !== b && !BT[o.type].moab && Math.abs(o.x - b.x) < 40 && Math.abs(o.y - b.y) < 40) o.stun = Math.max(o.stun, src.popStun);
+      for (const o of G2.bloons) if (!o.dead && o !== b && !BT[o.type].moab && Math.abs(o.x - b.x) < 40 && Math.abs(o.y - b.y) < 40) o.stun = Math.max(o.stun, src.popStun);
     }
-    if (src.popPuddle && Math.random() < src.popPuddle && G.fields.length < 150) G.fields.push({ fk: "acid", x: b.x, y: b.y, r: 22, dmg: 2, life: 3, max: 3, tick: 0, tickRate: 0.3, pierce: 12, src: Object.assign({}, src, { popPuddle: 0, popStun: 0, dtype: "normal", burn: 0 }) });
+    if (src.popPuddle && Math.random() < src.popPuddle && G2.fields.length < 150) G2.fields.push({ fk: "acid", x: b.x, y: b.y, r: 22, dmg: 2, life: 3, max: 3, tick: 0, tickRate: 0.3, pierce: 12, src: Object.assign({}, src, { popPuddle: 0, popStun: 0, dtype: "normal", burn: 0 }) });
     const tw = src.tower;
     if (tw) tw.pops++;
     if (tw && tw.def && tw.def.schema && tw.eff && !src.noHook) {
-      const k = kindFor(tw);
-      if (k && k.onKill) k.onKill(tw, b, kctx);
+      const k2 = kindFor(tw);
+      if (k2 && k2.onKill) k2.onKill(tw, b, kctx);
     }
-    if (G.kitOn.kill) for (const fn of G.kitOn.kill) fn(b, tw, kctx);
-    earn((G.siphon > G.time ? 2 : 1) * popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
+    if (G2.kitOn.kill) for (const fn of G2.kitOn.kill) fn(b, tw, kctx);
+    earn((G2.siphon > G2.time ? 2 : 1) * popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === "lead" && src.leadGold ? src.leadGold : 0));
     if (b.unstable) {
       const R2 = 90;
-      G.fx.push({ k: "boom", x: b.x, y: b.y, r: R2, life: 0.5, max: 0.5, col: "#9dff6a" });
+      G2.fx.push({ k: "boom", x: b.x, y: b.y, r: R2, life: 0.5, max: 0.5, col: "#9dff6a" });
       const us = Object.assign({}, src, { unstable: 0, dtype: "normal" });
-      for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < R2) hit(o, b.unstable, us, null, true);
+      for (const o of G2.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < R2) hit(o, b.unstable, us, null, true);
     }
     const def = BT[b.type];
     const pk = profileKey(b.type, b), pd = profileOf(b.type, b).deathSfx;
     if (def.moab) {
       sfx.defeat(pd);
-      G.fx.push({ k: "boom", x: b.x, y: b.y, r: def.r * 1.6, life: 0.5, max: 0.5 });
-      G.shake = Math.max(G.shake || 0, def.r / 6);
+      G2.fx.push({ k: "boom", x: b.x, y: b.y, r: def.r * 1.6, life: 0.5, max: 0.5 });
+      G2.shake = Math.max(G2.shake || 0, def.r / 6);
     } else sfx.defeat(pd);
-    G.fx.push({ k: "pop", x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r, pf: pk });
+    G2.fx.push({ k: "pop", x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r, pf: pk });
     if (b.frozen > 0 && b.shards) for (let i = 0; i < b.shards; i++) {
       const a = Math.random() * 6.28;
       spawnProj({ tower: b.shardT, dtype: "sharp", popFrozen: true, dmg: 1, pierce: 1, speed: 420, life: 0.4, proj: "shard" }, b.x, b.y, a);
     }
     const kids = def.kids;
     for (let i = 0; i < kids.length; i++) {
-      const k = kids[i];
-      const c = makeBloon(k, { camo: b.camo && b.type !== "ddt" || b.type === "ddt", regrow: b.regrow || b.type === "ddt", origin: b.type === "ddt" ? "ceramic" : BT[b.origin] && !BT[b.origin].moab ? b.origin : k, fort: b.fort && BT[k].moab }, b.path, Math.max(0, b.d - i * 7));
+      const k2 = kids[i];
+      const c = makeBloon(k2, { camo: b.camo && b.type !== "ddt" || b.type === "ddt", regrow: b.regrow || b.type === "ddt", origin: b.type === "ddt" ? "ceramic" : BT[b.origin] && !BT[b.origin].moab ? b.origin : k2, fort: b.fort && BT[k2].moab }, b.path, Math.max(0, b.d - i * 7));
       if (b.type === "ddt") c.regrow = true;
       if (b.gold) c.gold = true;
       c.stun = b.stun * 0.5;
@@ -9004,29 +16839,29 @@
         c.mired = b.mired;
         c.miredAmt = b.miredAmt;
       }
-      G.bloons.push(c);
+      G2.bloons.push(c);
       if (proj) proj.hitSet.add(c.id);
       if (left > 0) hit(c, left, src, proj, true);
     }
   }
   function startRound() {
-    if (G.running || G.over) return false;
-    G.round++;
-    G.running = true;
-    G.rtime = 0;
-    if ([40, 60, 80, 100, 120].includes(G.round)) sfx.horn();
-    const spec = roundSpec(G.round, G.diff), npaths = G.map.built.length;
-    let k = 0;
-    G.spawns = [];
-    for (const g2 of spec) for (let i = 0; i < g2.n; i++) G.spawns.push({ t: g2.start + i * g2.spacing, type: g2.type, camo: g2.camo, regrow: g2.regrow, fort: g2.fort, path: npaths > 1 ? k++ % npaths : 0 });
-    G.spawns.sort((a, b) => a.t - b.t);
-    if (G.bossMode && BOSS_ROUNDS.includes(G.round)) {
-      const tier = BOSS_ROUNDS.indexOf(G.round) + 1;
-      G.spawns.unshift({ t: 2.5, type: "boss", path: 0, bossTier: tier, vortex: G.bossKind === "vortex", phantom: G.bossKind === "phantom" });
-      G.spawns.sort((a, b) => a.t - b.t);
-      G.fx.push({ k: "banner", txt: BN() + " Tier " + ROMAN[tier - 1] + " approaches", life: 2.6, max: 2.6 });
+    if (G2.running || G2.over) return false;
+    G2.round++;
+    G2.running = true;
+    G2.rtime = 0;
+    if ([40, 60, 80, 100, 120].includes(G2.round)) sfx.horn();
+    const spec = roundSpec(G2.round, G2.diff), npaths = G2.map.built.length;
+    let k2 = 0;
+    G2.spawns = [];
+    for (const g2 of spec) for (let i = 0; i < g2.n; i++) G2.spawns.push({ t: g2.start + i * g2.spacing, type: g2.type, camo: g2.camo, regrow: g2.regrow, fort: g2.fort, path: npaths > 1 ? k2++ % npaths : 0 });
+    G2.spawns.sort((a, b) => a.t - b.t);
+    if (G2.bossMode && BOSS_ROUNDS.includes(G2.round)) {
+      const tier2 = BOSS_ROUNDS.indexOf(G2.round) + 1;
+      G2.spawns.unshift({ t: 2.5, type: "boss", path: 0, bossTier: tier2, vortex: G2.bossKind === "vortex", phantom: G2.bossKind === "phantom" });
+      G2.spawns.sort((a, b) => a.t - b.t);
+      G2.fx.push({ k: "banner", txt: BN() + " Tier " + ROMAN[tier2 - 1] + " approaches", life: 2.6, max: 2.6 });
     }
-    for (const t of G.towers) if (t.base.kind === "farm") {
+    for (const t of G2.towers) if (t.base.kind === "farm") {
       t.coinQ = [];
       for (let i = 0; i < t.base.coins; i++) t.coinQ.push(1 + i * (9 / t.base.coins));
     }
@@ -9039,87 +16874,87 @@
   function endRound() {
     kitEach("onRoundEnd");
     fire("roundEnd");
-    for (const t of G.towers) if (t.base && t.base.selfOc) {
+    for (const t of G2.towers) if (t.base && t.base.selfOc) {
       t.selfStacks = Math.min(10, (t.selfStacks || 0) + 1);
-      G.dirty = true;
+      G2.dirty = true;
     }
-    G.running = false;
-    let bonus = 100 + G.round;
-    const te = G.towers.some((t) => t.base.tradeEmpire);
-    for (const t of G.towers) {
+    G2.running = false;
+    let bonus = 100 + G2.round;
+    const te = G2.towers.some((t) => t.base.tradeEmpire);
+    for (const t of G2.towers) {
       bonus += Math.round((t.base.bonus || 0) * (te && t.base.merchant && !t.base.tradeEmpire ? 1.25 : 1));
       bonus += t.base.income || 0;
       if (t.base.kind === "farm") for (const _ of t.coinQ) bonus += t.base.coinVal;
       t.coinQ = [];
     }
-    if (!G.freeplay && G.round >= 51) bonus = Math.round(bonus);
-    if (G.M.supply) bonus += 50;
-    if (G.chimps) bonus = 0;
-    if (G.halfCash) bonus = Math.round(bonus / 2);
-    if (G.defl || G.apop) bonus = 0;
-    G.cash += bonus;
-    G.cashEarned += bonus;
-    G.roundsCleared = G.round;
-    G.fields = G.fields.filter((f) => f.fk !== "pile" || f.longLife);
-    if (G.shieldMax) G.shield = Math.min(G.shieldMax, G.shield + (G.M.deepmana ? 10 : 5));
-    if (!G.sandbox && G.round % 10 === 0) {
+    if (!G2.freeplay && G2.round >= 51) bonus = Math.round(bonus);
+    if (G2.M.supply) bonus += 50;
+    if (G2.chimps) bonus = 0;
+    if (G2.halfCash) bonus = Math.round(bonus / 2);
+    if (G2.defl || G2.apop) bonus = 0;
+    G2.cash += bonus;
+    G2.cashEarned += bonus;
+    G2.roundsCleared = G2.round;
+    G2.fields = G2.fields.filter((f) => f.fk !== "pile" || f.longLife);
+    if (G2.shieldMax) G2.shield = Math.min(G2.shieldMax, G2.shield + (G2.M.deepmana ? 10 : 5));
+    if (!G2.sandbox && G2.round % 10 === 0) {
       grant(1);
-      G.pointsEarned = (G.pointsEarned || 0) + 1;
+      G2.pointsEarned = (G2.pointsEarned || 0) + 1;
     }
-    for (const c of G.coins) earn(c.val);
-    G.coins = [];
-    for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
-      t.xp += (120 + G.round * 25) * (G.M.heroic ? 1.15 : 1) * (G.towers.some((w) => w.base.leviathan) ? 1.75 : G.towers.some((w) => w.base.energizer) ? 1.5 : 1);
+    for (const c of G2.coins) earn(c.val);
+    G2.coins = [];
+    for (const t of G2.towers) if (t.def.hero && t.lvl < 20) {
+      t.xp += (120 + G2.round * 25) * (G2.M.heroic ? 1.15 : 1) * (G2.towers.some((w) => w.base.leviathan) ? 1.75 : G2.towers.some((w) => w.base.energizer) ? 1.5 : 1);
       while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
         t.lvl++;
         refresh(t);
         emit("heroLevel", { t });
       }
     }
-    G.fx.push({ k: "banner", txt: "Round " + G.round + " clear  +$" + bonus, life: 1.6, max: 1.6 });
+    G2.fx.push({ k: "banner", txt: "Round " + G2.round + " clear  +$" + bonus, life: 1.6, max: 1.6 });
     sfx.roundClear();
     emit("roundEnd", { bonus });
-    if (!G.freeplay && G.round >= G.maxRound) {
-      G.won = true;
-      G.over = true;
-      if (G.odyssey && G.odyssey.stage === 2) {
-        G.odysseyDone = true;
+    if (!G2.freeplay && G2.round >= G2.maxRound) {
+      G2.won = true;
+      G2.over = true;
+      if (G2.odyssey && G2.odyssey.stage === 2) {
+        G2.odysseyDone = true;
         try {
           localStorage.setItem("pf-odyssey", "1");
         } catch (e) {
         }
       }
-      if (G.daily) {
-        G.dailyCleared = true;
+      if (G2.daily) {
+        G2.dailyCleared = true;
         try {
-          localStorage.setItem("pf-daily-" + G.daily.date, "1");
+          localStorage.setItem("pf-daily-" + G2.daily.date, "1");
         } catch (e) {
         }
       }
       clearSave();
-      if (!G.sandbox) {
-        awardMedal(G.mapIdx, G.diff);
-        const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5, boss: 6, halfcash: 4, dblhp: 4, apop: 5, deflation: 4, impop: 6 }[G.diff] || 0;
+      if (!G2.sandbox) {
+        awardMedal(G2.mapIdx, G2.diff);
+        const pts = { easy: 1, medium: 2, hard: 3, elite: 4, chimps: 5, boss: 6, halfcash: 4, dblhp: 4, apop: 5, deflation: 4, impop: 6 }[G2.diff] || 0;
         grant(pts);
-        G.pointsEarned = (G.pointsEarned || 0) + pts;
+        G2.pointsEarned = (G2.pointsEarned || 0) + pts;
       }
       emit("win", {});
       return;
     }
     saveGame();
-    if (G.auto) setTimeout(() => G && !G.over && startRound(), 400);
+    if (G2.auto) setTimeout(() => G2 && !G2.over && startRound(), 400);
   }
   function progress(b) {
-    return b.d / G.map.built[b.path].length;
+    return b.d / G2.map.built[b.path].length;
   }
-  function pickTarget(t, e, x = t.x, y = t.y, range = e.range) {
+  function pickTarget(t, e, x = t.x, y = t.y, range2 = e.range) {
     let best = null, bs = -1e18;
-    const camoOnly = e.camo && t.camoPri && G.bloons.some((b) => b.camo && Math.hypot(b.x - x, b.y - y) <= range + BT[b.type].r);
-    for (const b of G.bloons) {
+    const camoOnly = e.camo && t.camoPri && G2.bloons.some((b) => b.camo && Math.hypot(b.x - x, b.y - y) <= range2 + BT[b.type].r);
+    for (const b of G2.bloons) {
       if (b.dead || b.camo && !e.camo) continue;
       if (camoOnly && !b.camo) continue;
       const dd = Math.hypot(b.x - x, b.y - y);
-      if (dd > range + BT[b.type].r) continue;
+      if (dd > range2 + BT[b.type].r) continue;
       let sc;
       const m = t.mode;
       if (m === 0) sc = progress(b);
@@ -9134,9 +16969,9 @@
     }
     return best;
   }
-  function spawnProj(s, x, y, ang, target) {
+  function spawnProj(s, x, y, ang, target2) {
     const sp = s.speed || 500;
-    G.projs.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, sp, ang, life: s.life || 1, pierce: s.pierce || 1, dmg: s.dmg, src: s, hitSet: /* @__PURE__ */ new Set(), bounce: s.bounce || 0, seek: s.seek, target, kind: s.proj || "jav", size: s.size || 1, splash: s.splash || 0, crit: 0, tier: s.tower && s.tower.tiers ? Math.max(...s.tower.tiers) : 0, trail: [] });
+    G2.projs.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, sp, ang, life: s.life || 1, pierce: s.pierce || 1, dmg: s.dmg, src: s, hitSet: /* @__PURE__ */ new Set(), bounce: s.bounce || 0, seek: s.seek, target: target2, kind: s.proj || "jav", size: s.size || 1, splash: s.splash || 0, crit: 0, tier: s.tower && s.tower.tiers ? Math.max(...s.tower.tiers) : 0, trail: [] });
   }
   function srcOf(t, e, extra2) {
     return Object.assign({ tower: t }, e, extra2 || {});
@@ -9145,8 +16980,8 @@
     const s = p.src, R2 = p.splash;
     let n = s.pierce || 10;
     sfx.boom();
-    G.fx.push({ k: "boom", x, y, r: R2, life: 0.32, max: 0.32, col: s.proj === "ice" ? "#bfefff" : null });
-    for (const b of G.bloons) {
+    G2.fx.push({ k: "boom", x, y, r: R2, life: 0.32, max: 0.32, col: s.proj === "ice" ? "#bfefff" : null });
+    for (const b of G2.bloons) {
       if (n <= 0) break;
       if (b.dead) continue;
       if (Math.hypot(b.x - x, b.y - y) <= R2 + BT[b.type].r * 0.6) {
@@ -9158,7 +16993,7 @@
     if (s.frag) for (let i = 0; i < s.frag; i++) spawnProj({ tower: s.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.35, proj: "shard", lead: s.lead }, x, y, i / s.frag * 6.283);
     if (s.cluster) for (let i = 0; i < s.cluster; i++) {
       const a = i / s.cluster * 6.283;
-      G.projs.push({ x: x + Math.cos(a) * 4, y: y + Math.sin(a) * 4, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, life: 0.3, pierce: 8, dmg: s.dmg, src: Object.assign({}, s, { cluster: 0, frag: 0, splash: 26, pierce: 8 }), hitSet: /* @__PURE__ */ new Set(), bounce: 0, kind: "mini", size: 0.6, splash: 26, fuse: true });
+      G2.projs.push({ x: x + Math.cos(a) * 4, y: y + Math.sin(a) * 4, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, life: 0.3, pierce: 8, dmg: s.dmg, src: Object.assign({}, s, { cluster: 0, frag: 0, splash: 26, pierce: 8 }), hitSet: /* @__PURE__ */ new Set(), bounce: 0, kind: "mini", size: 0.6, splash: 26, fuse: true });
     }
   }
   function applyFreeze(b, s) {
@@ -9184,11 +17019,11 @@
   var CELL = 64;
   function buildGrid() {
     grid = /* @__PURE__ */ new Map();
-    for (const b of G.bloons) {
+    for (const b of G2.bloons) {
       if (b.dead) continue;
-      const k = (b.x / CELL | 0) + "," + (b.y / CELL | 0);
-      let a = grid.get(k);
-      if (!a) grid.set(k, a = []);
+      const k2 = (b.x / CELL | 0) + "," + (b.y / CELL | 0);
+      let a = grid.get(k2);
+      if (!a) grid.set(k2, a = []);
       a.push(b);
     }
   }
@@ -9237,7 +17072,7 @@
       const dmg = p.crit ? p.crit : p.dmg;
       const hr = hit(b, dmg, p.src, p);
       applyFreeze(b, p.src);
-      if (hr !== "frozen" && G.fx.length < 400) G.fx.push({ k: "hit", x: b.x, y: b.y, col: p.src.hitCol || "#fff", life: 0.16, max: 0.16 });
+      if (hr !== "frozen" && G2.fx.length < 400) G2.fx.push({ k: "hit", x: b.x, y: b.y, col: p.src.hitCol || "#fff", life: 0.16, max: 0.16 });
       if (p.src.frag && p.kind !== "shard") for (let i = 0; i < p.src.frag; i++) spawnProj({ tower: p.src.tower, dtype: "sharp", dmg: 1, pierce: 1, speed: 380, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
       p.pierce--;
       if (p.pierce <= 0) {
@@ -9265,7 +17100,7 @@
         p.eb--;
         p.hitSet.clear();
         p.life = Math.max(p.life, 0.8);
-        G.edgeBounces = (G.edgeBounces || 0) + 1;
+        G2.edgeBounces = (G2.edgeBounces || 0) + 1;
       }
       if (p.eb > 0 && (p.y < 0 || p.y > H)) {
         p.vy = -p.vy;
@@ -9273,14 +17108,14 @@
         p.eb--;
         p.hitSet.clear();
         p.life = Math.max(p.life, 0.8);
-        G.edgeBounces = (G.edgeBounces || 0) + 1;
+        G2.edgeBounces = (G2.edgeBounces || 0) + 1;
       }
     }
     if (p.life <= 0 || p.x < -60 || p.y < -60 || p.x > W + 60 || p.y > H + 60) p.dead = true;
   }
   function nearestBloon(x, y, r, skip, camo) {
     let best = null, bd = r;
-    for (const b of G.bloons) {
+    for (const b of G2.bloons) {
       if (b.dead || skip && skip.has(b.id) || b.camo && !camo) continue;
       const d = Math.hypot(b.x - x, b.y - y);
       if (d < bd) {
@@ -9295,12 +17130,12 @@
     t.ang = ang;
     t.face = b.x < t.x ? -1 : 1;
     t.anim = 1;
-    if (G.fx.length < 420 && !t.def.hero) G.fx.push({ k: "muzzle", x: t.x + Math.cos(ang) * 12, y: t.y - 22 + Math.sin(ang) * 8, a: ang, life: 0.07, max: 0.07 });
+    if (G2.fx.length < 420 && !t.def.hero) G2.fx.push({ k: "muzzle", x: t.x + Math.cos(ang) * 12, y: t.y - 22 + Math.sin(ang) * 8, a: ang, life: 0.07, max: 0.07 });
     const src = srcOf(t, e);
     t.shots++;
     if (e.drones) {
       for (let i = 0; i < e.drones; i++) {
-        const da = G.time * 2 + i * 6.283 / e.drones;
+        const da = G2.time * 2 + i * 6.283 / e.drones;
         const dx = t.x + Math.cos(da) * 34, dy = t.y - 40 + Math.sin(da) * 12;
         spawnProj(src, dx, dy, Math.atan2(b.y - dy, b.x - dx), b);
       }
@@ -9312,7 +17147,7 @@
       for (let i = 0; i < n; i++) {
         const a = ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread * Math.PI / 180) : 0);
         spawnProj(src, t.x + Math.cos(a) * 14, t.y - 14 + Math.sin(a) * 14, a, b);
-        if (e.critEvery && t.shots % e.critEvery === 0) G.projs[G.projs.length - 1].crit = e.critDmg + e.dmg;
+        if (e.critEvery && t.shots % e.critEvery === 0) G2.projs[G2.projs.length - 1].crit = e.critDmg + e.dmg;
       }
       sfx.fire(e.proj, t.def.fx);
     } else if (e.kind === "ring") {
@@ -9321,7 +17156,7 @@
       sfx.fire("ring", t.def.fx);
     } else if (e.kind === "nova") {
       let n = e.pierce;
-      for (const o of G.bloons) {
+      for (const o of G2.bloons) {
         if (n <= 0) break;
         if (o.dead || o.camo && !e.camo) continue;
         if (Math.hypot(o.x - t.x, o.y - t.y) > e.range + BT[o.type].r) continue;
@@ -9329,12 +17164,12 @@
         hit(o, e.dmg, src, null);
         n--;
       }
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: e.range, life: 0.35, max: 0.35, col: e.fx === "fire" ? "#ff8a2a" : "#9fe8ff" });
+      G2.fx.push({ k: "nova", x: t.x, y: t.y, r: e.range, life: 0.35, max: 0.35, col: e.fx === "fire" ? "#ff8a2a" : "#9fe8ff" });
       if (e.fx === "frost") sfx.freeze();
       else sfx.boom();
     } else if (e.kind === "hitscan") {
       sfx.shot();
-      G.fx.push({ k: "tracer", x: t.x, y: t.y - 16, x2: b.x, y2: b.y, life: 0.12, max: 0.12 });
+      G2.fx.push({ k: "tracer", x: t.x, y: t.y - 16, x2: b.x, y2: b.y, life: 0.12, max: 0.12 });
       const seen = /* @__PURE__ */ new Set([b.id]);
       hit(b, e.dmg, src, null);
       if (e.frag) for (let i = 0; i < e.frag; i++) spawnProj({ tower: t, dtype: "sharp", dmg: 1, pierce: 2, speed: 400, life: 0.3, proj: "shard" }, b.x, b.y, Math.random() * 6.283);
@@ -9343,7 +17178,7 @@
         const nb = nearestBloon(cur.x, cur.y, 170, seen, e.camo);
         if (!nb) break;
         seen.add(nb.id);
-        G.fx.push({ k: "tracer", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.1, max: 0.1 });
+        G2.fx.push({ k: "tracer", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.1, max: 0.1 });
         hit(nb, e.dmg, src, null);
         cur = nb;
       }
@@ -9352,81 +17187,81 @@
   function altAttack(t, e, a) {
     if (a.kind === "foam") {
       const pts = trackPts(t, e.range);
-      if (!pts.length || !G.bloons.length) return false;
+      if (!pts.length || !G2.bloons.length) return false;
       const p = pts[Math.floor(Math.random() * pts.length)];
-      G.fields.push({ fk: "foam", x: p.x, y: p.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, tickRate: 0.25, src: srcOf(t, e, { dtype: "normal", decamoHit: true, stripRegrow: true, burn: 0, splash: 0, knock: 0, stun: 0, slow: 0 }) });
-      G.foams = (G.foams || 0) + 1;
+      G2.fields.push({ fk: "foam", x: p.x, y: p.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, tickRate: 0.25, src: srcOf(t, e, { dtype: "normal", decamoHit: true, stripRegrow: true, burn: 0, splash: 0, knock: 0, stun: 0, slow: 0 }) });
+      G2.foams = (G2.foams || 0) + 1;
       return true;
     }
     if (a.kind === "btrap") {
-      if (G.fields.some((f) => f.fk === "btrap" && f.owner === t)) return false;
+      if (G2.fields.some((f) => f.fk === "btrap" && f.owner === t)) return false;
       const pts = trackPts(t, e.range);
       if (!pts.length) return false;
       const p = pts[Math.floor(Math.random() * pts.length)];
-      G.fields.push({ fk: "btrap", owner: t, x: p.x, y: p.y, r: a.big ? 40 : 28, fill: 0, cap: a.cap, cash: a.cash, big: a.big, life: 1e9, max: 1e9, tick: 0 });
-      G.trapsLaid = (G.trapsLaid || 0) + 1;
+      G2.fields.push({ fk: "btrap", owner: t, x: p.x, y: p.y, r: a.big ? 40 : 28, fill: 0, cap: a.cap, cash: a.cash, big: a.big, life: 1e9, max: 1e9, tick: 0 });
+      G2.trapsLaid = (G2.trapsLaid || 0) + 1;
       return true;
     }
     if (a.kind === "autohook") {
       const ok2 = hook(t, a.n, (b2) => b2.type === "moab" || b2.type === "bfb" || b2.type === "zomg", 1);
-      if (ok2) G.autoHooks = (G.autoHooks || 0) + 1;
+      if (ok2) G2.autoHooks = (G2.autoHooks || 0) + 1;
       return ok2;
     }
     if (a.kind === "gmissile") {
       const b2 = pickTarget(t, e, t.x, t.y, 2e3);
       if (!b2) return false;
       spawnProj(srcOf(t, e, a), t.x, t.y - 14, Math.atan2(b2.y - t.y, b2.x - t.x), b2);
-      G.gmissiles = (G.gmissiles || 0) + 1;
+      G2.gmissiles = (G2.gmissiles || 0) + 1;
       return true;
     }
     if (a.kind === "nmine") {
-      if (!G.running && !G.bloons.length) return false;
-      if (G.fields.filter((f) => f.owner === t).length >= a.max) return false;
+      if (!G2.running && !G2.bloons.length) return false;
+      if (G2.fields.filter((f) => f.owner === t).length >= a.max) return false;
       const pts = trackPts(t, e.range);
       if (!pts.length) return false;
       const p = pts[Math.floor(Math.random() * pts.length)];
       makePile(t, Object.assign({}, e, { mine: a.mine, dmg: 1, longLife: false }), p.x, p.y, 1, 20);
-      G.navalMines = (G.navalMines || 0) + 1;
+      G2.navalMines = (G2.navalMines || 0) + 1;
       return true;
     }
     if (a.kind === "gcrate") {
-      if (!G.running || G.chimps) return false;
+      if (!G2.running || G2.chimps) return false;
       const an = Math.random() * 6.283, d = 40 + Math.random() * 60;
-      G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(an) * d)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(an) * d * 0.7)), val: a.val, age: 0, auto: true, crate: true, t });
-      G.crates = (G.crates || 0) + 1;
+      G2.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(an) * d)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(an) * d * 0.7)), val: a.val, age: 0, auto: true, crate: true, t });
+      G2.crates = (G2.crates || 0) + 1;
       return true;
     }
     if (a.kind === "gshift") {
-      if (!G.bloons.length) return false;
+      if (!G2.bloons.length) return false;
       darkshift(t);
-      G.gshifts = (G.gshifts || 0) + 1;
+      G2.gshifts = (G2.gshifts || 0) + 1;
       return true;
     }
     if (a.kind === "meteor") {
-      const pool = G.bloons.filter((o) => !o.dead && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) < e.range * 1.5);
+      const pool = G2.bloons.filter((o) => !o.dead && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) < e.range * 1.5);
       if (!pool.length) return false;
       const s2 = srcOf(t, e, { dtype: "normal", knock: 0 });
       for (let i = 0; i < a.n; i++) {
         const m = pool[Math.floor(Math.random() * pool.length)];
-        G.fx.push({ k: "meteor", x: m.x, y: m.y, r: a.r, life: 0.5, max: 0.5 });
-        for (const o of G.bloons.slice()) if (!o.dead && Math.abs(o.x - m.x) < a.r && Math.hypot(o.x - m.x, o.y - m.y) < a.r) hit(o, a.dmg, s2, null);
+        G2.fx.push({ k: "meteor", x: m.x, y: m.y, r: a.r, life: 0.5, max: 0.5 });
+        for (const o of G2.bloons.slice()) if (!o.dead && Math.abs(o.x - m.x) < a.r && Math.hypot(o.x - m.x, o.y - m.y) < a.r) hit(o, a.dmg, s2, null);
       }
-      G.meteors = (G.meteors || 0) + 1;
+      G2.meteors = (G2.meteors || 0) + 1;
       sfx.boom();
       return true;
     }
     if (a.kind === "mireAll") {
-      if (!G.bloons.length) return false;
+      if (!G2.bloons.length) return false;
       mireAll(t, a);
       return true;
     }
     if (a.kind === "brew") {
-      const cand = G.towers.filter((o2) => o2 !== t && o2.base.kind !== "support" && o2.base.kind !== "farm" && Math.hypot(o2.x - t.x, o2.y - t.y) <= e.range && !(o2.brew && o2.brew.until > G.time + 1));
+      const cand = G2.towers.filter((o2) => o2 !== t && o2.base.kind !== "support" && o2.base.kind !== "farm" && Math.hypot(o2.x - t.x, o2.y - t.y) <= e.range && !(o2.brew && o2.brew.until > G2.time + 1));
       if (!cand.length) return false;
       const o = cand[0];
-      o.brew = { until: G.time + a.dur, dmg: a.dmg, pierce: a.pierce, range: a.range, rate: a.rate, lead: a.lead, moab: a.moab };
-      G.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: o.x, y2: o.y - 30, life: 0.45, max: 0.45 });
-      G.dirty = true;
+      o.brew = { until: G2.time + a.dur, dmg: a.dmg, pierce: a.pierce, range: a.range, rate: a.rate, lead: a.lead, moab: a.moab };
+      G2.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: o.x, y2: o.y - 30, life: 0.45, max: 0.45 });
+      G2.dirty = true;
       return true;
     }
     const b = pickTarget(t, Object.assign({}, e, { range: e.range }));
@@ -9434,27 +17269,27 @@
     if (a.kind === "nova") {
       let n2 = a.pierce || 999;
       const s2 = srcOf(t, e, { knock: 0 });
-      for (const o of G.bloons.slice()) {
+      for (const o of G2.bloons.slice()) {
         if (n2 <= 0) break;
         if (o.dead || o.camo && !e.camo) continue;
         if (Math.hypot(o.x - t.x, o.y - t.y) > a.r + BT[o.type].r) continue;
         hit(o, a.dmg, s2, null);
         n2--;
       }
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.35, max: 0.35, col: "#ff8a2a" });
+      G2.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.35, max: 0.35, col: "#ff8a2a" });
       return true;
     }
     if (a.kind === "chain") {
       const s2 = srcOf(t, e, { dtype: "normal", burn: 0, knock: 0, slow: 0 });
       const seen = /* @__PURE__ */ new Set([b.id]);
-      G.fx.push({ k: "bolt", x: t.x, y: t.y - 40, x2: b.x, y2: b.y, life: 0.2, max: 0.2 });
+      G2.fx.push({ k: "bolt", x: t.x, y: t.y - 40, x2: b.x, y2: b.y, life: 0.2, max: 0.2 });
       hit(b, a.dmg, s2, null);
       let cur = b;
       for (let i = 0; i < a.n; i++) {
         const nb = nearestBloon(cur.x, cur.y, 130, seen, e.camo);
         if (!nb) break;
         seen.add(nb.id);
-        G.fx.push({ k: "bolt", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.2, max: 0.2 });
+        G2.fx.push({ k: "bolt", x: cur.x, y: cur.y, x2: nb.x, y2: nb.y, life: 0.2, max: 0.2 });
         hit(nb, a.dmg, s2, null);
         cur = nb;
       }
@@ -9463,27 +17298,27 @@
     }
     if (a.kind === "vine") {
       let v = null;
-      for (const o of G.bloons) if (!o.dead && !BT[o.type].moab && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 20 && (!v || BT[o.type].tier > BT[v.type].tier)) v = o;
+      for (const o of G2.bloons) if (!o.dead && !BT[o.type].moab && (!o.camo || e.camo) && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 20 && (!v || BT[o.type].tier > BT[v.type].tier)) v = o;
       if (!v) return false;
-      G.fx.push({ k: "vine", x: v.x, y: v.y, life: 0.5, max: 0.5 });
-      G.fields.push({ fk: "briar", x: v.x, y: v.y, r: 20, dmg: 1, life: a.briar, max: a.briar, tick: 0, tickRate: 0.15, pierce: a.bp, src: srcOf(t, e, { dtype: "normal", burn: 0, knock: 0 }) });
+      G2.fx.push({ k: "vine", x: v.x, y: v.y, life: 0.5, max: 0.5 });
+      G2.fields.push({ fk: "briar", x: v.x, y: v.y, r: 20, dmg: 1, life: a.briar, max: a.briar, tick: 0, tickRate: 0.15, pierce: a.bp, src: srcOf(t, e, { dtype: "normal", burn: 0, knock: 0 }) });
       hit(v, 9999, srcOf(t, e, { dtype: "normal" }), null, true);
-      G.vines = (G.vines || 0) + 1;
+      G2.vines = (G2.vines || 0) + 1;
       return true;
     }
     if (a.kind === "field") {
-      G.fields.push({ fk: a.fk, x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, pierce: a.pierce, src: srcOf(t, e, { dtype: a.dtype, burn: 0, splash: 0 }) });
+      G2.fields.push({ fk: a.fk, x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, max: a.dur, tick: 0, pierce: a.pierce, src: srcOf(t, e, { dtype: a.dtype, burn: 0, splash: 0 }) });
       return true;
     }
     if (a.kind === "sticky") {
       let m = null;
-      for (const o of G.bloons) if (!o.dead && BT[o.type].moab && !o.sticky && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 60 && (!m || o.hp > m.hp)) m = o;
+      for (const o of G2.bloons) if (!o.dead && BT[o.type].moab && !o.sticky && Math.hypot(o.x - t.x, o.y - t.y) <= e.range + 60 && (!m || o.hp > m.hp)) m = o;
       if (!m) return false;
       m.sticky = { t: a.fuse, dmg: a.dmg, src: srcOf(t, e, { dtype: "normal" }) };
       return true;
     }
     if (a.kind === "firewall") {
-      G.fields.push({ x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, tick: 0, src: srcOf(t, e, { dtype: "normal", burn: 0 }) });
+      G2.fields.push({ x: b.x, y: b.y, r: a.r, dmg: a.dmg, life: a.dur, tick: 0, src: srcOf(t, e, { dtype: "normal", burn: 0 }) });
       return true;
     }
     const s = srcOf(t, e, a);
@@ -9493,41 +17328,41 @@
     return true;
   }
   function useAbility(t, a) {
-    if (!t || (t.acd[a.id] || 0) > 0 || G.over) {
+    if (!t || (t.acd[a.id] || 0) > 0 || G2.over) {
       sfx.deny();
       return false;
     }
-    t.acd[a.id] = a.cd * (G.M.overclock ? 0.85 : 1);
+    t.acd[a.id] = a.cd * (G2.M.overclock ? 0.85 : 1);
     if (a.dur) t.aact[a.id] = a.dur;
     const src = srcOf(t, t.eff, { dtype: "normal", moab: 0, cer: 0 });
     if (a.type === "kit") {
       const A = abilityFor(t.def.id, a.kit);
       if (A && A.run) A.run(t, a, kctx);
-      G.fx.push({ k: "banner", txt: a.name, life: 1.4, max: 1.4 });
+      G2.fx.push({ k: "banner", txt: a.name, life: 1.4, max: 1.4 });
       sfx.ability();
       emit("ability", { t, a });
-      G.dirty = true;
+      G2.dirty = true;
       return true;
     }
     if (a.type === "rain") {
-      const list = G.bloons.filter((b) => !b.dead).sort(() => Math.random() - 0.5).slice(0, a.n);
+      const list = G2.bloons.filter((b) => !b.dead).sort(() => Math.random() - 0.5).slice(0, a.n);
       for (const b of list) {
-        G.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
+        G2.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
         hit(b, a.dmg, src, null);
       }
     } else if (a.type === "strike") {
       const m = strongest();
       if (m) {
-        G.fx.push({ k: "boom", x: m.x, y: m.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
+        G2.fx.push({ k: "boom", x: m.x, y: m.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
         hit(m, a.dmg, src, null, true);
       }
     } else if (a.type === "moabAll") {
-      for (const b of G.bloons.slice()) if (BT[b.type].moab && !b.dead) {
-        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 50, life: 0.5, max: 0.5 });
+      for (const b of G2.bloons.slice()) if (BT[b.type].moab && !b.dead) {
+        G2.fx.push({ k: "boom", x: b.x, y: b.y, r: 50, life: 0.5, max: 0.5 });
         hit(b, a.dmg, src, null, true);
       }
     } else if (a.type === "freezeAll") {
-      for (const b of G.bloons.slice()) {
+      for (const b of G2.bloons.slice()) {
         if (BT[b.type].moab) {
           b.slowT = a.dur;
           b.slowM = 0.5;
@@ -9536,226 +17371,226 @@
         }
         hit(b, a.dmg, src, null);
       }
-      G.fx.push({ k: "flash", col: "rgba(190,240,255,.55)", life: 0.6, max: 0.6 });
+      G2.fx.push({ k: "flash", col: "rgba(190,240,255,.55)", life: 0.6, max: 0.6 });
       sfx.freeze();
     } else if (a.type === "mireAll") {
       mireAll(t, a);
     } else if (a.type === "carpet") {
       for (let i = 0; i < a.n; i++) {
-        const p = G.map.built[i % G.map.built.length];
+        const p = G2.map.built[i % G2.map.built.length];
         const q = posAt(p, Math.random() * p.length);
-        G.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + Math.random() * 0.4, max: 0.9, col: "#ffb02e" });
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, a.dmg, src, null, true);
+        G2.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + Math.random() * 0.4, max: 0.9, col: "#ffb02e" });
+        for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, a.dmg, src, null, true);
       }
-      G.shake = 12;
-      G.carpets = (G.carpets || 0) + 1;
+      G2.shake = 12;
+      G2.carpets = (G2.carpets || 0) + 1;
       sfx.boom();
     } else if (a.type === "orbital") {
-      for (const b of G.bloons.slice()) if (!b.dead && BT[b.type].moab) {
-        G.fx.push({ k: "bolt", x: b.x, y: -20, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
-        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 80, life: 0.6, max: 0.6, col: "#7df1ff" });
+      for (const b of G2.bloons.slice()) if (!b.dead && BT[b.type].moab) {
+        G2.fx.push({ k: "bolt", x: b.x, y: -20, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
+        G2.fx.push({ k: "boom", x: b.x, y: b.y, r: 80, life: 0.6, max: 0.6, col: "#7df1ff" });
         hit(b, a.dmg, src, null, true);
       }
-      if (!G.chimps) {
+      if (!G2.chimps) {
         const a2 = Math.random() * 6.283;
-        G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(a2) * 60)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(a2) * 40)), val: a.crate, age: 0, auto: false, magnet: true, t, crate: true });
+        G2.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(30, Math.min(W - 30, t.x + Math.cos(a2) * 60)), ty: Math.max(30, Math.min(H - 30, t.y + Math.sin(a2) * 40)), val: a.crate, age: 0, auto: false, magnet: true, t, crate: true });
       }
-      G.fx.push({ k: "flash", col: "rgba(125,241,255,.35)", life: 0.5, max: 0.5 });
-      G.orbitals = (G.orbitals || 0) + 1;
+      G2.fx.push({ k: "flash", col: "rgba(125,241,255,.35)", life: 0.5, max: 0.5 });
+      G2.orbitals = (G2.orbitals || 0) + 1;
     } else if (a.type === "overclock") {
-      const c = G.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => q.spent - p.spent)[0];
+      const c = G2.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => q.spent - p.spent)[0];
       if (c) {
-        c.overclock = G.time + a.dur;
+        c.overclock = G2.time + a.dur;
         burst2(c, "#7df1ff", "Overclock");
-        G.overclocks = (G.overclocks || 0) + 1;
+        G2.overclocks = (G2.overclocks || 0) + 1;
       }
     } else if (a.type === "siphon") {
-      G.siphon = G.time + a.dur;
-      G.fx.push({ k: "flash", col: "rgba(255,220,90,.3)", life: 0.5, max: 0.5 });
-      G.fx.push({ k: "banner", txt: "Siphon Surge: double pop cash", life: 1.6, max: 1.6 });
+      G2.siphon = G2.time + a.dur;
+      G2.fx.push({ k: "flash", col: "rgba(255,220,90,.3)", life: 0.5, max: 0.5 });
+      G2.fx.push({ k: "banner", txt: "Siphon Surge: double pop cash", life: 1.6, max: 1.6 });
     } else if (a.type === "bounty") {
-      if (!G.chimps) {
+      if (!G2.chimps) {
         earn(a.amt);
-        G.lives += a.lives;
+        G2.lives += a.lives;
       }
-      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.amt + "  +" + a.lives + " lives", col: "#9dff6a", life: 1.4, max: 1.4 });
+      G2.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G2.chimps ? "No income in CHIMPS" : "+$" + a.amt + "  +" + a.lives + " lives", col: "#9dff6a", life: 1.4, max: 1.4 });
       sfx.cash();
     } else if (a.type === "meteor") {
       const m = strongest();
       if (m) {
-        G.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r, life: 0.8, max: 0.8, col: "#ff7a2a" });
-        G.fx.push({ k: "flash", col: "rgba(255,140,40,.45)", life: 0.6, max: 0.6 });
-        G.shake = 14;
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, a.dmg, src, null, true);
+        G2.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r, life: 0.8, max: 0.8, col: "#ff7a2a" });
+        G2.fx.push({ k: "flash", col: "rgba(255,140,40,.45)", life: 0.6, max: 0.6 });
+        G2.shake = 14;
+        for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, a.dmg, src, null, true);
       }
     } else if (a.type === "cash") {
-      if (G.chimps) return true;
+      if (G2.chimps) return true;
       earn(a.amt);
-      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: "+$" + a.amt, col: "#ffe066", life: 1.4, max: 1.4 });
+      G2.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: "+$" + a.amt, col: "#ffe066", life: 1.4, max: 1.4 });
       sfx.cash();
     } else if (a.type === "smite") {
-      for (const b of G.bloons.slice()) {
+      for (const b of G2.bloons.slice()) {
         if (b.dead) continue;
-        G.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
+        G2.fx.push({ k: "rain", x: b.x, y: b.y, life: 0.4, max: 0.4 });
         hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
       }
-      G.fx.push({ k: "flash", col: "rgba(255,240,180,.5)", life: 0.5, max: 0.5 });
+      G2.fx.push({ k: "flash", col: "rgba(255,240,180,.5)", life: 0.5, max: 0.5 });
     } else if (a.type === "stunAll") {
-      for (const b of G.bloons) {
+      for (const b of G2.bloons) {
         if (BT[b.type].bad) continue;
         if (BT[b.type].moab) {
           b.slowT = a.dur;
           b.slowM = 0.5;
         } else b.stun = Math.max(b.stun, a.dur);
       }
-      G.fx.push({ k: "flash", col: "rgba(120,220,120,.4)", life: 0.5, max: 0.5 });
+      G2.fx.push({ k: "flash", col: "rgba(120,220,120,.4)", life: 0.5, max: 0.5 });
     } else if (a.type === "sabotage") {
-      G.sabotage = a.dur;
-      G.sabMult = a.mult;
-      G.sabWeaken = a.weaken || 1;
-      G.fx.push({ k: "flash", col: "rgba(60,20,90,.45)", life: 0.6, max: 0.6 });
+      G2.sabotage = a.dur;
+      G2.sabMult = a.mult;
+      G2.sabWeaken = a.weaken || 1;
+      G2.fx.push({ k: "flash", col: "rgba(60,20,90,.45)", life: 0.6, max: 0.6 });
     } else if (a.type === "transform") {
-      const near2 = G.towers.filter((o) => o !== t && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y)).slice(0, a.n).concat([t]);
+      const near2 = G2.towers.filter((o) => o !== t && o.base.kind !== "support" && o.base.kind !== "farm").sort((p, q) => Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y)).slice(0, a.n).concat([t]);
       for (const o of near2) {
-        o.transform = { until: G.time + a.dur, mult: a.mult, dmg: a.dmg };
+        o.transform = { until: G2.time + a.dur, mult: a.mult, dmg: a.dmg };
         burst2(o, "#9dff6a");
       }
     } else if (a.type === "spikeStorm") {
       spikeStorm(t, a.n);
     } else if (a.type === "annihilate") {
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#c58cff" });
-      G.fx.push({ k: "flash", col: "rgba(120,60,200,.35)", life: 0.5, max: 0.5 });
-      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
+      G2.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#c58cff" });
+      G2.fx.push({ k: "flash", col: "rgba(120,60,200,.35)", life: 0.5, max: 0.5 });
+      for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
     } else if (a.type === "gz") {
-      G.fx.push({ k: "flash", col: a.stun ? "rgba(255,250,230,.85)" : "rgba(255,240,200,.7)", life: 0.9, max: 0.9 });
-      for (let i = 0; i < 4; i++) G.fx.push({ k: "ring", x: 640, y: 360, r: 20 + i * 40, R: 700 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffffff", "#ffe27a", "#ff8a2a", "#ff3a3a"][i] });
-      G.fx.push({ k: "boom", x: 640, y: 360, r: 520, life: 0.9, max: 0.9 });
-      G.fx.push({ k: "banner", txt: a.name, life: 1.6, max: 1.6 });
-      G.shake = a.stun ? 26 : 18;
-      for (const b of G.bloons.slice()) if (!b.dead) hit(b, a.dmg, src, null, true);
+      G2.fx.push({ k: "flash", col: a.stun ? "rgba(255,250,230,.85)" : "rgba(255,240,200,.7)", life: 0.9, max: 0.9 });
+      for (let i = 0; i < 4; i++) G2.fx.push({ k: "ring", x: 640, y: 360, r: 20 + i * 40, R: 700 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffffff", "#ffe27a", "#ff8a2a", "#ff3a3a"][i] });
+      G2.fx.push({ k: "boom", x: 640, y: 360, r: 520, life: 0.9, max: 0.9 });
+      G2.fx.push({ k: "banner", txt: a.name, life: 1.6, max: 1.6 });
+      G2.shake = a.stun ? 26 : 18;
+      for (const b of G2.bloons.slice()) if (!b.dead) hit(b, a.dmg, src, null, true);
       if (a.stun) {
-        for (const b of G.bloons) if (!b.dead && BT[b.type].moab && b.type !== "boss") {
+        for (const b of G2.bloons) if (!b.dead && BT[b.type].moab && b.type !== "boss") {
           b.stun = Math.max(b.stun, a.stun);
-          G.tsarStunned = (G.tsarStunned || 0) + 1;
+          G2.tsarStunned = (G2.tsarStunned || 0) + 1;
         }
       }
-      G.groundZeros = (G.groundZeros || 0) + 1;
+      G2.groundZeros = (G2.groundZeros || 0) + 1;
       sfx.boom();
     } else if (a.type === "finalstrike") {
-      const m = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0] || strongest();
+      const m = G2.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0] || strongest();
       if (m) {
         const fx0 = m.x, fy0 = m.y;
-        G.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.7, max: 0.7 });
-        G.fx.push({ k: "boom", x: fx0, y: fy0, r: 220, life: 1, max: 1, col: "#c6ff6a" });
-        G.fx.push({ k: "flash", col: "rgba(200,255,120,.5)", life: 0.8, max: 0.8 });
-        G.shake = 22;
+        G2.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.7, max: 0.7 });
+        G2.fx.push({ k: "boom", x: fx0, y: fy0, r: 220, life: 1, max: 1, col: "#c6ff6a" });
+        G2.fx.push({ k: "flash", col: "rgba(200,255,120,.5)", life: 0.8, max: 0.8 });
+        G2.shake = 22;
         hit(m, a.dmg, src, null, true);
-        G.fields.push({ fk: "fallout", x: fx0, y: fy0, r: a.r, dmg: a.fdmg, life: a.fall, max: a.fall, tick: 0, tickRate: 0.25, src: Object.assign({}, src, { dtype: "normal", moab: 0, proj: null }) });
-        G.finalStrikes = (G.finalStrikes || 0) + 1;
-        G.fx.push({ k: "banner", txt: "Final Strike", life: 1.6, max: 1.6 });
+        G2.fields.push({ fk: "fallout", x: fx0, y: fy0, r: a.r, dmg: a.fdmg, life: a.fall, max: a.fall, tick: 0, tickRate: 0.25, src: Object.assign({}, src, { dtype: "normal", moab: 0, proj: null }) });
+        G2.finalStrikes = (G2.finalStrikes || 0) + 1;
+        G2.fx.push({ k: "banner", txt: "Final Strike", life: 1.6, max: 1.6 });
         sfx.boom();
       }
     } else if (a.type === "leap") {
       const m = strongest();
       if (m) {
-        G.fx.push({ k: "dash", x: t.x, y: t.y - 30, x2: m.x, y2: m.y, life: 0.45, max: 0.45 });
-        G.fx.push({ k: "ring", x: m.x, y: m.y, r: 10, R: a.r + 30, life: 0.5, max: 0.5, col: "#ffd0ff" });
+        G2.fx.push({ k: "dash", x: t.x, y: t.y - 30, x2: m.x, y2: m.y, life: 0.45, max: 0.45 });
+        G2.fx.push({ k: "ring", x: m.x, y: m.y, r: 10, R: a.r + 30, life: 0.5, max: 0.5, col: "#ffd0ff" });
         const mx = m.x, my = m.y;
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - mx, b.y - my) < a.r + BT[b.type].r * 0.5) hit(b, a.dmg, src, null, true);
-        G.fields.push({ fk: "blades", x: mx, y: my, r: 70, dmg: a.sdmg, life: a.storm, max: a.storm, tick: 0, tickRate: 0.1, src: Object.assign({}, src, { dtype: "normal", proj: null }) });
-        G.leaps = (G.leaps || 0) + 1;
-        G.shake = 8;
+        for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - mx, b.y - my) < a.r + BT[b.type].r * 0.5) hit(b, a.dmg, src, null, true);
+        G2.fields.push({ fk: "blades", x: mx, y: my, r: 70, dmg: a.sdmg, life: a.storm, max: a.storm, tick: 0, tickRate: 0.1, src: Object.assign({}, src, { dtype: "normal", proj: null }) });
+        G2.leaps = (G2.leaps || 0) + 1;
+        G2.shake = 8;
         sfx.ability();
       }
     } else if (a.type === "charge") {
-      G.dashes = G.map.built.map((p, i) => ({ path: i, d: 0, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }), hit: /* @__PURE__ */ new Set() }));
-      G.charges = (G.charges || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Sword Charge", life: 1.6, max: 1.6 });
+      G2.dashes = G2.map.built.map((p, i) => ({ path: i, d: 0, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }), hit: /* @__PURE__ */ new Set() }));
+      G2.charges = (G2.charges || 0) + 1;
+      G2.fx.push({ k: "banner", txt: "Sword Charge", life: 1.6, max: 1.6 });
       sfx.ability();
     } else if (a.type === "bombrun") {
-      let k = 0;
-      for (const p of G.map.built) for (let d = 20; d < p.length; d += 46) {
+      let k2 = 0;
+      for (const p of G2.map.built) for (let d = 20; d < p.length; d += 46) {
         const q = posAt(p, d);
-        if (k++ % 2 === 0) G.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + d / p.length * 0.6, max: 1.1 });
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
+        if (k2++ % 2 === 0) G2.fx.push({ k: "boom", x: q[0], y: q[1], r: a.r, life: 0.5 + d / p.length * 0.6, max: 1.1 });
+        for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < a.r) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
       }
-      G.shake = 18;
-      G.bombRuns = (G.bombRuns || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Carpet Bombing Run", life: 1.6, max: 1.6 });
+      G2.shake = 18;
+      G2.bombRuns = (G2.bombRuns || 0) + 1;
+      G2.fx.push({ k: "banner", txt: "Carpet Bombing Run", life: 1.6, max: 1.6 });
       sfx.boom();
     } else if (a.type === "rstorm") {
       const base = t.gang ?? -Math.PI / 2, s = srcOf(t, t.eff, { proj: "missile", dmg: a.dmg, splash: 40, pierce: 15, speed: 700, life: 1.4, dtype: "normal", seek: false, knock: 0, moab: 4 });
       for (let i = 0; i < a.n; i++) spawnProj(s, t.x, t.y - 22, base + (Math.random() - 0.5) * 0.9, null);
-      G.rstorms = (G.rstorms || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Rocket Storm", life: 1.4, max: 1.4 });
+      G2.rstorms = (G2.rstorms || 0) + 1;
+      G2.fx.push({ k: "banner", txt: "Rocket Storm", life: 1.4, max: 1.4 });
       sfx.boom();
     } else if (a.type === "oblit") {
-      (G.sweeps || (G.sweeps = [])).push({ t, ang: t.gang ?? 0, left: a.dur, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }) });
-      G.oblits = (G.oblits || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Obliteration Beam", life: 1.6, max: 1.6 });
-      G.fx.push({ k: "flash", col: "rgba(255,80,90,.35)", life: 0.6, max: 0.6 });
-      G.shake = 14;
+      (G2.sweeps || (G2.sweeps = [])).push({ t, ang: t.gang ?? 0, left: a.dur, dmg: a.dmg, all: a.all, src: Object.assign({}, src, { proj: null }) });
+      G2.oblits = (G2.oblits || 0) + 1;
+      G2.fx.push({ k: "banner", txt: "Obliteration Beam", life: 1.6, max: 1.6 });
+      G2.fx.push({ k: "flash", col: "rgba(255,80,90,.35)", life: 0.6, max: 0.6 });
+      G2.shake = 14;
       sfx.ability();
     } else if (a.type === "eoc") {
-      const pool = G.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm");
+      const pool = G2.towers.filter((o) => o !== t && !o.def.hero && o.base.kind !== "support" && o.base.kind !== "farm");
       const c = pool.sort((p, q) => q.spent - p.spent || Math.hypot(p.x - t.x, p.y - t.y) - Math.hypot(q.x - t.x, q.y - t.y))[0];
       if (c) {
-        c.overclock = G.time + a.dur;
+        c.overclock = G2.time + a.dur;
         c.ocMul = a.mult;
         if (a.ultra) {
           c.ubStacks = Math.min(10, (c.ubStacks || 0) + 1);
-          G.ultraMax = Math.max(G.ultraMax || 0, c.ubStacks);
+          G2.ultraMax = Math.max(G2.ultraMax || 0, c.ubStacks);
         }
-        G.dirty = true;
+        G2.dirty = true;
         burst2(c, "#ffd23a", a.ultra ? "Ultraboost " + c.ubStacks : "Overclock");
-        G.eocs = (G.eocs || 0) + 1;
-        G.lastOc = c;
+        G2.eocs = (G2.eocs || 0) + 1;
+        G2.lastOc = c;
       }
     } else if (a.type === "megaod") {
-      t.megaOd = G.time + a.dur;
-      for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20 + i * 20, R: a.r + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#ffd23a", "#7df1ff", "#ffffff"][i] });
-      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
-      G.megaOds = (G.megaOds || 0) + 1;
-      G.shake = 14;
-      G.fx.push({ k: "banner", txt: "Mega-Sentry Overdrive", life: 1.6, max: 1.6 });
+      t.megaOd = G2.time + a.dur;
+      for (let i = 0; i < 3; i++) G2.fx.push({ k: "ring", x: t.x, y: t.y, r: 20 + i * 20, R: a.r + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#ffd23a", "#7df1ff", "#ffffff"][i] });
+      for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) hit(b, a.dmg, src, null, true);
+      G2.megaOds = (G2.megaOds || 0) + 1;
+      G2.shake = 14;
+      G2.fx.push({ k: "banner", txt: "Mega-Sentry Overdrive", life: 1.6, max: 1.6 });
       sfx.ability();
     } else if (a.type === "chinook") supplyDrop(t, a);
     else if (a.type === "popawe") {
-      t.awe = G.time + a.dur;
+      t.awe = G2.time + a.dur;
       t.aweEvery = a.every;
       t.aweT = 0;
       t.aweSrc = { r: a.r, dmg: a.dmg, stun: a.stun, moabStun: a.moabStun, dtype: "normal", camo: true, big: a.id === "cata" };
-      G.aweCasts = (G.aweCasts || 0) + 1;
-      G.shake = 10;
+      G2.aweCasts = (G2.aweCasts || 0) + 1;
+      G2.shake = 10;
       sfx.horn();
-      G.fx.push({ k: "banner", txt: a.name, life: 1.8, max: 1.8 });
+      G2.fx.push({ k: "banner", txt: a.name, life: 1.8, max: 1.8 });
     } else if (a.type === "stomp") stomp(t, a);
     else if (a.type === "roar") roar(t, a);
     else if (a.type === "surge") {
-      t.surgeT = G.time + a.dur;
-      G.spiritSurges = (G.spiritSurges || 0) + 1;
-      G.dirty = true;
+      t.surgeT = G2.time + a.dur;
+      G2.spiritSurges = (G2.spiritSurges || 0) + 1;
+      G2.dirty = true;
       sfx.horn();
-      G.fx.push({ k: "banner", txt: "Spirit Surge", life: 1.4, max: 1.4 });
-      for (const k of G.totems || []) if (k.t === t) G.fx.push({ k: "ring", x: k.x, y: k.y, r: 6, R: 90, life: 0.6, max: 0.6, col: "#ffffff" });
+      G2.fx.push({ k: "banner", txt: "Spirit Surge", life: 1.4, max: 1.4 });
+      for (const k2 of G2.totems || []) if (k2.t === t) G2.fx.push({ k: "ring", x: k2.x, y: k2.y, r: 6, R: 90, life: 0.6, max: 0.6, col: "#ffffff" });
     } else if (a.type === "guardian") guardian(t, a);
     else if (a.type === "eclipse") eclipse(t, a);
     else if (a.type === "supernova") {
-      t.novaT = G.time + a.dur;
+      t.novaT = G2.time + a.dur;
       t.nova = a;
-      G.novas = (G.novas || 0) + 1;
+      G2.novas = (G2.novas || 0) + 1;
       sfx.horn();
-      G.fx.push({ k: "banner", txt: "Supernova Convergence", life: 1.8, max: 1.8 });
-      G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20, R: 220, life: 0.8, max: 0.8, col: "#ffd23a" });
-      G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 180, life: 0.9, max: 0.9, col: "#9fd8ff" });
+      G2.fx.push({ k: "banner", txt: "Supernova Convergence", life: 1.8, max: 1.8 });
+      G2.fx.push({ k: "ring", x: t.x, y: t.y, r: 20, R: 220, life: 0.8, max: 0.8, col: "#ffd23a" });
+      G2.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 180, life: 0.9, max: 0.9, col: "#9fd8ff" });
     } else if (a.type === "airsup") airSup(t, a);
     else if (a.type === "colossal") {
       hook(t, 1, () => true, 1);
     } else if (a.type === "transmute") {
       let n = 0;
-      for (const b of G.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad) {
-        G.fx.push({ k: "bolt", x: t.x, y: t.y - 30, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
-        G.fx.push({ k: "ring", x: b.x, y: b.y, r: 10, R: 70, life: 0.5, max: 0.5, col: "#ffd23a" });
+      for (const b of G2.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad) {
+        G2.fx.push({ k: "bolt", x: t.x, y: t.y - 30, x2: b.x, y2: b.y, life: 0.5, max: 0.5 });
+        G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 10, R: 70, life: 0.5, max: 0.5, col: "#ffd23a" });
         b.type = "red";
         b.hp = b.maxhp = 1;
         b.fort = false;
@@ -9763,71 +17598,71 @@
         b.sticky = null;
         n++;
       }
-      G.transmuted = (G.transmuted || 0) + n;
-      G.fx.push({ k: "flash", col: "rgba(255,220,80,.45)", life: 0.7, max: 0.7 });
-      G.fx.push({ k: "banner", txt: "Transmute Beam", life: 1.6, max: 1.6 });
+      G2.transmuted = (G2.transmuted || 0) + n;
+      G2.fx.push({ k: "flash", col: "rgba(255,220,80,.45)", life: 0.7, max: 0.7 });
+      G2.fx.push({ k: "banner", txt: "Transmute Beam", life: 1.6, max: 1.6 });
       sfx.ability();
     } else if (a.type === "overdrive") {
-      G.overdrive = G.time + a.dur;
-      G.dirty = true;
-      G.fx.push({ k: "flash", col: "rgba(255,240,170,.5)", life: 0.7, max: 0.7 });
-      G.fx.push({ k: "banner", txt: "Beacon Overdrive", life: 1.6, max: 1.6 });
+      G2.overdrive = G2.time + a.dur;
+      G2.dirty = true;
+      G2.fx.push({ k: "flash", col: "rgba(255,240,170,.5)", life: 0.7, max: 0.7 });
+      G2.fx.push({ k: "banner", txt: "Beacon Overdrive", life: 1.6, max: 1.6 });
     } else if (a.type === "bailout") {
-      if (!G.chimps) {
+      if (!G2.chimps) {
         earn(a.cash);
-        G.lives += a.lives;
+        G2.lives += a.lives;
       }
-      G.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.cash + "  +" + a.lives + " lives", col: "#ffe066", life: 1.6, max: 1.6 });
-      G.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
+      G2.fx.push({ k: "text", x: t.x, y: t.y - 40, txt: G2.chimps ? "No income in CHIMPS" : "+$" + a.cash + "  +" + a.lives + " lives", col: "#ffe066", life: 1.6, max: 1.6 });
+      G2.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
       sfx.cash();
     } else if (a.type === "nuke") {
-      const m = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0];
+      const m = G2.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => (q.type === "boss") - (p.type === "boss") || q.hp - p.hp)[0];
       if (m) {
-        G.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.6, max: 0.6 });
-        G.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r + 40, life: 0.8, max: 0.8, col: "#fff0a0" });
-        G.fx.push({ k: "flash", col: "rgba(255,250,220,.6)", life: 0.7, max: 0.7 });
-        G.shake = 16;
-        G.nukes = (G.nukes || 0) + 1;
+        G2.fx.push({ k: "bolt", x: m.x, y: -30, x2: m.x, y2: m.y, life: 0.6, max: 0.6 });
+        G2.fx.push({ k: "boom", x: m.x, y: m.y, r: a.r + 40, life: 0.8, max: 0.8, col: "#fff0a0" });
+        G2.fx.push({ k: "flash", col: "rgba(255,250,220,.6)", life: 0.7, max: 0.7 });
+        G2.shake = 16;
+        G2.nukes = (G2.nukes || 0) + 1;
         hit(m, a.dmg, src, null, true);
-        for (const b of G.bloons.slice()) if (!b.dead && b !== m && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, 500, src, null, true);
+        for (const b of G2.bloons.slice()) if (!b.dead && b !== m && Math.hypot(b.x - m.x, b.y - m.y) < a.r) hit(b, 500, src, null, true);
         sfx.boom();
       }
     } else if (a.type === "naval") {
-      for (const o of G.towers) if (Math.hypot(o.x - t.x, o.y - t.y) <= a.r) {
-        o.naval = { until: G.time + a.dur, w: !!o.def.waterOnly };
-        G.fx.push({ k: "ring", x: o.x, y: o.y, r: 8, R: 40, life: 0.5, max: 0.5, col: o.def.waterOnly ? "#7df1ff" : "#ffd23a" });
+      for (const o of G2.towers) if (Math.hypot(o.x - t.x, o.y - t.y) <= a.r) {
+        o.naval = { until: G2.time + a.dur, w: !!o.def.waterOnly };
+        G2.fx.push({ k: "ring", x: o.x, y: o.y, r: 8, R: 40, life: 0.5, max: 0.5, col: o.def.waterOnly ? "#7df1ff" : "#ffd23a" });
       }
-      G.navalUses = (G.navalUses || 0) + 1;
-      G.dirty = true;
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#7df1ff" });
+      G2.navalUses = (G2.navalUses || 0) + 1;
+      G2.dirty = true;
+      G2.fx.push({ k: "nova", x: t.x, y: t.y, r: a.r, life: 0.6, max: 0.6, col: "#7df1ff" });
     } else if (a.type === "megamine") {
       const m = strongest();
       if (m) {
-        const p = G.map.built[m.path];
+        const p = G2.map.built[m.path];
         const q = posAt(p, Math.min(p.length - 10, m.d + 50));
-        G.fields.push({ fk: "pile", mega: true, x: q[0], y: q[1], r: 30, dmg: 1, life: 30, max: 30, tick: 0, tickRate: 0.05, pierce: 1, maxp: 1, longLife: true, mine: { dmg: a.dmg, r: a.r, stun: a.stun }, owner: t, tier: 5, src: srcOf(t, t.eff, { burn: 0, splash: 0, knock: 0 }) });
-        G.megaMines = (G.megaMines || 0) + 1;
+        G2.fields.push({ fk: "pile", mega: true, x: q[0], y: q[1], r: 30, dmg: 1, life: 30, max: 30, tick: 0, tickRate: 0.05, pierce: 1, maxp: 1, longLife: true, mine: { dmg: a.dmg, r: a.r, stun: a.stun }, owner: t, tier: 5, src: srcOf(t, t.eff, { burn: 0, splash: 0, knock: 0 }) });
+        G2.megaMines = (G2.megaMines || 0) + 1;
       }
     } else if (a.type === "harpoon") {
-      const pool = G.bloons.filter((b) => !b.dead && BT[b.type].moab && !BT[b.type].bad && (a.big || b.type === "moab" || b.type === "bfb")).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, a.n);
+      const pool = G2.bloons.filter((b) => !b.dead && BT[b.type].moab && !BT[b.type].bad && (a.big || b.type === "moab" || b.type === "bfb")).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, a.n);
       for (const b of pool) {
         const r0 = Math.round(rbe(b.type, b.fort)), v = Math.round(r0 * a.cash);
         b.dead = true;
-        G.pops++;
+        G2.pops++;
         t.pops += r0;
-        G.harpooned = (G.harpooned || 0) + 1;
-        if (!G.chimps) earn(v);
-        G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
-        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
-        G.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G.chimps ? "Takedown" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
+        G2.harpooned = (G2.harpooned || 0) + 1;
+        if (!G2.chimps) earn(v);
+        G2.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
+        G2.fx.push({ k: "boom", x: b.x, y: b.y, r: 70, life: 0.6, max: 0.6, col: "#ffd23a" });
+        G2.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G2.chimps ? "Takedown" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
       }
-      G.shake = 8;
+      G2.shake = 8;
       sfx.boom();
     } else if (a.type === "iceAge") {
       const s2 = Object.assign({}, src, { popFrozen: true, dtype: "normal" });
-      for (const b of G.bloons.slice()) {
+      for (const b of G2.bloons.slice()) {
         if (b.dead) continue;
-        if (BT[b.type].bad) b.chill = G.time + a.dur;
+        if (BT[b.type].bad) b.chill = G2.time + a.dur;
         else if (BT[b.type].moab) {
           b.slowT = a.dur;
           b.slowM = 0.35;
@@ -9837,81 +17672,81 @@
         }
         hit(b, a.dmg, s2, null);
       }
-      G.iceAges = (G.iceAges || 0) + 1;
-      G.fx.push({ k: "flash", col: "rgba(170,235,255,.6)", life: 0.9, max: 0.9 });
-      G.fx.push({ k: "banner", txt: "Ice Age", life: 1.6, max: 1.6 });
+      G2.iceAges = (G2.iceAges || 0) + 1;
+      G2.fx.push({ k: "flash", col: "rgba(170,235,255,.6)", life: 0.9, max: 0.9 });
+      G2.fx.push({ k: "banner", txt: "Ice Age", life: 1.6, max: 1.6 });
       sfx.freeze();
     } else if (a.type === "cataclysm") {
       mireAll(t, { len: a.len, bonus: a.bonus });
-      for (const b of G.bloons.slice()) {
+      for (const b of G2.bloons.slice()) {
         if (b.dead || BT[b.type].bad) continue;
         b.stun = Math.max(b.stun, a.dur);
         hit(b, a.dmg, src, null);
       }
-      G.cataclysms = (G.cataclysms || 0) + 1;
-      G.fx.push({ k: "flash", col: "rgba(120,220,60,.45)", life: 0.8, max: 0.8 });
-      G.fx.push({ k: "banner", txt: "Mire Cataclysm", life: 1.6, max: 1.6 });
+      G2.cataclysms = (G2.cataclysms || 0) + 1;
+      G2.fx.push({ k: "flash", col: "rgba(120,220,60,.45)", life: 0.8, max: 0.8 });
+      G2.fx.push({ k: "banner", txt: "Mire Cataclysm", life: 1.6, max: 1.6 });
     } else if (a.type === "supernova") {
-      G.fx.push({ k: "nova", x: t.x, y: t.y, r: 1400, life: 0.9, max: 0.9, col: "#ffe9a8" });
-      G.fx.push({ k: "flash", col: "rgba(255,240,200,.75)", life: 1, max: 1 });
-      G.fx.push({ k: "banner", txt: "Supernova", life: 1.6, max: 1.6 });
-      G.shake = 22;
-      for (const b of G.bloons.slice()) if (!b.dead) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
-      G.supernovas = (G.supernovas || 0) + 1;
+      G2.fx.push({ k: "nova", x: t.x, y: t.y, r: 1400, life: 0.9, max: 0.9, col: "#ffe9a8" });
+      G2.fx.push({ k: "flash", col: "rgba(255,240,200,.75)", life: 1, max: 1 });
+      G2.fx.push({ k: "banner", txt: "Supernova", life: 1.6, max: 1.6 });
+      G2.shake = 22;
+      for (const b of G2.bloons.slice()) if (!b.dead) hit(b, BT[b.type].moab ? a.dmg : a.all, src, null, true);
+      G2.supernovas = (G2.supernovas || 0) + 1;
       sfx.boom();
     } else if (a.type === "darkshift") {
       darkshift(t);
     } else if (a.type === "phoenix") {
-      G.phoenixes.push({ t, life: a.dur, dmg: a.dmg, ang: 0, cd: 0, x: t.x, y: t.y });
+      G2.phoenixes.push({ t, life: a.dur, dmg: a.dmg, ang: 0, cd: 0, x: t.x, y: t.y });
     }
-    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 120, life: 0.6, max: 0.6, col: "#ffffff" });
+    G2.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: 120, life: 0.6, max: 0.6, col: "#ffffff" });
     sfx.ability();
     emit("ability", { t, a });
-    G.dirty = true;
+    G2.dirty = true;
     return true;
   }
   function mireAll(t, a) {
-    for (const b of G.bloons) {
+    for (const b of G2.bloons) {
       if (b.dead || BT[b.type].bad) continue;
       b.slowT = Math.max(b.slowT, a.len);
       b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.7 : 0.45);
-      b.mired = G.time + a.len;
+      b.mired = G2.time + a.len;
       b.miredAmt = a.bonus || 2;
     }
-    G.fx.push({ k: "flash", col: "rgba(110,200,60,.28)", life: 0.5, max: 0.5 });
-    G.mires = (G.mires || 0) + 1;
+    G2.fx.push({ k: "flash", col: "rgba(110,200,60,.28)", life: 0.5, max: 0.5 });
+    G2.mires = (G2.mires || 0) + 1;
   }
   function strongest() {
     let m = null;
-    for (const b of G.bloons) if (!b.dead && (!m || BT[b.type].tier > BT[m.type].tier || BT[b.type].tier === BT[m.type].tier && b.d > m.d)) m = b;
+    for (const b of G2.bloons) if (!b.dead && (!m || BT[b.type].tier > BT[m.type].tier || BT[b.type].tier === BT[m.type].tier && b.d > m.d)) m = b;
     return m;
   }
   function step(dt) {
-    if (!G || G.over || G.paused) return;
-    G.time += dt;
-    G.stepN++;
-    if (G.dirty || G.stepN % 6 === 0) {
+    if (!G2 || G2.over || G2.paused) return;
+    G2.time += dt;
+    G2.stepN++;
+    if (G2.dirty || G2.stepN % 6 === 0) {
       computeEff();
-      G.dirty = false;
+      G2.dirty = false;
     }
-    if (G.running) {
-      G.rtime += dt;
-      while (G.spawns.length && G.spawns[0].t <= G.rtime) {
-        const s = G.spawns.shift();
+    if (G2.running) {
+      G2.rtime += dt;
+      while (G2.spawns.length && G2.spawns[0].t <= G2.rtime) {
+        const s = G2.spawns.shift();
         let ty2 = s.type;
-        if (G.siphon > G.time && !BT[ty2].moab) {
-          const k = BT[ty2].kids;
-          G.siphoned = (G.siphoned || 0) + 1;
-          if (!k.length) continue;
-          ty2 = k[0];
+        if (G2.siphon > G2.time && !BT[ty2].moab) {
+          const k2 = BT[ty2].kids;
+          G2.siphoned = (G2.siphoned || 0) + 1;
+          if (!k2.length) continue;
+          ty2 = k2[0];
         }
         const nb = makeBloon(ty2, s, s.path, 0);
-        G.bloons.push(nb);
+        G2.bloons.push(nb);
         onSpawn(nb);
       }
     }
-    const sc = speedScale(G.round);
-    for (const b of G.bloons) {
+    const sc = speedScale(G2.round);
+    for (const b of G2.bloons) {
       if (b.dead) continue;
       if (b.frozen > 0) {
         b.frozen -= dt;
@@ -9925,52 +17760,52 @@
         b.slowT -= dt;
         if (b.slowT <= 0) b.slowM = 1;
       }
-      let v = BT[b.type].speed * BASE_SPEED * sc * (BT[b.type].bad ? 1 : b.slowM * (G.sabotage > 0 ? G.sabMult : 1));
-      if (BT[b.type].bad && b.chill > G.time) v *= 0.85;
+      let v = BT[b.type].speed * BASE_SPEED * sc * (BT[b.type].bad ? 1 : b.slowM * (G2.sabotage > 0 ? G2.sabMult : 1));
+      if (BT[b.type].bad && b.chill > G2.time) v *= 0.85;
       if (b.vortex) v *= 1.7;
-      if (b.wind > G.time) v *= 1.5;
-      if (G.timeStop > G.time) v *= 0.3;
+      if (b.wind > G2.time) v *= 1.5;
+      if (G2.timeStop > G2.time) v *= 0.3;
       if (b.speedMul) v *= b.speedMul;
       if ((b.frozen > 0 || b.stun > 0) && !BT[b.type].bad) v = 0;
       b.d += v * dt;
-      if (G.noLeakUntil > G.time && b.d >= G.map.built[b.path].length - 2) b.d = G.map.built[b.path].length - 2;
-      const path = G.map.built[b.path];
+      if (G2.noLeakUntil > G2.time && b.d >= G2.map.built[b.path].length - 2) b.d = G2.map.built[b.path].length - 2;
+      const path = G2.map.built[b.path];
       if (b.d >= path.length) {
         b.dead = true;
         b.leaked = true;
         if (b.type === "boss") {
-          G.boss = null;
-          if (!G.sandbox) {
-            G.lives = 0;
-            G.over = true;
+          G2.boss = null;
+          if (!G2.sandbox) {
+            G2.lives = 0;
+            G2.over = true;
             clearSave();
             sfx.leak();
             emit("lose", {});
           }
           continue;
         }
-        const bh = G.towers.find((t) => t.base.blackHole);
-        if (bh && G.blackHoleCd <= 0) {
-          G.blackHoleCd = bh.base.blackHole;
-          G.swallowed = (G.swallowed || 0) + 1;
-          G.fx.push({ k: "hole", x: b.x, y: b.y, life: 1, max: 1 });
+        const bh = G2.towers.find((t) => t.base.blackHole);
+        if (bh && G2.blackHoleCd <= 0) {
+          G2.blackHoleCd = bh.base.blackHole;
+          G2.swallowed = (G2.swallowed || 0) + 1;
+          G2.fx.push({ k: "hole", x: b.x, y: b.y, life: 1, max: 1 });
           sfx.boom();
           continue;
         }
         let l = Math.ceil(rbe(b.type, b.fort));
-        if (G.shield > 0) {
-          const a = Math.min(G.shield, l);
-          G.shield -= a;
+        if (G2.shield > 0) {
+          const a = Math.min(G2.shield, l);
+          G2.shield -= a;
           l -= a;
         }
-        G.lives -= l;
-        G.livesLost += l;
+        G2.lives -= l;
+        G2.livesLost += l;
         sfx.leak();
         emit("leak", { l });
-        if (G.kitOn.leak) for (const fn of G.kitOn.leak) fn(b, l, kctx);
-        if (G.lives <= 0) {
-          G.lives = 0;
-          G.over = true;
+        if (G2.kitOn.leak) for (const fn of G2.kitOn.leak) fn(b, l, kctx);
+        if (G2.lives <= 0) {
+          G2.lives = 0;
+          G2.over = true;
           clearSave();
           emit("lose", {});
         }
@@ -9980,7 +17815,7 @@
       b.x = p[0];
       b.y = p[1];
       b.ang = p[2];
-      if (BT[b.type].bad && b.type !== "boss") bossTick(b, dt, G, bossApi);
+      if (BT[b.type].bad && b.type !== "boss") bossTick(b, dt, G2, bossApi);
       if (b.regrow && !BT[b.type].moab) {
         b.rgT += dt;
         if (b.rgT >= 3) {
@@ -10005,7 +17840,7 @@
       }
     }
     buildGrid();
-    for (const f of G.fields) {
+    for (const f of G2.fields) {
       if (f.fk === "btrap") {
         trapTick(f);
         continue;
@@ -10015,11 +17850,11 @@
         continue;
       }
       if (f.fk === "ctrap") {
-        for (const b of G.bloons) if (f.n > 0 && !b.dead && b.camo && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
+        for (const b of G2.bloons) if (f.n > 0 && !b.dead && b.camo && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.5) {
           b.camo = false;
           f.n--;
-          G.decamoed = (G.decamoed || 0) + 1;
-          G.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: 30, life: 0.4, max: 0.4, col: "#7df1ff" });
+          G2.decamoed = (G2.decamoed || 0) + 1;
+          G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: 30, life: 0.4, max: 0.4, col: "#7df1ff" });
         }
         if (f.n <= 0) f.life = 0;
         continue;
@@ -10038,114 +17873,114 @@
         }
       }
     }
-    G.fields = G.fields.filter((f) => f.life > 0);
-    if (G.dashes && G.dashes.length) {
-      for (const ds of G.dashes) {
-        const p = G.map.built[ds.path];
+    G2.fields = G2.fields.filter((f) => f.life > 0);
+    if (G2.dashes && G2.dashes.length) {
+      for (const ds of G2.dashes) {
+        const p = G2.map.built[ds.path];
         const d0 = ds.d;
         ds.d += 1400 * dt;
         const q = posAt(p, Math.min(ds.d, p.length - 1));
-        G.fx.push({ k: "dash", x: ds.px ?? q[0], y: ds.py ?? q[1], x2: q[0], y2: q[1], life: 0.6, max: 0.6 });
+        G2.fx.push({ k: "dash", x: ds.px ?? q[0], y: ds.py ?? q[1], x2: q[0], y2: q[1], life: 0.6, max: 0.6 });
         ds.px = q[0];
         ds.py = q[1];
-        G.dashPos = q;
-        for (const b of G.bloons) if (!b.dead && !ds.hit.has(b.id) && b.path === ds.path && b.d >= d0 - 70 && b.d <= ds.d + 70) {
+        G2.dashPos = q;
+        for (const b of G2.bloons) if (!b.dead && !ds.hit.has(b.id) && b.path === ds.path && b.d >= d0 - 70 && b.d <= ds.d + 70) {
           ds.hit.add(b.id);
           hit(b, BT[b.type].moab ? ds.dmg : ds.all, ds.src, null, true);
-          G.chargeHits = (G.chargeHits || 0) + 1;
+          G2.chargeHits = (G2.chargeHits || 0) + 1;
         }
       }
-      G.dashes = G.dashes.filter((ds) => ds.d < G.map.built[ds.path].length);
+      G2.dashes = G2.dashes.filter((ds) => ds.d < G2.map.built[ds.path].length);
     }
-    if (G.sweeps && G.sweeps.length) {
-      for (const sw of G.sweeps) {
+    if (G2.sweeps && G2.sweeps.length) {
+      for (const sw of G2.sweeps) {
         const a0 = sw.ang;
         sw.ang += 3.4 * dt;
         sw.left -= dt;
         const ox = sw.t.x, oy = sw.t.y - 22;
-        sw.t.beamVis = { x0: ox, y0: oy, x1: ox + Math.cos(sw.ang) * 1600, y1: oy + Math.sin(sw.ang) * 1600, w: 34, col: "#ff3a5a", until: G.time + 0.06 };
-        for (const b of G.bloons.slice()) {
+        sw.t.beamVis = { x0: ox, y0: oy, x1: ox + Math.cos(sw.ang) * 1600, y1: oy + Math.sin(sw.ang) * 1600, w: 34, col: "#ff3a5a", until: G2.time + 0.06 };
+        for (const b of G2.bloons.slice()) {
           if (b.dead) continue;
           let d = Math.atan2(b.y - oy, b.x - ox) - a0;
           d = (d % 6.2832 + 6.2832) % 6.2832;
           if (d <= 3.4 * dt + 0.04) {
             hit(b, BT[b.type].moab ? sw.dmg : sw.all, sw.src, null, true);
-            G.oblitHits = (G.oblitHits || 0) + 1;
+            G2.oblitHits = (G2.oblitHits || 0) + 1;
           }
         }
       }
-      G.sweeps = G.sweeps.filter((s) => s.left > 0);
+      G2.sweeps = G2.sweeps.filter((s) => s.left > 0);
     }
-    for (const b of G.bloons) if (b.sticky && !b.dead) {
+    for (const b of G2.bloons) if (b.sticky && !b.dead) {
       b.sticky.t -= dt;
       if (b.sticky.t <= 0) {
         const sk = b.sticky;
         b.sticky = null;
-        G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5 });
-        G.shake = 6;
+        G2.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5 });
+        G2.shake = 6;
         hit(b, sk.dmg, sk.src, null, true);
       }
     }
-    const magAll = G.towers.some((t) => t.base.magnetAll);
-    for (const c of G.coins) {
+    const magAll = G2.towers.some((t) => t.base.magnetAll);
+    for (const c of G2.coins) {
       c.age += dt;
       if (magAll) c.auto = true;
-      const k = Math.min(1, c.age * 4);
-      c.x += (c.tx - c.x) * k * 0.2;
-      c.y += (c.ty - c.y) * k * 0.2;
-      const hv = G.hover && Math.hypot(G.hover[0] - c.x, G.hover[1] - c.y) < (c.magnet ? 90 : 34);
+      const k2 = Math.min(1, c.age * 4);
+      c.x += (c.tx - c.x) * k2 * 0.2;
+      c.y += (c.ty - c.y) * k2 * 0.2;
+      const hv = G2.hover && Math.hypot(G2.hover[0] - c.x, G2.hover[1] - c.y) < (c.magnet ? 90 : 34);
       if (c.auto && c.age > 0.4 || hv || c.age > 8) {
         c.done = true;
         earn(c.val);
         sfx.cash();
-        G.fx.push({ k: "coinfly", x: c.x, y: c.y, life: 0.5, max: 0.5 });
-        if (G.showNums) G.fx.push({ k: "text", x: c.x, y: c.y - 6, txt: "+$" + c.val, col: "#ffe066", life: 0.9, max: 0.9 });
+        G2.fx.push({ k: "coinfly", x: c.x, y: c.y, life: 0.5, max: 0.5 });
+        if (G2.showNums) G2.fx.push({ k: "text", x: c.x, y: c.y - 6, txt: "+$" + c.val, col: "#ffe066", life: 0.9, max: 0.9 });
       }
     }
-    G.coins = G.coins.filter((c) => !c.done);
-    if (G.blackHoleCd > 0) G.blackHoleCd -= dt;
-    if (G.timeStop > G.time && Math.floor(G.time * 2) !== Math.floor((G.time - dt) * 2)) sfx.tick();
-    if (G.sandbox) G.cash = Math.max(G.cash, 999999);
-    if (G.sbQueue.length) {
-      G.sbT = (G.sbT || 0) - dt;
-      while (G.sbQueue.length && G.sbT <= 0) {
-        const q = G.sbQueue.shift();
+    G2.coins = G2.coins.filter((c) => !c.done);
+    if (G2.blackHoleCd > 0) G2.blackHoleCd -= dt;
+    if (G2.timeStop > G2.time && Math.floor(G2.time * 2) !== Math.floor((G2.time - dt) * 2)) sfx.tick();
+    if (G2.sandbox) G2.cash = Math.max(G2.cash, 999999);
+    if (G2.sbQueue.length) {
+      G2.sbT = (G2.sbT || 0) - dt;
+      while (G2.sbQueue.length && G2.sbT <= 0) {
+        const q = G2.sbQueue.shift();
         {
           const nb = makeBloon(q.type, q, q.path, 0);
-          G.bloons.push(nb);
+          G2.bloons.push(nb);
           onSpawn(nb);
         }
-        G.sbT = 0.12;
+        G2.sbT = 0.12;
       }
     }
-    if (G.sabotage > 0) {
-      G.sabotage -= dt;
-      if (G.sabotage <= 0) {
-        G.sabMult = 1;
-        G.sabWeaken = 1;
+    if (G2.sabotage > 0) {
+      G2.sabotage -= dt;
+      if (G2.sabotage <= 0) {
+        G2.sabMult = 1;
+        G2.sabWeaken = 1;
       }
     }
-    if (G.marines && G.marines.length) marineStep(dt);
-    if (G.shells && G.shells.length || G.craters && G.craters.length) shellStep(dt);
-    for (const t of G.towers) {
+    if (G2.marines && G2.marines.length) marineStep(dt);
+    if (G2.shells && G2.shells.length || G2.craters && G2.craters.length) shellStep(dt);
+    for (const t of G2.towers) {
       const e = t.eff;
       if (!e) continue;
-      for (const id in t.acd) if (t.acd[id] > 0) t.acd[id] -= dt * (G.cdMul || 1) * (G.reactor && t.def.waterOnly ? 1.15 : 1);
+      for (const id in t.acd) if (t.acd[id] > 0) t.acd[id] -= dt * (G2.cdMul || 1) * (G2.reactor && t.def.waterOnly ? 1.15 : 1);
       for (const id in t.aact) if (t.aact[id] > 0) t.aact[id] -= dt;
       t.anim = Math.max(0, t.anim - dt * 6);
-      if (t.stunT > G.time) {
+      if (t.stunT > G2.time) {
         t.stunned = true;
         continue;
       }
       t.stunned = false;
       if (t.def.schema) {
-        const k = kindFor(t);
-        if (k && k.update) {
-          if (!t.kinit && k.init) {
+        const k2 = kindFor(t);
+        if (k2 && k2.update) {
+          if (!t.kinit && k2.init) {
             t.kinit = 1;
-            k.init(t, kctx);
+            k2.init(t, kctx);
           }
-          k.update(t, dt, kctx);
+          k2.update(t, dt, kctx);
         }
         continue;
       }
@@ -10167,18 +18002,18 @@
       }
       if (e.sky || e.sea || e.land) beastStep(t, e, dt);
       if (e.totemN) totemStep(t, e, dt);
-      if (t.novaT > G.time) novaStep(t, e, dt);
+      if (t.novaT > G2.time) novaStep(t, e, dt);
       if (e.sentry || e.megas) engExtras(t, e, dt);
       if (e.kind === "support") continue;
       if (e.kind === "spike") {
         t.cd -= dt;
-        if (t.cd <= 0 && (G.running || G.bloons.length)) {
+        if (t.cd <= 0 && (G2.running || G2.bloons.length)) {
           layPile(t, e);
           t.cd = e.rate;
         }
         for (const a of e.alts || []) {
           t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
-          if (t.altT[a.id] <= 0 && G.running) {
+          if (t.altT[a.id] <= 0 && G2.running) {
             spikeStorm(t, a.n);
             t.altT[a.id] = a.every;
           }
@@ -10186,36 +18021,36 @@
         continue;
       }
       if (e.kind === "farm") {
-        if (G.running && !G.chimps) {
-          for (let i = t.coinQ.length - 1; i >= 0; i--) if (G.rtime >= t.coinQ[i]) {
+        if (G2.running && !G2.chimps) {
+          for (let i = t.coinQ.length - 1; i >= 0; i--) if (G2.rtime >= t.coinQ[i]) {
             t.coinQ.splice(i, 1);
             t.anim = 1;
             const a = Math.random() * 6.283, d = 30 + Math.random() * 40;
-            G.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * d)), ty: Math.max(20, Math.min(H - 20, t.y + Math.sin(a) * d * 0.7)), val: Math.round(e.coinVal * (G.M.market ? 1.15 : 1)), age: 0, auto: !!e.autoCollect, magnet: !!e.magnet, t });
+            G2.coins.push({ x: t.x, y: t.y - 20, tx: Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * d)), ty: Math.max(20, Math.min(H - 20, t.y + Math.sin(a) * d * 0.7)), val: Math.round(e.coinVal * (G2.M.market ? 1.15 : 1)), age: 0, auto: !!e.autoCollect, magnet: !!e.magnet, t });
           }
         }
         continue;
       }
       if (e.decamo) {
-        for (const b of G.bloons) if (b.camo && b.type !== "ddt" && Math.hypot(b.x - t.x, b.y - t.y) < e.range) b.camo = false;
+        for (const b of G2.bloons) if (b.camo && b.type !== "ddt" && Math.hypot(b.x - t.x, b.y - t.y) < e.range) b.camo = false;
       }
       if (e.auraSlow) {
-        for (const b of G.bloons) if (Math.hypot(b.x - t.x, b.y - t.y) < e.range) {
+        for (const b of G2.bloons) if (Math.hypot(b.x - t.x, b.y - t.y) < e.range) {
           b.slowT = Math.max(b.slowT, 0.1);
           b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.85 : e.auraSlow);
         }
       }
       if (e.phx) {
-        const have = G.phoenixes.filter((p) => p.t === t && p.perm).length;
-        for (let i = have; i < e.phx; i++) G.phoenixes.push({ t, perm: true, gold: true, life: 1e9, dmg: e.phxDmg, ang: i * 3.14, cd: 0, x: t.x, y: t.y });
+        const have = G2.phoenixes.filter((p) => p.t === t && p.perm).length;
+        for (let i = have; i < e.phx; i++) G2.phoenixes.push({ t, perm: true, gold: true, life: 1e9, dmg: e.phxDmg, ang: i * 3.14, cd: 0, x: t.x, y: t.y });
       }
-      if (e.permPhoenix && !G.phoenixes.some((p) => p.t === t && p.perm)) G.phoenixes.push({ t, perm: true, life: 1e9, dmg: 4, ang: 3, cd: 0, x: t.x, y: t.y });
+      if (e.permPhoenix && !G2.phoenixes.some((p) => p.t === t && p.perm)) G2.phoenixes.push({ t, perm: true, life: 1e9, dmg: 4, ang: 3, cd: 0, x: t.x, y: t.y });
       if (e.permSab) {
-        G.sabotage = Math.max(G.sabotage, 0.5);
-        G.sabMult = Math.min(G.sabMult, e.permSab);
+        G2.sabotage = Math.max(G2.sabotage, 0.5);
+        G2.sabMult = Math.min(G2.sabMult, e.permSab);
       }
       if (e.wrath) {
-        const has = G.bloons.some((b) => Math.abs(b.x - t.x) < e.range && Math.abs(b.y - t.y) < e.range);
+        const has = G2.bloons.some((b) => Math.abs(b.x - t.x) < e.range && Math.abs(b.y - t.y) < e.range);
         t.wrath = Math.max(0, Math.min(10, (t.wrath || 0) + (has ? dt * 1.5 : -dt * 4)));
       }
       if (e.orbit) {
@@ -10224,7 +18059,7 @@
           t.orbT = 0.1;
           const o = e.orbit, s = srcOf(t, e, { knock: 0 });
           for (let i = 0; i < o.n; i++) {
-            const a = G.time * 2.4 + i * 6.283 / o.n;
+            const a = G2.time * 2.4 + i * 6.283 / o.n;
             const ox = t.x + Math.cos(a) * o.r, oy = t.y - 10 + Math.sin(a) * o.r * 0.8;
             for (const b of near(ox, oy, ox, oy, 40)) if (!b.dead && Math.hypot(b.x - ox, b.y - oy) < 16 + BT[b.type].r * 0.6) hit(b, o.dmg, s, null);
           }
@@ -10242,7 +18077,7 @@
             const b = nearestBloon(q[0], q[1], 300, null, true);
             if (b) {
               spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]), b);
-              G.planeShots = (G.planeShots || 0) + 1;
+              G2.planeShots = (G2.planeShots || 0) + 1;
             }
           }
         }
@@ -10254,7 +18089,7 @@
             const b = nearestBloon(q[0], q[1], 420, null, true);
             if (b) {
               spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]), b);
-              G.missiles = (G.missiles || 0) + 1;
+              G2.missiles = (G2.missiles || 0) + 1;
             }
           }
         }
@@ -10263,11 +18098,11 @@
         t.frT = (t.frT || 0) - dt;
         if (t.frT <= 0) {
           t.frT = 0.3;
-          for (const b of G.bloons) {
+          for (const b of G2.bloons) {
             if (b.dead || Math.hypot(b.x - t.x, b.y - t.y) > e.range) continue;
             if (BT[b.type].bad) {
-              b.chill = G.time + 0.4;
-              G.chilled = (G.chilled || 0) + 1;
+              b.chill = G2.time + 0.4;
+              G2.chilled = (G2.chilled || 0) + 1;
             } else if (BT[b.type].moab) {
               b.slowT = Math.max(b.slowT, 0.4);
               b.slowM = Math.min(b.slowM, 0.5);
@@ -10283,7 +18118,7 @@
         if (t.forT <= 0) {
           t.forT = 0.5;
           const s = srcOf(t, e, { dtype: "normal", knock: 0, burn: 0, slow: 0 });
-          for (const b of G.bloons.slice()) if (!b.dead && (!b.camo || e.camo)) hit(b, Math.hypot(b.x - t.x, b.y - t.y) < e.range ? e.forest.near : e.forest.dmg, s, null);
+          for (const b of G2.bloons.slice()) if (!b.dead && (!b.camo || e.camo)) hit(b, Math.hypot(b.x - t.x, b.y - t.y) < e.range ? e.forest.near : e.forest.dmg, s, null);
         }
       }
       t.cd -= dt;
@@ -10315,17 +18150,17 @@
         }
       }
     }
-    if (G.allies && G.allies.length) {
-      for (const a of G.allies) {
+    if (G2.allies && G2.allies.length) {
+      for (const a of G2.allies) {
         a.life -= dt;
         if (a.update) a.update(a, dt, kctx);
       }
-      G.allies = G.allies.filter((a) => a.life > 0);
+      G2.allies = G2.allies.filter((a) => a.life > 0);
     }
-    if (G.sentries && G.sentries.length) sentryStep(dt);
-    if (G.totems && G.totems.length) totemTick(dt);
-    if (G.guards && G.guards.length) guardStep(dt);
-    for (const ph of G.phoenixes) {
+    if (G2.sentries && G2.sentries.length) sentryStep(dt);
+    if (G2.totems && G2.totems.length) totemTick(dt);
+    if (G2.guards && G2.guards.length) guardStep(dt);
+    for (const ph of G2.phoenixes) {
       ph.life -= dt;
       ph.ang += dt * 1.4;
       ph.x = 640 + Math.cos(ph.ang) * 300;
@@ -10339,44 +18174,44 @@
         }
       }
     }
-    G.phoenixes = G.phoenixes.filter((p) => p.life > 0);
-    if (Math.floor(G.time) !== Math.floor(G.time - dt)) sampleDps();
-    for (const p of G.projs) if (!p.dead) updateProj(p, dt);
-    G.projs = G.projs.filter((p) => !p.dead);
-    G.bloons = G.bloons.filter((b) => !b.dead);
-    for (const f of G.fx) f.life -= dt;
-    G.fx = G.fx.filter((f) => f.life > 0);
-    if (G.shake) G.shake = Math.max(0, G.shake - dt * 20);
-    if (G.apop && G.running && !G.spawns.length && !G.over && G.round < G.maxRound && G.bloons.length) apopNext();
-    if (G.running && !G.spawns.length && !G.bloons.length && !G.over) endRound();
+    G2.phoenixes = G2.phoenixes.filter((p) => p.life > 0);
+    if (Math.floor(G2.time) !== Math.floor(G2.time - dt)) sampleDps();
+    for (const p of G2.projs) if (!p.dead) updateProj(p, dt);
+    G2.projs = G2.projs.filter((p) => !p.dead);
+    G2.bloons = G2.bloons.filter((b) => !b.dead);
+    for (const f of G2.fx) f.life -= dt;
+    G2.fx = G2.fx.filter((f) => f.life > 0);
+    if (G2.shake) G2.shake = Math.max(0, G2.shake - dt * 20);
+    if (G2.apop && G2.running && !G2.spawns.length && !G2.over && G2.round < G2.maxRound && G2.bloons.length) apopNext();
+    if (G2.running && !G2.spawns.length && !G2.bloons.length && !G2.over) endRound();
   }
   var SAVE = (m, d) => "pf-save-" + m + "-" + d;
   function saveGame() {
-    if (G && (G.daily || G.odyssey)) return;
-    if (G.sandbox || G.chimps) return;
+    if (G2 && (G2.daily || G2.odyssey)) return;
+    if (G2.sandbox || G2.chimps) return;
     try {
       const data = {
         v: 2,
-        mapIdx: G.mapIdx,
-        diff: G.diff,
-        heroId: G.heroId,
-        round: G.round,
-        cash: G.cash,
-        lives: G.lives,
-        pops: G.pops,
-        cashEarned: G.cashEarned,
-        freeplay: G.freeplay,
-        cleared: G.cleared || [],
+        mapIdx: G2.mapIdx,
+        diff: G2.diff,
+        heroId: G2.heroId,
+        round: G2.round,
+        cash: G2.cash,
+        lives: G2.lives,
+        pops: G2.pops,
+        cashEarned: G2.cashEarned,
+        freeplay: G2.freeplay,
+        cleared: G2.cleared || [],
         ts: Date.now(),
-        towers: G.towers.map((t) => ({ id: t.def.id, x: t.x, y: t.y, tiers: t.tiers, spent: t.spent, pops: t.pops, mode: t.mode, camoPri: t.camoPri, lvl: t.lvl, xp: t.xp, paragon: !!t.paragon, degree: t.degree || 0 }))
+        towers: G2.towers.map((t) => ({ id: t.def.id, x: t.x, y: t.y, tiers: t.tiers, spent: t.spent, pops: t.pops, mode: t.mode, camoPri: t.camoPri, lvl: t.lvl, xp: t.xp, paragon: !!t.paragon, degree: t.degree || 0 }))
       };
-      localStorage.setItem(SAVE(G.mapIdx, G.diff), JSON.stringify(data));
+      localStorage.setItem(SAVE(G2.mapIdx, G2.diff), JSON.stringify(data));
     } catch (e) {
     }
   }
   function clearSave() {
     try {
-      localStorage.removeItem(SAVE(G.mapIdx, G.diff));
+      localStorage.removeItem(SAVE(G2.mapIdx, G2.diff));
     } catch (e) {
     }
   }
@@ -10390,33 +18225,33 @@
   }
   function loadGame(data) {
     newGame(data.mapIdx, data.diff, data.heroId);
-    Object.assign(G, { round: data.round, cash: data.cash, lives: data.lives, pops: data.pops, cashEarned: data.cashEarned || 0, freeplay: !!data.freeplay, roundsCleared: data.round, cleared: data.cleared || [] });
+    Object.assign(G2, { round: data.round, cash: data.cash, lives: data.lives, pops: data.pops, cashEarned: data.cashEarned || 0, freeplay: !!data.freeplay, roundsCleared: data.round, cleared: data.cleared || [] });
     for (const s of data.towers) {
       const def = defOf(s.id);
       if (!def) continue;
       const t = { id: uid++, def, x: s.x, y: s.y, tiers: s.tiers, spent: s.spent, pops: s.pops, cd: 0.2, altT: {}, mode: s.mode || 0, camoPri: !!s.camoPri, face: 1, anim: 0, acd: {}, aact: {}, shots: 0, lvl: s.lvl || 1, xp: s.xp || 0, ang: 0, coinQ: [], paragon: !!s.paragon, degree: s.degree || 0 };
       refresh(t);
-      G.towers.push(t);
+      G2.towers.push(t);
     }
-    return G;
+    return G2;
   }
-  function trackPts(t, range) {
-    if (t._tp && t._tpR === range && t._tpX === t.x && t._tpY === t.y) return t._tp;
+  function trackPts(t, range2) {
+    if (t._tp && t._tpR === range2 && t._tpX === t.x && t._tpY === t.y) return t._tp;
     const out2 = [];
-    G.map.built.forEach((p, pi) => {
+    G2.map.built.forEach((p, pi) => {
       for (let d = 0; d < p.length; d += 10) {
         const q = posAt(p, d);
-        if (Math.hypot(q[0] - t.x, q[1] - t.y) <= range) out2.push({ x: q[0], y: q[1], d, pi, prog: d / p.length });
+        if (Math.hypot(q[0] - t.x, q[1] - t.y) <= range2) out2.push({ x: q[0], y: q[1], d, pi, prog: d / p.length });
       }
     });
     t._tp = out2;
-    t._tpR = range;
+    t._tpR = range2;
     t._tpX = t.x;
     t._tpY = t.y;
     return out2;
   }
-  function makePile(t, e, x, y, pierce, life) {
-    G.fields.push({ fk: "pile", x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8, r: 15, dmg: e.dmg, life, max: life, tick: 0, tickRate: 0.06, pierce, maxp: pierce, longLife: !!e.longLife, mine: e.mine, owner: t, tier: Math.max(...t.tiers), src: srcOf(t, e, { burn: 0, splash: 0, knock: 0 }) });
+  function makePile(t, e, x, y, pierce2, life) {
+    G2.fields.push({ fk: "pile", x: x + (Math.random() - 0.5) * 8, y: y + (Math.random() - 0.5) * 8, r: 15, dmg: e.dmg, life, max: life, tick: 0, tickRate: 0.06, pierce: pierce2, maxp: pierce2, longLife: !!e.longLife, mine: e.mine, owner: t, tier: Math.max(...t.tiers), src: srcOf(t, e, { burn: 0, splash: 0, knock: 0 }) });
   }
   function layPile(t, e) {
     const pts = trackPts(t, e.range);
@@ -10429,69 +18264,69 @@
       p = pts.reduce((a, b) => b.prog > a.prog ? b : a);
     } else if (m === 3 || e.smart) {
       let lead = null;
-      for (const b of G.bloons) if (!b.dead && (!lead || b.d / G.map.built[b.path].length > lead.d / G.map.built[lead.path].length)) lead = b;
+      for (const b of G2.bloons) if (!b.dead && (!lead || b.d / G2.map.built[b.path].length > lead.d / G2.map.built[lead.path].length)) lead = b;
       const ahead = lead ? pts.filter((q) => q.pi === lead.path && q.d > lead.d) : [];
       p = ahead.length ? ahead.reduce((a, b) => b.d < a.d ? b : a) : pts.reduce((a, b) => b.prog > a.prog ? b : a);
     } else p = pts[Math.floor(Math.random() * pts.length)];
     t.anim = 1;
     t.face = p.x < t.x ? -1 : 1;
-    G.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: p.x, y2: p.y, life: 0.3, max: 0.3, col: "#c9ccd4" });
+    G2.fx.push({ k: "brewfly", x: t.x, y: t.y - 30, x2: p.x, y2: p.y, life: 0.3, max: 0.3, col: "#c9ccd4" });
     makePile(t, e, p.x, p.y, e.pierce, e.pileLife);
-    G.piles = (G.piles || 0) + 1;
+    G2.piles = (G2.piles || 0) + 1;
   }
   function spikeStorm(t, n) {
     const e = t.eff || t.base;
     for (let i = 0; i < n; i++) {
-      const pi = i % G.map.built.length, p = G.map.built[pi];
+      const pi = i % G2.map.built.length, p = G2.map.built[pi];
       const q = posAt(p, Math.random() * p.length);
       makePile(t, e, q[0], q[1], Math.max(3, Math.round(e.pierce * 0.6)), 12);
     }
-    G.fx.push({ k: "flash", col: "rgba(220,220,230,.35)", life: 0.4, max: 0.4 });
+    G2.fx.push({ k: "flash", col: "rgba(220,220,230,.35)", life: 0.4, max: 0.4 });
   }
   function mineBoom(f) {
     const m = f.mine;
-    G.fx.push({ k: "boom", x: f.x, y: f.y, r: m.r, life: 0.45, max: 0.45, col: m.dmg > 50 ? "#9fe8ff" : null });
+    G2.fx.push({ k: "boom", x: f.x, y: f.y, r: m.r, life: 0.45, max: 0.45, col: m.dmg > 50 ? "#9fe8ff" : null });
     sfx.boom();
     const s = Object.assign({}, f.src, { dtype: "normal", moabStun: m.stun || 0, stun: m.stun || 0 });
-    for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < m.r) hit(b, m.dmg, s, null);
+    for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < m.r) hit(b, m.dmg, s, null);
   }
   function darkshift(t) {
     let lead = null;
-    for (const b of G.bloons) if (!b.dead && (!lead || b.d / G.map.built[b.path].length > lead.d / G.map.built[lead.path].length)) lead = b;
+    for (const b of G2.bloons) if (!b.dead && (!lead || b.d / G2.map.built[b.path].length > lead.d / G2.map.built[lead.path].length)) lead = b;
     if (!lead) return false;
-    const p = G.map.built[lead.path], tx2 = t.x, ty2 = t.y;
-    G.towers = G.towers.filter((o) => o !== t);
-    for (let k = 0; k < 200; k++) {
+    const p = G2.map.built[lead.path], tx2 = t.x, ty2 = t.y;
+    G2.towers = G2.towers.filter((o) => o !== t);
+    for (let k2 = 0; k2 < 200; k2++) {
       const q = posAt(p, Math.min(p.length - 20, lead.d + 60 + Math.random() * 120));
-      const a = Math.random() * 6.283, r = G.map.trackW / 2 + t.def.foot + 6 + Math.random() * 30;
+      const a = Math.random() * 6.283, r = G2.map.trackW / 2 + t.def.foot + 6 + Math.random() * 30;
       const x = q[0] + Math.cos(a) * r, y = q[1] + Math.sin(a) * r;
       if (canPlace(t.def, x, y)) {
-        G.fx.push({ k: "hole", x: tx2, y: ty2, life: 0.6, max: 0.6 });
+        G2.fx.push({ k: "hole", x: tx2, y: ty2, life: 0.6, max: 0.6 });
         t.x = x;
         t.y = y;
-        G.fx.push({ k: "hole", x, y, life: 0.6, max: 0.6 });
-        G.shifts = (G.shifts || 0) + 1;
+        G2.fx.push({ k: "hole", x, y, life: 0.6, max: 0.6 });
+        G2.shifts = (G2.shifts || 0) + 1;
         break;
       }
     }
-    G.towers.push(t);
-    G.dirty = true;
+    G2.towers.push(t);
+    G2.dirty = true;
     return true;
   }
   function sandboxSpawn(type, n, mods) {
-    for (let i = 0; i < n; i++) G.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, bossTier: mods.bossTier || 1, vortex: !!mods.vortex, phantom: !!mods.phantom, path: i % G.map.built.length });
+    for (let i = 0; i < n; i++) G2.sbQueue.push({ type, camo: !!mods.camo, regrow: !!mods.regrow, fort: !!mods.fort, bossTier: mods.bossTier || 1, vortex: !!mods.vortex, phantom: !!mods.phantom, path: i % G2.map.built.length });
   }
   function sandboxClear() {
-    G.bloons = [];
-    G.sbQueue = [];
-    G.spawns = [];
+    G2.bloons = [];
+    G2.sbQueue = [];
+    G2.spawns = [];
   }
   function sandboxResetCds() {
-    for (const t of G.towers) for (const id in t.acd) t.acd[id] = 0;
+    for (const t of G2.towers) for (const id in t.acd) t.acd[id] = 0;
   }
   function sampleDps() {
-    if (!G) return;
-    for (const t of G.towers) {
+    if (!G2) return;
+    for (const t of G2.towers) {
       (t.dh || (t.dh = [])).push(t.dmgDone || 0);
       if (t.dh.length > 6) t.dh.shift();
       t.dps = t.dh.length > 1 ? (t.dh[t.dh.length - 1] - t.dh[0]) / (t.dh.length - 1) : 0;
@@ -10510,35 +18345,35 @@
     }
   }
   function bossSurge(b) {
-    G.surges++;
+    G2.surges++;
     sfx.horn();
-    G.shake = 16;
-    G.fx.push({ k: "flash", col: "rgba(255,60,60,.35)", life: 0.6, max: 0.6 });
-    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 30, R: 300 + i * 110, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#ff3a3a", "#ffd23a", "#ffffff"][i] });
-    G.fx.push({ k: "banner", txt: "Boss Surge " + b.skulls + " of 3", life: 1.8, max: 1.8 });
+    G2.shake = 16;
+    G2.fx.push({ k: "flash", col: "rgba(255,60,60,.35)", life: 0.6, max: 0.6 });
+    for (let i = 0; i < 3; i++) G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 30, R: 300 + i * 110, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#ff3a3a", "#ffd23a", "#ffffff"][i] });
+    G2.fx.push({ k: "banner", txt: "Boss Surge " + b.skulls + " of 3", life: 1.8, max: 1.8 });
     let n = 0;
     for (const [ty2, c] of SURGE[b.bossTier - 1]) for (let i = 0; i < c; i++) {
       const nb = makeBloon(ty2, { fort: b.bossTier >= 4 && BT[ty2].moab }, b.path, Math.max(0, b.d - 40 - n * 16));
-      G.bloons.push(nb);
+      G2.bloons.push(nb);
       n++;
     }
     emit("bossSurge", { tier: b.bossTier, n: b.skulls });
   }
   function bossDown(b) {
     const bounty = [5e3, 15e3, 4e4, 9e4, 2e5][b.bossTier - 1];
-    G.bossKills++;
-    G.boss = null;
-    if (b.vortex) G.killedVortex = true;
-    if (b.phantom) G.killedPhantom = true;
-    if (!G.chimps) earn(bounty);
-    G.fx.push({ k: "flash", col: "rgba(255,240,180,.7)", life: 0.9, max: 0.9 });
-    for (let i = 0; i < 4; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20, R: 200 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffd23a", "#ff7ad9", "#7df1ff", "#ffffff"][i] });
+    G2.bossKills++;
+    G2.boss = null;
+    if (b.vortex) G2.killedVortex = true;
+    if (b.phantom) G2.killedPhantom = true;
+    if (!G2.chimps) earn(bounty);
+    G2.fx.push({ k: "flash", col: "rgba(255,240,180,.7)", life: 0.9, max: 0.9 });
+    for (let i = 0; i < 4; i++) G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 20, R: 200 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ["#ffd23a", "#ff7ad9", "#7df1ff", "#ffffff"][i] });
     for (let i = 0; i < 40; i++) {
       const a = i / 40 * 6.283;
-      G.fx.push({ k: "spark", x: b.x, y: b.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340 - 80, col: i % 2 ? "#ffd23a" : "#ff5a5a", life: 1, max: 1 });
+      G2.fx.push({ k: "spark", x: b.x, y: b.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340 - 80, col: i % 2 ? "#ffd23a" : "#ff5a5a", life: 1, max: 1 });
     }
-    G.fx.push({ k: "banner", txt: BN(b) + " Tier " + ROMAN[b.bossTier - 1] + " defeated  +$" + bounty, life: 3, max: 3 });
-    G.shake = 18;
+    G2.fx.push({ k: "banner", txt: BN(b) + " Tier " + ROMAN[b.bossTier - 1] + " defeated  +$" + bounty, life: 3, max: 3 });
+    G2.shake = 18;
     sfx.defeat("boss");
     deathFx(b.x, b.y, "#ff7a3a", 60, "boss");
     emit("bossDown", { tier: b.bossTier, bounty });
@@ -10549,68 +18384,68 @@
     return x > rx - pad && x < rx + rw + pad && y > ry - pad && y < ry + rh + pad;
   }
   function planePos(t, i, n, ahead = 0) {
-    const a = (G.time + ahead) * 0.5 + i * 6.283 / n + t.id % 7;
+    const a = (G2.time + ahead) * 0.5 + i * 6.283 / n + t.id % 7;
     return [640 + Math.cos(a) * (430 + i * 30), 360 + Math.sin(a) * (220 + i * 25)];
   }
   function onTrack(x, y) {
-    return G.map.built.some((p) => distToPath(p, x, y) < G.map.trackW / 2 + 4);
+    return G2.map.built.some((p) => distToPath(p, x, y) < G2.map.trackW / 2 + 4);
   }
   function usePower(kind, x, y) {
-    if (!G || G.chimps || G.over) return false;
-    if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
-    if (!G.sandbox && !(G.powers[kind] > 0)) return false;
+    if (!G2 || G2.chimps || G2.over) return false;
+    if (!G2.powers) G2.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
+    if (!G2.sandbox && !(G2.powers[kind] > 0)) return false;
     if (kind === "boost") {
-      G.boostT = G.time + 10;
-      G.dirty = true;
-      G.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
-      G.fx.push({ k: "banner", txt: "Tower Boost", life: 1.4, max: 1.4 });
+      G2.boostT = G2.time + 10;
+      G2.dirty = true;
+      G2.fx.push({ k: "flash", col: "rgba(255,215,80,.4)", life: 0.6, max: 0.6 });
+      G2.fx.push({ k: "banner", txt: "Tower Boost", life: 1.4, max: 1.4 });
       sfx.ability();
     } else if (kind === "cash") {
-      G.coins.push({ x: 640, y: 80, tx: 640, ty: 320, val: 2e3, age: 0, auto: true, crate: true });
-      G.fx.push({ k: "banner", txt: "Cash Drop", life: 1.4, max: 1.4 });
+      G2.coins.push({ x: 640, y: 80, tx: 640, ty: 320, val: 2e3, age: 0, auto: true, crate: true });
+      G2.fx.push({ k: "banner", txt: "Cash Drop", life: 1.4, max: 1.4 });
       sfx.cash();
     } else if (kind === "time") {
-      G.timeStop = G.time + 8;
-      G.fx.push({ k: "flash", col: "rgba(110,180,255,.4)", life: 0.6, max: 0.6 });
-      G.fx.push({ k: "banner", txt: "Time Stop", life: 1.4, max: 1.4 });
+      G2.timeStop = G2.time + 8;
+      G2.fx.push({ k: "flash", col: "rgba(110,180,255,.4)", life: 0.6, max: 0.6 });
+      G2.fx.push({ k: "banner", txt: "Time Stop", life: 1.4, max: 1.4 });
       sfx.freeze();
     } else {
       if (!onTrack(x, y)) return false;
-      if (kind === "spikes") G.fields.push({ fk: "pile", power: true, x, y, r: 18, dmg: 1, life: 1e9, max: 1e9, tick: 0, tickRate: 0.05, pierce: 25, maxp: 25, longLife: true, owner: null, tier: 3, src: { dtype: "normal", dmg: 1, pierce: 1, camo: true, moab: 0, cer: 0 } });
-      else if (kind === "trap") G.fields.push({ fk: "ctrap", x, y, r: 24, life: 1e9, max: 1e9, n: 100 });
+      if (kind === "spikes") G2.fields.push({ fk: "pile", power: true, x, y, r: 18, dmg: 1, life: 1e9, max: 1e9, tick: 0, tickRate: 0.05, pierce: 25, maxp: 25, longLife: true, owner: null, tier: 3, src: { dtype: "normal", dmg: 1, pierce: 1, camo: true, moab: 0, cer: 0 } });
+      else if (kind === "trap") G2.fields.push({ fk: "ctrap", x, y, r: 24, life: 1e9, max: 1e9, n: 100 });
       else return false;
       sfx.place();
     }
-    if (!G.sandbox) G.powers[kind]--;
-    G.powersUsed = (G.powersUsed || 0) + 1;
+    if (!G2.sandbox) G2.powers[kind]--;
+    G2.powersUsed = (G2.powersUsed || 0) + 1;
     return true;
   }
   function hook(t, n, allow, cash) {
-    const pool = G.bloons.filter((b) => !b.dead && b.type !== "boss" && BT[b.type].moab && allow(b)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, n);
+    const pool = G2.bloons.filter((b) => !b.dead && b.type !== "boss" && BT[b.type].moab && allow(b)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || q.d - p.d).slice(0, n);
     for (const b of pool) {
       const r0 = Math.round(rbe(b.type, b.fort)), v = Math.round(r0 * cash);
       b.dead = true;
-      G.pops++;
+      G2.pops++;
       t.pops += r0;
-      G.harpooned = (G.harpooned || 0) + 1;
-      if (b.type === "bad") G.badHooked = (G.badHooked || 0) + 1;
-      if (!G.chimps) earn(v);
-      G.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
-      G.fx.push({ k: "boom", x: b.x, y: b.y, r: b.type === "bad" ? 120 : 70, life: 0.6, max: 0.6, col: "#ffd23a" });
-      G.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G.chimps ? "Hooked" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
+      G2.harpooned = (G2.harpooned || 0) + 1;
+      if (b.type === "bad") G2.badHooked = (G2.badHooked || 0) + 1;
+      if (!G2.chimps) earn(v);
+      G2.fx.push({ k: "bolt", x: t.x, y: t.y - 20, x2: b.x, y2: b.y, life: 0.6, max: 0.6 });
+      G2.fx.push({ k: "boom", x: b.x, y: b.y, r: b.type === "bad" ? 120 : 70, life: 0.6, max: 0.6, col: "#ffd23a" });
+      G2.fx.push({ k: "text", x: b.x, y: b.y - 40, txt: G2.chimps ? "Hooked" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
     }
     if (pool.length) {
-      G.shake = 8;
+      G2.shake = 8;
       sfx.boom();
     }
     return pool.length > 0;
   }
   function intelTarget(t, e) {
-    for (const o of G.towers) {
+    for (const o of G2.towers) {
       if (o === t || !o.eff || o.eff.kind === "support" || o.eff.kind === "farm" || o.eff.range > 1e3) continue;
       const b = pickTarget(t, e, o.x, o.y, o.eff.range);
       if (b) {
-        G.intelShots = (G.intelShots || 0) + 1;
+        G2.intelShots = (G2.intelShots || 0) + 1;
         return b;
       }
     }
@@ -10618,22 +18453,22 @@
   }
   function onSpawn(b) {
     if (!BT[b.type].moab) return;
-    for (const t of G.towers) if (t.eff && t.eff.preempt) {
-      for (let i = 0; i < (t.eff.preBarrage || 1); i++) G.fx.push({ k: "bolt", x: t.x + (i - 1) * 14, y: t.y - 20, x2: b.x + (i - 1) * 10, y2: b.y, life: 0.4 + i * 0.1, max: 0.5 });
-      if (t.eff.preBarrage) G.barrages = (G.barrages || 0) + 1;
-      G.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5, col: "#ff8a2a" });
-      G.preempts = (G.preempts || 0) + 1;
+    for (const t of G2.towers) if (t.eff && t.eff.preempt) {
+      for (let i = 0; i < (t.eff.preBarrage || 1); i++) G2.fx.push({ k: "bolt", x: t.x + (i - 1) * 14, y: t.y - 20, x2: b.x + (i - 1) * 10, y2: b.y, life: 0.4 + i * 0.1, max: 0.5 });
+      if (t.eff.preBarrage) G2.barrages = (G2.barrages || 0) + 1;
+      G2.fx.push({ k: "boom", x: b.x, y: b.y, r: 60, life: 0.5, max: 0.5, col: "#ff8a2a" });
+      G2.preempts = (G2.preempts || 0) + 1;
       hit(b, t.eff.preempt, srcOf(t, t.eff, { dtype: "normal", knock: 0 }), null, true);
     }
   }
   var BN = (b) => {
-    const k = b ? b.vortex ? "vortex" : b.phantom ? "phantom" : "dread" : G.bossKind;
-    return k === "vortex" ? "Vortex" : k === "phantom" ? "Phantom" : "Dreadblimp";
+    const k2 = b ? b.vortex ? "vortex" : b.phantom ? "phantom" : "dread" : G2.bossKind;
+    return k2 === "vortex" ? "Vortex" : k2 === "phantom" ? "Phantom" : "Dreadblimp";
   };
   function acePos(t, ahead = 0) {
     const e = t.eff || t.base, sp = (e.aceSpd || 1) * (e.doom ? 0.6 : 1), m = (t.mode || 0) % 3;
     const cx = m === 2 ? t.chx ?? t.x : t.x, cy = m === 2 ? t.chy ?? t.y : t.y;
-    const a = (G.time + ahead) * 1.6 * sp + t.id % 5;
+    const a = (G2.time + ahead) * 1.6 * sp + t.id % 5;
     let x, y;
     if (m === 1) {
       const R2 = e.doom ? 300 : 210;
@@ -10648,7 +18483,7 @@
   }
   function dropBomb(s, x, y) {
     spawnProj(s, x, y, Math.PI / 2, null);
-    const p = G.projs[G.projs.length - 1];
+    const p = G2.projs[G2.projs.length - 1];
     p.fuse = true;
   }
   function aceStep(t, e, dt) {
@@ -10658,10 +18493,10 @@
     }
     if ((t.mode || 0) % 3 === 2) {
       let lead = null;
-      for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
-      const tx2 = lead ? lead.x : t.x, ty2 = lead ? lead.y : t.y, k = Math.min(1, dt * 2.2);
-      t.chx += (tx2 - t.chx) * k;
-      t.chy += (ty2 - t.chy) * k;
+      for (const b of G2.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
+      const tx2 = lead ? lead.x : t.x, ty2 = lead ? lead.y : t.y, k2 = Math.min(1, dt * 2.2);
+      t.chx += (tx2 - t.chx) * k2;
+      t.chy += (ty2 - t.chy) * k2;
     }
     const q = acePos(t), q2 = acePos(t, 0.04);
     t.ax = q[0];
@@ -10677,14 +18512,14 @@
         t.face = b.x < t.x ? -1 : 1;
         const s = srcOf(t, e);
         if (e.ring) {
-          const off = G.time * 2;
+          const off = G2.time * 2;
           for (let i = 0; i < e.ring; i++) spawnProj(s, q[0], q[1], off + i / e.ring * 6.283, null);
-          G.aceRings = (G.aceRings || 0) + 1;
+          G2.aceRings = (G2.aceRings || 0) + 1;
         } else {
           const n = e.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
           for (let i = 0; i < n; i++) spawnProj(s, q[0], q[1], ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread || 8) * Math.PI / 180 : 0), b);
         }
-        G.aceShots = (G.aceShots || 0) + 1;
+        G2.aceShots = (G2.aceShots || 0) + 1;
       }
     }
     for (const a of e.alts || []) {
@@ -10693,22 +18528,22 @@
     }
   }
   function aceAlt(t, e, a, q) {
-    if (!G.bloons.length) return false;
+    if (!G2.bloons.length) return false;
     if (a.kind === "pine") {
       if (!nearestBloon(q[0], q[1], 260, null, true)) return false;
       dropBomb(srcOf(t, e, { proj: "bomb", dmg: a.dmg, splash: a.splash, pierce: a.pierce, speed: 40, life: 0.7, dtype: "normal", seek: false, ring: 0, knock: 0 }), q[0], q[1]);
-      G.pineapples = (G.pineapples || 0) + 1;
+      G2.pineapples = (G2.pineapples || 0) + 1;
       return true;
     }
     if (a.kind === "bombrun") {
-      if (!G.map.built.some((p) => distToPath(p, q[0], q[1]) < 70)) return false;
+      if (!G2.map.built.some((p) => distToPath(p, q[0], q[1]) < 70)) return false;
       const s = srcOf(t, e, { proj: "bomb", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: 30, life: 0.45, dtype: "normal", seek: false, knock: 0 });
       for (let i = 0; i < a.n; i++) dropBomb(s, q[0] + (i - (a.n - 1) / 2) * 22, q[1]);
-      G.bomberDrops = (G.bomberDrops || 0) + 1;
+      G2.bomberDrops = (G2.bomberDrops || 0) + 1;
       return true;
     }
     if (a.kind === "acemis") {
-      let pool = G.bloons.filter((b) => !b.dead && BT[b.type].moab && Math.hypot(b.x - q[0], b.y - q[1]) < 650).sort((p, r) => r.hp - p.hp);
+      let pool = G2.bloons.filter((b) => !b.dead && BT[b.type].moab && Math.hypot(b.x - q[0], b.y - q[1]) < 650).sort((p, r) => r.hp - p.hp);
       if (!pool.length) {
         const b = nearestBloon(q[0], q[1], e.range * 1.4, null, true);
         if (!b) return false;
@@ -10719,7 +18554,7 @@
         const b = pool[i % pool.length];
         spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]) + (i - (a.n - 1) / 2) * 0.3, b);
       }
-      G.aceMissiles = (G.aceMissiles || 0) + a.n;
+      G2.aceMissiles = (G2.aceMissiles || 0) + a.n;
       return true;
     }
     if (a.kind === "aceshot") {
@@ -10728,35 +18563,35 @@
       const s = srcOf(t, e, { proj: a.proj, dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: a.speed, life: a.life, seek: true, hom: e.hom || 14, dtype: "normal", knock: 0 });
       const n = a.count || 1, ang = Math.atan2(b.y - q[1], b.x - q[0]);
       for (let i = 0; i < n; i++) spawnProj(s, q[0], q[1], ang + (i - (n - 1) / 2) * 0.22, b);
-      G.spectreBombs = (G.spectreBombs || 0) + n;
+      G2.spectreBombs = (G2.spectreBombs || 0) + n;
       return true;
     }
     if (a.kind === "acering") {
       if (!nearestBloon(q[0], q[1], e.range, null, true)) return false;
       const s = srcOf(t, e, { dmg: a.dmg, pierce: a.pierce, seek: false });
       for (let i = 0; i < a.n; i++) spawnProj(s, q[0], q[1], i / a.n * 6.283, null);
-      G.doomRings = (G.doomRings || 0) + 1;
+      G2.doomRings = (G2.doomRings || 0) + 1;
       return true;
     }
     return false;
   }
   function shockwave(b) {
     const R2 = 330;
-    G.shockwaves = (G.shockwaves || 0) + 1;
-    G.shake = 18;
+    G2.shockwaves = (G2.shockwaves || 0) + 1;
+    G2.shake = 18;
     sfx.horn();
-    G.fx.push({ k: "flash", col: "rgba(110,220,255,.4)", life: 0.6, max: 0.6 });
-    for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 25, R: R2 + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#7df1ff", "#e6f6ff", "#3aa0ff"][i] });
+    G2.fx.push({ k: "flash", col: "rgba(110,220,255,.4)", life: 0.6, max: 0.6 });
+    for (let i = 0; i < 3; i++) G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 20 + i * 25, R: R2 + i * 40, life: 0.7 + i * 0.2, max: 0.7 + i * 0.2, col: ["#7df1ff", "#e6f6ff", "#3aa0ff"][i] });
     for (let i = 0; i < 10; i++) {
       const an = i / 10 * 6.283;
-      G.fx.push({ k: "bolt", x: b.x, y: b.y, x2: b.x + Math.cos(an) * R2 * 0.9, y2: b.y + Math.sin(an) * R2 * 0.9, life: 0.4, max: 0.4 });
+      G2.fx.push({ k: "bolt", x: b.x, y: b.y, x2: b.x + Math.cos(an) * R2 * 0.9, y2: b.y + Math.sin(an) * R2 * 0.9, life: 0.4, max: 0.4 });
     }
-    for (const t of G.towers) if (Math.hypot(t.x - b.x, t.y - b.y) < R2) {
-      t.stunT = G.time + 3.5;
-      G.towersShocked = (G.towersShocked || 0) + 1;
+    for (const t of G2.towers) if (Math.hypot(t.x - b.x, t.y - b.y) < R2) {
+      t.stunT = G2.time + 3.5;
+      G2.towersShocked = (G2.towersShocked || 0) + 1;
     }
-    for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < 260) o.wind = G.time + 3;
-    G.fx.push({ k: "banner", txt: "Vortex Shockwave", life: 1.6, max: 1.6 });
+    for (const o of G2.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < 260) o.wind = G2.time + 3;
+    G2.fx.push({ k: "banner", txt: "Vortex Shockwave", life: 1.6, max: 1.6 });
   }
   function turn(cur, want, max) {
     let d = want - cur;
@@ -10766,29 +18601,29 @@
   }
   function gunFallback(t, e) {
     let best = null;
-    for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!best || BT[b.type].tier > BT[best.type].tier || BT[b.type].tier === BT[best.type].tier && progress(b) > progress(best))) best = b;
+    for (const b of G2.bloons) if (!b.dead && (!b.camo || e.camo) && (!best || BT[b.type].tier > BT[best.type].tier || BT[b.type].tier === BT[best.type].tier && progress(b) > progress(best))) best = b;
     return best;
   }
   function gunAim(t, e) {
     const m = (t.mode || 0) % 3;
     if (m === 1 && t.lockX !== void 0) return [t.lockX, t.lockY];
-    if (m === 0 && G.hover && G.time - (G.hoverT ?? -99) < 3) return G.hover;
+    if (m === 0 && G2.hover && G2.time - (G2.hoverT ?? -99) < 3) return G2.hover;
     const b = gunFallback(t, e);
     return b ? [b.x, b.y] : null;
   }
   function gunTargets(t, e, n) {
-    return G.bloons.filter((b) => !b.dead && (!b.camo || e.camo)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || progress(q) - progress(p)).slice(0, n);
+    return G2.bloons.filter((b) => !b.dead && (!b.camo || e.camo)).sort((p, q) => BT[q.type].tier - BT[p.type].tier || progress(q) - progress(p)).slice(0, n);
   }
   function fireGun(t, e, ang, b) {
     const s = srcOf(t, e), n = e.count || 1, mx = t.x + Math.cos(ang) * 26, my = t.y - 22 + Math.sin(ang) * 26;
     for (let i = 0; i < n; i++) spawnProj(s, mx, my, ang + (Math.random() - 0.5) * 2 * (e.spread || 0) * Math.PI / 180, b);
-    G.gunShots = (G.gunShots || 0) + n;
+    G2.gunShots = (G2.gunShots || 0) + n;
   }
   function beamHit(t, e, ang, len) {
     const bm = e.beam, ox = t.x + Math.cos(ang) * 24, oy = t.y - 22 + Math.sin(ang) * 24, cx = Math.cos(ang), cy = Math.sin(ang);
     let n = bm.pierce;
     const s = srcOf(t, e, { proj: bm.proj, dtype: "normal", knock: 0 });
-    for (const b of G.bloons.slice()) {
+    for (const b of G2.bloons.slice()) {
       if (n <= 0) break;
       if (b.dead || b.camo && !e.camo) continue;
       const dx = b.x - ox, dy = b.y - oy, al = dx * cx + dy * cy;
@@ -10796,14 +18631,14 @@
       if (Math.abs(dx * cy - dy * cx) > bm.w + BT[b.type].r * 0.6) continue;
       hit(b, bm.dmg, s, null);
       n--;
-      G.beamHits = (G.beamHits || 0) + 1;
+      G2.beamHits = (G2.beamHits || 0) + 1;
     }
-    t.beamVis = { x0: ox, y0: oy, x1: ox + cx * len, y1: oy + cy * len, w: bm.w, col: bm.col, until: G.time + 0.08 };
+    t.beamVis = { x0: ox, y0: oy, x1: ox + cx * len, y1: oy + cy * len, w: bm.w, col: bm.col, until: G2.time + 0.08 };
   }
   function gunStep(t, e, dt) {
     const my = t.y - 22, m = (t.mode || 0) % 3, auto = m === 2 && e.autoAim;
     if (t.lockX === void 0) {
-      const p = G.map.built[0];
+      const p = G2.map.built[0];
       const q = posAt(p, p.length * 0.45);
       t.lockX = q[0];
       t.lockY = q[1];
@@ -10818,7 +18653,7 @@
       const want = Math.atan2(aim2[1] - my, aim2[0] - t.x);
       t.gang = turn(t.gang ?? want, want, (e.swivel || 4) * dt);
     }
-    if (e.beam && aim2 && G.bloons.length) {
+    if (e.beam && aim2 && G2.bloons.length) {
       t.bT = (t.bT || 0) - dt;
       if (t.bT <= 0) {
         t.bT = 0.05;
@@ -10827,7 +18662,7 @@
       }
     }
     t.cd -= dt;
-    if (t.cd <= 0 && aim2 && G.bloons.length) {
+    if (t.cd <= 0 && aim2 && G2.bloons.length) {
       const n = e.barrels || 1;
       if (auto && tg.length) {
         t.cd = e.rate;
@@ -10837,7 +18672,7 @@
           t.bang[i] = a;
           fireGun(t, e, a, b);
         }
-        G.autoAimShots = (G.autoAimShots || 0) + n;
+        G2.autoAimShots = (G2.autoAimShots || 0) + n;
         t.anim = 1;
       } else if (!e.beamOnly || n > 1) {
         t.cd = e.rate;
@@ -10849,43 +18684,43 @@
     for (const a of e.alts || []) {
       t.altT[a.id] = (t.altT[a.id] ?? a.every) - dt;
       if (t.altT[a.id] <= 0) {
-        if (aim2 && G.bloons.length) {
+        if (aim2 && G2.bloons.length) {
           t.altT[a.id] = a.every;
           const mad = a.kind === "mad";
           const s = srcOf(t, e, { proj: "missile", dmg: a.dmg, splash: a.splash, pierce: a.pierce, moab: a.moab, speed: mad ? 520 : 700, life: 2, dtype: "normal", seek: mad, hom: mad ? 6 : 0, size: mad ? 2.2 : 1, knock: 0, camo: true });
           const c = a.count || 1;
-          let target = null;
+          let target2 = null;
           if (mad) {
-            target = G.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => q.hp - p.hp)[0] || null;
-            G.madRockets = (G.madRockets || 0) + 1;
-          } else G.hydraRockets = (G.hydraRockets || 0) + c;
-          for (let i = 0; i < c; i++) spawnProj(s, t.x, my, (target ? Math.atan2(target.y - my, target.x - t.x) : t.gang) + (i - (c - 1) / 2) * 0.12, target);
+            target2 = G2.bloons.filter((b) => !b.dead && BT[b.type].moab).sort((p, q) => q.hp - p.hp)[0] || null;
+            G2.madRockets = (G2.madRockets || 0) + 1;
+          } else G2.hydraRockets = (G2.hydraRockets || 0) + c;
+          for (let i = 0; i < c; i++) spawnProj(s, t.x, my, (target2 ? Math.atan2(target2.y - my, target2.x - t.x) : t.gang) + (i - (c - 1) / 2) * 0.12, target2);
         } else t.altT[a.id] = 0.1;
       }
     }
   }
   function rift(b) {
-    const p = G.map.built[b.path], x0 = b.x, y0 = b.y;
+    const p = G2.map.built[b.path], x0 = b.x, y0 = b.y;
     b.d = Math.min(p.length * 0.97, b.d + p.length * 0.07);
     const q = posAt(p, b.d);
     b.x = q[0];
     b.y = q[1];
     b.ang = q[2];
-    G.rifts = (G.rifts || 0) + 1;
-    G.shake = 12;
+    G2.rifts = (G2.rifts || 0) + 1;
+    G2.shake = 12;
     sfx.horn();
     for (const [x, y] of [[x0, y0], [b.x, b.y]]) {
-      for (let i = 0; i < 3; i++) G.fx.push({ k: "ring", x, y, r: 10 + i * 18, R: 150 + i * 50, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#c58cff", "#5a2a8a", "#ffffff"][i] });
-      G.fx.push({ k: "portal", x, y, life: 1.4, max: 1.4 });
+      for (let i = 0; i < 3; i++) G2.fx.push({ k: "ring", x, y, r: 10 + i * 18, R: 150 + i * 50, life: 0.8 + i * 0.2, max: 0.8 + i * 0.2, col: ["#c58cff", "#5a2a8a", "#ffffff"][i] });
+      G2.fx.push({ k: "portal", x, y, life: 1.4, max: 1.4 });
     }
     let n = 0;
-    for (const t of G.towers) if (Math.hypot(t.x - x0, t.y - y0) < 300 || Math.hypot(t.x - b.x, t.y - b.y) < 300) {
-      t.jamT = G.time + 4;
+    for (const t of G2.towers) if (Math.hypot(t.x - x0, t.y - y0) < 300 || Math.hypot(t.x - b.x, t.y - b.y) < 300) {
+      t.jamT = G2.time + 4;
       n++;
     }
-    G.jammed = (G.jammed || 0) + n;
-    G.dirty = true;
-    G.fx.push({ k: "banner", txt: "Shadow Rift", life: 1.6, max: 1.6 });
+    G2.jammed = (G2.jammed || 0) + n;
+    G2.dirty = true;
+    G2.fx.push({ k: "banner", txt: "Shadow Rift", life: 1.6, max: 1.6 });
   }
   function deltaOf(t, p) {
     const inf = upgradeInfo(t, p);
@@ -10893,8 +18728,8 @@
     const s0 = baseStats(t), s1 = baseStats(t);
     inf.u[4](s1);
     const out2 = [];
-    const d = (k, lab) => {
-      const v = Math.round(((s1[k] || 0) - (s0[k] || 0)) * 10) / 10;
+    const d = (k2, lab) => {
+      const v = Math.round(((s1[k2] || 0) - (s0[k2] || 0)) * 10) / 10;
       if (v) out2.push((v > 0 ? "+" : "") + v + " " + lab);
     };
     d("dmg", "Dmg");
@@ -10928,31 +18763,31 @@
     mfrost: { rate: 0.3, dmg: 30, pierce: 30, proj: "ice", dtype: "normal", slow: 0.6, slowDur: 2, moab: 40, mega: 1, col: "#cff3ff" }
   };
   function spawnSentry(t, e, kind, life, i) {
-    const d = SENTRY[kind], mega = !!d.mega, k = t.paragon ? 1 + (t.degree || 1) / 100 : 1;
+    const d = SENTRY[kind], mega = !!d.mega, k2 = t.paragon ? 1 + (t.degree || 1) / 100 : 1;
     const a = mega ? i * 2.094 - 1.57 : Math.random() * 6.283, r = mega ? 62 : 38 + Math.random() * 34;
     const x = Math.max(20, Math.min(W - 20, t.x + Math.cos(a) * r)), y = Math.max(30, Math.min(H - 20, t.y + Math.sin(a) * r * 0.75));
     const fast = e.sentry && e.sentry.fast || 1;
-    G.sentries.push({ t, kind, x, y, life, max: life, cd: 0.3, rate: d.rate * fast, range: mega ? 320 : 170, mega, col: d.col, boom: d.boom, ang: 0, src: { dtype: d.dtype, dmg: Math.round(d.dmg * k), pierce: d.pierce, proj: d.proj, speed: 720, life: 0.6, splash: d.splash || 0, moab: Math.round((d.moab || 0) * k), slow: d.slow || 0, slowDur: d.slowDur || 0, camo: true, knock: 0 } });
-    G.sentriesBuilt = (G.sentriesBuilt || 0) + 1;
-    if (mega) G.megaBuilt = (G.megaBuilt || 0) + 1;
+    G2.sentries.push({ t, kind, x, y, life, max: life, cd: 0.3, rate: d.rate * fast, range: mega ? 320 : 170, mega, col: d.col, boom: d.boom, ang: 0, src: { dtype: d.dtype, dmg: Math.round(d.dmg * k2), pierce: d.pierce, proj: d.proj, speed: 720, life: 0.6, splash: d.splash || 0, moab: Math.round((d.moab || 0) * k2), slow: d.slow || 0, slowDur: d.slowDur || 0, camo: true, knock: 0 } });
+    G2.sentriesBuilt = (G2.sentriesBuilt || 0) + 1;
+    if (mega) G2.megaBuilt = (G2.megaBuilt || 0) + 1;
   }
   function engExtras(t, e, dt) {
-    if (!G.sentries) G.sentries = [];
+    if (!G2.sentries) G2.sentries = [];
     if (e.sentry) {
       t.senT = (t.senT ?? 1) - dt;
-      if (t.senT <= 0 && (G.running || G.bloons.length)) {
+      if (t.senT <= 0 && (G2.running || G2.bloons.length)) {
         t.senT = e.sentry.every;
-        const mine = G.sentries.filter((s) => s.t === t && !s.mega && s.life > 0);
+        const mine = G2.sentries.filter((s) => s.t === t && !s.mega && s.life > 0);
         if (mine.length >= e.sentry.max) mine[0].life = 1e-3;
         const ks = e.sentry.kinds;
         spawnSentry(t, e, ks[Math.floor(Math.random() * ks.length)], e.sentry.life);
       }
     }
-    if (e.megas && !G.sentries.some((s) => s.t === t && s.mega)) ["mlaser", "mplasma", "mfrost"].forEach((k, i) => spawnSentry(t, e, k, 1e9, i));
+    if (e.megas && !G2.sentries.some((s) => s.t === t && s.mega)) ["mlaser", "mplasma", "mfrost"].forEach((k2, i) => spawnSentry(t, e, k2, 1e9, i));
   }
   function sentryStep(dt) {
-    for (const s of G.sentries) {
-      const od = s.mega && s.t.megaOd > G.time ? 3 : 1;
+    for (const s of G2.sentries) {
+      const od = s.mega && s.t.megaOd > G2.time ? 3 : 1;
       s.life -= dt;
       s.cd -= dt * od;
       if (s.cd <= 0 && s.life > 0) {
@@ -10961,27 +18796,27 @@
           s.cd = s.rate;
           s.ang = Math.atan2(b.y - (s.y - 10), b.x - s.x);
           spawnProj(Object.assign({ tower: s.t }, s.src), s.x, s.y - 10, s.ang, b);
-          G.sentryShots = (G.sentryShots || 0) + 1;
+          G2.sentryShots = (G2.sentryShots || 0) + 1;
         }
       }
       if (s.life <= 0 && s.boom && !s.boomed) {
         s.boomed = true;
-        G.fx.push({ k: "boom", x: s.x, y: s.y, r: s.boom.r, life: 0.5, max: 0.5, col: "#7df1ff" });
+        G2.fx.push({ k: "boom", x: s.x, y: s.y, r: s.boom.r, life: 0.5, max: 0.5, col: "#7df1ff" });
         const src = { tower: s.t, dtype: "normal", knock: 0 };
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - s.x, b.y - s.y) < s.boom.r) hit(b, s.boom.dmg, src, null, true);
-        G.sentryBooms = (G.sentryBooms || 0) + 1;
+        for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - s.x, b.y - s.y) < s.boom.r) hit(b, s.boom.dmg, src, null, true);
+        G2.sentryBooms = (G2.sentryBooms || 0) + 1;
         sfx.boom();
       }
     }
-    G.sentries = G.sentries.filter((s) => s.life > 0 && G.towers.includes(s.t));
+    G2.sentries = G2.sentries.filter((s) => s.life > 0 && G2.towers.includes(s.t));
   }
   function trapTick(f) {
-    if (!G.towers.includes(f.owner)) {
+    if (!G2.towers.includes(f.owner)) {
       f.life = 0;
       return;
     }
     let full = false;
-    for (const b of G.bloons) {
+    for (const b of G2.bloons) {
       if (b.dead || b.type === "boss" || BT[b.type].bad || Math.hypot(b.x - f.x, b.y - f.y) > f.r + BT[b.type].r * 0.5) continue;
       if (BT[b.type].moab && !f.big) continue;
       const v = Math.ceil(rbe(b.type, b.fort));
@@ -10991,38 +18826,38 @@
       }
       b.dead = true;
       f.fill += v;
-      G.pops += v;
+      G2.pops += v;
       f.owner.pops += v;
-      G.trapSwallowed = (G.trapSwallowed || 0) + 1;
-      if (BT[b.type].moab) G.trapBlimps = (G.trapBlimps || 0) + 1;
-      G.fx.push({ k: "ring", x: f.x, y: f.y, r: 4, R: f.r + 10, life: 0.3, max: 0.3, col: "#ffd23a" });
+      G2.trapSwallowed = (G2.trapSwallowed || 0) + 1;
+      if (BT[b.type].moab) G2.trapBlimps = (G2.trapBlimps || 0) + 1;
+      G2.fx.push({ k: "ring", x: f.x, y: f.y, r: 4, R: f.r + 10, life: 0.3, max: 0.3, col: "#ffd23a" });
     }
     if (full || f.fill >= f.cap * 0.98) {
       const v = Math.round(f.fill * f.cash);
-      if (!G.chimps) earn(v);
-      G.trapCash = (G.trapCash || 0) + (G.chimps ? 0 : v);
-      G.trapsFull = (G.trapsFull || 0) + 1;
+      if (!G2.chimps) earn(v);
+      G2.trapCash = (G2.trapCash || 0) + (G2.chimps ? 0 : v);
+      G2.trapsFull = (G2.trapsFull || 0) + 1;
       f.life = 0;
-      G.fx.push({ k: "boom", x: f.x, y: f.y, r: f.r + 30, life: 0.5, max: 0.5, col: "#ffd23a" });
-      G.fx.push({ k: "text", x: f.x, y: f.y - 30, txt: G.chimps ? "Trap full" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
+      G2.fx.push({ k: "boom", x: f.x, y: f.y, r: f.r + 30, life: 0.5, max: 0.5, col: "#ffd23a" });
+      G2.fx.push({ k: "text", x: f.x, y: f.y - 30, txt: G2.chimps ? "Trap full" : "+$" + v, col: "#ffe066", life: 1.4, max: 1.4 });
       sfx.cash();
     }
   }
   function heliTarget(t, e) {
     const m = (t.mode || 0) % 3;
     if (m === 2 && t.lockX !== void 0) return [t.lockX, t.lockY];
-    if (m === 1 && G.hover && G.time - (G.hoverT ?? -99) < 3) return G.hover;
+    if (m === 1 && G2.hover && G2.time - (G2.hoverT ?? -99) < 3) return G2.hover;
     let lead = null;
-    for (const b of G.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
+    for (const b of G2.bloons) if (!b.dead && (!b.camo || e.camo) && (!lead || progress(b) > progress(lead))) lead = b;
     if (lead) {
-      const p = G.map.built[lead.path];
+      const p = G2.map.built[lead.path];
       const q = posAt(p, Math.max(0, lead.d - (e.track ? 15 : 55)));
       return [q[0], q[1] - 8];
     }
     return [t.x, t.y - 40];
   }
   function miniPos(t, i, n) {
-    const a = G.time * 2.2 + i / n * 6.283;
+    const a = G2.time * 2.2 + i / n * 6.283;
     return [t.hx + Math.cos(a) * 62, t.hy + Math.sin(a) * 38];
   }
   function heliStep(t, e, dt) {
@@ -11032,17 +18867,17 @@
       t.hang = -1.57;
     }
     if (t.lockX === void 0) {
-      const p = G.map.built[0];
+      const p = G2.map.built[0];
       const q = posAt(p, p.length * 0.45);
       t.lockX = q[0];
       t.lockY = q[1];
     }
-    const tg = heliTarget(t, e), dx = tg[0] - t.hx, dy = tg[1] - t.hy, dist = Math.hypot(dx, dy), sp = (e.hspd || 240) * (G.airSup > G.time ? 1.4 : 1);
-    if (dist > 4) {
-      const k = Math.min(dist, sp * dt);
-      t.hx += dx / dist * k;
-      t.hy += dy / dist * k;
-      t.flown = (t.flown || 0) + k;
+    const tg = heliTarget(t, e), dx = tg[0] - t.hx, dy = tg[1] - t.hy, dist2 = Math.hypot(dx, dy), sp = (e.hspd || 240) * (G2.airSup > G2.time ? 1.4 : 1);
+    if (dist2 > 4) {
+      const k2 = Math.min(dist2, sp * dt);
+      t.hx += dx / dist2 * k2;
+      t.hy += dy / dist2 * k2;
+      t.flown = (t.flown || 0) + k2;
       t.hang = turn(t.hang ?? 0, Math.atan2(dy, dx), 6 * dt);
     }
     t.hx = Math.max(16, Math.min(W - 16, t.hx));
@@ -11056,7 +18891,7 @@
         t.anim = 1;
         const s = srcOf(t, e), n = e.count || 1, ang = Math.atan2(b.y - t.hy, b.x - t.hx);
         for (let i = 0; i < n; i++) spawnProj(s, t.hx, t.hy, ang + (n > 1 ? (i - (n - 1) / 2) * (e.spread || 8) * Math.PI / 180 : 0), b);
-        G.heliShots = (G.heliShots || 0) + n;
+        G2.heliShots = (G2.heliShots || 0) + n;
       }
     }
     if (e.rotor) {
@@ -11064,11 +18899,11 @@
       if (t.rotT <= 0) {
         t.rotT = e.rotor.every;
         const s = srcOf(t, e, { dtype: "normal", knock: 0, moab: 0 });
-        for (const b of G.bloons.slice()) if (!b.dead && (!b.camo || e.camo) && Math.hypot(b.x - t.hx, b.y - t.hy) < e.rotor.r + BT[b.type].r * 0.5) {
+        for (const b of G2.bloons.slice()) if (!b.dead && (!b.camo || e.camo) && Math.hypot(b.x - t.hx, b.y - t.hy) < e.rotor.r + BT[b.type].r * 0.5) {
           const wl = b.type === "lead";
           hit(b, e.rotor.dmg, s, null);
-          G.rotorHits = (G.rotorHits || 0) + 1;
-          if (wl) G.rotorLead = (G.rotorLead || 0) + 1;
+          G2.rotorHits = (G2.rotorHits || 0) + 1;
+          if (wl) G2.rotorLead = (G2.rotorLead || 0) + 1;
         }
       }
     }
@@ -11077,34 +18912,34 @@
       if (t.ddT <= 0) {
         t.ddT = e.downdraft.every;
         let n = 0;
-        for (const b of G.bloons) if (!b.dead && !BT[b.type].moab && (!b.camo || e.camo) && Math.hypot(b.x - t.hx, b.y - t.hy) < e.downdraft.r) {
+        for (const b of G2.bloons) if (!b.dead && !BT[b.type].moab && (!b.camo || e.camo) && Math.hypot(b.x - t.hx, b.y - t.hy) < e.downdraft.r) {
           b.d = Math.max(0, b.d - e.downdraft.push);
           n++;
         }
         if (n) {
-          G.downdrafts = (G.downdrafts || 0) + n;
-          G.fx.push({ k: "ring", x: t.hx, y: t.hy, r: 10, R: e.downdraft.r, life: 0.4, max: 0.4, col: "#dff6ff" });
+          G2.downdrafts = (G2.downdrafts || 0) + n;
+          G2.fx.push({ k: "ring", x: t.hx, y: t.hy, r: 10, R: e.downdraft.r, life: 0.4, max: 0.4, col: "#dff6ff" });
         }
       }
     }
     if (e.shove) {
-      for (const b of G.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad && Math.hypot(b.x - t.hx, b.y - t.hy) < e.shove.r) {
+      for (const b of G2.bloons) if (!b.dead && BT[b.type].moab && !BT[b.type].bad && Math.hypot(b.x - t.hx, b.y - t.hy) < e.shove.r) {
         const f = b.type === "zomg" ? 0.5 : b.type === "bfb" ? 0.75 : 1;
         b.d = Math.max(0, b.d - e.shove.push * f * dt);
         b.slowT = Math.max(b.slowT, 0.15);
         b.slowM = Math.min(b.slowM, e.shove.slow);
-        G.shoveT = (G.shoveT || 0) + dt;
+        G2.shoveT = (G2.shoveT || 0) + dt;
       }
     }
     if (e.minis) {
       if (e.minis.perm) t.miniUntil = 1e12;
-      else if (!(t.miniCd > G.time) && G.bloons.some((b) => !b.dead && progress(b) > 0.5)) {
-        t.miniUntil = G.time + e.minis.dur;
-        t.miniCd = G.time + e.minis.dur + e.minis.cd;
-        G.comancheCalls = (G.comancheCalls || 0) + 1;
-        G.fx.push({ k: "banner", txt: "Comanche Defense", life: 1.4, max: 1.4 });
+      else if (!(t.miniCd > G2.time) && G2.bloons.some((b) => !b.dead && progress(b) > 0.5)) {
+        t.miniUntil = G2.time + e.minis.dur;
+        t.miniCd = G2.time + e.minis.dur + e.minis.cd;
+        G2.comancheCalls = (G2.comancheCalls || 0) + 1;
+        G2.fx.push({ k: "banner", txt: "Comanche Defense", life: 1.4, max: 1.4 });
       }
-      if (t.miniUntil > G.time) {
+      if (t.miniUntil > G2.time) {
         t.minisOn = e.minis.n;
         t.mcd = (t.mcd || 0) - dt;
         if (t.mcd <= 0) {
@@ -11114,7 +18949,7 @@
             const q = miniPos(t, i, e.minis.n), b = nearestBloon(q[0], q[1], 210, null, true);
             if (b) {
               spawnProj(s, q[0], q[1], Math.atan2(b.y - q[1], b.x - q[0]), b);
-              G.miniShots = (G.miniShots || 0) + 1;
+              G2.miniShots = (G2.miniShots || 0) + 1;
             }
           }
         }
@@ -11131,88 +18966,88 @@
       t.altT[a.id] = a.every;
       let tg2 = b;
       if (a.seek || a.laser) {
-        const m = G.bloons.filter((x) => !x.dead && BT[x.type].moab && (!x.camo || e.camo) && Math.hypot(x.x - t.hx, x.y - t.hy) < e.range * 1.6);
+        const m = G2.bloons.filter((x) => !x.dead && BT[x.type].moab && (!x.camo || e.camo) && Math.hypot(x.x - t.hx, x.y - t.hy) < e.range * 1.6);
         if (m.length) tg2 = m.sort((p, q) => q.hp - p.hp)[0];
       }
       const s = srcOf(t, e, { proj: a.proj, dmg: a.dmg, pierce: a.pierce, splash: a.splash || 0, moab: a.moab || 0, speed: a.speed, life: a.life, seek: !!a.seek, hom: a.seek ? 10 : 0, dtype: "normal", knock: 0, size: a.laser ? 1.6 : 1 });
       const n = a.count || 1, ang = Math.atan2(tg2.y - t.hy, tg2.x - t.hx);
       for (let i = 0; i < n; i++) spawnProj(s, t.hx, t.hy, ang + (i - (n - 1) / 2) * 0.12, tg2);
-      G.heliAlt = G.heliAlt || {};
-      G.heliAlt[a.id] = (G.heliAlt[a.id] || 0) + n;
-      if (a.laser) G.fx.push({ k: "bolt", x: t.hx, y: t.hy, x2: tg2.x, y2: tg2.y, life: 0.12, max: 0.12 });
+      G2.heliAlt = G2.heliAlt || {};
+      G2.heliAlt[a.id] = (G2.heliAlt[a.id] || 0) + n;
+      if (a.laser) G2.fx.push({ k: "bolt", x: t.hx, y: t.hy, x2: tg2.x, y2: tg2.y, life: 0.12, max: 0.12 });
     }
   }
   function marineStep(dt) {
-    for (const m of G.marines) {
+    for (const m of G2.marines) {
       m.cd -= dt;
       if (m.cd <= 0) {
         let best = null;
-        for (const b of G.bloons) if (!b.dead && (!best || BT[b.type].tier > BT[best.type].tier || BT[b.type].tier === BT[best.type].tier && progress(b) > progress(best))) best = b;
+        for (const b of G2.bloons) if (!b.dead && (!best || BT[b.type].tier > BT[best.type].tier || BT[b.type].tier === BT[best.type].tier && progress(b) > progress(best))) best = b;
         if (best) {
           m.cd = 0.09;
           m.ang = Math.atan2(best.y - m.y, best.x - m.x);
           spawnProj(m.src, m.x, m.y - 6, m.ang, best);
-          G.marineShots = (G.marineShots || 0) + 1;
+          G2.marineShots = (G2.marineShots || 0) + 1;
         }
       }
     }
-    G.marines = G.marines.filter((m) => m.until > G.time);
+    G2.marines = G2.marines.filter((m) => m.until > G2.time);
   }
   function supplyDrop(t, a) {
     const x = t.hx ?? t.x, y = t.hy ?? t.y;
-    if (!G.chimps) {
+    if (!G2.chimps) {
       earn(a.amt);
-      G.lives += a.lives;
+      G2.lives += a.lives;
     }
-    G.supplyDrops = (G.supplyDrops || 0) + 1;
+    G2.supplyDrops = (G2.supplyDrops || 0) + 1;
     sfx.cash();
-    G.fx.push({ k: "crate", x, y: y + 12, life: 1.6, max: 1.6 });
-    G.fx.push({ k: "text", x, y: y - 34, txt: G.chimps ? "No income in CHIMPS" : "+$" + a.amt + "  +" + a.lives + " lives", col: "#ffe066", life: 1.6, max: 1.6 });
+    G2.fx.push({ k: "crate", x, y: y + 12, life: 1.6, max: 1.6 });
+    G2.fx.push({ k: "text", x, y: y - 34, txt: G2.chimps ? "No income in CHIMPS" : "+$" + a.amt + "  +" + a.lives + " lives", col: "#ffe066", life: 1.6, max: 1.6 });
     if (a.marine) {
-      G.marines = G.marines || [];
-      G.marines.push({ x: Math.max(30, Math.min(W - 30, x + 30)), y: Math.max(40, Math.min(H - 30, y + 26)), until: G.time + a.marine, cd: 0.4, ang: 0, src: srcOf(t, t.eff, { proj: "bullet", dmg: 4, pierce: 3, speed: 1300, life: 1.2, seek: true, hom: 10, camo: true, dtype: "normal", moab: 4, knock: 0, splash: 0, count: 1 }) });
-      G.marinesDeployed = (G.marinesDeployed || 0) + 1;
-      G.fx.push({ k: "banner", txt: "Marine Gunner deployed", life: 1.4, max: 1.4 });
+      G2.marines = G2.marines || [];
+      G2.marines.push({ x: Math.max(30, Math.min(W - 30, x + 30)), y: Math.max(40, Math.min(H - 30, y + 26)), until: G2.time + a.marine, cd: 0.4, ang: 0, src: srcOf(t, t.eff, { proj: "bullet", dmg: 4, pierce: 3, speed: 1300, life: 1.2, seek: true, hom: 10, camo: true, dtype: "normal", moab: 4, knock: 0, splash: 0, count: 1 }) });
+      G2.marinesDeployed = (G2.marinesDeployed || 0) + 1;
+      G2.fx.push({ k: "banner", txt: "Marine Gunner deployed", life: 1.4, max: 1.4 });
     }
   }
   function airSup(t, a) {
-    G.airSup = G.time + a.dur;
-    G.airSups = (G.airSups || 0) + 1;
-    G.dirty = true;
-    G.shake = 14;
+    G2.airSup = G2.time + a.dur;
+    G2.airSups = (G2.airSups || 0) + 1;
+    G2.dirty = true;
+    G2.shake = 14;
     sfx.boom();
-    G.fx.push({ k: "banner", txt: "Air Superiority", life: 1.8, max: 1.8 });
+    G2.fx.push({ k: "banner", txt: "Air Superiority", life: 1.8, max: 1.8 });
     const s = srcOf(t, t.eff, { dtype: "normal", knock: 0 });
     for (let i = 0; i < a.n; i++) {
-      const p = G.map.built[i % G.map.built.length], q = posAt(p, p.length * ((i + 0.5) / a.n));
-      G.fx.push({ k: "boom", x: q[0], y: q[1], r: 70, life: 0.6, max: 0.6, col: "#ffb02e" });
-      for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < 75) {
+      const p = G2.map.built[i % G2.map.built.length], q = posAt(p, p.length * ((i + 0.5) / a.n));
+      G2.fx.push({ k: "boom", x: q[0], y: q[1], r: 70, life: 0.6, max: 0.6, col: "#ffb02e" });
+      for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - q[0], b.y - q[1]) < 75) {
         hit(b, a.dmg, s, null);
-        G.orbitalHits = (G.orbitalHits || 0) + 1;
+        G2.orbitalHits = (G2.orbitalHits || 0) + 1;
       }
     }
   }
   function apopNext() {
-    G.running = false;
-    G.apopAdvances = (G.apopAdvances || 0) + 1;
-    G.roundsCleared = G.round;
-    for (const t of G.towers) if (t.def.hero && t.lvl < 20) {
-      t.xp += 120 + G.round * 25;
+    G2.running = false;
+    G2.apopAdvances = (G2.apopAdvances || 0) + 1;
+    G2.roundsCleared = G2.round;
+    for (const t of G2.towers) if (t.def.hero && t.lvl < 20) {
+      t.xp += 120 + G2.round * 25;
       while (t.lvl < 20 && t.xp >= HERO_XP(t.lvl)) {
         t.lvl++;
         refresh(t);
         emit("heroLevel", { t });
       }
     }
-    G.fx.push({ k: "banner", txt: "Round " + (G.round + 1) + " incoming", life: 1.2, max: 1.2 });
+    G2.fx.push({ k: "banner", txt: "Round " + (G2.round + 1) + " incoming", life: 1.2, max: 1.2 });
     startRound();
   }
   function setStance(t, v) {
     if (!t || !t.def.stance) return;
     t.stance = v ? 1 : 0;
     refresh(t);
-    G.dirty = true;
-    G.stanceSwaps = (G.stanceSwaps || 0) + 1;
+    G2.dirty = true;
+    G2.stanceSwaps = (G2.stanceSwaps || 0) + 1;
   }
   function heroSet(t, lvl) {
     t.lvl = lvl;
@@ -11220,17 +19055,17 @@
   }
   function eclipse(t, a) {
     setStance(t, t.stance ? 0 : 1);
-    t.eclipseT = G.time + a.dur;
-    G.eclipses = (G.eclipses || 0) + 1;
-    G.dirty = true;
-    G.shake = 8;
+    t.eclipseT = G2.time + a.dur;
+    G2.eclipses = (G2.eclipses || 0) + 1;
+    G2.dirty = true;
+    G2.shake = 8;
     sfx.boom();
-    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: a.r, life: 0.6, max: 0.6, col: "#ffffff" });
-    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20, R: a.r * 1.1, life: 0.8, max: 0.8, col: t.stance ? "#9fd8ff" : "#ffd23a" });
+    G2.fx.push({ k: "ring", x: t.x, y: t.y, r: 10, R: a.r, life: 0.6, max: 0.6, col: "#ffffff" });
+    G2.fx.push({ k: "ring", x: t.x, y: t.y, r: 20, R: a.r * 1.1, life: 0.8, max: 0.8, col: t.stance ? "#9fd8ff" : "#ffd23a" });
     const s = srcOf(t, t.eff, { dtype: "normal", knock: 0 });
-    for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) {
+    for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - t.x, b.y - t.y) < a.r) {
       hit(b, a.dmg, s, null);
-      G.eclipseHits = (G.eclipseHits || 0) + 1;
+      G2.eclipseHits = (G2.eclipseHits || 0) + 1;
     }
   }
   function novaStep(t, e, dt) {
@@ -11239,19 +19074,19 @@
     t.nvT = 0.07;
     const a = t.nova || { dmg: 40, moab: 120 };
     let b = null;
-    for (const x of G.bloons) if (!x.dead && Math.hypot(x.x - t.x, x.y - t.y) < e.range * 1.6 && (!b || BT[x.type].tier > BT[b.type].tier)) b = x;
+    for (const x of G2.bloons) if (!x.dead && Math.hypot(x.x - t.x, x.y - t.y) < e.range * 1.6 && (!b || BT[x.type].tier > BT[b.type].tier)) b = x;
     if (!b) return;
     const ang = Math.atan2(b.y - t.y + 20, b.x - t.x);
     spawnProj(srcOf(t, e, { proj: "laser", dmg: a.dmg, moab: a.moab, pierce: 10, dtype: "normal", speed: 1400, life: 0.7, burn: 3, burnDur: 2, seek: false, knock: 0, camo: true }), t.x - 8, t.y - 30, ang, b);
     spawnProj(srcOf(t, e, { proj: "ice", dmg: Math.round(a.dmg * 0.6), moab: Math.round(a.moab * 0.6), pierce: 6, seek: true, hom: 14, slow: 0.5, slowDur: 1, camo: true, decamoHit: true, dtype: "normal", speed: 900, life: 0.9, knock: 0 }), t.x + 8, t.y - 30, ang, b);
-    G.fx.push({ k: "beam2", x: t.x - 8, y: t.y - 30, x2: b.x, y2: b.y, col: "#ffd23a", w: 4, life: 0.1, max: 0.1 });
-    G.fx.push({ k: "beam2", x: t.x + 8, y: t.y - 30, x2: b.x + 4, y2: b.y - 4, col: "#9fd8ff", w: 3, life: 0.1, max: 0.1 });
-    G.novaShots = (G.novaShots || 0) + 2;
+    G2.fx.push({ k: "beam2", x: t.x - 8, y: t.y - 30, x2: b.x, y2: b.y, col: "#ffd23a", w: 4, life: 0.1, max: 0.1 });
+    G2.fx.push({ k: "beam2", x: t.x + 8, y: t.y - 30, x2: b.x + 4, y2: b.y - 4, col: "#9fd8ff", w: 3, life: 0.1, max: 0.1 });
+    G2.novaShots = (G2.novaShots || 0) + 2;
   }
   function mortarAim(t) {
     if (t.lockX === void 0) {
       let best = null, bd = 1e9;
-      for (const p of G.map.built) for (let i = 0; i <= 80; i++) {
+      for (const p of G2.map.built) for (let i = 0; i <= 80; i++) {
         const q = posAt(p, p.length * i / 80), dd = Math.hypot(q[0] - t.x, q[1] - t.y);
         if (dd < bd) {
           bd = dd;
@@ -11267,7 +19102,7 @@
     const aim2 = mortarAim(t);
     t.gang = Math.atan2(aim2[1] - (t.y - 20), aim2[0] - t.x);
     t.cd -= dt;
-    if (t.cd <= 0 && G.bloons.length) {
+    if (t.cd <= 0 && G2.bloons.length) {
       t.cd = e.rate;
       t.anim = 1;
       t.shots++;
@@ -11275,60 +19110,60 @@
     }
     for (const a of e.alts || []) if (a.kind === "cinder") {
       t.altT[a.id] = (t.altT[a.id] ?? 0.4) - dt;
-      if (t.altT[a.id] <= 0 && G.bloons.length) {
+      if (t.altT[a.id] <= 0 && G2.bloons.length) {
         t.altT[a.id] = a.every;
-        G.fields.push({ fk: "mfire", x: aim2[0] + (Math.random() - 0.5) * 30, y: aim2[1] + (Math.random() - 0.5) * 20, r: a.r, life: a.dur, max: a.dur, dps: a.dps, moab: a.moab, tick: 0, src: srcOf(t, e, { dtype: "normal", knock: 0, stun: 0, moabStun: 0, burn: 0, decamoHit: false }), shatter: !!e.shatter });
-        G.firePools = (G.firePools || 0) + 1;
+        G2.fields.push({ fk: "mfire", x: aim2[0] + (Math.random() - 0.5) * 30, y: aim2[1] + (Math.random() - 0.5) * 20, r: a.r, life: a.dur, max: a.dur, dps: a.dps, moab: a.moab, tick: 0, src: srcOf(t, e, { dtype: "normal", knock: 0, stun: 0, moabStun: 0, burn: 0, decamoHit: false }), shatter: !!e.shatter });
+        G2.firePools = (G2.firePools || 0) + 1;
       }
     }
-    if (t.awe > G.time) {
+    if (t.awe > G2.time) {
       t.aweT = (t.aweT || 0) - dt;
       while (t.aweT <= 0) {
         t.aweT += t.aweEvery;
-        const p = G.map.built[Math.floor(Math.random() * G.map.built.length)], q = posAt(p, p.length * (0.04 + Math.random() * 0.92));
+        const p = G2.map.built[Math.floor(Math.random() * G2.map.built.length)], q = posAt(p, p.length * (0.04 + Math.random() * 0.92));
         blast2(t, e, q[0], q[1], t.aweSrc);
-        G.aweShells = (G.aweShells || 0) + 1;
+        G2.aweShells = (G2.aweShells || 0) + 1;
       }
     }
   }
   function fireShell(t, e, aim2, i) {
     const a = Math.random() * 6.283, r = Math.random() * (e.acc ?? 34), x = aim2[0] + Math.cos(a) * r, y = aim2[1] + Math.sin(a) * r * 0.7;
     const x0 = t.x + Math.cos(t.gang) * 20 + (i - ((e.count || 1) - 1) / 2) * 12, y0 = t.y - 26;
-    G.shells = G.shells || [];
-    G.shells.push({ t, x0, y0, x, y, p: -i * 0.08, dur: 0.45 + Math.hypot(x - x0, y - y0) / 1800, big: !!e.nuke });
-    G.shellsFired = (G.shellsFired || 0) + 1;
+    G2.shells = G2.shells || [];
+    G2.shells.push({ t, x0, y0, x, y, p: -i * 0.08, dur: 0.45 + Math.hypot(x - x0, y - y0) / 1800, big: !!e.nuke });
+    G2.shellsFired = (G2.shellsFired || 0) + 1;
   }
   function shellStep(dt) {
-    for (const s of G.shells || []) {
+    for (const s of G2.shells || []) {
       s.p += dt / s.dur;
       if (s.p >= 1) {
         s.done = true;
-        if (G.towers.includes(s.t) && s.t.eff) blast2(s.t, s.t.eff, s.x, s.y);
+        if (G2.towers.includes(s.t) && s.t.eff) blast2(s.t, s.t.eff, s.x, s.y);
       }
     }
-    if (G.shells) G.shells = G.shells.filter((s) => !s.done);
-    for (const c of G.craters || []) c.life -= dt;
-    if (G.craters) G.craters = G.craters.filter((c) => c.life > 0);
+    if (G2.shells) G2.shells = G2.shells.filter((s) => !s.done);
+    for (const c of G2.craters || []) c.life -= dt;
+    if (G2.craters) G2.craters = G2.craters.filter((c) => c.life > 0);
   }
   function blast2(t, e, x, y, over) {
     const R2 = over && over.r || e.splash || 40, src = srcOf(t, e, Object.assign({ knock: 0, splash: 0 }, over || {}));
     let n = over ? 999 : e.pierce;
-    G.fx.push({ k: "boom", x, y, r: R2, life: 0.45, max: 0.45, col: e.cin || over && over.big ? "#ff6a2a" : void 0 });
-    G.craters = G.craters || [];
-    if (G.craters.length > 60) G.craters.shift();
-    G.craters.push({ x, y, r: R2 * 0.6, life: 4 });
+    G2.fx.push({ k: "boom", x, y, r: R2, life: 0.45, max: 0.45, col: e.cin || over && over.big ? "#ff6a2a" : void 0 });
+    G2.craters = G2.craters || [];
+    if (G2.craters.length > 60) G2.craters.shift();
+    G2.craters.push({ x, y, r: R2 * 0.6, life: 4 });
     if (e.nuke && !over || over && over.big) {
-      G.fx.push({ k: "ring", x, y, r: 10, R: R2 * 1.5, life: 0.6, max: 0.6, col: "#ffd27a" });
-      G.shake = Math.max(G.shake || 0, 7);
-      G.nukes = (G.nukes || 0) + 1;
+      G2.fx.push({ k: "ring", x, y, r: 10, R: R2 * 1.5, life: 0.6, max: 0.6, col: "#ffd27a" });
+      G2.shake = Math.max(G2.shake || 0, 7);
+      G2.nukes = (G2.nukes || 0) + 1;
     }
     sfx.boom();
-    for (const b of G.bloons.slice()) {
+    for (const b of G2.bloons.slice()) {
       if (n <= 0) break;
       if (b.dead || Math.hypot(b.x - x, b.y - y) > R2 + BT[b.type].r * 0.5) continue;
       if (src.decamoHit && b.camo && b.type !== "ddt") {
         b.camo = false;
-        G.flared = (G.flared || 0) + 1;
+        G2.flared = (G2.flared || 0) + 1;
       }
       let bonus = 0;
       if (b.fort) bonus += e.fortDmg || 0;
@@ -11336,14 +19171,14 @@
         b.fort = false;
         b.hp = Math.ceil(b.hp / 2);
         b.maxhp = Math.ceil(b.maxhp / 2);
-        G.shattered = (G.shattered || 0) + 1;
+        G2.shattered = (G2.shattered || 0) + 1;
       }
       hit(b, (src.dmg || 1) + bonus, src, null);
       n--;
-      G.blastHits = (G.blastHits || 0) + 1;
+      G2.blastHits = (G2.blastHits || 0) + 1;
       if (!b.dead && b.stun > 0) {
-        G.shellStuns = (G.shellStuns || 0) + 1;
-        if (BT[b.type].moab) G.moabStuns = (G.moabStuns || 0) + 1;
+        G2.shellStuns = (G2.shellStuns || 0) + 1;
+        if (BT[b.type].moab) G2.moabStuns = (G2.moabStuns || 0) + 1;
       }
     }
   }
@@ -11352,16 +19187,16 @@
     f.tick -= dt;
     if (f.tick > 0) return;
     f.tick = 0.2;
-    for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.4) {
+    for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BT[b.type].r * 0.4) {
       if (f.shatter && b.fort && !BT[b.type].bad && b.type !== "boss") {
         b.fort = false;
         b.hp = Math.ceil(b.hp / 2);
         b.maxhp = Math.ceil(b.maxhp / 2);
-        G.shattered = (G.shattered || 0) + 1;
-        G.fireShatter = (G.fireShatter || 0) + 1;
+        G2.shattered = (G2.shattered || 0) + 1;
+        G2.fireShatter = (G2.fireShatter || 0) + 1;
       }
       hit(b, Math.max(1, Math.round(f.dps * 0.2)) + (BT[b.type].moab ? Math.round(f.moab * 0.2) : 0), f.src, null, true);
-      G.fireTicks = (G.fireTicks || 0) + 1;
+      G2.fireTicks = (G2.fireTicks || 0) + 1;
     }
   }
   var BEAST = {
@@ -11372,7 +19207,7 @@
   var isBlimp = (b) => !!BT[b.type].moab;
   function beastPick(t, R2, want) {
     let best = null;
-    for (const b of G.bloons) {
+    for (const b of G2.bloons) {
       if (b.dead || b.carriedBy) continue;
       if (Math.hypot(b.x - t.x, b.y - t.y) > R2) continue;
       if (want && !want(b)) continue;
@@ -11382,7 +19217,7 @@
   }
   function trackNear(t) {
     let best = null, bd = 1e9;
-    for (const p of G.map.built) for (let i = 0; i <= 80; i++) {
+    for (const p of G2.map.built) for (let i = 0; i <= 80; i++) {
       const q = posAt(p, p.length * i / 80), d = Math.hypot(q[0] - t.x, q[1] - t.y);
       if (d < bd) {
         bd = d;
@@ -11393,7 +19228,7 @@
   }
   function beastStep(t, e, dt) {
     t.bst = t.bst || {};
-    const k = t.paragon ? 1 + (t.degree || 1) / 40 : 1, rage = t.rampT > G.time ? 3 : 1;
+    const k2 = t.paragon ? 1 + (t.degree || 1) / 40 : 1, rage = t.rampT > G2.time ? 3 : 1;
     const src = srcOf(t, e, { dtype: "normal", knock: 0, stun: 0, slow: 0, burn: 0 });
     for (const kind of ["sky", "sea", "land"]) {
       const lv = e[kind] || 0;
@@ -11403,23 +19238,23 @@
       }
       let B = t.bst[kind];
       if (!B) {
-        B = t.bst[kind] = { kind, x: t.x + (kind === "sea" ? 40 : kind === "land" ? -30 : 0), y: t.y + (kind === "sky" ? -50 : 20), tx: null, ty: null, cd: 0.6, act: 0, carry: null, face: 1, born: G.time };
-        G.beastsSummoned = (G.beastsSummoned || 0) + 1;
-        G.fx.push({ k: "ring", x: B.x, y: B.y, r: 4, R: 40, life: 0.5, max: 0.5, col: "#9dffb0" });
+        B = t.bst[kind] = { kind, x: t.x + (kind === "sea" ? 40 : kind === "land" ? -30 : 0), y: t.y + (kind === "sky" ? -50 : 20), tx: null, ty: null, cd: 0.6, act: 0, carry: null, face: 1, born: G2.time };
+        G2.beastsSummoned = (G2.beastsSummoned || 0) + 1;
+        G2.fx.push({ k: "ring", x: B.x, y: B.y, r: 4, R: 40, life: 0.5, max: 0.5, col: "#9dffb0" });
       }
       B.lv = lv;
       B.act = Math.max(0, B.act - dt);
       const T2 = BEAST[kind], R2 = T2.r[lv];
       if (kind === "sky" && B.carry) {
         const b = B.carry;
-        if (b.dead || !G.bloons.includes(b)) {
+        if (b.dead || !G2.bloons.includes(b)) {
           B.carry = null;
         } else {
           b.stun = Math.max(b.stun, 0.12);
           const v = (isBlimp(b) ? 170 : 240) * dt;
           b.d = Math.max(0, b.d - v);
-          G.carryDist = (G.carryDist || 0) + v;
-          const q = posAt(G.map.built[b.path], b.d);
+          G2.carryDist = (G2.carryDist || 0) + v;
+          const q = posAt(G2.map.built[b.path], b.d);
           b.x = q[0];
           b.y = q[1];
           B.x = b.x;
@@ -11429,13 +19264,13 @@
           if (B.carryT <= 0) {
             b.carriedBy = null;
             B.carry = null;
-            hit(b, Math.round(T2.dmg[lv] * k), src, null, true);
-            G.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: 40, life: 0.4, max: 0.4, col: "#ffe08a" });
+            hit(b, Math.round(T2.dmg[lv] * k2), src, null, true);
+            G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: 40, life: 0.4, max: 0.4, col: "#ffe08a" });
           }
           continue;
         }
       }
-      const home = kind === "sky" ? [t.x + Math.cos(G.time * 1.6 + t.id) * 46, t.y - 46 + Math.sin(G.time * 1.6 + t.id) * 18] : kind === "sea" ? t.seaHome || (t.seaHome = trackNear(t)) : [t.x - 34, t.y + 18];
+      const home = kind === "sky" ? [t.x + Math.cos(G2.time * 1.6 + t.id) * 46, t.y - 46 + Math.sin(G2.time * 1.6 + t.id) * 18] : kind === "sea" ? t.seaHome || (t.seaHome = trackNear(t)) : [t.x - 34, t.y + 18];
       if (B.tx !== null && B.act <= 0) {
         B.tx = null;
         B.ty = null;
@@ -11449,7 +19284,7 @@
         if (Math.abs(dx) > 2) B.face = dx > 0 ? 1 : -1;
       }
       B.cd -= dt * rage;
-      if (B.cd > 0 || !G.bloons.length) continue;
+      if (B.cd > 0 || !G2.bloons.length) continue;
       if (kind === "sky") {
         const b = beastPick(t, R2, (x) => x.type !== "boss" && (!x.camo || e.camo || lv >= 5));
         if (!b) continue;
@@ -11459,27 +19294,27 @@
         B.act = 0.35;
         B.x += (b.x - B.x) * 0.6;
         B.y += (b.y - 20 - B.y) * 0.6;
-        G.skyDives = (G.skyDives || 0) + 1;
+        G2.skyDives = (G2.skyDives || 0) + 1;
         const big = isBlimp(b), heavy = ["zomg", "ddt", "bad"].includes(b.type);
         if (heavy) {
           const kb = lv >= 5 ? b.type === "bad" ? lv >= 6 ? 90 : 0 : 160 : 0;
           if (kb) {
             b.d = Math.max(0, b.d - kb);
-            G.knockbacks = (G.knockbacks || 0) + 1;
+            G2.knockbacks = (G2.knockbacks || 0) + 1;
           }
-          hit(b, Math.round(T2.dmg[lv] * k * (lv >= 5 ? 3 : 1)), src, null, true);
+          hit(b, Math.round(T2.dmg[lv] * k2 * (lv >= 5 ? 3 : 1)), src, null, true);
           if (lv >= 5) {
-            G.rocHits = (G.rocHits || 0) + 1;
-            G.fx.push({ k: "ring", x: b.x, y: b.y, r: 10, R: 80, life: 0.5, max: 0.5, col: "#ffd27a" });
+            G2.rocHits = (G2.rocHits || 0) + 1;
+            G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 10, R: 80, life: 0.5, max: 0.5, col: "#ffd27a" });
           }
         } else if (big && lv >= 4 || !big && lv >= 3) {
           b.carriedBy = t.id;
           B.carry = b;
           B.carryT = big ? 1.4 : 1;
-          G.carried = (G.carried || 0) + 1;
-          if (big) G.carriedMoab = (G.carriedMoab || 0) + 1;
-          G.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 30, life: 0.3, max: 0.3, col: "#ffffff" });
-        } else hit(b, Math.round(T2.dmg[lv] * k), src, null, true);
+          G2.carried = (G2.carried || 0) + 1;
+          if (big) G2.carriedMoab = (G2.carriedMoab || 0) + 1;
+          G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 4, R: 30, life: 0.3, max: 0.3, col: "#ffffff" });
+        } else hit(b, Math.round(T2.dmg[lv] * k2), src, null, true);
       } else if (kind === "sea") {
         const b = beastPick(t, R2, (x) => !x.camo || e.camo || lv >= 4);
         if (!b) continue;
@@ -11489,29 +19324,29 @@
         B.act = 0.45;
         B.x += (b.x - B.x) * 0.7;
         B.y += (b.y - B.y) * 0.7;
-        G.seaChomps = (G.seaChomps || 0) + 1;
-        let d = T2.dmg[lv] * k;
+        G2.seaChomps = (G2.seaChomps || 0) + 1;
+        let d = T2.dmg[lv] * k2;
         const big = isBlimp(b);
         if (big && lv >= 4) {
           d *= lv >= 5 ? 3 : 2.5;
           if (b.type !== "boss" && b.type !== "bad" && b.type !== "zomg") b.stun = Math.max(b.stun, lv >= 5 ? 0.9 : 0.7);
-          if (lv === 4) G.drags = (G.drags || 0) + 1;
+          if (lv === 4) G2.drags = (G2.drags || 0) + 1;
         }
-        if (lv >= 5 && (b.type === "zomg" || b.type === "bad") && b.hp <= 4e3 * k) {
+        if (lv >= 5 && (b.type === "zomg" || b.type === "bad") && b.hp <= 4e3 * k2) {
           d = b.hp + 1;
-          G.oneBites = (G.oneBites || 0) + 1;
+          G2.oneBites = (G2.oneBites || 0) + 1;
         }
         const hp0 = b.hp;
         hit(b, Math.round(d), src, null, true);
         if (lv >= 5) {
-          G.megaChomps = (G.megaChomps || 0) + 1;
-          if (big) G.megaBlimpDmg = (G.megaBlimpDmg || 0) + Math.max(0, hp0 - Math.max(0, b.dead ? 0 : b.hp));
+          G2.megaChomps = (G2.megaChomps || 0) + 1;
+          if (big) G2.megaBlimpDmg = (G2.megaBlimpDmg || 0) + Math.max(0, hp0 - Math.max(0, b.dead ? 0 : b.hp));
         }
         if (lv >= 3) {
-          for (const o of G.bloons.slice()) if (o !== b && !o.dead && Math.hypot(o.x - b.x, o.y - b.y) < (lv >= 5 ? 90 : 40)) hit(o, Math.round((lv >= 5 ? 40 : 4) * k), src, null, true);
+          for (const o of G2.bloons.slice()) if (o !== b && !o.dead && Math.hypot(o.x - b.x, o.y - b.y) < (lv >= 5 ? 90 : 40)) hit(o, Math.round((lv >= 5 ? 40 : 4) * k2), src, null, true);
         }
-        G.fx.push({ k: "ring", x: b.x, y: b.y, r: 8, R: lv >= 5 ? 90 : 36, life: 0.4, max: 0.4, col: "#7fd8ff" });
-        if (lv >= 5) G.shake = Math.max(G.shake || 0, 4);
+        G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 8, R: lv >= 5 ? 90 : 36, life: 0.4, max: 0.4, col: "#7fd8ff" });
+        if (lv >= 5) G2.shake = Math.max(G2.shake || 0, 4);
       } else {
         const b = beastPick(t, R2, (x) => !x.camo || e.camo || lv >= 5);
         if (!b) continue;
@@ -11523,123 +19358,123 @@
         B.y += (b.y - B.y) * 0.5;
         const A = T2.aoe[lv];
         let n = 0;
-        for (const o of G.bloons.slice()) if (!o.dead && Math.hypot(o.x - b.x, o.y - b.y) < A + BT[o.type].r * 0.5) {
-          hit(o, Math.round(T2.dmg[lv] * k * (isBlimp(o) && lv >= 3 ? 3 : 1)), src, null, true);
+        for (const o of G2.bloons.slice()) if (!o.dead && Math.hypot(o.x - b.x, o.y - b.y) < A + BT[o.type].r * 0.5) {
+          hit(o, Math.round(T2.dmg[lv] * k2 * (isBlimp(o) && lv >= 3 ? 3 : 1)), src, null, true);
           n++;
           if (n > 40) break;
         }
-        G.landChomps = (G.landChomps || 0) + 1;
-        G.landHits = (G.landHits || 0) + n;
-        G.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: A, life: 0.3, max: 0.3, col: "#ffb070" });
+        G2.landChomps = (G2.landChomps || 0) + 1;
+        G2.landHits = (G2.landHits || 0) + n;
+        G2.fx.push({ k: "ring", x: b.x, y: b.y, r: 6, R: A, life: 0.3, max: 0.3, col: "#ffb070" });
       }
     }
   }
   function stomp(t, a) {
     const B = t.bst && t.bst.land, cx = B ? B.x : t.x, cy = B ? B.y : t.y, src = srcOf(t, t.eff, { dtype: "normal", knock: 0 });
-    G.stomps = (G.stomps || 0) + 1;
-    G.shake = a.big ? 18 : 9;
+    G2.stomps = (G2.stomps || 0) + 1;
+    G2.shake = a.big ? 18 : 9;
     sfx.boom();
-    if (B) B.stompT = G.time + 0.7;
-    G.fx.push({ k: "ring", x: cx, y: cy, r: 10, R: a.r, life: 0.7, max: 0.7, col: "#ffb070" });
-    G.fx.push({ k: "ring", x: cx, y: cy, r: 30, R: a.r * 0.7, life: 0.5, max: 0.5, col: "#fff0c0" });
-    G.fx.push({ k: "boom", x: cx, y: cy, r: 80, life: 0.5, max: 0.5, col: "#c8803a" });
-    G.fx.push({ k: "banner", txt: a.big ? "Mega Stomp" : "Primal Stomp", life: 1.2, max: 1.2 });
-    for (const b of G.bloons.slice()) {
+    if (B) B.stompT = G2.time + 0.7;
+    G2.fx.push({ k: "ring", x: cx, y: cy, r: 10, R: a.r, life: 0.7, max: 0.7, col: "#ffb070" });
+    G2.fx.push({ k: "ring", x: cx, y: cy, r: 30, R: a.r * 0.7, life: 0.5, max: 0.5, col: "#fff0c0" });
+    G2.fx.push({ k: "boom", x: cx, y: cy, r: 80, life: 0.5, max: 0.5, col: "#c8803a" });
+    G2.fx.push({ k: "banner", txt: a.big ? "Mega Stomp" : "Primal Stomp", life: 1.2, max: 1.2 });
+    for (const b of G2.bloons.slice()) {
       if (b.dead || Math.hypot(b.x - cx, b.y - cy) > a.r) continue;
       const bl = isBlimp(b);
       if (b.type !== "boss") b.stun = Math.max(b.stun, bl ? a.moabStun : a.stun);
       hit(b, bl ? a.moab : a.dmg, src, null, true);
-      G.stompHits = (G.stompHits || 0) + 1;
+      G2.stompHits = (G2.stompHits || 0) + 1;
     }
   }
   function roar(t, a) {
-    t.rampT = G.time + a.dur;
-    G.roars = (G.roars || 0) + 1;
-    G.shake = 20;
+    t.rampT = G2.time + a.dur;
+    G2.roars = (G2.roars || 0) + 1;
+    G2.shake = 20;
     sfx.horn();
-    G.fx.push({ k: "banner", txt: "Apex Roar", life: 1.8, max: 1.8 });
-    G.fx.push({ k: "flash", col: "rgba(255,200,120,.45)", life: 0.7, max: 0.7 });
-    G.fx.push({ k: "ring", x: t.x, y: t.y, r: 20, R: 900, life: 1, max: 1, col: "#ffd27a" });
+    G2.fx.push({ k: "banner", txt: "Apex Roar", life: 1.8, max: 1.8 });
+    G2.fx.push({ k: "flash", col: "rgba(255,200,120,.45)", life: 0.7, max: 0.7 });
+    G2.fx.push({ k: "ring", x: t.x, y: t.y, r: 20, R: 900, life: 1, max: 1, col: "#ffd27a" });
     const src = srcOf(t, t.eff, { dtype: "normal", knock: 0 });
-    for (const b of G.bloons.slice()) {
+    for (const b of G2.bloons.slice()) {
       if (b.dead) continue;
       if (b.type !== "boss") b.stun = Math.max(b.stun, isBlimp(b) ? a.moabStun : a.stun);
       hit(b, isBlimp(b) ? a.moab : a.dmg, src, null, true);
-      G.roarHits = (G.roarHits || 0) + 1;
+      G2.roarHits = (G2.roarHits || 0) + 1;
     }
   }
   var TOTEMS = ["storm", "frost", "valor"];
   function totemStep(t, e, dt) {
-    G.totems = G.totems || [];
+    G2.totems = G2.totems || [];
     t.totT = (t.totT ?? 1.2) - dt;
     if (t.totT > 0) return;
     t.totT = 3.5;
-    const mine = G.totems.filter((k) => k.t === t);
+    const mine = G2.totems.filter((k2) => k2.t === t);
     if (mine.length >= e.totemN) return;
-    const kind = TOTEMS.find((x) => !mine.some((k) => k.kind === x)) || "storm";
+    const kind = TOTEMS.find((x) => !mine.some((k2) => k2.kind === x)) || "storm";
     let spot = null;
     for (let i = 0; i < 60 && !spot; i++) {
-      const p = G.map.built[Math.floor(Math.random() * G.map.built.length)], q = posAt(p, p.length * (0.05 + Math.random() * 0.9)), side = Math.random() < 0.5 ? 1 : -1, off = G.map.trackW / 2 + 18, x = q[0] + Math.cos(q[2] + 1.5708) * off * side, y = q[1] + Math.sin(q[2] + 1.5708) * off * side;
-      if (Math.hypot(x - t.x, y - t.y) < e.range && x > 20 && x < W - 20 && y > 40 && y < H - 20 && !G.totems.some((k) => Math.hypot(k.x - x, k.y - y) < 50) && G.map.built.every((pp) => distToPath(pp, x, y) > G.map.trackW / 2 + 8)) spot = [x, y];
+      const p = G2.map.built[Math.floor(Math.random() * G2.map.built.length)], q = posAt(p, p.length * (0.05 + Math.random() * 0.9)), side = Math.random() < 0.5 ? 1 : -1, off = G2.map.trackW / 2 + 18, x = q[0] + Math.cos(q[2] + 1.5708) * off * side, y = q[1] + Math.sin(q[2] + 1.5708) * off * side;
+      if (Math.hypot(x - t.x, y - t.y) < e.range && x > 20 && x < W - 20 && y > 40 && y < H - 20 && !G2.totems.some((k2) => Math.hypot(k2.x - x, k2.y - y) < 50) && G2.map.built.every((pp) => distToPath(pp, x, y) > G2.map.trackW / 2 + 8)) spot = [x, y];
     }
     if (!spot) {
       const a = mine.length * 2.1;
       spot = [t.x + Math.cos(a) * 60, t.y + Math.sin(a) * 45];
     }
-    G.totems.push({ t, kind, x: spot[0], y: spot[1], cd: 0.5, born: G.time, pulse: 0 });
-    G.totemsPlaced = (G.totemsPlaced || 0) + 1;
-    G.dirty = true;
-    G.fx.push({ k: "ring", x: spot[0], y: spot[1], r: 4, R: 46, life: 0.5, max: 0.5, col: kind === "storm" ? "#ffe066" : kind === "frost" ? "#8fe3ff" : "#ff9a5a" });
+    G2.totems.push({ t, kind, x: spot[0], y: spot[1], cd: 0.5, born: G2.time, pulse: 0 });
+    G2.totemsPlaced = (G2.totemsPlaced || 0) + 1;
+    G2.dirty = true;
+    G2.fx.push({ k: "ring", x: spot[0], y: spot[1], r: 4, R: 46, life: 0.5, max: 0.5, col: kind === "storm" ? "#ffe066" : kind === "frost" ? "#8fe3ff" : "#ff9a5a" });
   }
   function totemTick(dt) {
-    G.totems = G.totems.filter((k) => G.towers.includes(k.t));
-    for (const k of G.totems) {
-      const surge = k.t.surgeT > G.time, e = k.t.eff || {};
-      k.pulse = Math.max(0, k.pulse - dt);
-      k.cd -= dt * (surge ? 4 : 1);
-      if (k.cd > 0) continue;
-      if (k.kind === "storm") {
-        k.cd = 0.75;
-        const src = srcOf(k.t, e, { dtype: "normal", knock: 0 });
-        const list = G.bloons.filter((b) => !b.dead && !b.camo && Math.hypot(b.x - k.x, b.y - k.y) < 150).sort((p, q) => progress(q) - progress(p)).slice(0, surge ? 3 : 1);
+    G2.totems = G2.totems.filter((k2) => G2.towers.includes(k2.t));
+    for (const k2 of G2.totems) {
+      const surge = k2.t.surgeT > G2.time, e = k2.t.eff || {};
+      k2.pulse = Math.max(0, k2.pulse - dt);
+      k2.cd -= dt * (surge ? 4 : 1);
+      if (k2.cd > 0) continue;
+      if (k2.kind === "storm") {
+        k2.cd = 0.75;
+        const src = srcOf(k2.t, e, { dtype: "normal", knock: 0 });
+        const list = G2.bloons.filter((b) => !b.dead && !b.camo && Math.hypot(b.x - k2.x, b.y - k2.y) < 150).sort((p, q) => progress(q) - progress(p)).slice(0, surge ? 3 : 1);
         for (const b of list) {
-          G.fx.push({ k: "beam2", x: k.x, y: k.y - 34, x2: b.x, y2: b.y, col: "#ffe066", w: 3, life: 0.12, max: 0.12 });
+          G2.fx.push({ k: "beam2", x: k2.x, y: k2.y - 34, x2: b.x, y2: b.y, col: "#ffe066", w: 3, life: 0.12, max: 0.12 });
           hit(b, (e.totemDmg || 2) * (BT[b.type].moab ? 3 : 1), src, null, true);
-          G.zaps = (G.zaps || 0) + 1;
-          if (surge) G.surgeZaps = (G.surgeZaps || 0) + 1;
+          G2.zaps = (G2.zaps || 0) + 1;
+          if (surge) G2.surgeZaps = (G2.surgeZaps || 0) + 1;
         }
-        if (list.length) k.pulse = 0.3;
-      } else if (k.kind === "frost") {
-        k.cd = 0.4;
+        if (list.length) k2.pulse = 0.3;
+      } else if (k2.kind === "frost") {
+        k2.cd = 0.4;
         let n = 0;
-        const src = srcOf(k.t, e, { dtype: "normal", knock: 0 });
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - k.x, b.y - k.y) < 125) {
+        const src = srcOf(k2.t, e, { dtype: "normal", knock: 0 });
+        for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - k2.x, b.y - k2.y) < 125) {
           b.slowT = Math.max(b.slowT, 0.6);
           b.slowM = Math.min(b.slowM, BT[b.type].moab ? 0.75 : 0.5);
           n++;
           if (surge) {
             hit(b, 1, src, null, true);
-            G.surgeFrost = (G.surgeFrost || 0) + 1;
+            G2.surgeFrost = (G2.surgeFrost || 0) + 1;
           }
         }
-        G.frostSlows = (G.frostSlows || 0) + n;
-        if (n) k.pulse = 0.3;
+        G2.frostSlows = (G2.frostSlows || 0) + n;
+        if (n) k2.pulse = 0.3;
       } else {
-        k.cd = 1;
-        k.pulse = 0.3;
+        k2.cd = 1;
+        k2.pulse = 0.3;
       }
     }
   }
   function guardian(t, a) {
-    G.guards = G.guards || [];
-    G.convergences = (G.convergences || 0) + 1;
+    G2.guards = G2.guards || [];
+    G2.convergences = (G2.convergences || 0) + 1;
     sfx.horn();
-    G.fx.push({ k: "banner", txt: "Ancestral Convergence", life: 1.8, max: 1.8 });
-    G.map.built.forEach((p, i) => G.guards.push({ t, path: i, d: p.length - 10, sp: a.speed || 170, dmg: a.dmg, moab: a.moab, tick: 0, x: 0, y: 0, ang: 0, born: G.time }));
+    G2.fx.push({ k: "banner", txt: "Ancestral Convergence", life: 1.8, max: 1.8 });
+    G2.map.built.forEach((p, i) => G2.guards.push({ t, path: i, d: p.length - 10, sp: a.speed || 170, dmg: a.dmg, moab: a.moab, tick: 0, x: 0, y: 0, ang: 0, born: G2.time }));
   }
   function guardStep(dt) {
-    for (const q of G.guards) {
-      const p = G.map.built[q.path];
+    for (const q of G2.guards) {
+      const p = G2.map.built[q.path];
       q.d -= q.sp * dt;
       const s = posAt(p, Math.max(0, q.d));
       q.x = s[0];
@@ -11649,54 +19484,54 @@
       if (q.tick <= 0) {
         q.tick = 0.2;
         const src = srcOf(q.t, q.t.eff || {}, { dtype: "normal", knock: 0 });
-        for (const b of G.bloons.slice()) if (!b.dead && Math.hypot(b.x - q.x, b.y - q.y) < 64 + BT[b.type].r * 0.5) {
+        for (const b of G2.bloons.slice()) if (!b.dead && Math.hypot(b.x - q.x, b.y - q.y) < 64 + BT[b.type].r * 0.5) {
           hit(b, BT[b.type].moab ? q.moab : q.dmg, src, null, true);
-          G.guardHits = (G.guardHits || 0) + 1;
+          G2.guardHits = (G2.guardHits || 0) + 1;
         }
       }
     }
-    G.guards = G.guards.filter((q) => q.d > 0 && G.towers.includes(q.t));
+    G2.guards = G2.guards.filter((q) => q.d > 0 && G2.towers.includes(q.t));
   }
   function obstacleAt(x, y) {
-    if (!G || !G.cleared) return null;
-    return G.map.obstacles.find((o) => o.rem && !G.cleared.includes(o.rid) && inObs(o, x, y, 6)) || null;
+    if (!G2 || !G2.cleared) return null;
+    return G2.map.obstacles.find((o) => o.rem && !G2.cleared.includes(o.rid) && inObs(o, x, y, 6)) || null;
   }
   function clearObstacle(o) {
-    if (!o || !o.rem || G.cleared.includes(o.rid)) return false;
-    const c = G.sandbox ? 0 : o.rem, [x, y, r] = o.c;
-    if (G.cash < c) {
+    if (!o || !o.rem || G2.cleared.includes(o.rid)) return false;
+    const c = G2.sandbox ? 0 : o.rem, [x, y, r] = o.c;
+    if (G2.cash < c) {
       sfx.deny();
-      G.fx.push({ k: "text", x, y: y - r - 14, txt: "Need $" + c, col: "#ff7a7a", life: 1, max: 1 });
+      G2.fx.push({ k: "text", x, y: y - r - 14, txt: "Need $" + c, col: "#ff7a7a", life: 1, max: 1 });
       return false;
     }
-    G.cash -= c;
-    G.cleared.push(o.rid);
-    G.obsCleared = (G.obsCleared || 0) + 1;
-    G.dirty = true;
+    G2.cash -= c;
+    G2.cleared.push(o.rid);
+    G2.obsCleared = (G2.obsCleared || 0) + 1;
+    G2.dirty = true;
     const col = o.k === "obelisk" ? "#b98bff" : "#cfefff";
     for (let i = 0; i < 24; i++) {
       const a = Math.random() * 6.283, s = 80 + Math.random() * 220;
-      G.fx.push({ k: "spark", x: x + Math.cos(a) * r * 0.4, y: y + Math.sin(a) * r * 0.4, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, col, life: 0.7, max: 0.7 });
+      G2.fx.push({ k: "spark", x: x + Math.cos(a) * r * 0.4, y: y + Math.sin(a) * r * 0.4, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, col, life: 0.7, max: 0.7 });
     }
-    G.fx.push({ k: "ring", x, y, r: 6, R: r * 2.2, life: 0.5, max: 0.5, col });
-    G.fx.push({ k: "boom", x, y, r: r * 1.4, life: 0.45, max: 0.45, col });
-    G.shards = G.shards || [];
-    G.shards.push({ x, y, r, col, born: G.time, obelisk: o.k === "obelisk", seed: Math.random() * 99 });
-    G.fx.push({ k: "text", x, y: y - r - 10, txt: c ? "-$" + c : "Cleared", col: "#ffe066", life: 1, max: 1 });
-    G.shake = Math.max(G.shake || 0, 6);
+    G2.fx.push({ k: "ring", x, y, r: 6, R: r * 2.2, life: 0.5, max: 0.5, col });
+    G2.fx.push({ k: "boom", x, y, r: r * 1.4, life: 0.45, max: 0.45, col });
+    G2.shards = G2.shards || [];
+    G2.shards.push({ x, y, r, col, born: G2.time, obelisk: o.k === "obelisk", seed: Math.random() * 99 });
+    G2.fx.push({ k: "text", x, y: y - r - 10, txt: c ? "-$" + c : "Cleared", col: "#ffe066", life: 1, max: 1 });
+    G2.shake = Math.max(G2.shake || 0, 6);
     sfx.boom();
     return true;
   }
-  var kctx = makeCtx({ G: () => G, hit, spawnProj, lastProj: () => G.projs[G.projs.length - 1], srcOf, pickTarget, nearestBloon, trackPts, posAt, earn, sfx });
+  var kctx = makeCtx({ G: () => G2, hit, spawnProj, lastProj: () => G2.projs[G2.projs.length - 1], srcOf, pickTarget, nearestBloon, trackPts, posAt, earn, sfx });
   var bossApi = { makeBloon, sfx };
   function kitEach(hook2) {
-    for (const t of G.towers) if (t.def.schema && t.eff) {
-      const k = kindFor(t);
-      if (k && k[hook2]) k[hook2](t, kctx);
+    for (const t of G2.towers) if (t.def.schema && t.eff) {
+      const k2 = kindFor(t);
+      if (k2 && k2[hook2]) k2[hook2](t, kctx);
     }
   }
   function fire(ev) {
-    const l = G.kitOn && G.kitOn[ev];
+    const l = G2.kitOn && G2.kitOn[ev];
     if (l) for (const fn of l) fn(kctx);
   }
 
@@ -11978,7 +19813,7 @@
   function floorDetail(g2, map, T2, R2) {
     const F = T2.floor;
     if (F.kind === "flagstones") {
-      for (let k = 0; k < 9; k++) {
+      for (let k2 = 0; k2 < 9; k2++) {
         const cx = R2() * W, cy = 120 + R2() * (H - 140), n = 6 + (R2() * 10 | 0);
         for (let i = 0; i < n; i++) {
           const x = cx + (R2() - 0.5) * 160, y = cy + (R2() - 0.5) * 110, s = 22 + R2() * 16;
@@ -12007,8 +19842,8 @@
         g2.fillStyle = F.col;
         g2.beginPath();
         const n = 7, r = 18 + R2() * 40;
-        for (let k = 0; k < n; k++) {
-          const a = k / n * 6.283, rr = r * (0.6 + R2() * 0.5);
+        for (let k2 = 0; k2 < n; k2++) {
+          const a = k2 / n * 6.283, rr = r * (0.6 + R2() * 0.5);
           g2.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.6);
         }
         g2.closePath();
@@ -12024,7 +19859,7 @@
         let x = R2() * W, y = R2() * H;
         g2.beginPath();
         g2.moveTo(x, y);
-        for (let k = 0; k < 4; k++) {
+        for (let k2 = 0; k2 < 4; k2++) {
           x += (R2() - 0.5) * 50;
           y += (R2() - 0.5) * 30;
           g2.lineTo(x, y);
@@ -12069,7 +19904,7 @@
         let x = R2() * W, y = R2() * H;
         g2.beginPath();
         g2.moveTo(x, y);
-        for (let k = 0; k < 5; k++) {
+        for (let k2 = 0; k2 < 5; k2++) {
           x += (R2() - 0.3) * 40;
           y += (R2() - 0.5) * 30;
           g2.lineTo(x, y);
@@ -12082,10 +19917,10 @@
         g2.save();
         g2.translate(x, y);
         g2.transform(1, 0, 0.55, 1, 0, 0);
-        for (let k = 0; k < 3; k++) {
-          g2.fillStyle = cols[(i + k) % 4];
+        for (let k2 = 0; k2 < 3; k2++) {
+          g2.fillStyle = cols[(i + k2) % 4];
           g2.beginPath();
-          g2.ellipse(k * 16 - 16, 120 + k * 20, 18, 60, 0, 0, 7);
+          g2.ellipse(k2 * 16 - 16, 120 + k2 * 20, 18, 60, 0, 0, 7);
           g2.fill();
         }
         g2.restore();
@@ -12129,19 +19964,19 @@
     }
   }
   function trackLayer(g2, map, T2, R2) {
-    const tw = map.trackW, K = T2.track;
+    const tw = map.trackW, K2 = T2.track;
     g2.save();
     g2.translate(6, 9);
     for (const p of map.built) stroke(g2, p.points, tw + 22, "rgba(0,0,0,.14)");
-    for (const p of map.built) stroke(g2, p.points, tw + 12, K.shadow);
+    for (const p of map.built) stroke(g2, p.points, tw + 12, K2.shadow);
     g2.restore();
-    for (const p of map.built) stroke(g2, p.points, tw + 12, K.edge);
-    for (const p of map.built) stroke(g2, p.points, tw + 6, K.edge2);
-    for (const p of map.built) stroke(g2, p.points, tw, K.bed);
-    if (K.style === "flagstone") {
+    for (const p of map.built) stroke(g2, p.points, tw + 12, K2.edge);
+    for (const p of map.built) stroke(g2, p.points, tw + 6, K2.edge2);
+    for (const p of map.built) stroke(g2, p.points, tw, K2.bed);
+    if (K2.style === "flagstone") {
       for (const p of map.built) for (let d = 0; d < p.length; d += 20 + R2() * 6) {
         const q = posAt(p, d), nx = -Math.sin(q[2]), ny = Math.cos(q[2]);
-        g2.strokeStyle = K.joint;
+        g2.strokeStyle = K2.joint;
         g2.lineWidth = 1.6;
         const off = (R2() - 0.5) * 4;
         g2.beginPath();
@@ -12161,16 +19996,16 @@
           g2.fill();
         }
         for (const s of [-1, 1]) if (R2() < 0.6) {
-          g2.fillStyle = K.moss;
+          g2.fillStyle = K2.moss;
           g2.beginPath();
           g2.arc(q[0] + nx * s * tw * 0.5, q[1] + ny * s * tw * 0.5, 2 + R2() * 4, 0, 7);
           g2.fill();
         }
       }
-    } else if (K.style === "boardwalk") {
+    } else if (K2.style === "boardwalk") {
       for (const p of map.built) for (let d = 0; d < p.length; d += 9) {
         const q = posAt(p, d), nx = -Math.sin(q[2]), ny = Math.cos(q[2]);
-        g2.strokeStyle = K.plank[(d / 9 | 0) % 3];
+        g2.strokeStyle = K2.plank[(d / 9 | 0) % 3];
         g2.lineWidth = 7.5;
         g2.lineCap = "butt";
         const L = tw * 0.5 - 1 + (R2() - 0.5) * 2;
@@ -12178,7 +20013,7 @@
         g2.moveTo(q[0] + nx * L, q[1] + ny * L);
         g2.lineTo(q[0] - nx * L, q[1] - ny * L);
         g2.stroke();
-        g2.strokeStyle = K.joint;
+        g2.strokeStyle = K2.joint;
         g2.lineWidth = 1;
         g2.beginPath();
         g2.moveTo(q[0] + nx * L + Math.cos(q[2]) * 4.5, q[1] + ny * L + Math.sin(q[2]) * 4.5);
@@ -12196,7 +20031,7 @@
         for (const s of [-1, 1]) {
           const x = q[0] + nx * s * (tw / 2 + 4), y = q[1] + ny * s * (tw / 2 + 4);
           softShadow(g2, x + 3, y + 4, 7, 4, 0.5);
-          g2.fillStyle = K.post;
+          g2.fillStyle = K2.post;
           g2.beginPath();
           g2.arc(x, y, 4.5, 0, 7);
           g2.fill();
@@ -12219,10 +20054,10 @@
         g2.stroke();
         g2.restore();
       }
-    } else if (K.style === "aisle") {
+    } else if (K2.style === "aisle") {
       for (const p of map.built) for (let d = 0; d < p.length; d += 26) {
         const q = posAt(p, d), nx = -Math.sin(q[2]), ny = Math.cos(q[2]);
-        g2.strokeStyle = K.joint;
+        g2.strokeStyle = K2.joint;
         g2.lineWidth = 1.2;
         g2.beginPath();
         g2.moveTo(q[0] + nx * tw * 0.48, q[1] + ny * tw * 0.48);
@@ -12238,7 +20073,7 @@
       }
       for (const p of map.built) for (const s of [-1, 1]) {
         g2.save();
-        g2.strokeStyle = K.inlay;
+        g2.strokeStyle = K2.inlay;
         g2.globalAlpha = 0.75;
         g2.lineWidth = 1.6;
         g2.beginPath();
@@ -12270,7 +20105,7 @@
     g2.translate(-1, -2);
     for (const p of map.built) {
       g2.globalAlpha = 0.9;
-      stroke(g2, p.points, 2, K.hi);
+      stroke(g2, p.points, 2, K2.hi);
     }
     g2.restore();
     for (const p of map.built) {
@@ -12303,12 +20138,12 @@
       g2.stroke();
     }
     const L = [["#1e3a22", 1, 0], ["#2c5230", 0.86, 0.1], ["#3d6b3a", 0.68, 0.2], ["#5a8a46", 0.45, 0.3]];
-    for (const [col, k, o] of L) {
+    for (const [col, k2, o] of L) {
       g2.fillStyle = col;
       for (let i = 0; i < 7; i++) {
-        const a = i / 7 * 6.283 + R2() * 0.4, d = r * k * 0.45;
+        const a = i / 7 * 6.283 + R2() * 0.4, d = r * k2 * 0.45;
         g2.beginPath();
-        g2.arc(x + Math.cos(a) * d - o * r * 0.5, y + Math.sin(a) * d * 0.85 - o * r * 0.7, r * k * 0.55, 0, 7);
+        g2.arc(x + Math.cos(a) * d - o * r * 0.5, y + Math.sin(a) * d * 0.85 - o * r * 0.7, r * k2 * 0.55, 0, 7);
         g2.fill();
       }
     }
@@ -12409,8 +20244,8 @@
       const [x, y, r] = o.c;
       g2.fillStyle = "#c8ddd4";
       g2.beginPath();
-      for (let k = 0; k <= 40; k++) {
-        const a = k / 40 * 6.283, rr = r + 7 + Math.sin(k * 3.1 + x) * 2.5;
+      for (let k2 = 0; k2 <= 40; k2++) {
+        const a = k2 / 40 * 6.283, rr = r + 7 + Math.sin(k2 * 3.1 + x) * 2.5;
         g2.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
       }
       g2.closePath();
@@ -12466,7 +20301,7 @@
         if (nearPaths(map, px2, py2) < map.trackW / 2 + 6) continue;
         g2.strokeStyle = R2() < 0.5 ? "#2f4a2c" : "#4c6a3a";
         g2.lineWidth = 1.6;
-        for (let k = 0; k < 3; k++) {
+        for (let k2 = 0; k2 < 3; k2++) {
           g2.beginPath();
           g2.moveTo(px2, py2);
           g2.lineTo(px2 + (R2() - 0.5) * 8, py2 - 8 - R2() * 10);
@@ -12625,9 +20460,9 @@
     g2.beginPath();
     g2.arc(x, y, r, 0, 7);
     g2.fill();
-    for (let k = 0; k < 5; k++) {
-      const kk = 1 - k / 5;
-      g2.fillStyle = ["#463c54", "#524664", "#5e5272", "#6a5e80", "#7a6e90"][k];
+    for (let k2 = 0; k2 < 5; k2++) {
+      const kk = 1 - k2 / 5;
+      g2.fillStyle = ["#463c54", "#524664", "#5e5272", "#6a5e80", "#7a6e90"][k2];
       g2.beginPath();
       g2.arc(x - (1 - kk) * r * 0.25, y - (1 - kk) * r * 0.3, r * kk * 0.92, 0, 7);
       g2.fill();
@@ -12655,8 +20490,8 @@
     softShadow(g2, x + 5, y + 7, r * 1.3, r * 0.7, 0.5);
     g2.fillStyle = "#5a5066";
     g2.beginPath();
-    for (let k = 0; k < 8; k++) {
-      const a = k / 8 * 6.283 + 0.39;
+    for (let k2 = 0; k2 < 8; k2++) {
+      const a = k2 / 8 * 6.283 + 0.39;
       g2.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
     }
     g2.closePath();
@@ -12698,8 +20533,8 @@
   }
   var spr = {};
   function glow(rgb) {
-    const k = "g" + rgb;
-    if (spr[k]) return spr[k];
+    const k2 = "g" + rgb;
+    if (spr[k2]) return spr[k2];
     const c = mk(64, 64), g2 = c.getContext("2d");
     const rg = g2.createRadialGradient(32, 32, 1, 32, 32, 32);
     rg.addColorStop(0, "rgba(" + rgb + ",1)");
@@ -12707,11 +20542,11 @@
     rg.addColorStop(1, "rgba(" + rgb + ",0)");
     g2.fillStyle = rg;
     g2.fillRect(0, 0, 64, 64);
-    return spr[k] = c;
+    return spr[k2] = c;
   }
   function shaft(col) {
-    const k = "s" + col;
-    if (spr[k]) return spr[k];
+    const k2 = "s" + col;
+    if (spr[k2]) return spr[k2];
     const c = mk(200, 820), g2 = c.getContext("2d");
     const lg = g2.createLinearGradient(0, 0, 200, 0);
     lg.addColorStop(0, col + "0)");
@@ -12725,11 +20560,11 @@
     vg.addColorStop(1, "rgba(0,0,0,0)");
     g2.fillStyle = vg;
     g2.fillRect(0, 0, 200, 820);
-    return spr[k] = c;
+    return spr[k2] = c;
   }
   function fogTex(col, seed) {
-    const k = "f" + col + seed;
-    if (spr[k]) return spr[k];
+    const k2 = "f" + col + seed;
+    if (spr[k2]) return spr[k2];
     const c = mk(640, 360), g2 = c.getContext("2d"), R2 = rnd(seed);
     for (let i = 0; i < 46; i++) {
       const x = R2() * 640, y = R2() * 360, r = 40 + R2() * 90;
@@ -12751,7 +20586,7 @@
     vm.addColorStop(1, "rgba(0,0,0,0)");
     g2.fillStyle = vm;
     g2.fillRect(0, 0, 640, 360);
-    return spr[k] = c;
+    return spr[k2] = c;
   }
   var RM2 = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)");
   function drawSceneryAmbient(g2, map, tm, low2) {
@@ -12833,10 +20668,10 @@
       g2.lineWidth = 1.4;
       for (const o of pools) {
         const [x, y, r] = o.c;
-        for (let k = 0; k < 5; k++) {
+        for (let k2 = 0; k2 < 5; k2++) {
           g2.beginPath();
           for (let s = 0; s <= 10; s++) {
-            const xx = x - r + s * r / 5, yy = y - r + (k + 0.5) * r * 0.4 + Math.sin(t * 1.2 + s * 0.8 + k * 1.7) * 3;
+            const xx = x - r + s * r / 5, yy = y - r + (k2 + 0.5) * r * 0.4 + Math.sin(t * 1.2 + s * 0.8 + k2 * 1.7) * 3;
             s ? g2.lineTo(xx, yy) : g2.moveTo(xx, yy);
           }
           g2.stroke();
@@ -12884,10 +20719,10 @@
   // js/render.js
   var IMG = {};
   function loadImages(list) {
-    return Promise.all(list.map(([k, src]) => new Promise((res) => {
+    return Promise.all(list.map(([k2, src]) => new Promise((res) => {
       const i = new Image();
       i.onload = () => {
-        IMG[k] = i;
+        IMG[k2] = i;
         res();
       };
       i.onerror = () => res();
@@ -13137,7 +20972,7 @@
     line2(g2, pts);
     g2.stroke();
   }
-  var PATHCOL = ["#ffd23a", "#4fd1ff", "#ff6b9a"];
+  var PATHCOL2 = ["#ffd23a", "#4fd1ff", "#ff6b9a"];
   var THEME = { glaive: ["#ffd23a", "#fff3b0"], flame: ["#ff7a1a", "#ffd27a"], spark: ["#7fe3ff", "#ffffff"], blast: ["#ff5a3a", "#ffc070"], frost: ["#9fe8ff", "#ffffff"], rune: ["#c58cff", "#fff0ff"], coin: ["#ffd23a", "#fff6c0"], brew: ["#7dff5a", "#e0ffd0"], shadow: ["#8a6bff", "#e0d8ff"] };
   function orbiter(g2, kind, col, x, y, a, t) {
     g2.save();
@@ -13206,35 +21041,35 @@
     g2.restore();
   }
   function attackAnim(g2, t, th, scale) {
-    const k = t.anim, a = t.ang || 0, fx = t.def.fx, proj = t.eff && t.eff.proj, hy = -30 * scale;
+    const k2 = t.anim, a = t.ang || 0, fx = t.def.fx, proj = t.eff && t.eff.proj, hy = -30 * scale;
     g2.save();
     g2.globalCompositeOperation = "lighter";
     if (fx === "slash" || fx === "glaive" || proj === "blade") {
-      const sw = (1 - k) * 2.2, r = 30 * scale;
+      const sw = (1 - k2) * 2.2, r = 30 * scale;
       g2.lineCap = "round";
       for (let i = 0; i < 3; i++) {
-        g2.globalAlpha = k * (0.7 - i * 0.2);
+        g2.globalAlpha = k2 * (0.7 - i * 0.2);
         g2.strokeStyle = i ? th[0] : "#ffffff";
         g2.lineWidth = 5 - i * 1.3;
         g2.beginPath();
-        g2.arc(0, hy + 8, r + i * 4, a - 1.1 + sw * 0.4, a - 1.1 + sw * 0.4 + 1.4 * k + 0.3);
+        g2.arc(0, hy + 8, r + i * 4, a - 1.1 + sw * 0.4, a - 1.1 + sw * 0.4 + 1.4 * k2 + 0.3);
         g2.stroke();
       }
     } else if (fx === "rune" || fx === "frost" || fx === "spark" || fx === "flame" || fx === "shadow" || fx === "brew") {
-      const rg = g2.createRadialGradient(Math.cos(a) * 14, hy + Math.sin(a) * 8, 1, Math.cos(a) * 14, hy + Math.sin(a) * 8, 18 * k + 4);
+      const rg = g2.createRadialGradient(Math.cos(a) * 14, hy + Math.sin(a) * 8, 1, Math.cos(a) * 14, hy + Math.sin(a) * 8, 18 * k2 + 4);
       rg.addColorStop(0, "#ffffff");
       rg.addColorStop(0.35, th[0]);
       rg.addColorStop(1, "rgba(0,0,0,0)");
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       g2.fillStyle = rg;
       g2.beginPath();
-      g2.arc(Math.cos(a) * 14, hy + Math.sin(a) * 8, 18 * k + 4, 0, 7);
+      g2.arc(Math.cos(a) * 14, hy + Math.sin(a) * 8, 18 * k2 + 4, 0, 7);
       g2.fill();
     } else {
-      g2.globalAlpha = k * 0.9;
+      g2.globalAlpha = k2 * 0.9;
       g2.fillStyle = th[1] || "#fff";
       g2.beginPath();
-      g2.arc(Math.cos(a) * 16, hy + 6 + Math.sin(a) * 9, 3 + 4 * k, 0, 7);
+      g2.arc(Math.cos(a) * 16, hy + 6 + Math.sin(a) * 9, 3 + 4 * k2, 0, 7);
       g2.fill();
     }
     g2.restore();
@@ -13243,7 +21078,7 @@
     const img = IMG[t.def.sprite];
     const maxT = Math.max(...t.tiers), mp = t.tiers.indexOf(maxT);
     const th = THEME[t.def.fx] || THEME.glaive;
-    const pc = PATHCOL[mp];
+    const pc = PATHCOL2[mp];
     const scale = 1 + (maxT >= 5 ? 0.16 : maxT >= 4 ? 0.1 : maxT >= 3 ? 0.05 : 0) + (t.def.hero ? 0.08 + (t.lvl || 1) * 4e-3 : 0);
     const f = t.def.foot;
     g2.save();
@@ -13411,19 +21246,19 @@
       COS.drawn++;
     }
     if (b.type === "ceramic" && b.hp < b.maxhp) {
-      const k = 1 - b.hp / b.maxhp;
+      const k2 = 1 - b.hp / b.maxhp;
       g2.strokeStyle = "rgba(40,15,0,.8)";
       g2.lineWidth = 1.5;
       g2.beginPath();
       g2.moveTo(-6, -10);
       g2.lineTo(-1, -2);
       g2.lineTo(-5, 4);
-      if (k > 0.4) {
+      if (k2 > 0.4) {
         g2.moveTo(5, -9);
         g2.lineTo(2, 0);
         g2.lineTo(7, 6);
       }
-      if (k > 0.7) {
+      if (k2 > 0.7) {
         g2.moveTo(-2, 6);
         g2.lineTo(3, 12);
       }
@@ -13744,12 +21579,12 @@
     }
     g2.restore();
   }
-  function drawFx(g2, f) {
+  function drawFx2(g2, f) {
     if ((f.k === "pop" || f.k === "pop2") && f.pf) return;
     if (f.k === "crate") return drawCrate(g2, f);
     if (f.k === "beam2") return drawBeam2(g2, f);
     if (f.k === "pop2" || f.k === "muzzle" || f.k === "crit") return fx14(g2, f);
-    const k = f.life / f.max;
+    const k2 = f.life / f.max;
     if (f.k === "pop" && COS.neon) {
       const kk = f.life / f.max, rr = f.r * (2.2 - kk * 1.2);
       g2.save();
@@ -13767,7 +21602,7 @@
     if (f.k === "pop") {
       g2.strokeStyle = "#fff";
       g2.lineWidth = 2;
-      const r = f.r * (1.6 - k * 0.8);
+      const r = f.r * (1.6 - k2 * 0.8);
       for (let i = 0; i < 8; i++) {
         const a = i * 0.785;
         g2.beginPath();
@@ -13776,16 +21611,16 @@
         g2.stroke();
       }
       g2.fillStyle = f.col;
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       g2.beginPath();
-      g2.arc(f.x, f.y, f.r * 0.5 * k, 0, 7);
+      g2.arc(f.x, f.y, f.r * 0.5 * k2, 0, 7);
       g2.fill();
       g2.globalAlpha = 1;
     } else if (f.k === "boom") {
-      const r = f.r * (1.2 - k * 0.6);
+      const r = f.r * (1.2 - k2 * 0.6);
       const rg = g2.createRadialGradient(f.x, f.y, 1, f.x, f.y, r);
-      rg.addColorStop(0, f.col || "rgba(255,250,200," + k + ")");
-      rg.addColorStop(0.5, f.col ? "rgba(160,230,255," + k * 0.6 + ")" : "rgba(255,140,40," + k * 0.8 + ")");
+      rg.addColorStop(0, f.col || "rgba(255,250,200," + k2 + ")");
+      rg.addColorStop(0.5, f.col ? "rgba(160,230,255," + k2 * 0.6 + ")" : "rgba(255,140,40," + k2 * 0.8 + ")");
       rg.addColorStop(1, "rgba(120,40,0,0)");
       g2.fillStyle = rg;
       g2.beginPath();
@@ -13793,24 +21628,24 @@
       g2.fill();
     } else if (f.k === "dash") {
       g2.save();
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       g2.strokeStyle = "#ff9af0";
       g2.shadowColor = "#ff5ce1";
       g2.shadowBlur = 16;
       g2.lineCap = "round";
-      g2.lineWidth = 12 * k + 2;
+      g2.lineWidth = 12 * k2 + 2;
       g2.beginPath();
       g2.moveTo(f.x, f.y);
       g2.lineTo(f.x2, f.y2);
       g2.stroke();
       g2.strokeStyle = "#ffffff";
-      g2.lineWidth = 3 * k + 1;
+      g2.lineWidth = 3 * k2 + 1;
       g2.stroke();
       g2.restore();
     } else if (f.k === "portal") {
       g2.save();
       g2.translate(f.x, f.y);
-      g2.globalAlpha = Math.min(1, k * 2);
+      g2.globalAlpha = Math.min(1, k2 * 2);
       const rg = g2.createRadialGradient(0, 0, 4, 0, 0, 70);
       rg.addColorStop(0, "rgba(10,0,20,.95)");
       rg.addColorStop(0.6, "rgba(120,50,200,.6)");
@@ -13830,33 +21665,33 @@
       g2.restore();
     } else if (f.k === "nova") {
       g2.strokeStyle = f.col;
-      g2.globalAlpha = k;
-      g2.lineWidth = 6 * k + 1;
+      g2.globalAlpha = k2;
+      g2.lineWidth = 6 * k2 + 1;
       g2.beginPath();
-      g2.arc(f.x, f.y, f.r * (1 - k * 0.7), 0, 7);
+      g2.arc(f.x, f.y, f.r * (1 - k2 * 0.7), 0, 7);
       g2.stroke();
       g2.globalAlpha = 1;
     } else if (f.k === "ring") {
       g2.strokeStyle = f.col;
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       g2.lineWidth = 4;
       g2.beginPath();
-      g2.arc(f.x, f.y, f.r + (f.R - f.r) * (1 - k), 0, 7);
+      g2.arc(f.x, f.y, f.r + (f.R - f.r) * (1 - k2), 0, 7);
       g2.stroke();
       g2.globalAlpha = 1;
     } else if (f.k === "spark") {
-      const t = 1 - k;
+      const t = 1 - k2;
       g2.fillStyle = f.col;
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       g2.beginPath();
       g2.arc(f.x + f.vx * t * 0.5, f.y + f.vy * t * 0.5 + 120 * t * t, 2.5, 0, 7);
       g2.fill();
       g2.globalAlpha = 1;
     } else if (f.k === "hit") {
       g2.strokeStyle = f.col;
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       g2.lineWidth = 2;
-      const r = 4 + (1 - k) * 10;
+      const r = 4 + (1 - k2) * 10;
       for (let i = 0; i < 4; i++) {
         const a = i * 1.571 + 0.4;
         g2.beginPath();
@@ -13866,7 +21701,7 @@
       }
       g2.globalAlpha = 1;
     } else if (f.k === "brewfly") {
-      const t = 1 - k, x = f.x + (f.x2 - f.x) * t, y = f.y + (f.y2 - f.y) * t - Math.sin(t * Math.PI) * 50;
+      const t = 1 - k2, x = f.x + (f.x2 - f.x) * t, y = f.y + (f.y2 - f.y) * t - Math.sin(t * Math.PI) * 50;
       g2.fillStyle = "#7dff5a";
       g2.strokeStyle = "#1d4d14";
       g2.beginPath();
@@ -13874,17 +21709,17 @@
       g2.fill();
       g2.stroke();
     } else if (f.k === "coinfly") {
-      const t = 1 - k, x = f.x + (150 - f.x) * t, y = f.y + (20 - f.y) * t;
+      const t = 1 - k2, x = f.x + (150 - f.x) * t, y = f.y + (20 - f.y) * t;
       g2.fillStyle = "#ffd23a";
       g2.strokeStyle = "#9a6a00";
       g2.lineWidth = 2;
       g2.beginPath();
-      g2.arc(x, y, 8 * k + 3, 0, 7);
+      g2.arc(x, y, 8 * k2 + 3, 0, 7);
       g2.fill();
       g2.stroke();
     } else if (f.k === "callout") {
-      const y = f.y - (1 - k) * 26;
-      g2.globalAlpha = Math.min(1, k * 3);
+      const y = f.y - (1 - k2) * 26;
+      g2.globalAlpha = Math.min(1, k2 * 3);
       g2.font = "900 18px system-ui, sans-serif";
       g2.textAlign = "center";
       g2.lineWidth = 5;
@@ -13894,7 +21729,7 @@
       g2.fillText(f.txt, f.x, y);
       g2.globalAlpha = 1;
     } else if (f.k === "hole") {
-      const r = 34 * Math.sin(k * Math.PI);
+      const r = 34 * Math.sin(k2 * Math.PI);
       const rg = g2.createRadialGradient(f.x, f.y, 1, f.x, f.y, r + 1);
       rg.addColorStop(0, "#000");
       rg.addColorStop(0.6, "rgba(60,20,110,.9)");
@@ -13903,17 +21738,17 @@
       g2.beginPath();
       g2.arc(f.x, f.y, r + 1, 0, 7);
       g2.fill();
-      g2.strokeStyle = "rgba(200,160,255," + k + ")";
+      g2.strokeStyle = "rgba(200,160,255," + k2 + ")";
       g2.lineWidth = 2;
       g2.beginPath();
-      g2.arc(f.x, f.y, r * 0.8, k * 9, k * 9 + 4);
+      g2.arc(f.x, f.y, r * 0.8, k2 * 9, k2 * 9 + 4);
       g2.stroke();
     } else if (f.k === "bolt") {
       g2.save();
       g2.strokeStyle = "#e6f6ff";
       g2.shadowColor = "#7dc8ff";
       g2.shadowBlur = 10;
-      g2.lineWidth = 2.5 * k + 0.5;
+      g2.lineWidth = 2.5 * k2 + 0.5;
       g2.beginPath();
       g2.moveTo(f.x, f.y);
       for (let i = 1; i < 6; i++) {
@@ -13930,12 +21765,12 @@
         const a = i * 1.256;
         g2.beginPath();
         g2.moveTo(f.x, f.y);
-        g2.quadraticCurveTo(f.x + Math.cos(a + 1) * 14, f.y + Math.sin(a + 1) * 14, f.x + Math.cos(a) * 26 * (1 - k * 0.5), f.y + Math.sin(a) * 26 * (1 - k * 0.5));
+        g2.quadraticCurveTo(f.x + Math.cos(a + 1) * 14, f.y + Math.sin(a + 1) * 14, f.x + Math.cos(a) * 26 * (1 - k2 * 0.5), f.y + Math.sin(a) * 26 * (1 - k2 * 0.5));
         g2.stroke();
       }
     } else if (f.k === "meteor") {
-      if (k > 0.55) {
-        const u = (k - 0.55) / 0.45;
+      if (k2 > 0.55) {
+        const u = (k2 - 0.55) / 0.45;
         const mx = f.x - u * 90, my = f.y - u * 240;
         const tg = g2.createLinearGradient(mx, my, mx - 40, my - 100);
         tg.addColorStop(0, "rgba(255,200,80,.9)");
@@ -13951,7 +21786,7 @@
         g2.arc(mx, my, 8, 0, 7);
         g2.fill();
       } else {
-        const u = 1 - k / 0.55;
+        const u = 1 - k2 / 0.55;
         const rg = g2.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r * (0.4 + u * 0.7));
         rg.addColorStop(0, "rgba(255,240,170," + (1 - u) + ")");
         rg.addColorStop(0.5, "rgba(255,130,30," + 0.8 * (1 - u) + ")");
@@ -13962,22 +21797,22 @@
         g2.fill();
       }
     } else if (f.k === "tracer") {
-      g2.strokeStyle = "rgba(255,240,170," + k + ")";
+      g2.strokeStyle = "rgba(255,240,170," + k2 + ")";
       g2.lineWidth = 2;
       g2.beginPath();
       g2.moveTo(f.x, f.y);
       g2.lineTo(f.x2, f.y2);
       g2.stroke();
     } else if (f.k === "rain") {
-      g2.strokeStyle = "rgba(230,230,255," + k + ")";
+      g2.strokeStyle = "rgba(230,230,255," + k2 + ")";
       g2.lineWidth = 2;
       g2.beginPath();
-      g2.moveTo(f.x - 20 * k, f.y - 60 * k);
+      g2.moveTo(f.x - 20 * k2, f.y - 60 * k2);
       g2.lineTo(f.x, f.y);
       g2.stroke();
     } else if (f.k === "text" || f.k === "coin") {
-      const y = f.y - (1 - k) * 30;
-      g2.globalAlpha = Math.min(1, k * 2);
+      const y = f.y - (1 - k2) * 30;
+      g2.globalAlpha = Math.min(1, k2 * 2);
       if (f.k === "coin") {
         g2.fillStyle = "#ffd23a";
         g2.strokeStyle = "#a3730d";
@@ -13999,15 +21834,15 @@
     }
   }
   function drawOverlayFx(g2, f) {
-    const k = f.life / f.max;
+    const k2 = f.life / f.max;
     if (f.k === "flash") {
       g2.fillStyle = f.col;
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       g2.fillRect(0, 0, W, H);
       g2.globalAlpha = 1;
     }
     if (f.k === "banner") {
-      g2.globalAlpha = Math.min(1, k * 3);
+      g2.globalAlpha = Math.min(1, k2 * 3);
       g2.font = "900 38px system-ui, sans-serif";
       g2.textAlign = "center";
       g2.lineWidth = 8;
@@ -14088,10 +21923,10 @@
       drawFirePool(g2, f);
       return;
     }
-    const k = Math.min(1, f.life / Math.min(1, f.max || 1));
+    const k2 = Math.min(1, f.life / Math.min(1, f.max || 1));
     if (f.fk === "acid") {
       const rg = g2.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r);
-      rg.addColorStop(0, "rgba(150,255,90," + 0.7 * k + ")");
+      rg.addColorStop(0, "rgba(150,255,90," + 0.7 * k2 + ")");
       rg.addColorStop(1, "rgba(40,160,20,0)");
       g2.fillStyle = rg;
       g2.beginPath();
@@ -14099,15 +21934,15 @@
       g2.fill();
       for (let i = 0; i < 3; i++) {
         const a = performance.now() / 400 + i * 2;
-        g2.strokeStyle = "rgba(220,255,200," + 0.6 * k + ")";
+        g2.strokeStyle = "rgba(220,255,200," + 0.6 * k2 + ")";
         g2.beginPath();
         g2.arc(f.x + Math.cos(a) * f.r * 0.5, f.y + Math.sin(a) * f.r * 0.4, 2.5, 0, 7);
         g2.stroke();
       }
     } else if (f.fk === "pile") {
       const n = Math.max(1, Math.min(9, Math.ceil(f.pierce / Math.max(1, f.maxp) * 9)));
-      const tier = f.tier || 0;
-      const col = tier >= 5 ? "#9fe8ff" : f.mine ? "#ff8a5a" : tier >= 3 ? "#ffd27a" : "#c9ccd4";
+      const tier2 = f.tier || 0;
+      const col = tier2 >= 5 ? "#9fe8ff" : f.mine ? "#ff8a5a" : tier2 >= 3 ? "#ffd27a" : "#c9ccd4";
       for (let i = 0; i < n; i++) {
         const a = i * 2.4 + f.x * 0.1, r = i % 3 * 4;
         const x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;
@@ -14135,14 +21970,14 @@
     } else if (f.fk === "fallout") {
       const tm = performance.now() / 1e3;
       const rg = g2.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r);
-      rg.addColorStop(0, "rgba(210,255,120," + 0.55 * k + ")");
-      rg.addColorStop(0.7, "rgba(120,230,60," + 0.3 * k + ")");
+      rg.addColorStop(0, "rgba(210,255,120," + 0.55 * k2 + ")");
+      rg.addColorStop(0.7, "rgba(120,230,60," + 0.3 * k2 + ")");
       rg.addColorStop(1, "rgba(60,160,20,0)");
       g2.fillStyle = rg;
       g2.beginPath();
       g2.arc(f.x, f.y, f.r, 0, 7);
       g2.fill();
-      g2.strokeStyle = "rgba(220,255,140," + 0.7 * k + ")";
+      g2.strokeStyle = "rgba(220,255,140," + 0.7 * k2 + ")";
       g2.lineWidth = 2;
       g2.setLineDash([8, 8]);
       g2.beginPath();
@@ -14153,7 +21988,7 @@
       const tm = performance.now() / 1e3;
       g2.save();
       g2.translate(f.x, f.y);
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       for (let i = 0; i < 6; i++) {
         const a = tm * 9 + i * 1.047;
         g2.save();
@@ -14177,7 +22012,7 @@
       g2.restore();
     } else if (f.fk === "foam") {
       g2.save();
-      g2.globalAlpha = Math.min(1, k * 1.5);
+      g2.globalAlpha = Math.min(1, k2 * 1.5);
       for (let i = 0; i < 9; i++) {
         const a = i * 2.4 + f.x, r = i % 3 * f.r * 0.3;
         g2.fillStyle = i % 2 ? "rgba(255,255,255,.85)" : "rgba(200,240,255,.8)";
@@ -14228,7 +22063,7 @@
         g2.fill();
       }
     } else if (f.fk === "spikes") {
-      g2.fillStyle = "rgba(60,60,70," + k + ")";
+      g2.fillStyle = "rgba(60,60,70," + k2 + ")";
       for (let i = 0; i < 6; i++) {
         const a = i * 1.047 + f.x;
         const x = f.x + Math.cos(a) * f.r * 0.6, y = f.y + Math.sin(a) * f.r * 0.6;
@@ -14321,9 +22156,9 @@
       }
     }
   }
-  function drawVines(g2, G2, tm) {
+  function drawVines(g2, G3, tm) {
     g2.save();
-    for (const p of G2.map.built) {
+    for (const p of G3.map.built) {
       const pts = p.points;
       g2.strokeStyle = "rgba(52,110,30,.8)";
       g2.lineWidth = 5;
@@ -14594,8 +22429,8 @@
       for (let y = 0; y < H + 50; y += 46) for (let x = -30; x < W + 60; x += 56) {
         const ox = x + Math.floor(y / 46) % 2 * 28;
         g2.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = k * 1.047 + 0.52;
+        for (let k2 = 0; k2 < 6; k2++) {
+          const a = k2 * 1.047 + 0.52;
           g2.lineTo(ox + Math.cos(a) * 30, y + Math.sin(a) * 27);
         }
         g2.closePath();
@@ -14607,7 +22442,7 @@
         g2.lineWidth = 1.5;
         g2.beginPath();
         g2.moveTo(x, y);
-        for (let k = 0; k < 4; k++) {
+        for (let k2 = 0; k2 < 4; k2++) {
           x += (R2() - 0.5) * 44;
           y += (R2() - 0.5) * 44;
           g2.lineTo(x, y);
@@ -14630,7 +22465,7 @@
         g2.arc(x, y, r, 0, 7);
         g2.fill();
         g2.fillStyle = "rgba(40,10,4,.55)";
-        for (let k = 0; k < 5; k++) {
+        for (let k2 = 0; k2 < 5; k2++) {
           const a = R2() * 6.28, d = R2() * r * 0.7;
           g2.beginPath();
           g2.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d, 6 + R2() * 6, 3 + R2() * 3, R2() * 3, 0, 7);
@@ -14685,16 +22520,16 @@
         g2.fill();
         g2.fillStyle = "#2a2528";
         g2.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = k * 1.047;
+        for (let k2 = 0; k2 < 6; k2++) {
+          const a = k2 * 1.047;
           g2.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
         }
         g2.closePath();
         g2.fill();
         g2.fillStyle = "#3f383b";
         g2.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = k * 1.047;
+        for (let k2 = 0; k2 < 6; k2++) {
+          const a = k2 * 1.047;
           g2.lineTo(x + Math.cos(a) * r * 0.6, y - 4 + Math.sin(a) * r * 0.6);
         }
         g2.closePath();
@@ -14726,8 +22561,8 @@
       g2.strokeStyle = "#0a0d14";
       g2.lineWidth = 1.5;
       g2.beginPath();
-      for (let k = 0; k < 6; k++) {
-        const b = k * 1.047;
+      for (let k2 = 0; k2 < 6; k2++) {
+        const b = k2 * 1.047;
         g2.lineTo(Math.cos(b) * 8, Math.sin(b) * 6);
       }
       g2.closePath();
@@ -14898,15 +22733,15 @@
       sg.addColorStop(1, "#e0bd74");
       g2.fillStyle = sg;
       g2.beginPath();
-      for (let k = 0; k <= 36; k++) {
-        const a = k / 36 * 6.283, rr = r * (0.96 + 0.04 * Math.sin(k * 2.3 + x));
+      for (let k2 = 0; k2 <= 36; k2++) {
+        const a = k2 / 36 * 6.283, rr = r * (0.96 + 0.04 * Math.sin(k2 * 2.3 + x));
         g2.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
       }
       g2.closePath();
       g2.fill();
-      for (let k = 0; k < 26; k++) {
+      for (let k2 = 0; k2 < 26; k2++) {
         const a = R2() * 6.283;
-        g2.fillStyle = ["#ff7a8a", "#ffb05a", "#ff5ad0"][k % 3];
+        g2.fillStyle = ["#ff7a8a", "#ffb05a", "#ff5ad0"][k2 % 3];
         g2.beginPath();
         g2.arc(x + Math.cos(a) * (r + 6), y + Math.sin(a) * (r + 6), 3 + R2() * 3, 0, 7);
         g2.fill();
@@ -14919,7 +22754,7 @@
       g2.ellipse(x, y, r * 0.58, r * 0.5, 0, 0, 7);
       g2.fill();
       g2.fillStyle = "rgba(30,90,30,.35)";
-      for (let k = 0; k < 30; k++) {
+      for (let k2 = 0; k2 < 30; k2++) {
         const a = R2() * 6.283, d = R2() * r * 0.5;
         g2.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.85, 3, 2);
       }
@@ -14968,8 +22803,8 @@
         g2.quadraticCurveTo(x + 4, y, x + 2, y - r);
         g2.stroke();
         g2.fillStyle = "#2f9a3a";
-        for (let k = 0; k < 6; k++) {
-          const a = k * 1.047 + 0.3;
+        for (let k2 = 0; k2 < 6; k2++) {
+          const a = k2 * 1.047 + 0.3;
           g2.beginPath();
           g2.ellipse(x + 2 + Math.cos(a) * r * 0.9, y - r + Math.sin(a) * r * 0.55, r * 0.95, r * 0.32, a, 0, 7);
           g2.fill();
@@ -15289,10 +23124,10 @@
     g2.fill();
     g2.restore();
   }
-  function drawBeams(g2, G2, tm, sel) {
-    for (const t of G2.towers) {
+  function drawBeams(g2, G3, tm, sel) {
+    for (const t of G3.towers) {
       const v = t.beamVis;
-      if (v && v.until > G2.time) {
+      if (v && v.until > G3.time) {
         g2.save();
         g2.lineCap = "round";
         g2.globalAlpha = 0.35;
@@ -15366,8 +23201,8 @@
     g2.restore();
     COS.drawn++;
   }
-  function drawSentries(g2, G2, tm) {
-    for (const s of G2.sentries || []) {
+  function drawSentries(g2, G3, tm) {
+    for (const s of G3.sentries || []) {
       const sc = s.mega ? 1.9 : 1, blink = s.boom && s.life < 1.5 && Math.sin(tm * 24) > 0;
       g2.save();
       g2.translate(s.x, s.y);
@@ -15625,8 +23460,8 @@
       g2.restore();
     }
   }
-  function drawMarines(g2, G2, tm) {
-    for (const m of G2.marines || []) {
+  function drawMarines(g2, G3, tm) {
+    for (const m of G3.marines || []) {
       g2.save();
       g2.translate(m.x, m.y);
       g2.fillStyle = "rgba(0,0,0,.3)";
@@ -15653,7 +23488,7 @@
       g2.fillStyle = "#1d1f24";
       g2.fillRect(2, -2, 22, 4);
       g2.restore();
-      const f = Math.max(0, (m.until - G2.time) / 30);
+      const f = Math.max(0, (m.until - G3.time) / 30);
       g2.strokeStyle = "#ffd23a";
       g2.lineWidth = 3;
       g2.beginPath();
@@ -15801,10 +23636,10 @@
     g2.restore();
   }
   function drawFirePool(g2, f) {
-    const tm = performance.now() / 1e3, k = Math.min(1, f.life / 0.8);
+    const tm = performance.now() / 1e3, k2 = Math.min(1, f.life / 0.8);
     g2.save();
     g2.translate(f.x, f.y);
-    g2.globalAlpha = 0.88 * k;
+    g2.globalAlpha = 0.88 * k2;
     const gr = g2.createRadialGradient(0, 0, 4, 0, 0, f.r);
     gr.addColorStop(0, "rgba(255,240,150,.95)");
     gr.addColorStop(0.35, "rgba(255,140,30,.85)");
@@ -15868,8 +23703,8 @@
       g2.stroke();
       g2.strokeStyle = "#6a5a3a";
       g2.lineWidth = 1.5;
-      for (let k = 0; k < 4; k++) {
-        const a = k * 0.785;
+      for (let k2 = 0; k2 < 4; k2++) {
+        const a = k2 * 0.785;
         g2.beginPath();
         g2.moveTo(sx + Math.cos(a) * 7, 10 + Math.sin(a) * 7);
         g2.lineTo(sx - Math.cos(a) * 7, 10 - Math.sin(a) * 7);
@@ -15884,8 +23719,8 @@
     }
     g2.restore();
   }
-  function drawShells(g2, G2, tm, sel) {
-    for (const t of G2.towers) if (t.def.mortar && t.lockX !== void 0) {
+  function drawShells(g2, G3, tm, sel) {
+    for (const t of G3.towers) if (t.def.mortar && t.lockX !== void 0) {
       const p = 0.5 + 0.5 * Math.sin(tm * 5), on = t === sel, R2 = Math.min(170, t.eff && t.eff.splash || 40);
       g2.save();
       g2.translate(t.lockX, t.lockY);
@@ -15913,7 +23748,7 @@
       g2.fill();
       g2.restore();
     }
-    for (const s of G2.shells || []) {
+    for (const s of G3.shells || []) {
       if (s.p < 0) continue;
       const p = Math.min(1, s.p), x = s.x0 + (s.x - s.x0) * p, y = s.y0 + (s.y - s.y0) * p, h = Math.sin(Math.PI * p) * (80 + Math.hypot(s.x - s.x0, s.y - s.y0) * 0.25);
       g2.fillStyle = "rgba(0,0,0,.25)";
@@ -16048,7 +23883,7 @@
         let px2 = x + R2() * w, py2 = R2() * h;
         g2.beginPath();
         g2.moveTo(px2, py2);
-        for (let k = 0; k < 3; k++) {
+        for (let k2 = 0; k2 < 3; k2++) {
           px2 = Math.max(x, Math.min(x + w, px2 + (R2() - 0.5) * 24));
           py2 += R2() * 26;
           g2.lineTo(px2, py2);
@@ -16106,8 +23941,8 @@
         g2.beginPath();
         g2.ellipse(x + 6, y + r * 0.7, r, r * 0.35, 0, 0, 7);
         g2.fill();
-        for (let k = 0; k < 3; k++) {
-          const yy = y + r * 0.6 - k * r * 0.55, ww = r * (1 - k * 0.25);
+        for (let k2 = 0; k2 < 3; k2++) {
+          const yy = y + r * 0.6 - k2 * r * 0.55, ww = r * (1 - k2 * 0.25);
           g2.fillStyle = "#2f5a4a";
           g2.beginPath();
           g2.moveTo(x - ww, yy);
@@ -16166,10 +24001,10 @@
       g2.stroke();
       g2.strokeStyle = "rgba(185,139,255,.25)";
       g2.lineWidth = 1.5;
-      for (let k = 1; k < 7; k++) {
+      for (let k2 = 1; k2 < 7; k2++) {
         g2.beginPath();
-        g2.moveTo(x + k * w / 7, y + 8);
-        g2.lineTo(x + k * w / 7, y + h - 8);
+        g2.moveTo(x + k2 * w / 7, y + 8);
+        g2.lineTo(x + k2 * w / 7, y + h - 8);
         g2.stroke();
       }
     }
@@ -16188,11 +24023,11 @@
       g2.beginPath();
       g2.arc(x, y, r + 4, 0, 7);
       g2.stroke();
-      for (let k = 0; k < 3; k++) {
-        g2.strokeStyle = "rgba(120,200,255," + (0.5 - k * 0.12) + ")";
+      for (let k2 = 0; k2 < 3; k2++) {
+        g2.strokeStyle = "rgba(120,200,255," + (0.5 - k2 * 0.12) + ")";
         g2.lineWidth = 2;
         g2.beginPath();
-        g2.arc(x, y, r * (0.35 + k * 0.2), k, k + 3.6);
+        g2.arc(x, y, r * (0.35 + k2 * 0.2), k2, k2 + 3.6);
         g2.stroke();
       }
     }
@@ -16337,14 +24172,14 @@
     }
     g2.restore();
   }
-  function drawRemovables(g2, G2, tm, hover2) {
-    if (!G2.cleared) return;
-    for (const o of G2.map.obstacles) {
-      if (!o.rem || G2.cleared.includes(o.rid)) continue;
+  function drawRemovables(g2, G3, tm, hover2) {
+    if (!G3.cleared) return;
+    for (const o of G3.map.obstacles) {
+      if (!o.rem || G3.cleared.includes(o.rid)) continue;
       const hl = !!hover2 && Math.hypot(hover2[0] - o.c[0], hover2[1] - o.c[1]) < o.c[2] + 8;
       remDraw(g2, o, tm, hl);
       if (hl) {
-        const c = G2.sandbox ? 0 : o.rem, txt = c ? "Clear for $" + c : "Clear (free)", ok2 = G2.cash >= c;
+        const c = G3.sandbox ? 0 : o.rem, txt = c ? "Clear for $" + c : "Clear (free)", ok2 = G3.cash >= c;
         g2.save();
         g2.font = "800 13px system-ui, sans-serif";
         const w = g2.measureText(txt).width + 20, x = o.c[0], y = o.c[1] - o.c[2] - (o.k === "obelisk" ? o.c[2] * 2 : 0) - 20;
@@ -16361,19 +24196,19 @@
         g2.restore();
       }
     }
-    for (const s of G2.shards || []) {
-      const k = (G2.time - s.born) / 0.9;
-      if (k >= 1) continue;
+    for (const s of G3.shards || []) {
+      const k2 = (G3.time - s.born) / 0.9;
+      if (k2 >= 1) continue;
       g2.save();
-      g2.globalAlpha = 1 - k;
+      g2.globalAlpha = 1 - k2;
       g2.fillStyle = s.col;
       g2.strokeStyle = s.obelisk ? "#2a1850" : "#2f6a90";
       g2.lineWidth = 1.5;
       for (let i = 0; i < 10; i++) {
-        const a = i * 0.628 + s.seed, d = s.r * (0.3 + k * 2.2), px2 = s.x + Math.cos(a) * d, py2 = s.y + Math.sin(a) * d * 0.8 - 30 * k + 60 * k * k, z = s.r * 0.32 * (1 - k * 0.5);
+        const a = i * 0.628 + s.seed, d = s.r * (0.3 + k2 * 2.2), px2 = s.x + Math.cos(a) * d, py2 = s.y + Math.sin(a) * d * 0.8 - 30 * k2 + 60 * k2 * k2, z = s.r * 0.32 * (1 - k2 * 0.5);
         g2.save();
         g2.translate(px2, py2);
-        g2.rotate(a + k * 8);
+        g2.rotate(a + k2 * 8);
         g2.beginPath();
         g2.moveTo(0, -z);
         g2.lineTo(z * 0.7, z * 0.6);
@@ -16612,14 +24447,14 @@
     g2.stroke();
     g2.restore();
   }
-  function drawBeasts(g2, G2, tm) {
-    for (const t of G2.towers) {
+  function drawBeasts(g2, G3, tm) {
+    for (const t of G3.towers) {
       if (!t.bst) continue;
       if (t.bst.sea) drawSea(g2, t.bst.sea, tm, t);
-      if (t.bst.land) drawLand(g2, t.bst.land, tm, t, G2.time);
+      if (t.bst.land) drawLand(g2, t.bst.land, tm, t, G3.time);
       if (t.bst.sky) drawSky(g2, t.bst.sky, tm, t);
-      if (t.rampT > G2.time) for (const k of ["sky", "sea", "land"]) {
-        const B = t.bst[k];
+      if (t.rampT > G3.time) for (const k2 of ["sky", "sea", "land"]) {
+        const B = t.bst[k2];
         if (B) {
           g2.strokeStyle = "rgba(255,120,60," + (0.5 + 0.3 * Math.sin(tm * 12)) + ")";
           g2.lineWidth = 3;
@@ -16631,12 +24466,12 @@
     }
   }
   var TCOL13 = { storm: "#ffe066", frost: "#8fe3ff", valor: "#ff9a5a" };
-  function drawTotems(g2, G2, tm) {
-    for (const k of G2.totems || []) {
-      const col = TCOL13[k.kind], surge = k.t.surgeT > G2.time, grow = Math.min(1, (G2.time - k.born) * 3);
+  function drawTotems(g2, G3, tm) {
+    for (const k2 of G3.totems || []) {
+      const col = TCOL13[k2.kind], surge = k2.t.surgeT > G3.time, grow = Math.min(1, (G3.time - k2.born) * 3);
       g2.save();
-      g2.translate(k.x, k.y);
-      if (k.kind === "valor") {
+      g2.translate(k2.x, k2.y);
+      if (k2.kind === "valor") {
         g2.strokeStyle = "rgba(255,154,90,.35)";
         g2.lineWidth = 2;
         g2.setLineDash([5, 7]);
@@ -16645,12 +24480,12 @@
         g2.stroke();
         g2.setLineDash([]);
       }
-      if (k.pulse > 0) {
+      if (k2.pulse > 0) {
         g2.strokeStyle = col;
-        g2.globalAlpha = k.pulse / 0.3 * 0.6;
+        g2.globalAlpha = k2.pulse / 0.3 * 0.6;
         g2.lineWidth = 3;
         g2.beginPath();
-        g2.arc(0, 0, k.kind === "frost" ? 125 * (1 - k.pulse / 0.3 * 0.5) : 40, 0, 7);
+        g2.arc(0, 0, k2.kind === "frost" ? 125 * (1 - k2.pulse / 0.3 * 0.5) : 40, 0, 7);
         g2.stroke();
         g2.globalAlpha = 1;
       }
@@ -16675,7 +24510,7 @@
       g2.strokeStyle = "#1a0f08";
       g2.lineWidth = 1.5;
       g2.beginPath();
-      if (k.kind === "storm") {
+      if (k2.kind === "storm") {
         g2.moveTo(3, -56);
         g2.lineTo(-7, -42);
         g2.lineTo(0, -42);
@@ -16683,7 +24518,7 @@
         g2.lineTo(8, -46);
         g2.lineTo(1, -46);
         g2.closePath();
-      } else if (k.kind === "frost") {
+      } else if (k2.kind === "frost") {
         g2.moveTo(0, -56);
         g2.lineTo(9, -45);
         g2.lineTo(0, -34);
@@ -16701,8 +24536,8 @@
       g2.restore();
     }
   }
-  function drawGuards(g2, G2, tm) {
-    for (const q of G2.guards || []) {
+  function drawGuards(g2, G3, tm) {
+    for (const q of G3.guards || []) {
       g2.save();
       g2.translate(q.x, q.y);
       glow13(g2, 0, -24, 80, "rgba(160,225,255,.5)");
@@ -16788,9 +24623,9 @@
     g2.fillStyle = vg;
     g2.fillRect(0, 0, W, H);
   }
-  function drawPortals14(g2, G2, tm) {
-    const fx = !G2.lowFx;
-    G2.map.built.forEach((p) => {
+  function drawPortals14(g2, G3, tm) {
+    const fx = !G3.lowFx;
+    G3.map.built.forEach((p) => {
       let d0 = 0;
       while (d0 < p.length) {
         const q = posAt(p, d0);
@@ -16819,12 +24654,12 @@
         g2.strokeStyle = "rgba(" + col + ",.9)";
         g2.lineWidth = 3;
         g2.beginPath();
-        g2.ellipse(0, 0, G2.map.trackW * 0.62, 9, 0, 0, 7);
+        g2.ellipse(0, 0, G3.map.trackW * 0.62, 9, 0, 0, 7);
         g2.stroke();
         g2.strokeStyle = "rgba(255,255,255,.7)";
         g2.lineWidth = 1.2;
         g2.beginPath();
-        g2.ellipse(0, 0, G2.map.trackW * 0.62, 9, 0, tm * 2, tm * 2 + 2);
+        g2.ellipse(0, 0, G3.map.trackW * 0.62, 9, 0, tm * 2, tm * 2 + 2);
         g2.stroke();
         g2.restore();
         if (entry && fx) for (let i = 0; i < 3; i++) {
@@ -16883,10 +24718,10 @@
         g2.clip();
         g2.strokeStyle = "rgba(255,255,255,.22)";
         g2.lineWidth = 1.5;
-        for (let k = 0; k < 6; k++) {
+        for (let k2 = 0; k2 < 6; k2++) {
           g2.beginPath();
           for (let s = 0; s <= 12; s++) {
-            const xx = x - r + s * r / 6, yy = y - r + k * r / 3 + Math.sin(tm * 1.6 + s * 0.9 + k) * 4;
+            const xx = x - r + s * r / 6, yy = y - r + k2 * r / 3 + Math.sin(tm * 1.6 + s * 0.9 + k2) * 4;
             s ? g2.lineTo(xx, yy) : g2.moveTo(xx, yy);
           }
           g2.stroke();
@@ -16929,8 +24764,8 @@
       g2.restore();
       for (const o of map.obstacles) if (o.k === "island") {
         const [x, y, r] = o.c;
-        for (let k = 0; k < 2; k++) {
-          const u = (tm * 0.25 + k * 0.5) % 1;
+        for (let k2 = 0; k2 < 2; k2++) {
+          const u = (tm * 0.25 + k2 * 0.5) % 1;
           g2.strokeStyle = "rgba(255,255,255," + 0.45 * (1 - u) + ")";
           g2.lineWidth = 2.5;
           g2.beginPath();
@@ -16952,10 +24787,10 @@
     } else if (th === "frost") {
       for (const o of map.obstacles) if (o.k === "water") {
         const [x, y, r] = o.c;
-        for (let k = 0; k < 5; k++) {
-          const a = Math.max(0, Math.sin(tm * 2 + k * 1.9 + x));
+        for (let k2 = 0; k2 < 5; k2++) {
+          const a = Math.max(0, Math.sin(tm * 2 + k2 * 1.9 + x));
           if (a < 0.5) continue;
-          const px2 = x + Math.cos(k * 1.3) * r * 0.6, py2 = y + Math.sin(k * 1.3) * r * 0.6, s = 3 + a * 4;
+          const px2 = x + Math.cos(k2 * 1.3) * r * 0.6, py2 = y + Math.sin(k2 * 1.3) * r * 0.6, s = 3 + a * 4;
           g2.strokeStyle = "rgba(255,255,255," + a + ")";
           g2.lineWidth = 1.5;
           g2.beginPath();
@@ -16998,9 +24833,9 @@
       }
     }
   }
-  function halos14(g2, G2, tm) {
-    for (const t of G2.towers) {
-      if (t.overclock > G2.time) {
+  function halos14(g2, G3, tm) {
+    for (const t of G3.towers) {
+      if (t.overclock > G3.time) {
         g2.save();
         g2.translate(t.x, t.y + 4);
         g2.rotate(tm * 1.5);
@@ -17018,7 +24853,7 @@
         }
         g2.restore();
       }
-      if (t.brew && t.brew.until > G2.time) {
+      if (t.brew && t.brew.until > G3.time) {
         const rg = g2.createRadialGradient(t.x, t.y - 10, 4, t.x, t.y - 10, t.def.foot * 2.2);
         rg.addColorStop(0, "rgba(80,255,160,.35)");
         rg.addColorStop(0.6, "rgba(255,210,80,.15)");
@@ -17046,15 +24881,15 @@
         g2.fill();
       }
     }
-    for (const k of G2.totems || []) {
+    for (const k2 of G3.totems || []) {
       g2.save();
       g2.strokeStyle = "rgba(185,139,255,.55)";
       g2.lineWidth = 2;
       g2.setLineDash([3, 7]);
       g2.lineDashOffset = -tm * 30;
       g2.beginPath();
-      g2.moveTo(k.t.x, k.t.y - 20);
-      g2.lineTo(k.x, k.y - 30);
+      g2.moveTo(k2.t.x, k2.t.y - 20);
+      g2.lineTo(k2.x, k2.y - 30);
       g2.stroke();
       g2.restore();
     }
@@ -17138,15 +24973,15 @@
       g2.fill();
     }
     if (para) {
-      for (let k = 0; k < 2; k++) {
+      for (let k2 = 0; k2 < 2; k2++) {
         g2.save();
         g2.globalAlpha = alpha2 * 0.9;
-        g2.strokeStyle = k ? "#7df1ff" : "#ff6ad8";
+        g2.strokeStyle = k2 ? "#7df1ff" : "#ff6ad8";
         g2.lineWidth = 2;
         g2.setLineDash([10, 6]);
-        g2.lineDashOffset = (k ? 1 : -1) * time * 40;
+        g2.lineDashOffset = (k2 ? 1 : -1) * time * 40;
         g2.beginPath();
-        g2.ellipse(0, 5, f + 12 + k * 6, f * 0.5 + 7 + k * 3, 0, 0, 7);
+        g2.ellipse(0, 5, f + 12 + k2 * 6, f * 0.5 + 7 + k2 * 3, 0, 0, 7);
         g2.stroke();
         g2.restore();
       }
@@ -17160,11 +24995,11 @@
     }
   }
   function fx14(g2, f) {
-    const k = f.life / f.max;
+    const k2 = f.life / f.max;
     if (f.k === "pop2") {
-      const r = f.r * (0.6 + (1 - k) * 1.6);
+      const r = f.r * (0.6 + (1 - k2) * 1.6);
       g2.save();
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       g2.strokeStyle = "#ffffff";
       g2.lineWidth = 2.5;
       g2.beginPath();
@@ -17174,8 +25009,8 @@
       for (let i = 0; i < 6; i++) {
         const a = i * 1.047 + f.r, d = r * 1.1;
         g2.save();
-        g2.translate(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d + (1 - k) * 8);
-        g2.rotate(a + (1 - k) * 4);
+        g2.translate(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d + (1 - k2) * 8);
+        g2.rotate(a + (1 - k2) * 4);
         g2.beginPath();
         g2.moveTo(0, -3);
         g2.quadraticCurveTo(4, 0, 0, 4);
@@ -17190,7 +25025,7 @@
       g2.save();
       g2.translate(f.x, f.y);
       g2.rotate(f.a);
-      g2.globalAlpha = k;
+      g2.globalAlpha = k2;
       const lg = g2.createRadialGradient(10, 0, 1, 10, 0, 16);
       lg.addColorStop(0, "rgba(255,255,230,1)");
       lg.addColorStop(0.4, "rgba(255,200,90,.8)");
@@ -17209,9 +25044,9 @@
       return;
     }
     if (f.k === "crit") {
-      const y = f.y - (1 - k) * 34;
+      const y = f.y - (1 - k2) * 34;
       g2.save();
-      g2.globalAlpha = Math.min(1, k * 3);
+      g2.globalAlpha = Math.min(1, k2 * 3);
       g2.font = "900 " + (f.big ? 22 : 17) + "px system-ui, sans-serif";
       g2.textAlign = "center";
       g2.lineWidth = 5;
@@ -17265,7 +25100,7 @@
     guide: '<path d="M4 5c3-1.5 5.5-1.5 8 .5 2.5-2 5-2 8-.5v14c-3-1.5-5.5-1.5-8 .5-2.5-2-5-2-8-.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 5.5v14" stroke="currentColor" stroke-width="2"/>',
     settings: '<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
   };
-  var svg = (k, cls) => '<svg class="' + (cls || "ci") + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + "</svg>";
+  var svg = (k2, cls) => '<svg class="' + (cls || "ci") + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[k2] + "</svg>";
   var CARD = {
     mastery: '<path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z" fill="currentColor"/>',
     ach: '<path d="M7 4h10v4a5 5 0 0 1-10 0zM4 5h3v2a3 3 0 0 1-3-2zM20 5h-3v2a3 3 0 0 0 3-2zM10 14h4v3h3v3H7v-3h3z" fill="currentColor"/>',
@@ -17279,7 +25114,7 @@
     { id: "enemies", name: "Enemy Roster", desc: "Every foe, how tough it is and what it breaks into", icon: "foe", tab: "bloons" },
     { id: "bosses", name: "Bosses", desc: "Tiers, skulls and special powers", icon: "boss", tab: "bosses" }
   ];
-  var csvg = (k) => '<svg class="cci" viewBox="0 0 24 24" aria-hidden="true">' + CARD[k] + "</svg>";
+  var csvg = (k2) => '<svg class="cci" viewBox="0 0 24 24" aria-hidden="true">' + CARD[k2] + "</svg>";
   var el;
   var cv;
   var g;
@@ -17292,7 +25127,7 @@
   var VW = 0;
   var VH = 0;
   var DPR = 1;
-  var S = 1;
+  var S2 = 1;
   var OX = 0;
   var OY = 0;
   var PAD = 70;
@@ -17326,10 +25161,10 @@
     stage = el.querySelector(".cstage");
     panel = el.querySelector(".cpanel");
     const body = panel.querySelector(".cpbody"), pool = el.querySelector(".cpool");
-    const sec = (k, html) => {
+    const sec = (k2, html) => {
       const d = document.createElement("div");
       d.className = "csec";
-      d.dataset.k = k;
+      d.dataset.k = k2;
       d.innerHTML = html || "";
       body.appendChild(d);
       return d;
@@ -17490,7 +25325,7 @@
     chips();
     resize();
     start();
-    window.__pf = Object.assign(window.__pf || {}, { camp: { openPanel, closePanel, CAMP, campAudio, state: () => ({ open: openK, w: VW, h: VH, s: S, running: !!raf }) } });
+    window.__pf = Object.assign(window.__pf || {}, { camp: { openPanel, closePanel, CAMP, campAudio, state: () => ({ open: openK, w: VW, h: VH, s: S2, running: !!raf }) } });
   }
   function chips() {
     if (!panel) return;
@@ -17525,19 +25360,19 @@
     }
     openPanel(c.k);
   }
-  function openPanel(k) {
-    openK = k;
-    const c = CAMP.find((x) => x.k === k), t = TITLES[k];
-    panel.querySelectorAll(".csec").forEach((s) => s.classList.toggle("on", s.dataset.k === k));
+  function openPanel(k2) {
+    openK = k2;
+    const c = CAMP.find((x) => x.k === k2), t = TITLES[k2];
+    panel.querySelectorAll(".csec").forEach((s) => s.classList.toggle("on", s.dataset.k === k2));
     panel.querySelector(".cph small").textContent = t[1];
-    panel.querySelector(".cph h2").innerHTML = svg(k) + t[0];
+    panel.querySelector(".cph h2").innerHTML = svg(k2) + t[0];
     panel.querySelector(".cpor").style.backgroundImage = "url(assets/chars/" + c.sprite + ".png)";
     panel.querySelector(".cpbody").scrollTop = 0;
     panel.setAttribute("aria-hidden", "false");
-    stage.querySelectorAll(".cc").forEach((x) => x.classList.toggle("sel", x.dataset.k === k));
+    stage.querySelectorAll(".cc").forEach((x) => x.classList.toggle("sel", x.dataset.k === k2));
     el.classList.add("pan");
     chips();
-    if (k === "play") api.refreshTitle && api.refreshTitle();
+    if (k2 === "play") api.refreshTitle && api.refreshTitle();
   }
   function closePanel(silent) {
     openK = null;
@@ -17573,17 +25408,17 @@
     if (VW * VH * DPR * DPR > 42e5) DPR = Math.sqrt(42e5 / (VW * VH));
     cv.width = Math.round(VW * DPR);
     cv.height = Math.round(VH * DPR);
-    S = Math.min(VW / SW, VH / SH);
-    if (VW / VH > 1.9) S = Math.min(VW / SW, VH / (SH * 0.94));
-    OX = (VW - SW * S) / 2;
-    OY = (VH - SH * S) / 2;
+    S2 = Math.min(VW / SW, VH / SH);
+    if (VW / VH > 1.9) S2 = Math.min(VW / SW, VH / (SH * 0.94));
+    OX = (VW - SW * S2) / 2;
+    OY = (VH - SH * S2) / 2;
     if (VH < 520) {
-      S = Math.min(VW / SW, VH / (SH * 0.9));
-      OX = (VW - SW * S) / 2;
-      OY = VH - SH * S;
+      S2 = Math.min(VW / SW, VH / (SH * 0.9));
+      OX = (VW - SW * S2) / 2;
+      OY = VH - SH * S2;
     }
-    stage.style.transform = "translate(" + OX + "px," + OY + "px) scale(" + S + ")";
-    el.style.setProperty("--cs", S.toFixed(4));
+    stage.style.transform = "translate(" + OX + "px," + OY + "px) scale(" + S2 + ")";
+    el.style.setProperty("--cs", S2.toFixed(4));
     el.classList.toggle("short", VH < 520);
     buildLayers();
   }
@@ -17597,88 +25432,88 @@
   }
   var ridge2 = (x, a, f, p) => Math.sin(x * f + p) * a + Math.sin(x * f * 2.3 + p * 1.7) * a * 0.45 + Math.sin(x * f * 5.1 + p * 0.3) * a * 0.18;
   function buildLayers() {
-    const xmin = -OX / S - PAD / S - 40, xmax = (VW - OX) / S + PAD / S + 40, ymax = (VH - OY) / S + 10;
-    const st = (x) => x.setTransform(DPR * S, 0, 0, DPR * S, (PAD + OX) * DPR, OY * DPR);
-    const [sky, k] = mk2();
-    k.setTransform(DPR, 0, 0, DPR, PAD * DPR, 0);
-    let gr = k.createLinearGradient(0, 0, 0, OY + 520 * S);
+    const xmin = -OX / S2 - PAD / S2 - 40, xmax = (VW - OX) / S2 + PAD / S2 + 40, ymax = (VH - OY) / S2 + 10;
+    const st = (x) => x.setTransform(DPR * S2, 0, 0, DPR * S2, (PAD + OX) * DPR, OY * DPR);
+    const [sky, k2] = mk2();
+    k2.setTransform(DPR, 0, 0, DPR, PAD * DPR, 0);
+    let gr = k2.createLinearGradient(0, 0, 0, OY + 520 * S2);
     gr.addColorStop(0, "#05061a");
     gr.addColorStop(0.45, "#120d33");
     gr.addColorStop(0.8, "#2a1640");
     gr.addColorStop(1, "#4a2140");
-    k.fillStyle = gr;
-    k.fillRect(-PAD, 0, VW + PAD * 2, VH);
-    st(k);
+    k2.fillStyle = gr;
+    k2.fillRect(-PAD, 0, VW + PAD * 2, VH);
+    st(k2);
     for (const [x, y, r, col] of [[420, 120, 420, "rgba(110,60,255,.16)"], [760, 210, 360, "rgba(40,200,220,.10)"], [1100, 90, 380, "rgba(255,80,170,.10)"], [200, 300, 300, "rgba(60,120,255,.08)"]]) {
-      const q2 = k.createRadialGradient(x, y, 0, x, y, r);
+      const q2 = k2.createRadialGradient(x, y, 0, x, y, r);
       q2.addColorStop(0, col);
       q2.addColorStop(1, "rgba(0,0,0,0)");
-      k.fillStyle = q2;
-      k.fillRect(x - r, y - r, r * 2, r * 2);
+      k2.fillStyle = q2;
+      k2.fillRect(x - r, y - r, r * 2, r * 2);
     }
     const r1 = rng(11);
     stars = [];
     for (let i = 0; i < 260; i++) {
-      const x = xmin + r1() * (xmax - xmin), y = -OY / S + r1() * (480 + OY / S), z = r1();
-      k.fillStyle = "rgba(230,225,255," + (0.25 + z * 0.6).toFixed(2) + ")";
-      k.fillRect(x, y, 1 + z * 1.6, 1 + z * 1.6);
+      const x = xmin + r1() * (xmax - xmin), y = -OY / S2 + r1() * (480 + OY / S2), z = r1();
+      k2.fillStyle = "rgba(230,225,255," + (0.25 + z * 0.6).toFixed(2) + ")";
+      k2.fillRect(x, y, 1 + z * 1.6, 1 + z * 1.6);
       if (z > 0.86) stars.push({ x, y, z, p: r1() * 6.28 });
     }
     const mx = 1235, my = 165, mr = 72;
-    let q = k.createRadialGradient(mx, my, mr, mx, my, mr * 3.2);
+    let q = k2.createRadialGradient(mx, my, mr, mx, my, mr * 3.2);
     q.addColorStop(0, "rgba(200,180,255,.28)");
     q.addColorStop(1, "rgba(200,180,255,0)");
-    k.fillStyle = q;
-    k.beginPath();
-    k.arc(mx, my, mr * 3.2, 0, 7);
-    k.fill();
-    k.save();
-    k.beginPath();
-    k.arc(mx, my, mr, 0, 7);
-    k.moveTo(mx + 20, my - 80);
-    k.lineTo(mx + 85, my - 30);
-    k.lineTo(mx + 30, my - 18);
-    k.lineTo(mx + 52, my + 4);
-    k.lineTo(mx + 90, my + 10);
-    k.lineTo(mx + 90, my - 90);
-    k.closePath();
-    k.clip("evenodd");
-    q = k.createRadialGradient(mx - 25, my - 25, 5, mx, my, mr);
+    k2.fillStyle = q;
+    k2.beginPath();
+    k2.arc(mx, my, mr * 3.2, 0, 7);
+    k2.fill();
+    k2.save();
+    k2.beginPath();
+    k2.arc(mx, my, mr, 0, 7);
+    k2.moveTo(mx + 20, my - 80);
+    k2.lineTo(mx + 85, my - 30);
+    k2.lineTo(mx + 30, my - 18);
+    k2.lineTo(mx + 52, my + 4);
+    k2.lineTo(mx + 90, my + 10);
+    k2.lineTo(mx + 90, my - 90);
+    k2.closePath();
+    k2.clip("evenodd");
+    q = k2.createRadialGradient(mx - 25, my - 25, 5, mx, my, mr);
     q.addColorStop(0, "#fbf7ff");
     q.addColorStop(0.6, "#c9bdf0");
     q.addColorStop(1, "#7d6cb8");
-    k.fillStyle = q;
-    k.beginPath();
-    k.arc(mx, my, mr, 0, 7);
-    k.fill();
-    k.fillStyle = "rgba(90,70,150,.35)";
+    k2.fillStyle = q;
+    k2.beginPath();
+    k2.arc(mx, my, mr, 0, 7);
+    k2.fill();
+    k2.fillStyle = "rgba(90,70,150,.35)";
     for (const [cx, cy, cr2] of [[-22, 14, 12], [8, 30, 8], [-30, -20, 7], [14, -6, 5], [-6, 48, 6]]) {
-      k.beginPath();
-      k.arc(mx + cx, my + cy, cr2, 0, 7);
-      k.fill();
+      k2.beginPath();
+      k2.arc(mx + cx, my + cy, cr2, 0, 7);
+      k2.fill();
     }
-    k.strokeStyle = "rgba(60,40,110,.6)";
-    k.lineWidth = 1.6;
-    k.beginPath();
-    k.moveTo(mx - 50, my + 40);
-    k.lineTo(mx - 20, my + 6);
-    k.lineTo(mx + 6, my + 14);
-    k.lineTo(mx + 30, my - 18);
-    k.stroke();
-    k.restore();
-    k.fillStyle = "#b9acea";
+    k2.strokeStyle = "rgba(60,40,110,.6)";
+    k2.lineWidth = 1.6;
+    k2.beginPath();
+    k2.moveTo(mx - 50, my + 40);
+    k2.lineTo(mx - 20, my + 6);
+    k2.lineTo(mx + 6, my + 14);
+    k2.lineTo(mx + 30, my - 18);
+    k2.stroke();
+    k2.restore();
+    k2.fillStyle = "#b9acea";
     for (const [sx, sy, sr, ra] of [[1345, 118, 14, 0.4], [1372, 158, 9, 1.2], [1328, 82, 7, 2], [1402, 128, 5, 0.8], [1390, 92, 4, 2.6]]) {
-      k.save();
-      k.translate(sx, sy);
-      k.rotate(ra);
-      k.beginPath();
-      k.moveTo(-sr, -sr * 0.4);
-      k.lineTo(sr * 0.3, -sr);
-      k.lineTo(sr, sr * 0.2);
-      k.lineTo(-sr * 0.2, sr * 0.8);
-      k.closePath();
-      k.fill();
-      k.restore();
+      k2.save();
+      k2.translate(sx, sy);
+      k2.rotate(ra);
+      k2.beginPath();
+      k2.moveTo(-sr, -sr * 0.4);
+      k2.lineTo(sr * 0.3, -sr);
+      k2.lineTo(sr, sr * 0.2);
+      k2.lineTo(-sr * 0.2, sr * 0.8);
+      k2.closePath();
+      k2.fill();
+      k2.restore();
     }
     const [mt, m] = mk2();
     st(m);
@@ -17874,10 +25709,10 @@
     campAudio.tick(T);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
-    const L = (c, k, ky) => (g.setTransform(1, 0, 0, 1, 0, 0), g.drawImage(c, Math.round((-PAD - tx * k) * DPR), Math.round(-ty * (ky || 0) * DPR)));
+    const L = (c, k2, ky) => (g.setTransform(1, 0, 0, 1, 0, 0), g.drawImage(c, Math.round((-PAD - tx * k2) * DPR), Math.round(-ty * (ky || 0) * DPR)));
     L(layers.sky, 6, 3);
     g.setTransform(DPR, 0, 0, DPR, (OX - tx * 6) * DPR, (OY - ty * 3) * DPR);
-    g.scale(S, S);
+    g.scale(S2, S2);
     for (const s of stars) {
       const a = 0.4 + 0.6 * Math.abs(Math.sin(T * (0.8 + s.z) + s.p));
       g.fillStyle = "rgba(255,250,255," + a.toFixed(2) + ")";
@@ -17887,7 +25722,7 @@
     L(layers.mt, 12, 4);
     L(layers.ru, 22, 6);
     L(layers.gd, 34, 8);
-    g.setTransform(DPR * S, 0, 0, DPR * S, (OX - tx * 34) * DPR, (OY - ty * 8) * DPR);
+    g.setTransform(DPR * S2, 0, 0, DPR * S2, (OX - tx * 34) * DPR, (OY - ty * 8) * DPR);
     g.globalCompositeOperation = "lighter";
     g.save();
     g.translate(FX, FY);
@@ -18013,9 +25848,9 @@
     g.arc(FX, FY - 70, 260, 0, 7);
     g.fill();
     const LAY = [["255,70,20", 0.6, 62, 150], ["255,140,40", 0.6, 46, 122], ["255,210,110", 0.6, 30, 88], ["255,246,214", 0.55, 14, 52]];
-    LAY.forEach(([col, al, hw, H2], li) => {
-      for (let k = -3; k <= 3; k++) {
-        const h = H2 * (0.62 + 0.38 * Math.abs(Math.sin(T * (2.6 + li * 0.7) + k * 2.3 + li))) * (1 - Math.abs(k) * 0.17), x = FX + k * hw * 0.36, sw = Math.sin(T * 4.6 + k * 1.3 + li) * (10 - li * 2), w = hw * (1 - Math.abs(k) * 0.15), b = FY - 8;
+    LAY.forEach(([col, al, hw, H3], li) => {
+      for (let k2 = -3; k2 <= 3; k2++) {
+        const h = H3 * (0.62 + 0.38 * Math.abs(Math.sin(T * (2.6 + li * 0.7) + k2 * 2.3 + li))) * (1 - Math.abs(k2) * 0.17), x = FX + k2 * hw * 0.36, sw = Math.sin(T * 4.6 + k2 * 1.3 + li) * (10 - li * 2), w = hw * (1 - Math.abs(k2) * 0.15), b = FY - 8;
         g.fillStyle = "rgba(" + col + "," + (al * (0.75 + 0.25 * FL)).toFixed(3) + ")";
         g.beginPath();
         g.moveTo(x - w / 2, b);
@@ -18249,7 +26084,7 @@
   };
   var fmt = (n) => Math.floor(n).toLocaleString("en-US");
   var cv2;
-  var ctx2;
+  var ctx3;
   var wrap;
   var achT = 1;
   var ody = null;
@@ -18268,12 +26103,12 @@
     showNums = localStorage.getItem("pf-nums") !== "0";
   } catch (e) {
   }
-  var shopDefs = () => TOWERS.concat([HEROES.find((h) => h.id === (G ? G.heroId : heroPick)) || HEROES[0]]);
+  var shopDefs = () => TOWERS.concat([HEROES.find((h) => h.id === (G2 ? G2.heroId : heroPick)) || HEROES[0]]);
   var PATHNAMES = ["Top", "Middle", "Bottom"];
   var PKEYS = [",", ".", "/"];
   function boot() {
     cv2 = $("#cv");
-    ctx2 = cv2.getContext("2d");
+    ctx3 = cv2.getContext("2d");
     wrap = $("#wrap");
     buildShop();
     buildTitle();
@@ -18298,14 +26133,14 @@
     window.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", () => initAudio(), { once: false, capture: true });
     document.addEventListener("click", () => {
-      if (G && !$("#title").classList.contains("show")) autoFullscreen();
+      if (G2 && !$("#title").classList.contains("show")) autoFullscreen();
     });
     $("#go").onclick = goPressed;
     $("#auto").onclick = () => {
-      G.auto = !G.auto;
+      G2.auto = !G2.auto;
       syncAuto();
       sfx.click();
-      if (G.auto && !G.running) startRound();
+      if (G2.auto && !G2.running) startRound();
     };
     $("#mute").onclick = () => {
       setMuted(!isMuted());
@@ -18324,7 +26159,7 @@
     $("#menuBtn").innerHTML = ICON.menu;
     $("#menuBtn").onclick = () => openMenu();
     if ($("#setBtn")) {
-      $("#setBtn").innerHTML = GEAR;
+      $("#setBtn").innerHTML = GEAR2;
       $("#setBtn").onclick = () => openSettings();
     }
     requestAnimationFrame(loop2);
@@ -18358,7 +26193,7 @@
     box.innerHTML = "";
     for (const d of shopDefs()) {
       const b = document.createElement("button");
-      b.className = "tcard" + (d.hero ? " hero" : "") + (G && G.daily && !d.hero && !G.daily.allowed.includes(d.id) ? " locked" : "");
+      b.className = "tcard" + (d.hero ? " hero" : "") + (G2 && G2.daily && !d.hero && !G2.daily.allowed.includes(d.id) ? " locked" : "");
       b.dataset.id = d.id;
       b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><span class="tn">' + d.name + '</span><span class="tr">' + d.role + '</span><span class="tc" data-cost="' + d.cost + '"></span><kbd>' + d.key + "</kbd>";
       b.onclick = () => {
@@ -18405,16 +26240,16 @@
     hintT = setTimeout(() => h.classList.remove("show"), ms);
   }
   function startPlacing(d) {
-    if (!G || G.over) return false;
-    if (d.hero && G.towers.some((t) => t.def.hero)) {
+    if (!G2 || G2.over) return false;
+    if (d.hero && G2.towers.some((t) => t.def.hero)) {
       sfx.deny();
       return false;
     }
-    if (G.daily && !d.hero && !G.daily.allowed.includes(d.id)) {
+    if (G2.daily && !d.hero && !G2.daily.allowed.includes(d.id)) {
       sfx.deny();
       return false;
     }
-    if (G.cash < price(d.cost)) {
+    if (G2.cash < price(d.cost)) {
       sfx.deny();
       flashCash();
       return false;
@@ -18443,7 +26278,7 @@
     c.classList.add("flash");
   }
   function trayDown(e, card, d) {
-    if (e.button > 0 || !G || G.over || dragState) return;
+    if (e.button > 0 || !G2 || G2.over || dragState) return;
     dragState = { id: e.pointerId, card, d, sx: e.clientX, sy: e.clientY, type: e.pointerType, on: false, cx: e.clientX, cy: e.clientY };
     try {
       card.setPointerCapture(e.pointerId);
@@ -18470,8 +26305,8 @@
     ds.cx = e.clientX;
     ds.cy = e.clientY;
     if (!ds.on) {
-      const dx = e.clientX - ds.sx, dy = e.clientY - ds.sy, dist = Math.hypot(dx, dy);
-      const go = ds.type === "mouse" ? dist > 6 : Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.1;
+      const dx = e.clientX - ds.sx, dy = e.clientY - ds.sy, dist2 = Math.hypot(dx, dy);
+      const go = ds.type === "mouse" ? dist2 > 6 : Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.1;
       if (!go) return;
       if (!startPlacing(ds.d)) {
         trayEnd();
@@ -18497,8 +26332,8 @@
     ds.wx = w[0];
     ds.wy = w[1];
     hover = w;
-    G.hover = w;
-    G.hoverT = G.time;
+    G2.hover = w;
+    G2.hoverT = G2.time;
     const r = $("#tray").getBoundingClientRect();
     ds.overTray = trayOpen && ds.cx >= r.left && ds.cy >= r.top;
     $("#tray").classList.toggle("cancel", !!ds.overTray);
@@ -18514,7 +26349,7 @@
     ds.cx = e.clientX;
     ds.cy = e.clientY;
     dragAim(ds);
-    const ok2 = !ds.overTray && canPlace(ds.d, ds.wx, ds.wy) && G.cash >= buyCost(ds.d, ds.wx, ds.wy);
+    const ok2 = !ds.overTray && canPlace(ds.d, ds.wx, ds.wy) && G2.cash >= buyCost(ds.d, ds.wx, ds.wy);
     dragState = null;
     $("#app").classList.remove("dragging");
     $("#tray").classList.remove("cancel");
@@ -18563,7 +26398,7 @@
       hideConfirm();
       return;
     }
-    const cost = buyCost(placing, pending.x, pending.y), ok2 = G.cash >= cost && canPlace(placing, pending.x, pending.y);
+    const cost = buyCost(placing, pending.x, pending.y), ok2 = G2.cash >= cost && canPlace(placing, pending.x, pending.y);
     el2.innerHTML = '<button class="pc ok' + (ok2 ? "" : " poor") + '" aria-label="Place ' + placing.name + '"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Place</span><b>$' + fmt(cost) + '</b></button><button class="pc no" aria-label="Cancel placement">' + ICON.close + "</button>";
     el2.classList.add("show");
     if ($("#qtip")) hideQtip();
@@ -18582,29 +26417,29 @@
   }
   function onMove(e) {
     hover = toWorld(e);
-    if (G) {
-      G.hover = hover;
-      G.hoverT = G.time;
+    if (G2) {
+      G2.hover = hover;
+      G2.hoverT = G2.time;
     }
   }
   function onDown(e) {
     initAudio();
     const [x, y] = toWorld(e);
     hover = [x, y];
-    if (!G) return;
-    G.hover = hover;
-    G.hoverT = G.time;
-    if (lockPick && G.towers.includes(lockPick)) {
+    if (!G2) return;
+    G2.hover = hover;
+    G2.hoverT = G2.time;
+    if (lockPick && G2.towers.includes(lockPick)) {
       lockPick.lockX = x;
       lockPick.lockY = y;
-      if (lockPick.def.mortar) G.retargets = (G.retargets || 0) + 1;
+      if (lockPick.def.mortar) G2.retargets = (G2.retargets || 0) + 1;
       else lockPick.mode = lockPick.def.heli ? 2 : 1;
       lockPick = null;
       sfx.click();
       renderInspector();
       return;
     }
-    if (!placing && G.coins.some((c) => Math.hypot(c.x - x, c.y - y) < 40)) return;
+    if (!placing && G2.coins.some((c) => Math.hypot(c.x - x, c.y - y) < 40)) return;
     if (powerPick) {
       if (usePower(powerPick, x, y)) {
         powerPick = null;
@@ -18620,10 +26455,10 @@
       }
     }
     if (placing) {
-      const ok2 = canPlace(placing, x, y) && G.cash >= buyCost(placing, x, y);
+      const ok2 = canPlace(placing, x, y) && G2.cash >= buyCost(placing, x, y);
       if (!ok2) {
         sfx.deny();
-        if (G.cash < buyCost(placing, x, y)) flashCash();
+        if (G2.cash < buyCost(placing, x, y)) flashCash();
         return;
       }
       if (e.pointerType === "mouse" && !pending) {
@@ -18637,7 +26472,7 @@
     }
     const reach = e.pointerType === "mouse" ? 0 : 14;
     let best = null, bd = 1e9;
-    for (const t of G.towers) {
+    for (const t of G2.towers) {
       const d = Math.hypot(t.x - x, t.y - 10 - y);
       if (d < Math.max(28, t.def.foot + 10) + reach && d < bd) {
         bd = d;
@@ -18647,45 +26482,45 @@
     select2(best);
   }
   function onKey(e) {
-    if (!G || $("#title").classList.contains("show")) return;
+    if (!G2 || $("#title").classList.contains("show")) return;
     if (e.target && e.target.tagName === "INPUT") return;
-    const k = e.key;
-    if (k === " ") {
+    const k2 = e.key;
+    if (k2 === " ") {
       e.preventDefault();
       goPressed();
       return;
     }
-    if (k === "Escape") {
+    if (k2 === "Escape") {
       stopPlacing();
       select2(null);
       return;
     }
-    if (k === "Enter" && pending) {
+    if (k2 === "Enter" && pending) {
       e.preventDefault();
       confirmPending();
       return;
     }
-    if (selected && PKEYS.includes(k)) {
+    if (selected && PKEYS.includes(k2)) {
       e.preventDefault();
-      buy(PKEYS.indexOf(k));
+      buy(PKEYS.indexOf(k2));
       return;
     }
-    if (selected && k === "Tab") {
+    if (selected && k2 === "Tab") {
       e.preventDefault();
       cycleMode(e.shiftKey ? -1 : 1);
       return;
     }
-    if (selected && (k === "Backspace" || k === "Delete")) {
+    if (selected && (k2 === "Backspace" || k2 === "Delete")) {
       e.preventDefault();
       doSell();
       return;
     }
-    const d = shopDefs().find((t) => t.key === k);
+    const d = shopDefs().find((t) => t.key === k2);
     if (d) {
       startPlacing(d);
       return;
     }
-    const ab = "qwertyuiop".indexOf(k.toLowerCase());
+    const ab = "qwertyuiop".indexOf(k2.toLowerCase());
     if (ab >= 0) {
       const list = abilityList();
       if (list[ab]) {
@@ -18696,28 +26531,28 @@
   }
   function goPressed() {
     initAudio();
-    if (!G || G.over) return;
-    if (!G.running) {
+    if (!G2 || G2.over) return;
+    if (!G2.running) {
       startRound();
     } else {
-      G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1;
+      G2.speed = G2.speed === 1 ? 2 : G2.speed === 2 ? 3 : 1;
       sfx.click();
     }
     updateGo();
   }
   function updateGo() {
     const b = $("#go");
-    const ic = !G.running ? ICON.play : G.speed === 1 ? ICON.play : G.speed === 2 ? ICON.ff : ICON.ff3;
-    b.innerHTML = ic + '<span class="gl">' + (!G.running ? "Start" : G.speed + "x") + "</span>";
-    b.className = "go" + (G.running ? " s" + G.speed : " ready");
-    b.title = G.running ? "Speed " + G.speed + "x (Space)" : "Start round (Space)";
-    b.setAttribute("aria-label", G.running ? "Game speed " + G.speed + "x. Tap to change" : "Start round");
+    const ic = !G2.running ? ICON.play : G2.speed === 1 ? ICON.play : G2.speed === 2 ? ICON.ff : ICON.ff3;
+    b.innerHTML = ic + '<span class="gl">' + (!G2.running ? "Start" : G2.speed + "x") + "</span>";
+    b.className = "go" + (G2.running ? " s" + G2.speed : " ready");
+    b.title = G2.running ? "Speed " + G2.speed + "x (Space)" : "Start round (Space)";
+    b.setAttribute("aria-label", G2.running ? "Game speed " + G2.speed + "x. Tap to change" : "Start round");
   }
   function syncAuto() {
     const a = $("#auto");
     if (!a) return;
-    a.classList.toggle("on", !!(G && G.auto));
-    a.setAttribute("aria-pressed", G && G.auto ? "true" : "false");
+    a.classList.toggle("on", !!(G2 && G2.auto));
+    a.setAttribute("aria-pressed", G2 && G2.auto ? "true" : "false");
   }
   function select2(t) {
     if (t !== selected) {
@@ -18756,7 +26591,7 @@
       renderInspector();
       return;
     }
-    const n = selected.def.gun && !(selected.eff && selected.eff.autoAim) ? 2 : (selected.def.modes || MODES).length;
+    const n = selected.def.gun && !(selected.eff && selected.eff.autoAim) ? 2 : (selected.def.modes || MODES2).length;
     selected.mode = (selected.mode + d + n) % n;
     sfx.click();
     renderInspector();
@@ -18787,11 +26622,11 @@
   function inspSig() {
     if (!selected) return "";
     const t = selected;
-    return [panelOpen ? 1 : 0, sellArm && sellArm.t === t && Date.now() < sellArm.until ? 1 : 0, t.id, t.tiers.join(), !!t.paragon, JSON.stringify(paragonInfo(t) && [paragonInfo(t).ok, paragonInfo(t).has, paragonInfo(t).degree]), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map((p) => upgradeInfo(t, p).state)].join("|");
+    return [panelOpen ? 1 : 0, sellArm && sellArm.t === t && Date.now() < sellArm.until ? 1 : 0, t.id, t.tiers.join(), !!t.paragon, JSON.stringify(paragonInfo(t) && [paragonInfo(t).ok, paragonInfo(t).has, paragonInfo(t).degree]), t.mode, t.camoPri, t.lvl, t.def.hero ? G2.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map((p) => upgradeInfo(t, p).state)].join("|");
   }
   function renderInspector() {
     const el2 = $("#insp"), qb = $("#qbar");
-    if (!selected || !G.towers.includes(selected)) {
+    if (!selected || !G2.towers.includes(selected)) {
       selected = null;
       el2.className = "insp";
       qb.className = "";
@@ -18812,19 +26647,19 @@
     qb.innerHTML = "";
     el2.className = "insp show " + (t.x > W / 2 ? "left" : "right");
     let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> defeats <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="icol" aria-label="Collapse panel">' + ICON.down + '</button><button class="iclose" aria-label="Deselect tower">' + ICON.close + "</button></div>";
-    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad || d.heli ? "Flight: " : d.stance ? "Stance: " : d.mortar ? "Aim: " : "") + (d.stance ? d.modes[t.stance || 0] : (d.modes || MODES)[t.mode % (d.modes || MODES).length]) + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
+    h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + "</button><span>" + (d.pad || d.heli ? "Flight: " : d.stance ? "Stance: " : d.mortar ? "Aim: " : "") + (d.stance ? d.modes[t.stance || 0] : (d.modes || MODES2)[t.mode % (d.modes || MODES2).length]) + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + "</button>" + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? " on" : "") + '" title="Camo priority">' + ICON.eye + "</button>" : "") + "</div>";
     if (d.gun || d.heli || d.mortar) h += '<div class="glock"><button class="setlock' + (lockPick === t ? " on" : "") + '">' + (lockPick === t ? d.mortar ? "Click the map to aim" : "Click the map to lock" : d.mortar ? "Set Target" : "Set Lock") + "</button></div>";
     if (d.hero) {
       const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
       let lv = "";
       for (let i = 0; i < 20; i++) lv += '<li class="' + (i < t.lvl ? "got" : i === t.lvl ? "next" : "") + '"><b>' + (i + 1) + "</b>" + d.perks[i] + "</li>";
-      h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div>' + (t.lvl < 20 ? '<button class="ubtn ' + (G.cash >= heroLevelCost(t) ? "ok" : "poor") + ' hlup"><span class="un">Level ' + (t.lvl + 1) + ": " + d.perks[t.lvl] + '</span><span class="uc">$' + fmt(heroLevelCost(t)) + "</span><kbd>.</kbd></button>" : '<div class="ubtn max"><span class="un">Max level</span></div>') + '<ol class="perks">' + lv + "</ol></div>";
+      h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div>' + (t.lvl < 20 ? '<button class="ubtn ' + (G2.cash >= heroLevelCost(t) ? "ok" : "poor") + ' hlup"><span class="un">Level ' + (t.lvl + 1) + ": " + d.perks[t.lvl] + '</span><span class="uc">$' + fmt(heroLevelCost(t)) + "</span><kbd>.</kbd></button>" : '<div class="ubtn max"><span class="un">Max level</span></div>') + '<ol class="perks">' + lv + "</ol></div>";
     } else if (t.paragon) {
       h += '<div class="para"><div class="pbadge"><small>Degree</small>' + t.degree + "</div><div><b>" + d.paragon.name + "</b><small>Paragon / Tier 6</small><p>" + d.paragon.desc + "</p></div></div>";
     } else for (let p = 0; p < 3; p++) {
-      const inf = upgradeInfo(t, p), tier = t.tiers[p];
+      const inf = upgradeInfo(t, p), tier2 = t.tiers[p];
       let pips = "";
-      for (let i = 0; i < 5; i++) pips += '<i class="' + (i < tier ? "on" : "") + '"></i>';
+      for (let i = 0; i < 5; i++) pips += '<i class="' + (i < tier2 ? "on" : "") + '"></i>';
       let btn;
       if (inf.state === "max") btn = '<div class="ubtn max"><span class="un">Path maxed</span><span class="uc">' + d.paths[p][4][0] + "</span></div>";
       else {
@@ -18836,7 +26671,7 @@
     const pi = paragonInfo(t);
     if (pi) h += pi.ready ? '<button class="pbtn' + (pi.ok ? " ok" : " poor") + '"><b>Paragon Upgrade</b><span>' + pi.P.name + " / Degree " + pi.degree + "</span><em>" + (pi.cost ? "$" + fmt(pi.cost) : "Free in Sandbox") + "</em></button>" : '<div class="pbtn wait"><b>Paragon: ' + pi.P.name + "</b><span>Needs a Tier 5 on: " + ["Top", "Middle", "Bottom"].filter((_, i) => !pi.has[i]).join(", ") + "</span></div>";
     const armed = !!(sellArm && sellArm.t === t && Date.now() < sellArm.until);
-    h += '<div class="ifoot">' + (G.chimps ? '<button class="sell off" disabled>No selling in CHIMPS</button>' : '<button class="sell' + (armed ? " arm" : "") + '"><span>' + (armed ? "Tap again to sell" : "Sell") + "</span><b>$" + fmt(sellValue(t)) + "</b><kbd>Del</kbd></button>") + '<button class="itree" title="Upgrade tree">Tree</button></div>';
+    h += '<div class="ifoot">' + (G2.chimps ? '<button class="sell off" disabled>No selling in CHIMPS</button>' : '<button class="sell' + (armed ? " arm" : "") + '"><span>' + (armed ? "Tap again to sell" : "Sell") + "</span><b>$" + fmt(sellValue(t)) + "</b><kbd>Del</kbd></button>") + '<button class="itree" title="Upgrade tree">Tree</button></div>';
     el2.innerHTML = h;
     inspKey = inspSig();
     el2.querySelector(".iclose").onclick = () => select2(null);
@@ -18876,12 +26711,12 @@
         const inf = upgradeInfo(t, p);
         if (!inf.u) return;
         const dl = deltaOf(t, p);
-        G.previewRange = dl && dl.range ? { t, r: dl.range } : null;
+        G2.previewRange = dl && dl.range ? { t, r: dl.range } : null;
         showTip(b, "<b>" + PATHNAMES[p] + " Tier " + inf.tier + ": " + inf.u[0] + "</b>" + (dl ? '<div class="dstrip">' + dl.list.map((x) => "<i>" + x + "</i>").join("") + "</div>" : "") + inf.u[3] + (inf.state === "locked" ? "<em>Locked: a tower can use two paths, and only one of them can go past Tier 2.</em>" : ""));
       };
       b.onmouseleave = () => {
         hideTip();
-        if (G) G.previewRange = null;
+        if (G2) G2.previewRange = null;
       };
     });
   }
@@ -18891,7 +26726,7 @@
     if (d.hero) {
       if (t.lvl >= 20) return null;
       const c = heroLevelCost(t);
-      return { name: "Level " + (t.lvl + 1), cost: c, ok: G.cash >= c, act: () => {
+      return { name: "Level " + (t.lvl + 1), cost: c, ok: G2.cash >= c, act: () => {
         heroLevelUp(t);
         renderInspector();
       } };
@@ -18923,7 +26758,7 @@
     let h = "";
     if (u) h += '<button class="qb up ' + (u.ok ? "ok" : "poor") + '" data-a="up"><span class="ql">' + (u.tag || "Upgrade") + '</span><span class="qn">' + u.name + '</span><b class="qc">' + (u.cost ? "$" + fmt(u.cost) : "Free") + "</b></button>";
     else h += '<div class="qb max"><span class="ql">Fully upgraded</span></div>';
-    if (!G.chimps) h += '<button class="qb sell' + (armed ? " arm" : "") + '" data-a="sell"><span class="ql">' + (armed ? "Tap again" : "Sell") + '</span><b class="qc">$' + fmt(sellValue(t)) + "</b></button>";
+    if (!G2.chimps) h += '<button class="qb sell' + (armed ? " arm" : "") + '" data-a="sell"><span class="ql">' + (armed ? "Tap again" : "Sell") + '</span><b class="qc">$' + fmt(sellValue(t)) + "</b></button>";
     h += '<button class="qb more" data-a="more" aria-label="Upgrade paths and targeting">' + PATHS_ICON + "</button>";
     qb.innerHTML = h;
     qb.className = "show";
@@ -18962,8 +26797,8 @@
   }
   function abilityList() {
     const out2 = [];
-    if (!G) return out2;
-    for (const t of G.towers) for (const a of abilitiesOf(t)) out2.push({ t, a });
+    if (!G2) return out2;
+    for (const t of G2.towers) for (const a of abilitiesOf(t)) out2.push({ t, a });
     return out2;
   }
   var abKey = "";
@@ -19021,12 +26856,12 @@
       requestAnimationFrame(() => c.getContext("2d").drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
     });
     const dbox = el2.querySelector(".diffs");
-    for (const k of Object.keys(DIFFS)) {
+    for (const k2 of Object.keys(DIFFS)) {
       const b = document.createElement("button");
-      b.className = "dbtn " + k + (k === diffPick ? " on" : "");
-      b.innerHTML = "<b>" + DIFFS[k].name + "</b><small>" + (DIFFS[k].impop ? "1 life, 1.2x prices" : DIFFS[k].apop ? "Nonstop rounds" : DIFFS[k].defl ? "R31, $20k, no income" : DIFFS[k].half ? "Half pop and round cash" : DIFFS[k].dbl ? "2x blimp HP" : DIFFS[k].sandbox ? "Free build" : DIFFS[k].chimps ? "1 life, no selling" : DIFFS[k].boss ? "120 rounds, 5 bosses" : DIFFS[k].rounds + " rounds") + "</small>";
+      b.className = "dbtn " + k2 + (k2 === diffPick ? " on" : "");
+      b.innerHTML = "<b>" + DIFFS[k2].name + "</b><small>" + (DIFFS[k2].impop ? "1 life, 1.2x prices" : DIFFS[k2].apop ? "Nonstop rounds" : DIFFS[k2].defl ? "R31, $20k, no income" : DIFFS[k2].half ? "Half pop and round cash" : DIFFS[k2].dbl ? "2x blimp HP" : DIFFS[k2].sandbox ? "Free build" : DIFFS[k2].chimps ? "1 life, no selling" : DIFFS[k2].boss ? "120 rounds, 5 bosses" : DIFFS[k2].rounds + " rounds") + "</small>";
       b.onclick = () => {
-        diffPick = k;
+        diffPick = k2;
         sfx.click();
         dbox.querySelectorAll(".dbtn").forEach((x) => x.classList.toggle("on", x === b));
         updateCont();
@@ -19091,9 +26926,9 @@
     const md = loadMedals();
     document.querySelectorAll(".medals").forEach((el2) => {
       const m = md[el2.dataset.m] || {};
-      el2.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"], ["chimps", "C"], ["impop", "I"], ["boss", "B"], ["halfcash", "$"], ["dblhp", "2x"], ["apop", "A"], ["deflation", "D"]].map(([k, l]) => '<i class="md ' + k + (m[k] ? " got" : "") + '" title="' + DIFFS[k].name + (m[k] ? " cleared" : "") + '">' + l + "</i>").join("");
+      el2.innerHTML = [["easy", "E"], ["medium", "M"], ["hard", "H"], ["elite", "X"], ["chimps", "C"], ["impop", "I"], ["boss", "B"], ["halfcash", "$"], ["dblhp", "2x"], ["apop", "A"], ["deflation", "D"]].map(([k2, l]) => '<i class="md ' + k2 + (m[k2] ? " got" : "") + '" title="' + DIFFS[k2].name + (m[k2] ? " cleared" : "") + '">' + l + "</i>").join("");
       const card = el2.closest(".mcard");
-      const gold = ["easy", "medium", "hard", "elite"].every((k) => m[k]);
+      const gold = ["easy", "medium", "hard", "elite"].every((k2) => m[k2]);
       if (card) {
         card.classList.toggle("gold", gold && !m.chimps);
         card.classList.toggle("black", gold && !!m.chimps);
@@ -19134,7 +26969,7 @@
   }
   function buildSandbox() {
     const el2 = $("#sandbox");
-    if (!G || !G.sandbox) {
+    if (!G2 || !G2.sandbox) {
       el2.className = "";
       el2.innerHTML = "";
       return;
@@ -19161,8 +26996,8 @@
       sandboxSpawn("boss", 1, { bossTier: 1 });
     };
     el2.querySelector("#sbPops").onclick = () => {
-      G.pops = 0;
-      for (const t of G.towers) t.pops = 0;
+      G2.pops = 0;
+      for (const t of G2.towers) t.pops = 0;
     };
     el2.querySelector("#sbCd").onclick = () => sandboxResetCds();
   }
@@ -19173,15 +27008,15 @@
     const el2 = $("#tree");
     if (!el2.classList.contains("show")) {
       treeT = t || null;
-      treeWasPaused = !!(G && G.paused);
+      treeWasPaused = !!(G2 && G2.paused);
     }
     const d = ALL.find((x) => x.id === id) || TOWERS[0];
     t = treeT && treeT.def.id === d.id ? treeT : null;
-    const pr = (c) => "$" + fmt(G ? price(c) : c);
+    const pr = (c) => "$" + fmt(G2 ? price(c) : c);
     let list = "";
     for (const x of ALL) list += '<button class="tl' + (x.id === d.id ? " on" : "") + (x.hero ? " hero" : "") + (x.paragon ? " par" : "") + '" data-id="' + x.id + '"><span class="por" style="background-image:url(assets/chars/' + x.sprite + '.png)"></span><b>' + x.name + "</b><small>" + x.role + "</small></button>";
     const b = d.base || {};
-    const stat = (k, v) => "<div><small>" + k + "</small><b>" + v + "</b></div>";
+    const stat = (k2, v) => "<div><small>" + k2 + "</small><b>" + v + "</b></div>";
     let st = d.cost ? stat("Cost", pr(d.cost)) : "";
     if (b.range) st += stat("Range", b.range >= 1e3 ? "Global" : b.range);
     if (b.rate) st += stat("Attacks / s", (1 / b.rate).toFixed(b.rate < 0.5 ? 1 : 2));
@@ -19196,15 +27031,15 @@
       for (let p = 0; p < 3; p++) {
         body += '<div class="tpath p' + p + '"><h4>' + PATHNAMES[p] + " path</h4>";
         d.paths[p].forEach((u, i) => {
-          const k = i + 1;
+          const k2 = i + 1;
           let cls = "";
           if (t) {
             const others = [0, 1, 2].filter((q) => q !== p);
-            if (t.paragon || t.tiers[p] >= k) cls = "own";
-            else if (k > 2 && others.some((q) => t.tiers[q] > 2) || t.tiers[p] === 0 && others.every((q) => t.tiers[q] > 0)) cls = "lock";
+            if (t.paragon || t.tiers[p] >= k2) cls = "own";
+            else if (k2 > 2 && others.some((q) => t.tiers[q] > 2) || t.tiers[p] === 0 && others.every((q) => t.tiers[q] > 0)) cls = "lock";
             else if (t.tiers[p] === i) cls = "next";
           }
-          body += '<div class="tu ' + cls + '"><img src="assets/icons/' + u[2] + '.png" alt=""><div><small>Tier ' + k + (cls === "own" ? " / Owned" : cls === "lock" ? " / Locked" : cls === "next" ? " / Next" : "") + "</small><b>" + u[0] + "</b><span>" + u[3] + "</span></div><em>" + pr(u[1]) + "</em></div>";
+          body += '<div class="tu ' + cls + '"><img src="assets/icons/' + u[2] + '.png" alt=""><div><small>Tier ' + k2 + (cls === "own" ? " / Owned" : cls === "lock" ? " / Locked" : cls === "next" ? " / Next" : "") + "</small><b>" + u[0] + "</b><span>" + u[3] + "</span></div><em>" + pr(u[1]) + "</em></div>";
         });
         body += "</div>";
       }
@@ -19216,20 +27051,20 @@
     }
     el2.innerHTML = '<div class="tbox tree"><div class="tlist">' + list + '</div><div class="tmain"><div class="thead"><span class="tpor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div class="tinfo"><h2>' + d.name + '</h2><p class="trole">' + d.role + (d.hero ? " / Hero" : "") + (t ? " / Your tower: " + (t.paragon ? "Paragon, Degree " + t.degree : t.def.hero ? "Level " + t.lvl : t.tiers.join("-")) : "") + '</p><p class="tdesc">' + d.desc + '</p></div><button class="big tclose">Close</button></div><div class="tstats">' + st + "</div>" + body + "</div></div>";
     el2.classList.add("show");
-    if (G) G.paused = true;
+    if (G2) G2.paused = true;
     el2.querySelectorAll(".tl").forEach((x) => x.onclick = () => {
       sfx.click();
       openTree(x.dataset.id);
     });
     el2.querySelector(".tclose").onclick = () => {
       el2.classList.remove("show");
-      if (G) G.paused = treeWasPaused;
+      if (G2) G2.paused = treeWasPaused;
       treeT = null;
     };
   }
   function bossBar() {
     let el2 = $("#bossbar");
-    const b = G.boss && !G.boss.dead && G.bloons.includes(G.boss) ? G.boss : null;
+    const b = G2.boss && !G2.boss.dead && G2.bloons.includes(G2.boss) ? G2.boss : null;
     if (!el2) {
       el2 = document.createElement("div");
       el2.id = "bossbar";
@@ -19284,13 +27119,13 @@
   function startGame(mi, diff, save) {
     if (save) loadGame(save);
     else newGame(mi, diff, heroPick);
-    G.bossKind = bossPick;
+    G2.bossKind = bossPick;
     applyCos();
     noteMap(mi);
-    G.showNums = showNums;
+    G2.showNums = showNums;
     buildShop();
     buildSandbox();
-    startMusic(G.map && G.map.id);
+    startMusic(G2.map && G2.map.id);
     placing = null;
     selected = null;
     pending = null;
@@ -19316,10 +27151,10 @@
     autoFullscreen();
   }
   function openMenu() {
-    if (!G) return;
-    G.paused = true;
+    if (!G2) return;
+    G2.paused = true;
     const m = $("#menu");
-    m.innerHTML = '<div class="tbox small"><h2>Paused</h2><label class="set">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="' + getVolume() + '"></label><label class="set">Auto-start rounds<input type="checkbox" id="sAuto"' + (G.auto ? " checked" : "") + '></label><label class="set">Music<input type="checkbox" id="sMusic"' + (isMusicOn() ? " checked" : "") + '></label><label class="set">Show cash pop-ups<input type="checkbox" id="sNums"' + (showNums ? " checked" : "") + '></label><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Map select</button></div>';
+    m.innerHTML = '<div class="tbox small"><h2>Paused</h2><label class="set">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="' + getVolume() + '"></label><label class="set">Auto-start rounds<input type="checkbox" id="sAuto"' + (G2.auto ? " checked" : "") + '></label><label class="set">Music<input type="checkbox" id="sMusic"' + (isMusicOn() ? " checked" : "") + '></label><label class="set">Show cash pop-ups<input type="checkbox" id="sNums"' + (showNums ? " checked" : "") + '></label><button class="big" id="mResume">' + ICON.play + ' Resume</button><button class="big alt" id="mRestart">Restart</button><button class="big alt" id="mHome">Map select</button></div>';
     m.classList.add("show");
     m.querySelector("#sVol").oninput = (e) => setVolume(+e.target.value);
     m.querySelector("#sMusic").onchange = (e) => {
@@ -19327,25 +27162,25 @@
       musicIcon();
     };
     m.querySelector("#sAuto").onchange = (e) => {
-      G.auto = e.target.checked;
+      G2.auto = e.target.checked;
       syncAuto();
     };
     m.querySelector("#sNums").onchange = (e) => {
       showNums = e.target.checked;
-      G.showNums = showNums;
+      G2.showNums = showNums;
       try {
         localStorage.setItem("pf-nums", showNums ? "1" : "0");
       } catch (er) {
       }
     };
     m.querySelector("#mResume").onclick = () => {
-      G.paused = false;
+      G2.paused = false;
       m.classList.remove("show");
     };
-    m.querySelector("#mRestart").onclick = () => startGame(G.mapIdx, G.diff);
+    m.querySelector("#mRestart").onclick = () => startGame(G2.mapIdx, G2.diff);
     m.querySelector("#mHome").onclick = () => {
       m.classList.remove("show");
-      G.paused = false;
+      G2.paused = false;
       updateCont();
       refreshTitle();
       $("#title").classList.add("show");
@@ -19356,28 +27191,28 @@
     const e = $("#end");
     if (e.classList.contains("show")) return;
     let mvp = null;
-    for (const t of G.towers) if (!mvp || t.pops > mvp.pops) mvp = t;
+    for (const t of G2.towers) if (!mvp || t.pops > mvp.pops) mvp = t;
     const mv = mvp ? '<div class="mvp"><span class="por" style="background-image:url(assets/chars/' + mvp.def.sprite + '.png)"></span><div><small>MVP</small><b>' + mvp.def.name + "</b><span>" + mvp.def.role + " / " + mvp.tiers.join("-") + '</span><span class="mp">' + fmt(mvp.pops) + " pops</span></div></div>" : "";
-    const stats = '<div class="sum"><div><small>Total defeats</small><b>' + fmt(G.pops) + "</b></div><div><small>Rounds cleared</small><b>" + fmt(G.roundsCleared || 0) + "</b></div><div><small>Cash earned</small><b>$" + fmt(G.cashEarned) + "</b></div></div>";
-    const dl = G.towers.slice().sort((a, b) => b.pops - a.pops);
+    const stats = '<div class="sum"><div><small>Total defeats</small><b>' + fmt(G2.pops) + "</b></div><div><small>Rounds cleared</small><b>" + fmt(G2.roundsCleared || 0) + "</b></div><div><small>Cash earned</small><b>$" + fmt(G2.cashEarned) + "</b></div></div>";
+    const dl = G2.towers.slice().sort((a, b) => b.pops - a.pops);
     const tot = dl.reduce((n, t) => n + t.pops, 0) || 1, top = dl.length ? Math.max(1, dl[0].pops) : 1;
     const chart = dl.length ? '<div class="dchart"><h3>Damage Breakdown</h3>' + dl.map((t) => '<div class="dbr"><span class="por" style="background-image:url(assets/chars/' + t.def.sprite + '.png)"></span><div class="dbm"><div class="dbt"><b>' + t.def.name + '</b><em class="' + (t.paragon ? "pg" : t.def.hero ? "hr" : "") + '">' + (t.paragon ? "Paragon D" + t.degree : t.def.hero ? "Lv " + t.lvl : t.tiers.join("-")) + "</em><span>" + fmt(t.pops) + " <small>" + Math.round(t.pops / tot * 1e3) / 10 + '%</small></span></div><div class="dbb"><i style="width:' + Math.max(1.5, t.pops / top * 100).toFixed(1) + '%"></i></div></div></div>').join("") + "</div>" : "";
-    e.innerHTML = '<div class="tbox small ' + (G.won ? "win" : "lose") + '"><h2>' + (G.won ? "Victory" : "Defeat") + "</h2><p>" + G.map.name + " / " + DIFFS[G.diff].name + "</p>" + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + " Mastery point" + (G.pointsEarned > 1 ? "s" : "") + "</p>" : "") + mv + chart + (G.odysseyDone ? '<p class="earned">Odyssey Trophy earned</p>' : "") + (G.won && G.odyssey && G.odyssey.stage < 2 ? '<button class="big" id="eNext">Next Stage</button>' : G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
+    e.innerHTML = '<div class="tbox small ' + (G2.won ? "win" : "lose") + '"><h2>' + (G2.won ? "Victory" : "Defeat") + "</h2><p>" + G2.map.name + " / " + DIFFS[G2.diff].name + "</p>" + stats + (G2.pointsEarned ? '<p class="earned">+' + G2.pointsEarned + " Mastery point" + (G2.pointsEarned > 1 ? "s" : "") + "</p>" : "") + mv + chart + (G2.odysseyDone ? '<p class="earned">Odyssey Trophy earned</p>' : "") + (G2.won && G2.odyssey && G2.odyssey.stage < 2 ? '<button class="big" id="eNext">Next Stage</button>' : G2.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
     e.classList.add("show");
     checkAch();
     const nx = e.querySelector("#eNext");
     if (nx) nx.onclick = () => nextStage();
     const f = e.querySelector("#eFree");
     if (f) f.onclick = () => {
-      G.over = false;
-      G.won = false;
-      G.freeplay = true;
+      G2.over = false;
+      G2.won = false;
+      G2.freeplay = true;
       e.classList.remove("show");
       saveGame();
       updateGo();
     };
     const r = e.querySelector("#eRetry");
-    if (r) r.onclick = () => startGame(G.mapIdx, G.diff);
+    if (r) r.onclick = () => startGame(G2.mapIdx, G2.diff);
     e.querySelector("#eHome").onclick = () => {
       e.classList.remove("show");
       updateCont();
@@ -19393,11 +27228,11 @@
     requestAnimationFrame(loop2);
     const dt = Math.min(0.1, (ts - lastT) / 1e3 || 0);
     lastT = ts;
-    if (G && !G.paused && !G.over) {
-      acc += dt * (G.running ? G.speed : 1);
+    if (G2 && !G2.paused && !G2.over) {
+      acc += dt * (G2.running ? G2.speed : 1);
       let n = 0;
       while (acc >= STEP && n < 12) {
-        snapBloons(G);
+        snapBloons(G2);
         step(STEP);
         acc -= STEP;
         n++;
@@ -19405,11 +27240,11 @@
       if (n >= 12) acc = 0;
       setAlpha(acc / STEP);
     }
-    if (G) {
+    if (G2) {
       draw();
-      if (G.events.length) {
-        for (const ev of G.events) if (ev.type === "roundEnd" || ev.type === "roundStart") updateGo();
-        G.events.length = 0;
+      if (G2.events.length) {
+        for (const ev of G2.events) if (ev.type === "roundEnd" || ev.type === "roundStart") updateGo();
+        G2.events.length = 0;
       }
       hudT -= dt;
       if (hudT <= 0) {
@@ -19422,20 +27257,20 @@
         checkAch();
       }
       renderAbilities();
-      if (G.over) showEnd();
+      if (G2.over) showEnd();
     }
   }
   function hud() {
     layoutTick();
     refreshConfirm();
-    $("#lives").textContent = fmt(G.lives);
+    $("#lives").textContent = fmt(G2.lives);
     bossBar();
-    if (G.round > 0 && G.towers.length && $("#qtip")) hideQtip();
+    if (G2.round > 0 && G2.towers.length && $("#qtip")) hideQtip();
     const sh = $("#shieldStat");
-    sh.style.display = G.shieldMax ? "" : "none";
-    if (G.shieldMax) $("#shield").textContent = G.shield;
-    $("#cashv").textContent = fmt(G.cash);
-    $("#round").textContent = G.sandbox ? "Sandbox" : G.round + (G.freeplay ? "" : " / " + G.maxRound);
+    sh.style.display = G2.shieldMax ? "" : "none";
+    if (G2.shieldMax) $("#shield").textContent = G2.shield;
+    $("#cashv").textContent = fmt(G2.cash);
+    $("#round").textContent = G2.sandbox ? "Sandbox" : G2.round + (G2.freeplay ? "" : " / " + G2.maxRound);
     {
       const rs = document.querySelector(".stat.round");
       let pb = rs && rs.querySelector(".rprog");
@@ -19444,13 +27279,13 @@
         pb = rs.querySelector(".rprog");
       }
       if (pb) {
-        if (G.running && G._rr !== G.round) {
-          G._rr = G.round;
-          G._rt = G.spawns.length + G.bloons.length + 1;
+        if (G2.running && G2._rr !== G2.round) {
+          G2._rr = G2.round;
+          G2._rt = G2.spawns.length + G2.bloons.length + 1;
         }
-        const left = G.spawns.length + G.bloons.length;
-        const pr = G.running ? Math.max(0, Math.min(1, 1 - left / Math.max(1, G._rt || 1))) : G.round ? 1 : 0;
-        G.roundProg = pr;
+        const left = G2.spawns.length + G2.bloons.length;
+        const pr = G2.running ? Math.max(0, Math.min(1, 1 - left / Math.max(1, G2._rt || 1))) : G2.round ? 1 : 0;
+        G2.roundProg = pr;
         pb.firstChild.style.width = Math.round(pr * 100) + "%";
       }
     }
@@ -19458,7 +27293,7 @@
       const d = ALL.find((x) => x.id === c.dataset.id);
       const cost = price(d.cost);
       c.querySelector(".tc").textContent = "$" + fmt(cost);
-      c.classList.toggle("poor", G.cash < cost || d.hero && G.towers.some((t) => t.def.hero));
+      c.classList.toggle("poor", G2.cash < cost || d.hero && G2.towers.some((t) => t.def.hero));
     });
     if (selected) {
       if (inspSig() !== inspKey) renderInspector();
@@ -19471,29 +27306,29 @@
     }
   }
   function draw() {
-    const g2 = ctx2, K = view.dpr;
-    g2.setTransform(K, 0, 0, K, 0, 0);
+    const g2 = ctx3, K2 = view.dpr;
+    g2.setTransform(K2, 0, 0, K2, 0, 0);
     paintMargins(g2);
     g2.save();
-    g2.setTransform(K * view.scale, 0, 0, K * view.scale, K * view.ox, K * view.oy);
+    g2.setTransform(K2 * view.scale, 0, 0, K2 * view.scale, K2 * view.ox, K2 * view.oy);
     g2.beginPath();
     g2.rect(0, 0, W, H);
     g2.clip();
-    G.lowFx = SET.fx === "reduced";
-    setLow(G.lowFx);
-    const jdt = frame(G.paused || G.over);
-    scanFx(G);
+    G2.lowFx = SET.fx === "reduced";
+    setLow(G2.lowFx);
+    const jdt = frame(G2.paused || G2.over);
+    scanFx(G2);
     {
-      const so = shakeOffset(G, jdt, G.lowFx);
+      const so = shakeOffset(G2, jdt, G2.lowFx);
       if (so[0] || so[1]) g2.translate(so[0], so[1]);
     }
     {
       const bw = bgWidth();
-      g2.drawImage(drawMapBg(G.map, bw, Math.round(bw * H / W)), 0, 0, W, H);
+      g2.drawImage(drawMapBg(G2.map, bw, Math.round(bw * H / W)), 0, 0, W, H);
     }
-    drawPortals14(g2, G, performance.now() / 1e3);
+    drawPortals14(g2, G2, performance.now() / 1e3);
     const tm = performance.now() / 1e3;
-    for (const o of G.map.obstacles) if (o.k === "water") {
+    for (const o of G2.map.obstacles) if (o.k === "water") {
       g2.strokeStyle = "rgba(255,255,255,.25)";
       g2.lineWidth = 2;
       for (let i = 0; i < 2; i++) {
@@ -19502,10 +27337,10 @@
         g2.stroke();
       }
     }
-    if (G.towers.some((t) => t.base.forest)) drawVines(g2, G, tm);
-    for (const c of G.craters || []) drawCrater(g2, c);
-    for (const f of G.fields) drawField(g2, f);
-    for (const t of G.towers) if (t.base.kind === "support") {
+    if (G2.towers.some((t) => t.base.forest)) drawVines(g2, G2, tm);
+    for (const c of G2.craters || []) drawCrater(g2, c);
+    for (const f of G2.fields) drawField(g2, f);
+    for (const t of G2.towers) if (t.base.kind === "support") {
       g2.fillStyle = "rgba(255,230,140,.07)";
       g2.beginPath();
       g2.arc(t.x, t.y, t.base.range, 0, 7);
@@ -19517,31 +27352,31 @@
       g2.lineWidth = 1.5;
       g2.strokeStyle = "rgba(255,255,255,.4)";
       g2.fillStyle = "rgba(255,255,255,.035)";
-      for (const t of G.towers) if (t !== selected && t.eff && t.eff.range < 1e3) {
+      for (const t of G2.towers) if (t !== selected && t.eff && t.eff.range < 1e3) {
         const hx = t.eff.kind === "heli" && t.hx !== void 0, cx = hx ? t.hx : t.x, cy = hx ? t.hy : t.y;
         g2.beginPath();
         g2.arc(cx, cy, t.eff.range, 0, 7);
         g2.fill();
         g2.stroke();
-        G.rangeRings = (G.rangeRings || 0) + 1;
+        G2.rangeRings = (G2.rangeRings || 0) + 1;
       }
       g2.restore();
     }
     if (selected && selected.base.range < 1e3) rangeCircle(g2, selected.x, selected.y, selected.eff ? selected.eff.range : selected.base.range, true);
-    drawRemovables(g2, G, tm, hover);
-    halos14(g2, G, tm);
-    drawTotems(g2, G, tm);
-    const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
+    drawRemovables(g2, G2, tm, hover);
+    halos14(g2, G2, tm);
+    drawTotems(g2, G2, tm);
+    const bl = G2.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
     for (const b of bl) {
       drawBloon(g2, b);
       if (SYM.on) drawSym(g2, b);
     }
-    const tw = G.towers.slice().sort((a, b) => a.y - b.y);
+    const tw = G2.towers.slice().sort((a, b) => a.y - b.y);
     for (const t of tw) {
       if (t.def.waterOnly) drawHull(g2, t, tm);
       if (t.def.pad) drawPad(g2, t, tm);
       if (t.def.heli) drawHelipad(g2, t, tm);
-      if (t.def.stance) drawStance(g2, t, tm, G.time);
+      if (t.def.stance) drawStance(g2, t, tm, G2.time);
       if (t.def.mortar) drawCarriage(g2, t, tm);
       if (t.paragon) drawParagonAura(g2, t, tm);
       {
@@ -19551,49 +27386,49 @@
         if (KD && KD.draw) KD.draw(t, g2, tm, kctx);
       }
       if (t.def.gun) drawGun(g2, t, tm);
-      if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g2, t, tm, G.time);
-      if (t.stunT > G.time) drawShock(g2, t, tm);
-      if (t.jamT > G.time) drawShock(g2, t, tm, "#c58cff");
-      if (t.paragon) drawParagon(g2, t, tm, G.time);
-      if (t.eff && t.eff.drones) drawDrones(g2, t, G.time);
+      if (t.overclock > G2.time || t.ubStacks || t.selfStacks) drawBoost(g2, t, tm, G2.time);
+      if (t.stunT > G2.time) drawShock(g2, t, tm);
+      if (t.jamT > G2.time) drawShock(g2, t, tm, "#c58cff");
+      if (t.paragon) drawParagon(g2, t, tm, G2.time);
+      if (t.eff && t.eff.drones) drawDrones(g2, t, G2.time);
     }
-    drawAmbient(g2, G.map, tm);
-    ambient14(g2, G.map, tm, G.lowFx);
-    drawBeasts(g2, G, tm);
-    drawGuards(g2, G, tm);
-    for (const t of G.towers) if (t.eff && t.eff.kind === "ace" && t.ax !== void 0) drawAce(g2, t, tm);
-    for (const t of G.towers) if (t.eff && t.eff.kind === "heli") drawHeli(g2, t, tm, t === selected);
-    drawMarines(g2, G, tm);
-    drawShells(g2, G, tm, selected);
-    drawBeams(g2, G, tm, selected);
-    drawSentries(g2, G, tm);
-    if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g2, selected, G.previewRange.r);
-    for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) {
+    drawAmbient(g2, G2.map, tm);
+    ambient14(g2, G2.map, tm, G2.lowFx);
+    drawBeasts(g2, G2, tm);
+    drawGuards(g2, G2, tm);
+    for (const t of G2.towers) if (t.eff && t.eff.kind === "ace" && t.ax !== void 0) drawAce(g2, t, tm);
+    for (const t of G2.towers) if (t.eff && t.eff.kind === "heli") drawHeli(g2, t, tm, t === selected);
+    drawMarines(g2, G2, tm);
+    drawShells(g2, G2, tm, selected);
+    drawBeams(g2, G2, tm, selected);
+    drawSentries(g2, G2, tm);
+    if (selected && G2.previewRange && G2.previewRange.t === selected) previewRing(g2, selected, G2.previewRange.r);
+    for (const t of G2.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) {
       const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05);
       drawPlane(g2, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile);
     }
-    if (G.boostT > G.time || G.overdrive > G.time) {
+    if (G2.boostT > G2.time || G2.overdrive > G2.time) {
       const a = 0.35 + 0.2 * Math.sin(tm * 8);
       g2.strokeStyle = "rgba(255,210,60," + a + ")";
       g2.lineWidth = 12;
       g2.strokeRect(6, 6, 1268, 708);
     }
-    if (G.timeStop > G.time) {
+    if (G2.timeStop > G2.time) {
       g2.fillStyle = "rgba(90,160,255," + (0.13 + 0.04 * Math.sin(tm * 6)) + ")";
       g2.fillRect(0, 0, 1280, 720);
     }
-    for (const c of G.coins) drawCoin(g2, c, tm);
-    for (const p of G.projs) {
+    for (const c of G2.coins) drawCoin(g2, c, tm);
+    for (const p of G2.projs) {
       drawProj(g2, p);
       if (COS.star) drawStar(g2, p, tm);
     }
-    for (const p of G.phoenixes) drawPhoenix(g2, p, tm);
+    for (const p of G2.phoenixes) drawPhoenix(g2, p, tm);
     if (SET.fx === "reduced") {
-      const n0 = G.fx.length;
-      G.fx = G.fx.filter((f) => !LOWFX.has(f.k));
-      G.fxTrimmed = (G.fxTrimmed || 0) + n0 - G.fx.length;
+      const n0 = G2.fx.length;
+      G2.fx = G2.fx.filter((f) => !LOWFX.has(f.k));
+      G2.fxTrimmed = (G2.fxTrimmed || 0) + n0 - G2.fx.length;
     }
-    for (const f of G.fx) if (G.showNums || f.k !== "text" && f.k !== "callout") drawFx(g2, f);
+    for (const f of G2.fx) if (G2.showNums || f.k !== "text" && f.k !== "callout") drawFx2(g2, f);
     drawParticles(g2);
     drawGhost(g2, tm);
     if (powerPick && powerPick !== "time" && hover) {
@@ -19606,8 +27441,8 @@
     }
     {
       let lb = null;
-      for (const f of G.fx) if (f.k === "banner") lb = f;
-      for (const f of G.fx) if (f.k !== "banner" || f === lb) drawOverlayFx(g2, f);
+      for (const f of G2.fx) if (f.k === "banner") lb = f;
+      for (const f of G2.fx) if (f.k !== "banner" || f === lb) drawOverlayFx(g2, f);
     }
     g2.restore();
     updateOverlays();
@@ -19644,33 +27479,33 @@
       };
     }
     powerPick = null;
-    b.style.display = G.chimps ? "none" : "";
+    b.style.display = G2.chimps ? "none" : "";
     b.classList.remove("on");
     const tr = $("#pwr");
     tr.classList.remove("open");
-    tr.style.display = G.chimps ? "none" : "";
+    tr.style.display = G2.chimps ? "none" : "";
     renderPowers();
   }
   function renderPowers() {
     const tr = $("#pwr");
-    if (!tr || !G) return;
-    if (!G.powers) G.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
+    if (!tr || !G2) return;
+    if (!G2.powers) G2.powers = { spikes: 2, trap: 2, time: 2, boost: 2, cash: 2 };
     tr.innerHTML = POWERS.map((p) => {
-      const off = !G.sandbox && !(G.powers[p[0]] > 0);
-      return '<button class="pw' + (powerPick === p[0] ? " on" : "") + (off ? " off" : "") + '" data-k="' + p[0] + '" title="' + p[3] + '"><img src="assets/icons/' + p[2] + '.png" alt=""><b>' + p[1] + "</b><small>" + (G.sandbox ? "Free" : "x" + G.powers[p[0]]) + "</small></button>";
+      const off = !G2.sandbox && !(G2.powers[p[0]] > 0);
+      return '<button class="pw' + (powerPick === p[0] ? " on" : "") + (off ? " off" : "") + '" data-k="' + p[0] + '" title="' + p[3] + '"><img src="assets/icons/' + p[2] + '.png" alt=""><b>' + p[1] + "</b><small>" + (G2.sandbox ? "Free" : "x" + G2.powers[p[0]]) + "</small></button>";
     }).join("");
     tr.querySelectorAll(".pw").forEach((x) => x.onclick = () => {
-      const k = x.dataset.k;
+      const k2 = x.dataset.k;
       if (x.classList.contains("off")) {
         sfx.deny();
         return;
       }
       initAudio();
-      if (k === "time" || k === "boost" || k === "cash") {
-        if (usePower(k)) sfx.ability();
+      if (k2 === "time" || k2 === "boost" || k2 === "cash") {
+        if (usePower(k2)) sfx.ability();
         powerPick = null;
       } else {
-        powerPick = powerPick === k ? null : k;
+        powerPick = powerPick === k2 ? null : k2;
         placing = null;
       }
       renderPowers();
@@ -19678,10 +27513,10 @@
   }
   window.__pf = { checkAch, achState, openAch, startOdyssey, nextStage, COS, applyCos, deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: (t) => {
     lockPick = t;
-  }, setBoss: (k) => {
-    bossPick = k;
+  }, setBoss: (k2) => {
+    bossPick = k2;
   }, usePower, onTrack, canPlace, planePos, renderPowers, get G() {
-    return G;
+    return G2;
   }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select: select2, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
   function today() {
     const d = /* @__PURE__ */ new Date();
@@ -19719,9 +27554,9 @@
     heroPick = spec.hero;
     startGame(spec.mi, "medium");
     heroPick = hp;
-    G.daily = spec;
-    G.maxRound = spec.target;
-    G.cash = spec.cash;
+    G2.daily = spec;
+    G2.maxRound = spec.target;
+    G2.cash = spec.cash;
     buildShop();
   }
   function renderDaily() {
@@ -19752,14 +27587,14 @@
     const [id, tr] = ODY[ody.stage];
     const mi = MAPS.findIndex((m) => m.id === id);
     startGame(mi, "medium");
-    G.odyssey = { stage: ody.stage };
-    G.maxRound = tr;
-    if (ody.lives != null) G.lives = ody.lives;
-    G.fx.push({ k: "banner", txt: "Odyssey Stage " + (ody.stage + 1) + " of 3: " + G.map.name, life: 2.4, max: 2.4 });
+    G2.odyssey = { stage: ody.stage };
+    G2.maxRound = tr;
+    if (ody.lives != null) G2.lives = ody.lives;
+    G2.fx.push({ k: "banner", txt: "Odyssey Stage " + (ody.stage + 1) + " of 3: " + G2.map.name, life: 2.4, max: 2.4 });
   }
   function nextStage() {
-    if (!ody || !G || !G.won || !G.odyssey || G.odyssey.stage >= 2) return false;
-    ody.lives = G.lives;
+    if (!ody || !G2 || !G2.won || !G2.odyssey || G2.odyssey.stage >= 2) return false;
+    ody.lives = G2.lives;
     ody.stage++;
     $("#end").classList.remove("show");
     launchOdy();
@@ -19784,16 +27619,16 @@
   var ACH = [["first", "First Victory", "Win any game."], ["explorer", "Map Explorer", "Play 3 different maps."], ["paragon", "Paragon Architect", "Fuse any Paragon."], ["boss", "Boss Slayer", "Defeat any Boss."], ["storm", "Storm Tamer", "Defeat the Vortex."], ["shadow", "Shadow Hunter", "Defeat the Phantom."], ["chimps", "CHIMPS Champion", "Win a CHIMPS game."], ["daily", "Daily Streaker", "Clear a Daily Challenge."], ["odyssey", "Odyssey Conqueror", "Clear all 3 Odyssey stages."], ["million", "Pop Millionaire", "Defeat 1,000,000 foes in total."], ["engineer", "Master Engineer", "Reach 10 Ultraboost stacks or fuse the Master Builder."], ["roster", "Full Roster", "Place 10 different tower types in one game."]];
   var COSM = [["neon", "Neon Burst Rings", "Cyan, magenta and gold ring bursts on every defeat.", null], ["gold", "Golden Pedestals", "Gilded rings under Tier 4 and Tier 5 towers.", "first"], ["star", "Starlight Projectiles", "Shimmering star trails on darts and bolts.", "paragon"], ["royal", "Royal Blimps", "Gold trim and crowns on MOAB-class blimps.", "boss"]];
   var GLY2 = ["M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z", "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", "M3 8l4 4 5-7 5 7 4-4-2 11H5z", "M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z"];
-  function lsj(k, d) {
+  function lsj(k2, d) {
     try {
-      return JSON.parse(localStorage.getItem(k)) || d;
+      return JSON.parse(localStorage.getItem(k2)) || d;
     } catch (e) {
       return d;
     }
   }
-  function sj(k, v) {
+  function sj(k2, v) {
     try {
-      localStorage.setItem(k, JSON.stringify(v));
+      localStorage.setItem(k2, JSON.stringify(v));
     } catch (e) {
     }
   }
@@ -19809,57 +27644,57 @@
   }
   function applyCos() {
     const A = achState();
-    for (const c of COSM) COS[c[0]] = !!A.cos[c[0]] && (!c[3] || !!A.got[c[3]] || !!(G && G.sandbox));
+    for (const c of COSM) COS[c[0]] = !!A.cos[c[0]] && (!c[3] || !!A.got[c[3]] || !!(G2 && G2.sandbox));
   }
   function checkAch() {
-    if (!G || G.sandbox) return [];
+    if (!G2 || G2.sandbox) return [];
     const A = achState(), got = A.got, st = A.st, fresh = [];
     const add2 = (id) => {
       if (!got[id]) {
         got[id] = Date.now();
         fresh.push(id);
-        G.fx.push({ k: "banner", txt: "Achievement: " + ACH.find((a) => a[0] === id)[1], life: 2.2, max: 2.2 });
+        G2.fx.push({ k: "banner", txt: "Achievement: " + ACH.find((a) => a[0] === id)[1], life: 2.2, max: 2.2 });
       }
     };
-    const dp = G.pops - (G._ap || 0);
-    if (dp > 0 && !G.sandbox) st.pops += dp;
-    G._ap = G.pops;
+    const dp = G2.pops - (G2._ap || 0);
+    if (dp > 0 && !G2.sandbox) st.pops += dp;
+    G2._ap = G2.pops;
     st.tp = st.tp || {};
-    for (const t of G.towers) {
+    for (const t of G2.towers) {
       if (t._cp === void 0) t._cp = t.paragon ? t.pops : 0;
       const d = (t.pops || 0) - t._cp;
       if (d > 0) st.tp[t.def.id] = (st.tp[t.def.id] || 0) + d;
       t._cp = t.pops || 0;
     }
-    if (G.won && !G._wc) {
-      G._wc = 1;
+    if (G2.won && !G2._wc) {
+      G2._wc = 1;
       st.wins = (st.wins || 0) + 1;
     }
-    const bk = (G.bossKills || 0) - (G._bk || 0);
+    const bk = (G2.bossKills || 0) - (G2._bk || 0);
     if (bk > 0) st.bosses = (st.bosses || 0) + bk;
-    G._bk = G.bossKills || 0;
-    const pcn = (G.paragons || 0) - (G._pc || 0);
+    G2._bk = G2.bossKills || 0;
+    const pcn = (G2.paragons || 0) - (G2._pc || 0);
     if (pcn > 0) st.paras = (st.paras || 0) + pcn;
-    G._pc = G.paragons || 0;
-    G.placedTypes = G.placedTypes || [];
-    for (const t of G.towers) if (!t.def.hero && !G.placedTypes.includes(t.def.id)) G.placedTypes.push(t.def.id);
+    G2._pc = G2.paragons || 0;
+    G2.placedTypes = G2.placedTypes || [];
+    for (const t of G2.towers) if (!t.def.hero && !G2.placedTypes.includes(t.def.id)) G2.placedTypes.push(t.def.id);
     let ody2 = false;
     try {
       ody2 = !!localStorage.getItem("pf-odyssey");
     } catch (e) {
     }
-    if (G.won && !G.sandbox) add2("first");
+    if (G2.won && !G2.sandbox) add2("first");
     if (st.maps.length >= 3) add2("explorer");
-    if (G.paragons > 0) add2("paragon");
-    if (G.bossKills > 0) add2("boss");
-    if (G.killedVortex) add2("storm");
-    if (G.killedPhantom) add2("shadow");
-    if (G.won && G.chimps) add2("chimps");
-    if (G.dailyCleared) add2("daily");
+    if (G2.paragons > 0) add2("paragon");
+    if (G2.bossKills > 0) add2("boss");
+    if (G2.killedVortex) add2("storm");
+    if (G2.killedPhantom) add2("shadow");
+    if (G2.won && G2.chimps) add2("chimps");
+    if (G2.dailyCleared) add2("daily");
     if (ody2) add2("odyssey");
     if (st.pops >= 1e6) add2("million");
-    if (G.towers.some((t) => (t.ubStacks || 0) >= 10 || t.paragon && t.def.id === "forge")) add2("engineer");
-    if (G.placedTypes.length >= 10) add2("roster");
+    if (G2.towers.some((t) => (t.ubStacks || 0) >= 10 || t.paragon && t.def.id === "forge")) add2("engineer");
+    if (G2.placedTypes.length >= 10) add2("roster");
     sj("pf-stats", st);
     if (fresh.length) {
       sj("pf-ach", got);
@@ -19871,7 +27706,7 @@
   function openAch(tab) {
     if (tab === "career") return openCareer();
     const el2 = $("#mastery"), A = achState(), n = Object.keys(A.got).length;
-    const prog = { explorer: Math.min(3, A.st.maps.length) + "/3 maps", million: fmt(Math.min(1e6, Math.floor(A.st.pops))) + " / 1,000,000", roster: G && G.placedTypes ? Math.min(10, G.placedTypes.length) + "/10 this game" : "" };
+    const prog = { explorer: Math.min(3, A.st.maps.length) + "/3 maps", million: fmt(Math.min(1e6, Math.floor(A.st.pops))) + " / 1,000,000", roster: G2 && G2.placedTypes ? Math.min(10, G2.placedTypes.length) + "/10 this game" : "" };
     let h = '<div class="tbox mast ach"><h2>Achievements</h2>' + achTabs("ach") + '<p class="pts"><b>' + n + '</b> of 12 unlocked</p><div class="achg">';
     ACH.forEach(([id, name, desc], i) => {
       const g2 = !!A.got[id];
@@ -19900,7 +27735,7 @@
       renderOdy();
     };
   }
-  var GEAR = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
+  var GEAR2 = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
   var LOWFX = /* @__PURE__ */ new Set(["spark", "hit", "pop", "tracer", "dash", "brewfly", "pop2", "muzzle", "crit"]);
   var SET = Object.assign({ fx: "full", cb: false, ranges: false }, lsj("pf-settings", {}));
   function applySet() {
@@ -19911,13 +27746,13 @@
     applySet();
   }
   function openSettings() {
-    const el2 = document.querySelector("#mastery"), wasPaused = !!(G && G.paused);
-    if (G && !G.over) G.paused = true;
+    const el2 = document.querySelector("#mastery"), wasPaused = !!(G2 && G2.paused);
+    if (G2 && !G2.over) G2.paused = true;
     const pct = (v) => Math.round(v * 100) + "%";
     const tgm = () => '<div class="srow"><span><b>Mute All</b><small>Silences sound effects and music</small></span><button class="tog' + (isMuted() ? " on" : "") + '" id="stMute" role="switch" aria-checked="' + isMuted() + '"><i></i></button></div>';
-    const tg = (k, name, sub) => '<div class="srow"><span><b>' + name + "</b><small>" + sub + '</small></span><button class="tog' + (SET[k] ? " on" : "") + '" data-k="' + k + '" role="switch" aria-checked="' + !!SET[k] + '"><i></i></button></div>';
+    const tg = (k2, name, sub) => '<div class="srow"><span><b>' + name + "</b><small>" + sub + '</small></span><button class="tog' + (SET[k2] ? " on" : "") + '" data-k="' + k2 + '" role="switch" aria-checked="' + !!SET[k2] + '"><i></i></button></div>';
     el2.innerHTML = '<div class="tbox mast setm"><h2>Settings</h2><p class="msub">Sound, effects and accessibility. Saved on this device.</p><div class="setg"><label class="srow"><span><b>Master Volume</b><small>Everything you hear</small></span><input type="range" id="stMaster" min="0" max="100" step="1" value="' + Math.round(getMasterVolume() * 100) + '"><em id="stMasterV">' + pct(getMasterVolume()) + "</em></label>" + tgm() + '<label class="srow"><span><b>SFX Volume</b><small>Hits, shots and alerts</small></span><input type="range" id="stSfx" min="0" max="100" step="1" value="' + Math.round(getVolume() * 100) + '"><em id="stSfxV">' + pct(getVolume()) + '</em></label><label class="srow"><span><b>Music Volume</b><small>Background soundtrack</small></span><input type="range" id="stMus" min="0" max="100" step="1" value="' + Math.round(getMusicVolume() * 100) + '"><em id="stMusV">' + pct(getMusicVolume()) + '</em></label><div class="srow"><span><b>FX Density</b><small>Reduced trims sparks and secondary particles for smoother late-game play.</small></span><div class="seg" id="stFx"><button data-v="full"' + (SET.fx !== "reduced" ? ' class="on"' : "") + '>Full</button><button data-v="reduced"' + (SET.fx === "reduced" ? ' class="on"' : "") + ">Reduced</button></div></div>" + tg("cb", "Colorblind Enemy Symbols", "High-contrast shapes on every enemy tier, letters on blimps and a dashed ring on Camo.") + tg("ranges", "Always Show Ranges", "Subtle dashed range rings on every placed tower.") + '</div><button class="big" id="stClose">Done</button></div>';
-    el2.classList.toggle("lite", !!(G && !G.over));
+    el2.classList.toggle("lite", !!(G2 && !G2.over));
     el2.classList.add("show");
     el2.querySelector("#stMaster").oninput = (ev) => {
       const v = +ev.target.value / 100;
@@ -19950,32 +27785,32 @@
       el2.querySelectorAll("#stFx button").forEach((x) => x.classList.toggle("on", x === b));
     });
     el2.querySelectorAll(".tog[data-k]").forEach((b) => b.onclick = () => {
-      const k = b.dataset.k;
-      SET[k] = !SET[k];
+      const k2 = b.dataset.k;
+      SET[k2] = !SET[k2];
       saveSet();
       sfx.click();
-      b.classList.toggle("on", SET[k]);
-      b.setAttribute("aria-checked", String(SET[k]));
+      b.classList.toggle("on", SET[k2]);
+      b.setAttribute("aria-checked", String(SET[k2]));
     });
     el2.querySelector("#stClose").onclick = () => {
       el2.classList.remove("show", "lite");
-      if (G && !G.over && !wasPaused) G.paused = false;
+      if (G2 && !G2.over && !wasPaused) G2.paused = false;
     };
   }
   var GUIDE = ["red", "blue", "green", "yellow", "pink", "black", "white", "purple", "lead", "zebra", "rainbow", "ceramic", "moab", "bfb", "ddt", "zomg", "bad", "dc", "ur"];
-  var GNM = (k) => BT[k] && BT[k].name || k;
+  var GNM = (k2) => BT[k2] && BT[k2].name || k2;
   var IMMN = { pierce: "Pierce", sharp: "Pierce", blast: "Blast", frost: "Frost", cold: "Frost", flame: "Flame", star: "Star", magic: "Star" };
   var GNOTE = { purple: "Shrugs off Flame and Star.", lead: "Rustplate: needs Blast, Flame, Star or true damage.", ddt: "Always Veiled, very fast, and shrugs off Pierce and Blast.", bad: "The last carrier. Slows and stuns barely touch her.", ceramic: "A tank: a tough shell that takes 10 hits.", rainbow: "Splits into two Ash Brutes.", black: "Blastproof and small.", white: "Rimed: ignores Frost.", dc: "Medium finale. Calls Knellbearers at 75, 50 and 25% and briefly stops the three nearest keepers.", ur: "Hard finale. Dims nearby range, calls Gloamwings, then speeds up and flickers Veiled." };
   function gImm(ty2) {
     const d = BT[ty2], o = [];
-    for (const k of d.imm || []) if (IMMN[k] && !o.includes(IMMN[k])) o.push(IMMN[k]);
+    for (const k2 of d.imm || []) if (IMMN[k2] && !o.includes(IMMN[k2])) o.push(IMMN[k2]);
     if (d.camo || d.veiled) o.push("Veiled");
     return o;
   }
   function gKids(ty2) {
     const c = {};
-    for (const k of BT[ty2].kids) c[k] = (c[k] || 0) + 1;
-    return Object.entries(c).map(([k, n]) => n + " " + GNM(k)).join(", ") || "Nothing";
+    for (const k2 of BT[ty2].kids) c[k2] = (c[k2] || 0) + 1;
+    return Object.entries(c).map(([k2, n]) => n + " " + GNM(k2)).join(", ") || "Nothing";
   }
   var BOSSES = [
     { id: "dread", name: "The Ash Sovereign", sub: "The original Boss", mech: "Heavy armor and a slow, steady advance. Letting it through ends the game, so every skull counts." },
@@ -19997,15 +27832,15 @@
     el2.innerHTML = '<div class="tbox mast guide"><h2>Field Guide</h2><div class="gtabs"><button data-t="bloons"' + (tab === "bloons" ? ' class="on"' : "") + '>Enemies</button><button data-t="bosses"' + (tab === "bosses" ? ' class="on"' : "") + '>Bosses</button></div><div class="gbody">' + body + '</div><button class="big" id="gClose">Done</button></div>';
     el2.classList.add("show");
     el2.querySelectorAll("canvas[data-b]").forEach((cv3) => {
-      const s = sprite(cv3.dataset.b, false, false, false).c, c = cv3.getContext("2d"), k = Math.min(128 / s.width, 128 / s.height) * 0.98;
-      c.drawImage(s, (128 - s.width * k) / 2, (128 - s.height * k) / 2, s.width * k, s.height * k);
+      const s = sprite(cv3.dataset.b, false, false, false).c, c = cv3.getContext("2d"), k2 = Math.min(128 / s.width, 128 / s.height) * 0.98;
+      c.drawImage(s, (128 - s.width * k2) / 2, (128 - s.height * k2) / 2, s.width * k2, s.height * k2);
     });
     el2.querySelectorAll("canvas[data-boss]").forEach((cv3) => {
       const c = cv3.getContext("2d"), id = cv3.dataset.boss;
       try {
-        const s = sprite("boss", id === "phantom", false, false).c, k = Math.min(440 / s.width, 220 / s.height) * 0.95;
+        const s = sprite("boss", id === "phantom", false, false).c, k2 = Math.min(440 / s.width, 220 / s.height) * 0.95;
         if (id === "vortex") c.filter = "hue-rotate(160deg) saturate(1.3)";
-        c.drawImage(s, (440 - s.width * k) / 2, (220 - s.height * k) / 2, s.width * k, s.height * k);
+        c.drawImage(s, (440 - s.width * k2) / 2, (220 - s.height * k2) / 2, s.width * k2, s.height * k2);
         c.filter = "none";
       } catch (e) {
       }
@@ -20046,11 +27881,11 @@
   function openCareer() {
     const el2 = $("#mastery"), st = achState().st, md = loadMedals();
     let medals = 0;
-    for (const k of playIdx()) for (const x in md[k] || {}) if (md[k][x]) medals++;
+    for (const k2 of playIdx()) for (const x in md[k2] || {}) if (md[k2][x]) medals++;
     const ds = dailyStreak();
     const cards = [["Lifetime Pops", fmt(Math.floor(st.pops || 0))], ["Runs Won", fmt(st.wins || 0)], ["Bosses Defeated", fmt(st.bosses || 0)], ["Daily Streak", ds + (ds === 1 ? " day" : " days")], ["Map Medals", medals + " / " + playIdx().length * 11], ["Paragons Fused", fmt(st.paras || 0)]];
     const top = Object.entries(st.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
-    let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs("career") + '<div class="cstat">' + cards.map(([k, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k + "</small><b>" + v + "</b></div></div>").join("") + "</div>";
+    let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs("career") + '<div class="cstat">' + cards.map(([k2, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k2 + "</small><b>" + v + "</b></div></div>").join("") + "</div>";
     h += '<h3 class="sect">Top 5 Keepers by Lifetime Defeats</h3><div class="ctop">' + (top.length ? top.map(([id, p], i) => {
       const d = TOWERS.find((x) => x.id === id) || HEROES.find((x) => x.id === id);
       return '<div class="cbar"><span class="rk">' + (i + 1) + '</span><i class="cpor" style="background-image:url(assets/chars/' + (d ? d.sprite : "kaed") + '.png)"></i><div class="cb"><div class="cbl"><b>' + (d ? d.name : id) + "</b><em>" + fmt(Math.floor(p)) + '</em></div><div class="cbt"><span style="width:' + Math.max(3, p / mx * 100).toFixed(1) + '%"></span></div></div></div>';
@@ -20068,8 +27903,8 @@
   Object.assign(window.__pf, { setStance, heroSet, mortarAim, openCareer, dailyStreak, place, upgrade });
   Object.assign(window.__pf, { obstacleAt, clearObstacle, MAPS, canPlace, buyCost, upgradeInfo });
   function paintMargins(g2) {
-    if (!G || view.ox < 1 && view.oy < 1) return;
-    const small = drawMapBg(G.map, 320, 180), cs = Math.max(view.vw / W, view.vh / H), dw = W * cs, dh = H * cs;
+    if (!G2 || view.ox < 1 && view.oy < 1) return;
+    const small = drawMapBg(G2.map, 320, 180), cs = Math.max(view.vw / W, view.vh / H), dw = W * cs, dh = H * cs;
     g2.imageSmoothingEnabled = true;
     g2.imageSmoothingQuality = "high";
     g2.drawImage(small, (view.vw - dw) / 2, (view.vh - dh) / 2, dw, dh);
@@ -20081,12 +27916,12 @@
   }
   var tintCv = null;
   function drawTinted(g2, d, x, y, tm) {
-    const R2 = 120, px2 = Math.max(64, Math.ceil(2 * R2 * view.scale * view.dpr)), k = px2 / (2 * R2);
+    const R2 = 120, px2 = Math.max(64, Math.ceil(2 * R2 * view.scale * view.dpr)), k2 = px2 / (2 * R2);
     if (!tintCv) tintCv = document.createElement("canvas");
     tintCv.width = px2;
     tintCv.height = px2;
     const tg = tintCv.getContext("2d");
-    tg.setTransform(k, 0, 0, k, px2 / 2 - x * k, px2 / 2 - y * k);
+    tg.setTransform(k2, 0, 0, k2, px2 / 2 - x * k2, px2 / 2 - y * k2);
     drawTower(tg, { def: d, x, y, tiers: [0, 0, 0], face: 1, anim: 0 }, false, tm, 0.85);
     tg.setTransform(1, 0, 0, 1, 0, 0);
     tg.globalCompositeOperation = "source-atop";
@@ -20101,13 +27936,13 @@
     const pos = pending ? [pending.x, pending.y] : ds ? [ds.wx, ds.wy] : hover;
     if (!pos || pos[0] === void 0) return;
     const [x, y] = pos, d = placing;
-    const ok2 = !(ds && ds.overTray) && canPlace(d, x, y) && G.cash >= buyCost(d, x, y);
+    const ok2 = !(ds && ds.overTray) && canPlace(d, x, y) && G2.cash >= buyCost(d, x, y);
     if (d.waterOnly) {
       g2.save();
       g2.setLineDash([8, 6]);
       g2.lineWidth = 3;
       g2.strokeStyle = "rgba(110,235,255," + (0.6 + 0.3 * Math.sin(tm * 5)) + ")";
-      for (const o of G.map.obstacles) if (o.k === "water" || o.k === "canal") {
+      for (const o of G2.map.obstacles) if (o.k === "water" || o.k === "canal") {
         g2.beginPath();
         if (o.c) g2.arc(o.c[0], o.c[1], o.c[2] - 4, 0, 7);
         else g2.rect(o.r[0] + 3, o.r[1] + 3, o.r[2] - 6, o.r[3] - 6);
@@ -20156,7 +27991,7 @@
     if (!pending || !placing) return;
     const b = $("#pconf .ok");
     if (!b) return;
-    const cost = buyCost(placing, pending.x, pending.y), ok2 = G.cash >= cost && canPlace(placing, pending.x, pending.y);
+    const cost = buyCost(placing, pending.x, pending.y), ok2 = G2.cash >= cost && canPlace(placing, pending.x, pending.y);
     b.classList.toggle("poor", !ok2);
     const c = b.querySelector("b");
     if (c) c.textContent = "$" + fmt(cost);
@@ -20164,14 +27999,14 @@
   function layoutTick() {
     const r = $("#rotate");
     if (!r) return;
-    const blocked = !!G && !$("#title").classList.contains("show") && portraitBlocked();
+    const blocked = !!G2 && !$("#title").classList.contains("show") && portraitBlocked();
     r.classList.toggle("show", blocked);
-    if (blocked && !rotPaused && !G.paused && !G.over) {
-      G.paused = true;
+    if (blocked && !rotPaused && !G2.paused && !G2.over) {
+      G2.paused = true;
       rotPaused = true;
     } else if (!blocked && rotPaused) {
       rotPaused = false;
-      if (!$("#menu").classList.contains("show")) G.paused = false;
+      if (!$("#menu").classList.contains("show")) G2.paused = false;
     }
   }
   function syncFsBtn() {

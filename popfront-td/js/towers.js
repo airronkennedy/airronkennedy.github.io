@@ -1,6 +1,7 @@
 // Tower roster: 9 character towers x 3 paths x 5 tiers (135 upgrades) + 1 hero.
 // Each upgrade: [name, cost, icon, description, apply(stats)]
 import { schemaDefs } from '../src/core/registry.js';
+import { GAMEBOT_HEROES } from '../src/kits/heroes/_install.js';
 const mul = (s, k, v) => { s[k] *= v; };
 export const TOWERS = [
 { id: 'kaed', fx: 'glaive', name: 'Kaed', role: 'Javelineer', cost: 200, sprite: 'kaed', key: '1', foot: 19,
@@ -553,6 +554,8 @@ export const HEROES = [
 export const HERO = HEROES[0];
 export const HERO_XP = (lvl) => Math.round(180 * Math.pow(lvl, 1.6));
 export const heroLevelCost = (t) => Math.max(50, Math.round((HERO_XP(t.lvl) - t.xp) * 0.9 / 5) * 5);
+// Package B heroes (src/kits/heroes/_install.js) replace their old slots; contract v1.1 has no hero loader yet.
+for (const h of GAMEBOT_HEROES) { const i = HEROES.findIndex(x => x.id === h.id || x.id === h.legacyId); if (i >= 0) HEROES[i] = h; else HEROES.push(h); }
 export const ALL = TOWERS.concat(HEROES);
 
 // ---------- Paragons (Tier 6 fusions) ----------

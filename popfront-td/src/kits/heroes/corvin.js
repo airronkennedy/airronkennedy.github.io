@@ -1,5 +1,6 @@
 // Corvin Brass (hero). Kind: handcannon. Shots hit every type; crit chance grows per level.
 import { S, k, ready, target, strike, abil, pierce, range } from '../vanguard/_lib.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'corvin', kind: 'handcannon', hero: true,
   params: { critPer: 0.015, critMax: 0.3, critMult: 3, critCash: 0 },
@@ -30,4 +31,5 @@ const kit = {
     if (id === 'bonedice') { const roll = 1 + Math.floor(ctx.rand() * 6) + 1 + Math.floor(ctx.rand() * 6); ctx.buff(ctx.towers(), { crit: roll / 12 }, 10, 'corvin-dice'); ctx.fx({ k: 'text', x: t.x, y: t.y - 80, txt: 'Bone Dice: ' + roll, col: '#ffd27a', life: 2 }); }
   },
 };
+registerGB(kit);
 export default kit;

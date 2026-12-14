@@ -1,8 +1,9 @@
 // Vellin Ashcourt, Gate-Serjeant. Kind: lance. Double damage to slowed/stunned/held.
 import { S, k, ready, target, angTo, inLine, strike, abil, pierce, range } from './_lib.js';
+import { registerGB } from './_gb.js';
 const kit = {
   id: 'vellin', kind: 'lance',
-  params: { lineW: 22, lineInfinite: false, debtMark: 0, ability: '', stomp: 0, stompR: 30, stompCarrier: 0 },
+  params: { lineW: 22, lineInfinite: false, debtMark: 0, stomp: 0, stompR: 30, stompCarrier: 0 },
   abilities: {
     foreclose: abil('foreclose', 'Foreclosure', 60, 'final-strike', '6000 damage to the strongest carrier.'),
     march: abil('march', 'Ashcourt March', 70, 'ice-age', 'Every enemy on the map is slowed 60% for 6s.'),
@@ -34,4 +35,5 @@ const kit = {
     if (id === 'march') { for (const e of ctx.enemies()) ctx.status(e, 'slow', 6, { amt: 0.6, carrier: true }); ctx.fx({ k: 'flash', col: 'rgba(200,190,160,.3)', life: 0.5 }); }
   },
 };
+registerGB(kit);
 export default kit;

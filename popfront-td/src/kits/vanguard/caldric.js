@@ -3,9 +3,10 @@
 // gateHp layers (each held enemy pushes its layer count per second), breaks,
 // and rebuilds after gateRebuild seconds.
 import { S, k, ready, strike, abil, pierce } from './_lib.js';
+import { registerGB } from './_gb.js';
 const kit = {
   id: 'caldric', kind: 'gate',
-  params: { gateHp: 20, gateRebuild: 6, gateCarrier: 0, gateBoss: 0, roundDmg: 0, gateBurn: 0, burnCarrier: false, ability: '' },
+  params: { gateHp: 20, gateRebuild: 6, gateCarrier: 0, gateBoss: 0, roundDmg: 0, gateBurn: 0, burnCarrier: false },
   abilities: { shut: abil('shut', 'The Gate Stays Shut', 50, 'sunken-nave', 'The gate holds everything for 5s.') },
   init(t, ctx) {
     const st = k(t); st.rounds = st.rounds || 0;
@@ -46,4 +47,5 @@ const kit = {
   onRoundEnd(t) { k(t).rounds = (k(t).rounds || 0) + 1; },
   ability(t, id) { if (id === 'shut') { const st = k(t); st.shut = 5; st.down = 0; st.hp = Math.max(st.hp, 1); } },
 };
+registerGB(kit);
 export default kit;

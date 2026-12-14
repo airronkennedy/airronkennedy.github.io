@@ -5,7 +5,7 @@
  "group": "hero",
  "hero": true,
  "cost": 750,
- "sprite": "assets/towers/aurel/aurel.png",
+ "sprite": "assets/chars/aurel.png",
  "source": "Airron's Fall heroes.ts:247",
  "original": "Pilgrim of the Dead Star; chain-spark; Hymn of the Dead Star: +1.5% damage per level.",
  "mechanic": "Hymn: chain-spark that jumps 4. Every tower in range +1.5% damage per hero level. Lv3 Ember Shield: blocks next 5 leaks. Lv10 Dead Star Storm: lightning hits 100 enemies for 40. Lv20: Hymn is map-wide.",

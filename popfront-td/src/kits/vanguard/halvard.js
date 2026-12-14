@@ -1,9 +1,10 @@
 // Old Halvard, Rust Baron. Kind: fault. Faults run along the track under the
 // strongest enemy and Rust it: Rustplate loses its armor (pierce works) for rustDur.
 import { S, k, ready, strike, towersNear, abil, pierce, range } from './_lib.js';
+import { registerGB } from './_gb.js';
 const kit = {
   id: 'halvard', kind: 'fault',
-  params: { faultLen: 70, faults: 1, ability: '', carrierStun: 0, rustDur: 3, unplate: false, rustAura: 0, rustCarrier: false, resistR: 0, resolve: 0, buffPierce: 0, buffDmg: 0 },
+  params: { faultLen: 70, faults: 1, rustDur: 3, rustAura: 0, rustCarrier: false, resistR: 0, resolve: 0 },
   abilities: {
     worldfault: abil('worldfault', 'World Fault', 60, 'cataclysm-battery', 'The whole track erupts.'),
     anvil: abil('anvil', 'Did Not Outlive the Anvil', 55, 'riven-anvil', 'Nearby towers deal double damage for 8s.'),
@@ -11,7 +12,7 @@ const kit = {
   init(t) { k(t).auraT = 0; },
   update(t, dt, ctx) {
     const s = S(t), st = k(t), R = range(t, ctx);
-    if (s.buffPierce || s.buffDmg) ctx.buff(towersNear(ctx, t.x, t.y, R, t), { pierce: s.buffPierce, dmg: s.buffDmg }, 0.3, 'halvard-oath:' + t.id);
+    // Anvil Oath / Outlived the Oath (buffPierce, buffDmg) are v1.1 core support auras; the engine applies them.
     if (s.resistR) for (const o of towersNear(ctx, t.x, t.y, s.resistR, t)) ctx.resistDisable(o, s.resolve ? 1 : 0.5);
     if (s.rustAura) { st.auraT -= dt; if (st.auraT <= 0) { st.auraT = 0.5; for (const e of ctx.near(t.x, t.y, s.rustAura)) kit.rust(t, e, ctx); } }
     if (!ready(t, dt, ctx)) return;
@@ -40,4 +41,5 @@ const kit = {
     if (id === 'anvil') ctx.buff(towersNear(ctx, t.x, t.y, range(t, ctx), t).concat([t]), { dmgMul: 1 }, 8, 'halvard-anvil:' + t.id);
   },
 };
+registerGB(kit);
 export default kit;

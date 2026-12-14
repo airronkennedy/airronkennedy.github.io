@@ -1,9 +1,10 @@
 // Sael, Returning Water. Kind: boomer. Tide shards go out and come back, hitting
 // on both passes, and leave a sea-glass mark where they turn.
 import { S, k, ready, target, angTo, strike, abil, pierce, range } from '../vanguard/_lib.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'sael', kind: 'boomer',
-  params: { returns: true, carrierSlow: 0, ability: '', glassMark: 1, glassDmg: 1, glassMarks: 2, glassTank: false, glassCarrier: false },
+  params: { returns: true, carrierSlow: 0, glassMark: 1, glassDmg: 1, glassMarks: 2, glassTank: false, glassCarrier: false },
   abilities: { lowtide: abil('lowtide', 'Low Tide', 70, 'time-stop', 'All enemies frozen for 3s.') },
   init(t) { k(t).glass = []; },
   update(t, dt, ctx) {
@@ -35,4 +36,5 @@ const kit = {
     ctx.fx({ k: 'flash', col: 'rgba(150,220,255,.45)', life: 0.6 });
   },
 };
+registerGB(kit);
 export default kit;

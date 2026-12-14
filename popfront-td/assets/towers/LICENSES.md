@@ -1,6 +1,6 @@
 # Tower and hero art: license notes (Airron's Stand, Package B)
 
-All character sprites in `assets/towers/<id>/<id>.png` are existing Airron's Fall
+All character sprites in `assets/chars/<id>.png` (the engine's sprite convention) are existing Airron's Fall
 keeper sprites, copied without changes. No BTD6 or other franchise art, icons or
 names are used.
 

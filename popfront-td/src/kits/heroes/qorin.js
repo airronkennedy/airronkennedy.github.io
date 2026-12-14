@@ -1,5 +1,6 @@
 // Qorin Dusk (hero). Kind: coil. Closed Eye: never sees Veiled, +5% per level to non-Veiled.
 import { S, k, ready, abil, range, strike } from '../vanguard/_lib.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'qorin', kind: 'coil', hero: true,
   params: { closedEye: 0.05 },
@@ -23,4 +24,5 @@ const kit = {
     if (id === 'dusk') { k(t).dusk = 10; ctx.fx({ k: 'flash', col: 'rgba(60,40,120,.35)', life: 0.8 }); }
   },
 };
+registerGB(kit);
 export default kit;

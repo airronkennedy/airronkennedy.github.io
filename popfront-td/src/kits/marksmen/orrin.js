@@ -1,9 +1,10 @@
 // Orrin, Sunken Observatory. Kind: orbit. Sigils orbit and fire seeking needles.
 // Attack speed ramps +2%/s during a round up to rampMax, then resets.
 import { S, k, strike, abil, pierce, range, TAU } from '../vanguard/_lib.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'orrin', kind: 'orbit',
-  params: { sigils: 2, rampMax: 0.4, globalLane: false, unveil: false, ability: '' },
+  params: { sigils: 2, rampMax: 0.4, globalLane: false, unveil: false },
   abilities: {
     constellation: abil('constellation', 'Constellation', 45, 'hundred-stars', '30 star needles at 30 enemies.'),
     constellation2: abil('constellation2', 'Observatory Rises', 45, 'collapsing-firmament', '50 star needles at 50 enemies, 40 damage each.'),
@@ -37,4 +38,5 @@ const kit = {
     if (id === 'skymoved') { for (const e of ctx.enemies()) ctx.damage(e, 1500, 'true', { tower: t, kit: 'orrin', tag: 'ability' }); ctx.fx({ k: 'flash', col: 'rgba(185,168,255,.45)', life: 0.8 }); }
   },
 };
+registerGB(kit);
 export default kit;

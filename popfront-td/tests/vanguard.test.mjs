@@ -11,7 +11,7 @@ test('validity gate: vanguard data', () => {
 test('every vanguard tier applies its stats', () => {
   for (const d of DATA.vanguard.towers) for (let p = 0; p < 3; p++) for (let n = 1; n <= 5; n++) {
     const tiers = [0, 0, 0]; tiers[p] = n; const s = statsFor(d.id, tiers);
-    for (const [k, o] of Object.entries(d.paths[p].ups[n - 1].stats)) if (o.op === '=' && k !== 'dtype' && k !== 'kind') assert.equal(s[k], o.v, d.id + ' P' + (p + 1) + 'T' + n + ' ' + k);
+    for (const [k, o] of Object.entries(d.paths[p].ups[n - 1].stats)) if (o.op === '=' && k !== 'ability') assert.equal(s[k], o.v, d.id + ' P' + (p + 1) + 'T' + n + ' ' + k);
   }
 });
 test('Bramwell: Long Watch gains 1 stack per round, capped by watchMax', () => {

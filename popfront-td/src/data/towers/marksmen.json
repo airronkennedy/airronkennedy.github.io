@@ -8,7 +8,8 @@
    "role": "Comet Harpooneer",
    "group": "marksmen",
    "cost": 350,
-   "sprite": "assets/towers/ondra/ondra.png",
+   "sprite": "assets/chars/ondra.png",
+   "status": "existing:ondra",
    "source": "Airron's Fall heroes.ts:343",
    "original": "Harpooneer of the Comet Fleet; thorn-pike (pierces a line); Long Sight. Brass lens eye; \"never needing a second throw\".",
    "mechanic": "One Throw: map-wide harpoon. If it kills, Ondra fires again instantly. Tethered enemies are dragged 20 px backward.",
@@ -18,7 +19,8 @@
     "rate": 1.8,
     "dmg": 2,
     "pierce": 1,
-    "dtype": "pierce"
+    "dtype": "pierce",
+    "drag": 20
    },
    "paths": [
     {
@@ -284,7 +286,8 @@
    "role": "Line-Captain",
    "group": "marksmen",
    "cost": 400,
-   "sprite": "assets/towers/syla/syla.png",
+   "sprite": "assets/chars/syla.png",
+   "status": "existing:syla",
    "source": "Airron's Fall newKeepers.ts:160",
    "original": "Line-captain of the Last Rail; thorn-pike; Chosen Mark: every 4 levels a mark bursts around you. \"Mark the big ones. The rest are accounting.\"",
    "mechanic": "Chosen Mark: Syla marks the strongest enemy in range. Every tower deals +1 damage to the Marked enemy. Sees Veiled from the start.",
@@ -296,7 +299,8 @@
     "pierce": 2,
     "speed": 700,
     "dtype": "pierce",
-    "camo": true
+    "camo": true,
+    "markDmg": 1
    },
    "paths": [
     {
@@ -545,7 +549,7 @@
     "AB": "base",
     "CA": "P1T3",
     "RP": "P2T4",
-    "GW": "base"
+    "GW": "P2T4"
    }
   },
   {
@@ -554,7 +558,8 @@
    "role": "Astrologer",
    "group": "marksmen",
    "cost": 375,
-   "sprite": "assets/towers/orrin/orrin.png",
+   "sprite": "assets/chars/orrin.png",
+   "status": "existing:depth",
    "source": "Airron's Fall heroes.ts:271",
    "original": "Astrologer of the Sunken Observatory; needle-swarm (volley seeks several foes); Orbiting Sigils: +1.4% attack speed per level. \"The sky moved. I took notes.\"",
    "mechanic": "Orbiting Sigils: sigils circle Orrin and each fires a seeking needle. Attack speed rises 2% every second during a round (max +40%), then resets.",
@@ -825,7 +830,8 @@
    "role": "Chart-Scribe",
    "group": "marksmen",
    "cost": 425,
-   "sprite": "assets/towers/rhedan/rhedan.png",
+   "sprite": "assets/chars/rhedan.png",
+   "status": "existing:sky",
    "source": "Airron's Fall newKeepers.ts:114",
    "original": "Chart-scribe of Quillmere; needle-swarm; Extra Line: every 5 levels a free reroll and heal. \"If the line is wrong, draw another.\" Rules the air with a brass compass.",
    "mechanic": "Ruled Lines: Rhedan draws a straight line across the track in his range. Enemies crossing it take hits. If a needle misses, it redraws to a new target.",
@@ -1099,7 +1105,8 @@
    "role": "Coinwright",
    "group": "marksmen",
    "cost": 600,
-   "sprite": "assets/towers/drosk/drosk.png",
+   "sprite": "assets/chars/drosk.png",
+   "status": "existing:iron",
    "source": "Airron's Fall newKeepers.ts:417",
    "original": "Coinwright of the Low Orbit; brass-thunder (hand cannon); Honest Weight: crit multiplier +0.03/level, early damage. Weighs luck on pocket scales; cracked porcelain mask.",
    "mechanic": "Weigh It Twice: every shot rolls the scales. 25% of shots crit for 3x. Crit kills drop a $1 coin.",
@@ -1111,7 +1118,9 @@
     "pierce": 3,
     "speed": 800,
     "dtype": "blast",
-    "splash": 20
+    "splash": 20,
+    "critMult": 3,
+    "critChance": 0.25
    },
    "paths": [
     {
@@ -1369,7 +1378,8 @@
    "role": "Tide-Watcher",
    "group": "marksmen",
    "cost": 325,
-   "sprite": "assets/towers/sael/sael.png",
+   "sprite": "assets/chars/sael.png",
+   "status": "new",
    "source": "Airron's Fall newKeepers.ts:369",
    "original": "Tide-watcher of the Drift; tide-shards; Returning Water: +1.2% move speed/level. Walks the wrack-line; sea-glass on his coat records where he has stood.",
    "mechanic": "Returning Water: tide shards fly out and come back, hitting on both passes. Each shard leaves a sea-glass mark where it turned.",

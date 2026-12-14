@@ -1,9 +1,10 @@
 // Rhedan, Brass Compass. Kind: ruled. Ruled lines across the track hit enemies
 // that cross them; needles that miss redraw to a new target.
 import { S, k, ready, target, strike, abil, pierce, range } from '../vanguard/_lib.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'rhedan', kind: 'ruled',
-  params: { lines: 1, redraw: 0, circleSlow: 0, circleStun: 0, circleCarrier: 0, ability: '' },
+  params: { lines: 1, redraw: 0, circleSlow: 0, circleStun: 0, circleCarrier: 0 },
   abilities: { circle: abil('circle', 'Perfect Circle', 50, 'votive-charge', 'Holds everything in the circle for 4s.') },
   init(t, ctx) { kit.rule(t, ctx); },
   rule(t, ctx) {
@@ -46,4 +47,5 @@ const kit = {
   },
   ability(t, id) { if (id === 'circle') k(t).hold = 4; },
 };
+registerGB(kit);
 export default kit;

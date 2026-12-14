@@ -1,8 +1,9 @@
 // Ondra, comet harpooner. Kind: hitscan. Map-wide harpoon; refires on a kill; drags.
 import { S, k, ready, target, strike, splash, abil, TAU } from '../vanguard/_lib.js';
+import { registerGB } from '../vanguard/_gb.js';
 const kit = {
   id: 'ondra', kind: 'hitscan',
-  params: { drag: 20, dragCarrier: 0, ability: '', critEvery: 0, critDmg: 0, frag: 0 },
+  params: { drag: 20, dragCarrier: 0, critEvery: 0, critDmg: 0, frag: 0 },
   abilities: {
     reel: abil('reel', 'Fleet Flagship', 90, 'navarch', 'Drags the strongest carrier back to the start.'),
     bombard: abil('bombard', 'Fleet Bombard', 60, 'rocket-storm', '40 harpoons across the map.'),
@@ -39,4 +40,5 @@ const kit = {
     if (id === 'bombard') { const list = ctx.enemies().slice().sort(() => ctx.rand() - 0.5).slice(0, 40); for (const e of list) kit.throwAt(t, e, ctx, 3); }
   },
 };
+registerGB(kit);
 export default kit;

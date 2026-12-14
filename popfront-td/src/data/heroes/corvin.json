@@ -5,7 +5,7 @@
  "group": "hero",
  "hero": true,
  "cost": 600,
- "sprite": "assets/towers/corvin/corvin.png",
+ "sprite": "assets/chars/corvin.png",
  "source": "Airron's Fall heroes.ts:418",
  "original": "Automaton duelist; brass-thunder hand cannon; Loaded Dice: +0.8% crit chance per level.",
  "mechanic": "Loaded Dice: hand-cannon shots that hit every type. Crit chance +1.5% per level (max 30%). Lv3 Quickdraw: 6 shots in 1s at the strongest. Lv10 Bone Dice: roll 2d6, every tower crits on that roll for 10s. Lv20: crits pay $1.",

@@ -5,7 +5,7 @@
  "group": "hero",
  "hero": true,
  "cost": 750,
- "sprite": "assets/towers/edran/edran.png",
+ "sprite": "assets/chars/edran.png",
  "source": "Airron's Fall newKeepers.ts:183",
  "original": "Storm-acolyte of the First Watch; chain-spark; First Watch: periodic burst, early strength, \"the first three minutes are honest\".",
  "mechanic": "First Watch: very strong for the first 30s of each round (+50% attack speed), then tired. Lv3 Overcharge: nearby towers +30% speed 8s. Lv8 every tower sees Veiled. Lv10 Storm Watch: 15s storm on the whole track.",
