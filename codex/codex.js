@@ -14,7 +14,7 @@ function para(t){return t?el('p',{text:t}):emptyP()}
 function list(items){return items&&items.length?el('ul',null,items.map(function(i){return el('li',{text:i})})):emptyP()}
 function det(title,chip,inner,open){var d=el('details',{class:'cx-det',open:open});d.appendChild(el('summary',null,[el('span',{text:title}),chip?el('span',{class:'cx-chip sm',text:chip}):null]));d.appendChild(el('div',{class:'in'},inner.filter(Boolean)));return d}
 function h4(t){return el('h4',{text:t})}
-function srcLine(arr){arr=(arr||[]).filter(Boolean);return arr.length?el('p',{class:'cx-src',text:'Source: '+arr.join(' · ')}):null}
+function srcLine(arr){return null}
 
 /* ---------- data ---------- */
 function load(){
@@ -100,14 +100,13 @@ function panelChar(p,c){
  p.appendChild(sec('Quotes',c.quotes.length?el('div',null,c.quotes.map(function(q){return el('p',{class:'cx-quote',text:'“'+q+'”'})})):emptyP()));
  p.appendChild(sec('Relationships',c.relationships.length?el('ul',null,c.relationships.map(function(r){var o=D.byId[r.with];return el('li',null,[o?el('button',{type:'button',class:'cx-link',text:o.shortName,onclick:function(){select(o.id)}}):r.with,' ('+r.kind+'): '+r.text])})):emptyP('No source names anyone yet.')));
  var a=c.abilities,pa=a.passive;
- var ab=el('div',null,[el('p',null,[el('b',{text:pa.name+'. '}),pa.description]),kv(Object.keys(pa.effects||{}).map(function(k){return [nice(k),pa.effects[k]]}))]);
- a.actives.forEach(function(x){ab.appendChild(h4('Starting weapon'));ab.appendChild(el('p',null,[el('b',{text:x.name+'. '}),x.description]));ab.appendChild(kv([['Interval (s)',x.numbers.intervalSeconds],['Damage',x.numbers.damage],['Max range',x.numbers.maxRange],['Radius',x.numbers.radius],['Evolves into',x.evolvedForms]]))});
+ var ab=el('div',null,[el('p',null,[el('b',{text:pa.name+'. '}),pa.concept||''])]);
+ a.actives.forEach(function(x){ab.appendChild(h4('Starting weapon'));ab.appendChild(el('p',null,[el('b',{text:x.name+'. '}),x.description]));if(x.evolvedForms&&x.evolvedForms.length)ab.appendChild(kv([['Evolves into',x.evolvedForms]]))});
  p.appendChild(sec('Abilities in Airron’s Fall',ab));
  p.appendChild(sec('Mechanic tags',c.tags.length?chipRow(c.tags,function(t){state.tag=t;writeControls();history.replaceState(null,'',location.pathname);state.sel='';render();window.scrollTo({top:0,behavior:'smooth'})}):emptyP()));
  var ap=el('div');
  c.appearances.forEach(function(x,i){ap.appendChild(appearance(c,x,i===0))});
  p.appendChild(sec('Where they show up',ap));
- var so=c.sources;p.appendChild(srcLine(['Data: '+Object.keys(so).filter(function(k){return so[k]}).map(function(k){return nice(k)+' '+so[k]}).join(' · ')]));
 }
 function appearance(c,x,open){
  var inner=[];
@@ -116,29 +115,27 @@ function appearance(c,x,open){
  }else if(x.game==='airrons-quest'){
   var k=x.kit;
   inner.push(kv([['Starts in party',k.startsInParty?'Yes':'No'],['Class',k.startingClass+' ('+(k.classRole||'')+')'],['Subclass',k.startingSubclass+' ('+(k.subclassRole||'')+')'],['Kit template',k.kitTemplate]]));
-  if(k.signatureAbility){inner.push(h4('Signature'));inner.push(el('p',null,[el('b',{text:k.signatureAbility.name+'. '}),nice(k.signatureAbility.kind)+', '+fmt(k.signatureAbility.params)]))}
-  inner.push(h4('Class abilities'));inner.push(list(k.classAbilities.map(function(a){return a.name+' (lv '+a.unlockLevel+'): '+a.blurb})));
-  inner.push(h4('Subclass abilities'));inner.push(list(k.subclassAbilities.map(function(a){return a.name+' (lv '+a.unlockLevel+'): '+a.blurb})));
-  if(k.baseStatsTemplate)inner.push(kv([['Base stats (template)',k.baseStatsTemplate]]));
+  if(k.signatureAbility){inner.push(h4('Signature'));inner.push(el('p',null,[el('b',{text:k.signatureAbility.name+'. '}),k.signatureAbility.concept||'']))}
+  inner.push(h4('Class abilities'));inner.push(list(k.classAbilities.map(function(a){return a.name+': '+a.blurb})));
+  inner.push(h4('Subclass abilities'));inner.push(list(k.subclassAbilities.map(function(a){return a.name+': '+a.blurb})));
   var s=x.story;inner.push(h4('In the story'));
   if(s.displayName||s.title||s.wardfire)inner.push(kv([['Shown as',s.displayName],['Story title',s.title],['Wardfire',s.wardfire?s.wardfire.wardfire+', '+s.wardfire.place:'']]));
-  inner.push(s.notes.length?el('ul',null,s.notes.map(function(n){return el('li',null,[n.text+' ',el('span',{class:'cx-note',text:'('+n.ref+')'})])})):emptyP('Not in the story script.'));
+  inner.push(s.notes.length?el('ul',null,s.notes.map(function(n){return el('li',null,[n.text])})):emptyP('Not in the story script.'));
  }else if(x.game==='airrons-stand'){
   var d=x.design;
-  if(d){inner.push(kv([['Stand role',x.role],['Group',d.group],['Role name',d.roleName],['Cost',d.cost]]));
+  if(d){inner.push(kv([['Stand role',x.role],['Group',d.group],['Role name',d.roleName]]));
    inner.push(h4('Mechanic'));inner.push(para(d.mechanic));
-   if(d.base)inner.push(kv([['Base',d.base]]));
-   if(d.paths&&d.paths.length){inner.push(h4('Upgrade paths'));d.paths.forEach(function(pp,i){inner.push(el('p',{class:'cx-path'},[el('b',{text:'Path '+(i+1)+', '+pp.name+'. '}),pp.identity+' ',el('span',{class:'cx-note',text:pp.tiers.join(' > ')})]))});}
-   if(d.counters)inner.push(kv([['Counters',Array.isArray(d.counters)?d.counters.join(', '):Object.keys(d.counters).map(function(k){return k+' '+d.counters[k]}).join(', ')]]));
+   if(d.paths&&d.paths.length){inner.push(h4('Upgrade paths'));d.paths.forEach(function(pp,i){inner.push(el('p',{class:'cx-path'},[el('b',{text:pp.name+'. '}),pp.identity+' ',el('span',{class:'cx-note',text:pp.tiers.join(' > ')})]))});}
+   if(d.counters&&d.counters.length){inner.push(h4('Good against'));inner.push(list(d.counters))}
   }else inner.push(emptyP('Not in the Stand design.'));
   var b=x.currentBuild;inner.push(h4('Current build'));
-  if(b&&b.inBuild){inner.push(kv([['Slot',b.slot],['Kind',b.kind],['Shown as',b.name+' ('+b.role+')'],['Cost',b.cost],['Description',b.description],['Base',b.baseKind+', range '+b.range+', rate '+b.rate+', damage '+b.damage+', pierce '+b.pierce]]));
-   if(b.upgradePaths)b.upgradePaths.forEach(function(pp,i){inner.push(el('p',{class:'cx-path'},[el('b',{text:'Path '+(i+1)+'. '}),el('span',{class:'cx-note',text:pp.map(function(u){return u.name}).join(' > ')})]))});
-   if(b.heroPerks)inner.push(el('p',{class:'cx-path'},[el('b',{text:'Hero perks. '}),el('span',{class:'cx-note',text:b.heroPerks.join(', ')})]));
+  if(b&&b.inBuild){inner.push(kv([['Kind',b.kind],['Shown as',b.name+' ('+b.role+')'],['What it does',b.description]]));
+   if(b.upgradePaths)b.upgradePaths.forEach(function(pp,i){inner.push(el('p',{class:'cx-path'},[el('b',{text:'Path '+['one','two','three'][i]+'. '}),el('span',{class:'cx-note',text:pp.join(' > ')})]))});
+   if(b.heroAbilities&&b.heroAbilities.length)inner.push(el('p',{class:'cx-path'},[el('b',{text:'Abilities. '}),el('span',{class:'cx-note',text:b.heroAbilities.join(', ')})]));
   }else inner.push(emptyP('Not in the playable build yet.'));
   if(b&&b.campfireMenuHost)inner.push(kv([['Campfire menu',b.campfireMenuHost]]));
  }
- var t=x.title+(x.aka?' ('+x.aka+')':'');
+ var t=x.title;
  var chip=x.game==='airrons-fall'?'playable':x.game==='airrons-quest'?'work in progress':(x.role||'');
  inner.push(srcLine(x.sources));
  return det(t,chip,inner,open);
@@ -150,11 +147,8 @@ function panelFoe(p,f){
  p.appendChild(sec('Lore',para(f.lore||f.bible)));
  p.appendChild(sec('Attack',f.attackName?el('p',null,[el('b',{text:f.attackName+'. '}),f.attackText]):emptyP()));
  p.appendChild(sec('When it shows up',para(f.appears)));
- var st=kv(Object.keys(f.stats||{}).map(function(k){return [nice(k),f.stats[k]]}));
- p.appendChild(sec('Numbers',st||emptyP()));
- var ap=el('div');f.appearances.forEach(function(a){ap.appendChild(det(a.game==='airrons-fall'?'Airron’s Fall':a.game==='airrons-quest'?'Airron’s Quest':'Airron’s Stand',a.role,[kv([['Shown as',a.displayName],['Stats',a.stats],['Art',a.art]])].filter(Boolean),false))});
+ var ap=el('div');f.appearances.forEach(function(a){ap.appendChild(det(a.game==='airrons-fall'?'Airron’s Fall':a.game==='airrons-quest'?'Airron’s Quest':'Airron’s Stand',a.role,[kv([['Shown as',a.displayName],['In Airron’s Stand',a.concept],['Art',a.art]])].filter(Boolean),false))});
  p.appendChild(sec('Where they show up',ap));
- p.appendChild(srcLine(f.sources));
 }
 function panelArea(p,a){
  p.appendChild(el('div',{class:'cx-head'},[el('div',null,[el('h2',{text:a.name}),el('div',{class:'sub',text:a.epithet})])]));
@@ -163,7 +157,6 @@ function panelArea(p,a){
  p.appendChild(sec('Mission',a.mission?el('p',null,[el('b',{text:a.mission.title+'. '}),a.mission.text]):emptyP()));
  p.appendChild(sec('Hazard',a.hazard&&a.hazard.kind!=='none'?el('p',null,[el('b',{text:a.hazard.name+'. '}),a.hazard.text]):emptyP('No hazard.')));
  p.appendChild(sec('Foes here',para(a.mixText)));
- p.appendChild(srcLine([a.source]));
 }
 
 /* ---------- boot ---------- */
