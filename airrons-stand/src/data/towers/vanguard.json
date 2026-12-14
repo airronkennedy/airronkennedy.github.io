@@ -1,0 +1,2172 @@
+{
+ "version": "2026-12-14-design-1",
+ "group": "vanguard",
+ "towers": [
+  {
+   "id": "bramwell",
+   "name": "Ser Bramwell Tunn",
+   "role": "Barrow Knight",
+   "group": "vanguard",
+   "cost": 300,
+   "sprite": "assets/chars/bramwell.png",
+   "status": "new",
+   "source": "Airron's Fall heroes.ts:223",
+   "original": "Knight of the Barrow Watch; greatsword-slash (sweeping close arc); Hearthmead Toast: every 5 levels heal 30% and +20% dmg for 5s. Posted 300 winters, never relieved; good humour.",
+   "mechanic": "Long Watch: Bramwell gains 1 Watch stack per round he stays placed (max 10). Each stack gives +3% attack speed. \"Another round, then another wave.\"",
+   "base": {
+    "kind": "cleave",
+    "range": 85,
+    "rate": 1.1,
+    "dmg": 2,
+    "pierce": 6,
+    "arc": 120,
+    "dtype": "pierce",
+    "abilityCd": 1
+   },
+   "paths": [
+    {
+     "name": "Barrow Cleaver",
+     "identity": "Heavy close-range cleave that splits tanks.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Heavier Cleaver",
+       "cost": 120,
+       "icon": "greatsword-slash",
+       "text": "Cleave deals +1 damage.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Grave-Mound Swing",
+       "cost": 200,
+       "icon": "heavy-hits",
+       "text": "Wider 180-degree swing, +4 pierce.",
+       "stats": {
+        "arc": {
+         "op": "=",
+         "v": 180
+        },
+        "pierce": {
+         "op": "+",
+         "v": 4
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Rust-Cutter Edge",
+       "cost": 420,
+       "icon": "leaping-sword",
+       "text": "Cuts Rustplate and every type. +3 vs tanks.",
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "tank": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Three Hundred Winters",
+       "cost": 2000,
+       "icon": "final-strike",
+       "text": "Massive cleave. +4 damage, +8 vs tanks, +6 vs carriers.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 4
+        },
+        "tank": {
+         "op": "+",
+         "v": 8
+        },
+        "carrier": {
+         "op": "+",
+         "v": 6
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Watch Unrelieved",
+       "cost": 20000,
+       "icon": "cathedral-breaker",
+       "text": "Full-circle cleave every swing. +40 vs carriers.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 10
+        },
+        "carrier": {
+         "op": "+",
+         "v": 40
+        },
+        "arc": {
+         "op": "=",
+         "v": 360
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hearthmead",
+     "identity": "Toasts that buff nearby towers.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Flask on the Belt",
+       "cost": 130,
+       "icon": "tower-boost",
+       "text": "Towers within 120 attack 5% faster.",
+       "stats": {
+        "buffAtk": {
+         "op": "+",
+         "v": 0.05
+        },
+        "buffR": {
+         "op": "=",
+         "v": 120
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Another Round",
+       "cost": 220,
+       "icon": "beacon-overdrive",
+       "text": "Every 5 rounds: towers in range gain +20% damage for that round.",
+       "stats": {
+        "toast": {
+         "op": "=",
+         "v": 5
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Shared Flask",
+       "cost": 460,
+       "icon": "spirit-surge",
+       "text": "+5% more attack speed and +1 pierce to nearby towers.",
+       "stats": {
+        "buffAtk": {
+         "op": "+",
+         "v": 0.05
+        },
+        "buffPierce": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Barrow Feast",
+       "cost": 2200,
+       "icon": "first-strike",
+       "text": "Toast every 3 rounds. Ability Feast: nearby towers +50% damage for 10s.",
+       "stats": {
+        "toast": {
+         "op": "=",
+         "v": 3
+        },
+        "ability": {
+         "op": "=",
+         "v": "feast"
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Watch-Captain's Cup",
+       "cost": 22000,
+       "icon": "gilded-sovereign",
+       "text": "Nearby towers +1 damage and +10% attack speed always.",
+       "stats": {
+        "buffDmg": {
+         "op": "+",
+         "v": 1
+        },
+        "buffAtk": {
+         "op": "+",
+         "v": 0.1
+        },
+        "abilityCd": {
+         "op": "*",
+         "v": 0.6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Long Vigil",
+     "identity": "Stacking endurance that grows every round.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Good Humour",
+       "cost": 110,
+       "icon": "unending-vigil",
+       "text": "Watch stacks to 15.",
+       "stats": {
+        "watchMax": {
+         "op": "=",
+         "v": 15
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Kept the Watch",
+       "cost": 180,
+       "icon": "second-wind",
+       "text": "Each Watch stack also gives +2% damage.",
+       "stats": {
+        "watchDmg": {
+         "op": "=",
+         "v": 0.02
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Never Relieved",
+       "cost": 380,
+       "icon": "clarion-gaze",
+       "text": "Sees Veiled. Watch stacks to 25.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "watchMax": {
+         "op": "=",
+         "v": 25
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Barrow Sentinel",
+       "cost": 1800,
+       "icon": "iron-bark",
+       "text": "+30 range, cleaves knock enemies back.",
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 30
+        },
+        "knock": {
+         "op": "+",
+         "v": 8
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Eternal Watchman",
+       "cost": 18000,
+       "icon": "last-vow",
+       "text": "Watch stacks to 40, each +4% damage.",
+       "stats": {
+        "watchMax": {
+         "op": "=",
+         "v": 40
+        },
+        "watchDmg": {
+         "op": "=",
+         "v": 0.04
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "BP": "base",
+    "RI": "base",
+    "NV": "base",
+    "AB": "base",
+    "RP": "P1T3",
+    "TK": "P1T3",
+    "CA": "P1T4",
+    "V": "P3T3"
+   }
+  },
+  {
+   "id": "caldric",
+   "name": "Ser Caldric Morn",
+   "role": "Gate Knight",
+   "group": "vanguard",
+   "cost": 450,
+   "sprite": "assets/chars/caldric.png",
+   "status": "new",
+   "source": "Airron's Fall newKeepers.ts:20",
+   "original": "Knight of the Cinder Gate; greatsword-slash; Still Ward: +1.5% damage per level. Posted to keep a gate shut, still waiting for the order. \"The gate stays shut. So do I.\"",
+   "mechanic": "Cinder Gate: plants a gate on the nearest track point. Enemies stop at it until it absorbs 20 layers, then it rebuilds after 6s. Caldric slashes anything held at the gate.",
+   "base": {
+    "kind": "gate",
+    "range": 70,
+    "rate": 1.3,
+    "dmg": 1,
+    "pierce": 5,
+    "dtype": "pierce",
+    "gateHp": 20,
+    "gateRebuild": 6
+   },
+   "paths": [
+    {
+     "name": "Cinder Gate",
+     "identity": "A sturdier gate that holds bigger foes.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Barred Gate",
+       "cost": 180,
+       "icon": "iron-bark",
+       "text": "Gate absorbs +15 layers.",
+       "stats": {
+        "gateHp": {
+         "op": "+",
+         "v": 15
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Iron Hinges",
+       "cost": 320,
+       "icon": "hearth-nail",
+       "text": "Gate rebuilds 40% faster.",
+       "stats": {
+        "gateRebuild": {
+         "op": "*",
+         "v": 0.6
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Gate Holds Carriers",
+       "cost": 750,
+       "icon": "citadel-beacon",
+       "text": "Gate also holds carriers for 1.5s.",
+       "stats": {
+        "gateCarrier": {
+         "op": "=",
+         "v": 1.5
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Bastion Gate",
+       "cost": 3300,
+       "icon": "bastion-storm",
+       "text": "Gate holds 100+ layers and carriers for 3s.",
+       "stats": {
+        "gateHp": {
+         "op": "+",
+         "v": 80
+        },
+        "gateCarrier": {
+         "op": "=",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Gate Stays Shut",
+       "cost": 30000,
+       "icon": "sunken-nave",
+       "text": "Holds even bosses for 2s. Ability Shut: gate holds everything 5s.",
+       "stats": {
+        "gateHp": {
+         "op": "+",
+         "v": 300
+        },
+        "gateCarrier": {
+         "op": "=",
+         "v": 6
+        },
+        "gateBoss": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Still Ward",
+     "identity": "Damage that grows as the game goes on.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Patient Blade",
+       "cost": 200,
+       "icon": "greatsword-slash",
+       "text": "+1 damage.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Still Ward",
+       "cost": 350,
+       "icon": "heavy-hits",
+       "text": "+1.5% damage per round placed (max +45%).",
+       "stats": {
+        "roundDmg": {
+         "op": "=",
+         "v": 0.015
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Waiting Edge",
+       "cost": 825,
+       "icon": "critical-ash",
+       "text": "+4 vs tanks, +3 pierce.",
+       "stats": {
+        "tank": {
+         "op": "+",
+         "v": 4
+        },
+        "pierce": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Order Never Came",
+       "cost": 3630,
+       "icon": "last-vow",
+       "text": "+3% per round placed, +3 damage.",
+       "stats": {
+        "roundDmg": {
+         "op": "=",
+         "v": 0.03
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Warden of the Shut Gate",
+       "cost": 33000,
+       "icon": "sword-charge",
+       "text": "Twice as fast, +30 vs carriers.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 12
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Red Sash",
+     "identity": "Burning blade for crowds.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Burnt Sash",
+       "cost": 160,
+       "icon": "ember-bolt",
+       "text": "Slashes burn.",
+       "stats": {
+        "burn": {
+         "op": "+",
+         "v": 1
+        },
+        "burnDur": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Cinder Edge",
+       "cost": 290,
+       "icon": "cinder-field",
+       "text": "Flame damage, +4 pierce.",
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "flame"
+        },
+        "pierce": {
+         "op": "+",
+         "v": 4
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Gate on Fire",
+       "cost": 675,
+       "icon": "molten-well",
+       "text": "Held enemies take 2 burn per second.",
+       "stats": {
+        "gateBurn": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Burned-Off Helm",
+       "cost": 2970,
+       "icon": "cinder-mantle",
+       "text": "Sees Veiled. Stronger burn.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "burn": {
+         "op": "+",
+         "v": 3
+        },
+        "range": {
+         "op": "+",
+         "v": 25
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Inferno Threshold",
+       "cost": 27000,
+       "icon": "sunforged-requiem",
+       "text": "The gate becomes a wall of fire. Burn hits carriers.",
+       "stats": {
+        "gateBurn": {
+         "op": "=",
+         "v": 20
+        },
+        "burnCarrier": {
+         "op": "=",
+         "v": true
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "BP": "base",
+    "RI": "base",
+    "NV": "base",
+    "AB": "base",
+    "CA": "P1T3",
+    "TK": "P2T3",
+    "RP": "P3T2",
+    "V": "P3T4",
+    "GW": "P3T4"
+   }
+  },
+  {
+   "id": "vellin",
+   "name": "Vellin Ashcourt",
+   "role": "Gate-Serjeant",
+   "group": "vanguard",
+   "cost": 500,
+   "sprite": "assets/chars/vellin.png",
+   "status": "new",
+   "source": "Airron's Fall newKeepers.ts:253",
+   "original": "Gate-serjeant of Ashcourt; spire-lance (line of starlight through foes); Heavy Step: +2 max HP/level. Slow, heavy, \"I do not hurry.\"",
+   "mechanic": "Heavy Step: a slow lance that hits every enemy on a line. Deals double damage to slowed, stunned or held enemies.",
+   "base": {
+    "kind": "lance",
+    "range": 200,
+    "rate": 2.2,
+    "dmg": 3,
+    "pierce": 20,
+    "dtype": "star",
+    "lineW": 22
+   },
+   "paths": [
+    {
+     "name": "Ashcourt Pike",
+     "identity": "Longer, wider lines.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Long Haft",
+       "cost": 180,
+       "icon": "spire-lance",
+       "text": "+40 range.",
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 40
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Broad Lance",
+       "cost": 320,
+       "icon": "orbital-lance",
+       "text": "Wider line, +10 pierce.",
+       "stats": {
+        "lineW": {
+         "op": "+",
+         "v": 12
+        },
+        "pierce": {
+         "op": "+",
+         "v": 10
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Twin Spires",
+       "cost": 750,
+       "icon": "plumb-line",
+       "text": "Two lances per thrust.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 2
+        },
+        "spread": {
+         "op": "=",
+         "v": 20
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Cathedral Breaker",
+       "cost": 3300,
+       "icon": "cathedral-breaker",
+       "text": "Three lances, huge pierce.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 3
+        },
+        "pierce": {
+         "op": "+",
+         "v": 40
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Spire of Ashcourt",
+       "cost": 30000,
+       "icon": "obliteration-beam",
+       "text": "Lances cross the whole map.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 12
+        },
+        "lineInfinite": {
+         "op": "=",
+         "v": true
+        },
+        "carrier": {
+         "op": "+",
+         "v": 20
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Debt Collector",
+     "identity": "Single-target pressure on big foes.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Owed",
+       "cost": 200,
+       "icon": "grave-sigil",
+       "text": "+1 damage. +3 vs tanks.",
+       "stats": {
+        "tank": {
+         "op": "+",
+         "v": 3
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Debt Mark",
+       "cost": 350,
+       "icon": "last-wager",
+       "text": "Hit enemies take +50% from Vellin for 3s. 15% faster.",
+       "stats": {
+        "debtMark": {
+         "op": "=",
+         "v": 0.5
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Collect in Full",
+       "cost": 825,
+       "icon": "moab-takedown",
+       "text": "+30 vs carriers. Two lance lines, 10 degrees apart.",
+       "stats": {
+        "carrier": {
+         "op": "+",
+         "v": 30
+        },
+        "count": {
+         "op": "=",
+         "v": 2
+        },
+        "spread": {
+         "op": "=",
+         "v": 10
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "The Ground Owed Him",
+       "cost": 3630,
+       "icon": "colossal-hook",
+       "text": "Debt +80%. +35 vs carriers. 8% faster.",
+       "stats": {
+        "debtMark": {
+         "op": "=",
+         "v": 0.8
+        },
+        "carrier": {
+         "op": "+",
+         "v": 35
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.92
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Foreclosure",
+       "cost": 33000,
+       "icon": "final-strike",
+       "text": "Ability Foreclose: 6000 damage to the strongest carrier. +200 vs carriers, 30% faster.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "foreclose"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 200
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.7
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Heavy Step",
+     "identity": "Stomps that make his own bonus happen.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Heavy Boots",
+       "cost": 160,
+       "icon": "primal-stomp",
+       "text": "Every thrust stomps first: 0.6s stun around the target, then the lance lands for double. +1 damage.",
+       "stats": {
+        "stomp": {
+         "op": "=",
+         "v": 0.6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Slower Than Stories",
+       "cost": 290,
+       "icon": "swift-feet",
+       "text": "Sees Veiled. 30% faster.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.7
+        },
+        "camo": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Quake Step",
+       "cost": 675,
+       "icon": "faultline",
+       "text": "Bigger, longer stomp: 1s stun, 70 px. Two lance lines, 10 degrees apart. +1 damage.",
+       "stats": {
+        "stomp": {
+         "op": "=",
+         "v": 1.0
+        },
+        "stompR": {
+         "op": "=",
+         "v": 70
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "count": {
+         "op": "=",
+         "v": 2
+        },
+        "spread": {
+         "op": "=",
+         "v": 10
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Gate Did Not Hurry",
+       "cost": 2970,
+       "icon": "time-stop",
+       "text": "Stomps stun carriers 0.5s. Wider lance line. 15% faster.",
+       "stats": {
+        "stompCarrier": {
+         "op": "=",
+         "v": 0.5
+        },
+        "lineW": {
+         "op": "=",
+         "v": 40
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Ashcourt March",
+       "cost": 27000,
+       "icon": "ice-age",
+       "text": "Ability March: every enemy on the map slowed 60% for 6s. Three lance lines. +50 vs carriers.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "march"
+        },
+        "stomp": {
+         "op": "=",
+         "v": 1.5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 50
+        },
+        "count": {
+         "op": "=",
+         "v": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "RP": "base",
+    "BP": "base",
+    "RI": "base",
+    "AB": "base",
+    "CA": "P1T5",
+    "TK": "P2T1",
+    "V": "P3T2",
+    "GW": "P3T2"
+   }
+  },
+  {
+   "id": "kaed",
+   "name": "Kaed Bramble",
+   "role": "Thorn-Ward",
+   "group": "vanguard",
+   "cost": 200,
+   "sprite": "assets/chars/kaed.png",
+   "status": "existing:kaed",
+   "source": "Airron's Fall newKeepers.ts:345",
+   "original": "Thorn-ward of the Bramble; spire-lance; Long Hedge: +1.2% reach per level. \"The hedge does the waiting. I only finish it.\" Cloak more hedge than cloth.",
+   "mechanic": "Hedge and Finish: Kaed throws thorn-spears and grows a small hedge on the track in his range. Enemies passing the hedge get Thorned. His spears deal +1 to Thorned enemies.",
+   "base": {
+    "kind": "proj",
+    "range": 150,
+    "rate": 0.95,
+    "dmg": 1,
+    "pierce": 2,
+    "speed": 640,
+    "dtype": "pierce",
+    "hedgePierce": 10
+   },
+   "paths": [
+    {
+     "name": "Bramble Hedge",
+     "identity": "Track thorns that do the waiting.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Thick Hedge",
+       "cost": 120,
+       "icon": "thorn-pike",
+       "text": "Hedge hits 6 more enemies per round.",
+       "stats": {
+        "hedgePierce": {
+         "op": "+",
+         "v": 6
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Second Hedge",
+       "cost": 200,
+       "icon": "road-spikes",
+       "text": "Grows a second hedge.",
+       "stats": {
+        "hedges": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Briar Wall",
+       "cost": 420,
+       "icon": "iron-bark",
+       "text": "Hedges deal damage and slow 30%.",
+       "stats": {
+        "hedgeDmg": {
+         "op": "=",
+         "v": 1
+        },
+        "hedgeSlow": {
+         "op": "=",
+         "v": 0.3
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Hedge Maze",
+       "cost": 2000,
+       "icon": "primordial-mire",
+       "text": "Four hedges, +3 damage, cut tanks.",
+       "stats": {
+        "hedges": {
+         "op": "=",
+         "v": 4
+        },
+        "hedgeDmg": {
+         "op": "=",
+         "v": 3
+        },
+        "hedgeTank": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Hedge Does the Waiting",
+       "cost": 20000,
+       "icon": "mire-cataclysm",
+       "text": "Hedges grip carriers, slowing them 50%.",
+       "stats": {
+        "hedgeDmg": {
+         "op": "=",
+         "v": 12
+        },
+        "hedgeCarrier": {
+         "op": "=",
+         "v": 0.5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Thorn Volley",
+     "identity": "Fast spear throwing.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Quick Hands",
+       "cost": 130,
+       "icon": "rapid-fire",
+       "text": "15% faster.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Very Quick Hands",
+       "cost": 220,
+       "icon": "swift-feet",
+       "text": "20% faster again.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Triple Thorn",
+       "cost": 460,
+       "icon": "needle-swarm",
+       "text": "Three spears per throw.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 3
+        },
+        "spread": {
+         "op": "=",
+         "v": 18
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Thorn Storm",
+       "cost": 2200,
+       "icon": "uncounted-needles",
+       "text": "Ability Thorn Storm: 4x attack speed for 8s.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.6
+        },
+        "ability": {
+         "op": "=",
+         "v": "storm"
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Bramble Legion",
+       "cost": 22000,
+       "icon": "hundred-stars",
+       "text": "Five spears, +2 damage.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Long Hedge",
+     "identity": "Range and veiled sight.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Long Reach",
+       "cost": 110,
+       "icon": "clarion-gaze",
+       "text": "+35 range. 10% faster.",
+       "stats": {
+        "range": {
+         "op": "+",
+         "v": 35
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Hedge Eyes",
+       "cost": 180,
+       "icon": "open-eye-sermon",
+       "text": "Sees Veiled. +25 range. Throws 2 spears.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "range": {
+         "op": "+",
+         "v": 25
+        },
+        "count": {
+         "op": "=",
+         "v": 2
+        },
+        "spread": {
+         "op": "=",
+         "v": 8
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Finishing Thrust",
+       "cost": 380,
+       "icon": "thorn-pike",
+       "text": "+3 to Thorned enemies. 15% faster.",
+       "stats": {
+        "thornBonus": {
+         "op": "=",
+         "v": 3
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Rustpiercer",
+       "cost": 1800,
+       "icon": "first-strike",
+       "text": "Pierces Rustplate. +1 damage. +15 vs carriers.",
+       "stats": {
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 15
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Last Thorn",
+       "cost": 18000,
+       "icon": "final-strike",
+       "text": "+15 to Thorned enemies, +30 vs carriers, +40 range. 20% faster.",
+       "stats": {
+        "thornBonus": {
+         "op": "=",
+         "v": 15
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
+        },
+        "range": {
+         "op": "+",
+         "v": 40
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "BP": "base",
+    "RI": "base",
+    "NV": "base",
+    "AB": "base",
+    "TK": "P1T4",
+    "CA": "P1T5",
+    "V": "P3T2",
+    "RP": "P3T4",
+    "GW": "P3T4"
+   }
+  },
+  {
+   "id": "kerrig",
+   "name": "Kerrig Salt",
+   "role": "Shoal-Duelist",
+   "group": "vanguard",
+   "cost": 280,
+   "sprite": "assets/chars/kerrig.png",
+   "status": "existing:kerrig",
+   "source": "Airron's Fall newKeepers.ts:535",
+   "original": "Shoal-duelist of the Salt; spire-lance; Salt Cut: +1.5% dmg/level. \"Salt does the second cut. I only start it.\" Fights with the tide as a partner.",
+   "mechanic": "Second Cut: each hit leaves Salt on the enemy. The next hit from any tower bursts the Salt for +1 damage.",
+   "base": {
+    "kind": "ring",
+    "range": 100,
+    "rate": 1.2,
+    "dmg": 1,
+    "pierce": 1,
+    "count": 8,
+    "dtype": "pierce",
+    "saltDmg": 1
+   },
+   "paths": [
+    {
+     "name": "Brine Edge",
+     "identity": "Salt that bursts harder.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Coarse Salt",
+       "cost": 120,
+       "icon": "critical-ash",
+       "text": "Salt bursts for +1 more.",
+       "stats": {
+        "saltDmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Salt in the Cut",
+       "cost": 200,
+       "icon": "prayer-knot",
+       "text": "Salt stacks 3 times.",
+       "stats": {
+        "saltStack": {
+         "op": "=",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Brine Bleed",
+       "cost": 420,
+       "icon": "siphon-surge",
+       "text": "Salt bleeds. Cuts every type.",
+       "stats": {
+        "burn": {
+         "op": "+",
+         "v": 1
+        },
+        "burnDur": {
+         "op": "=",
+         "v": 2
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Salt Flats",
+       "cost": 2000,
+       "icon": "undertow-covenant",
+       "text": "Salt bursts on carriers.",
+       "stats": {
+        "saltDmg": {
+         "op": "+",
+         "v": 4
+        },
+        "saltCarrier": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Second Cut",
+       "cost": 20000,
+       "icon": "vital-spark",
+       "text": "Salt bursts spread Salt to nearby enemies.",
+       "stats": {
+        "saltDmg": {
+         "op": "+",
+         "v": 20
+        },
+        "saltSpread": {
+         "op": "=",
+         "v": true
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tide Partner",
+     "identity": "Blade waves that push foes back.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Undertow",
+       "cost": 130,
+       "icon": "tide-shards",
+       "text": "Hits push enemies back.",
+       "stats": {
+        "knock": {
+         "op": "+",
+         "v": 4
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Rising Tide",
+       "cost": 220,
+       "icon": "naval-tactics",
+       "text": "12 blades, +15 range.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 12
+        },
+        "range": {
+         "op": "+",
+         "v": 15
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Wave Dance",
+       "cost": 460,
+       "icon": "undertow-covenant",
+       "text": "Attacks become a rolling wave.",
+       "stats": {
+        "kind": {
+         "op": "=",
+         "v": "wave"
+        },
+        "pierce": {
+         "op": "+",
+         "v": 20
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Spring Tide",
+       "cost": 2200,
+       "icon": "abyssal-leviathan",
+       "text": "Waves push carriers back.",
+       "stats": {
+        "knock": {
+         "op": "+",
+         "v": 12
+        },
+        "carrierKnock": {
+         "op": "=",
+         "v": 6
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Riptide Duel",
+       "cost": 22000,
+       "icon": "tempest-sovereign",
+       "text": "Ability Riptide: a huge wave pushes everything back to the last bend.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "riptide"
+        },
+        "dmg": {
+         "op": "+",
+         "v": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Shoal Dance",
+     "identity": "Spin speed and sight.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Fast Feet",
+       "cost": 110,
+       "icon": "swift-feet",
+       "text": "25% faster.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.75
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Salt Eyes",
+       "cost": 180,
+       "icon": "clarion-gaze",
+       "text": "Sees Veiled, 12 blades.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "count": {
+         "op": "=",
+         "v": 12
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Whirl",
+       "cost": 380,
+       "icon": "leaping-sword",
+       "text": "25% faster, +1 pierce.",
+       "stats": {
+        "rate": {
+         "op": "*",
+         "v": 0.75
+        },
+        "pierce": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Shoal Tempest",
+       "cost": 1800,
+       "icon": "tempest-diadem",
+       "text": "Ability Tempest: 3x speed and +3 damage for 6s.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "tempest"
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Thousand Cuts",
+       "cost": 18000,
+       "icon": "uncounted-needles",
+       "text": "24 blades, +3 damage.",
+       "stats": {
+        "count": {
+         "op": "=",
+         "v": 24
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "BP": "base",
+    "RI": "base",
+    "NV": "base",
+    "AB": "base",
+    "RP": "P1T3",
+    "CA": "P1T4",
+    "V": "P3T2"
+   }
+  },
+  {
+   "id": "halvard",
+   "name": "Old Halvard",
+   "role": "Rust Baron",
+   "group": "vanguard",
+   "cost": 550,
+   "sprite": "assets/chars/halvard.png",
+   "status": "existing:halven",
+   "source": "Airron's Fall heroes.ts:394",
+   "original": "Last of the Rust Barons; faultline (crack erupts beneath a foe); Rust Baron's Resolve: every 4 levels 2.5s invulnerability + 25% heal. Forged oaths on anvils; armour flaking red.",
+   "mechanic": "Rusting Fault: a crack erupts under the strongest enemy and runs along the track. Fault hits Rust armor: Rustplate enemies lose 1 armor and become hittable by pierce for 3s.",
+   "base": {
+    "kind": "fault",
+    "range": 160,
+    "rate": 1.8,
+    "dmg": 2,
+    "pierce": 10,
+    "dtype": "blast",
+    "faultLen": 70,
+    "rustDur": 3
+   },
+   "paths": [
+    {
+     "name": "Deep Fault",
+     "identity": "Bigger quakes that stun.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Long Crack",
+       "cost": 180,
+       "icon": "faultline",
+       "text": "Longer fault.",
+       "stats": {
+        "faultLen": {
+         "op": "+",
+         "v": 40
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Tremor",
+       "cost": 320,
+       "icon": "primal-stomp",
+       "text": "Faults stun 0.4s.",
+       "stats": {
+        "stun": {
+         "op": "=",
+         "v": 0.4
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Split Earth",
+       "cost": 750,
+       "icon": "ground-zero",
+       "text": "Two faults per attack.",
+       "stats": {
+        "faults": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Ground Breaker",
+       "cost": 3300,
+       "icon": "riven-anvil",
+       "text": "+4 damage, 1s stun.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 4
+        },
+        "stun": {
+         "op": "=",
+         "v": 1
+        },
+        "faultLen": {
+         "op": "+",
+         "v": 60
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "World Fault",
+       "cost": 30000,
+       "icon": "cataclysm-battery",
+       "text": "Ability World Fault: the whole track erupts.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "worldfault"
+        },
+        "carrierStun": {
+         "op": "=",
+         "v": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Rust Anvil",
+     "identity": "Strips armor and plating.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Red Flake",
+       "cost": 200,
+       "icon": "ash-thurible",
+       "text": "Rust lasts 6s. +1 damage.",
+       "stats": {
+        "rustDur": {
+         "op": "+",
+         "v": 3
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Oath-Breaker",
+       "cost": 350,
+       "icon": "armory-banish",
+       "text": "Faults strip Plated from enemies. 15% faster.",
+       "stats": {
+        "unplate": {
+         "op": "=",
+         "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Anvil Strike",
+       "cost": 825,
+       "icon": "riven-anvil",
+       "text": "Hits every type. +6 vs tanks. Longer faults (100 px). +1 damage.",
+       "stats": {
+        "tank": {
+         "op": "+",
+         "v": 6
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        },
+        "faultLen": {
+         "op": "=",
+         "v": 100
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Rust Bloom",
+       "cost": 3630,
+       "icon": "cinder-field",
+       "text": "All enemies near Halvard are Rusted. Two faults per strike.",
+       "stats": {
+        "rustAura": {
+         "op": "=",
+         "v": 120
+        },
+        "faults": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Last of the Barons",
+       "cost": 33000,
+       "icon": "tsar-bomba",
+       "text": "Rusted carriers take +25% from all towers. Three faults per strike. +50 vs carriers.",
+       "stats": {
+        "rustCarrier": {
+         "op": "=",
+         "v": true
+        },
+        "tank": {
+         "op": "+",
+         "v": 20
+        },
+        "carrier": {
+         "op": "+",
+         "v": 50
+        },
+        "faults": {
+         "op": "=",
+         "v": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Boar Hide",
+     "identity": "Resolve for allies.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Old Hide",
+       "cost": 160,
+       "icon": "iron-bark",
+       "text": "Nearby towers ignore boss disables 50% of the time. +1 damage.",
+       "stats": {
+        "resistR": {
+         "op": "=",
+         "v": 120
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Baron's Resolve",
+       "cost": 290,
+       "icon": "last-vow",
+       "text": "Nearby towers immune to boss disables. 15% faster.",
+       "stats": {
+        "resolve": {
+         "op": "=",
+         "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Anvil Oath",
+       "cost": 675,
+       "icon": "tower-boost",
+       "text": "Sees Veiled. Nearby towers +2 pierce. Longer faults (100 px).",
+       "stats": {
+        "buffPierce": {
+         "op": "+",
+         "v": 2
+        },
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "faultLen": {
+         "op": "=",
+         "v": 100
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Outlived the Oath",
+       "cost": 2970,
+       "icon": "heavy-hits",
+       "text": "Nearby towers +1 damage. Two faults per strike. +1 damage.",
+       "stats": {
+        "buffDmg": {
+         "op": "+",
+         "v": 1
+        },
+        "faults": {
+         "op": "=",
+         "v": 2
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Did Not Outlive the Anvil",
+       "cost": 27000,
+       "icon": "riven-anvil",
+       "text": "Ability Anvil: nearby towers deal double damage for 8s. Three faults per strike. +90 vs carriers.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "anvil"
+        },
+        "buffDmg": {
+         "op": "+",
+         "v": 2
+        },
+        "carrier": {
+         "op": "+",
+         "v": 90
+        },
+        "faults": {
+         "op": "=",
+         "v": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "RP": "base",
+    "RI": "base",
+    "NV": "base",
+    "CA": "P1T5",
+    "PL": "P2T2",
+    "BP": "P2T3",
+    "AB": "P2T3",
+    "TK": "P2T3",
+    "V": "P3T3"
+   }
+  },
+  {
+   "id": "brae",
+   "name": "Brae Holtin",
+   "role": "Anvil-Guard",
+   "group": "vanguard",
+   "cost": 400,
+   "sprite": "assets/chars/brae.png",
+   "status": "new",
+   "source": "Airron's Fall newKeepers.ts:137",
+   "original": "Anvil-guard of Holtin; faultline; Moving Plate: every 3 levels invulnerability + heal + shockwave. \"Stand still and the hammer finds you. I decline.\" Walks while he works.",
+   "mechanic": "Moving Plate: Brae is the only tower that moves. He patrols a rail you draw along the track (up to 120 px) and hammers enemies near him.",
+   "base": {
+    "kind": "patrol",
+    "range": 70,
+    "rate": 1,
+    "dmg": 2,
+    "pierce": 8,
+    "dtype": "blast",
+    "patrolLen": 120,
+    "moveSpeed": 60
+   },
+   "paths": [
+    {
+     "name": "Moving Plate",
+     "identity": "A longer, faster patrol.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Long Walk",
+       "cost": 180,
+       "icon": "swift-feet",
+       "text": "Rail up to 200 px.",
+       "stats": {
+        "patrolLen": {
+         "op": "+",
+         "v": 80
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Brisk Pace",
+       "cost": 320,
+       "icon": "armory-move-speed",
+       "text": "Walks 50% faster.",
+       "stats": {
+        "moveSpeed": {
+         "op": "*",
+         "v": 1.5
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Shoulder Charge",
+       "cost": 750,
+       "icon": "sword-charge",
+       "text": "Walking into enemies knocks them back.",
+       "stats": {
+        "charge": {
+         "op": "=",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Iron Stride",
+       "cost": 3300,
+       "icon": "master-builder",
+       "text": "Rail up to 400 px, +3 damage.",
+       "stats": {
+        "patrolLen": {
+         "op": "+",
+         "v": 200
+        },
+        "dmg": {
+         "op": "+",
+         "v": 3
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "The Walking Anvil",
+       "cost": 30000,
+       "icon": "primal-stomp",
+       "text": "Rail can cover any track. Ability Charge: crashes along the rail for 3000.",
+       "stats": {
+        "ability": {
+         "op": "=",
+         "v": "charge"
+        },
+        "patrolAnywhere": {
+         "op": "=",
+         "v": true
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hammerfall",
+     "identity": "Quakes that rattle the track.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Hammer Weight",
+       "cost": 200,
+       "icon": "heavy-hits",
+       "text": "+1 damage.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Hammer Quake",
+       "cost": 350,
+       "icon": "ground-zero",
+       "text": "Hits splash 50 px.",
+       "stats": {
+        "splash": {
+         "op": "=",
+         "v": 50
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Plate Breaker",
+       "cost": 825,
+       "icon": "riven-anvil",
+       "text": "Hits every type, +6 vs tanks.",
+       "stats": {
+        "tank": {
+         "op": "+",
+         "v": 6
+        },
+        "dtype": {
+         "op": "=",
+         "v": "true"
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Holtin Hammer",
+       "cost": 3630,
+       "icon": "brass-thunder",
+       "text": "0.5s stun.",
+       "stats": {
+        "dmg": {
+         "op": "+",
+         "v": 5
+        },
+        "stun": {
+         "op": "=",
+         "v": 0.5
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Anvil Thunder",
+       "cost": 33000,
+       "icon": "bastion-storm",
+       "text": "+50 vs carriers.",
+       "stats": {
+        "carrier": {
+         "op": "+",
+         "v": 50
+        },
+        "stunCarrier": {
+         "op": "=",
+         "v": 0.4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Walking Forge",
+     "identity": "Buffs towers he walks past.",
+     "ups": [
+      {
+       "tier": 1,
+       "name": "Sparks",
+       "cost": 160,
+       "icon": "vital-spark",
+       "text": "Towers he passes attack 8% faster for 5s.",
+       "stats": {
+        "forgeBuff": {
+         "op": "=",
+         "v": 0.08
+        }
+       }
+      },
+      {
+       "tier": 2,
+       "name": "Bright Plate",
+       "cost": 290,
+       "icon": "beacon-overdrive",
+       "text": "He reveals Veiled near him.",
+       "stats": {
+        "camo": {
+         "op": "=",
+         "v": true
+        },
+        "forgeReveal": {
+         "op": "=",
+         "v": true
+        }
+       }
+      },
+      {
+       "tier": 3,
+       "name": "Tempered Edges",
+       "cost": 675,
+       "icon": "overclock-core",
+       "text": "15% and +2 pierce.",
+       "stats": {
+        "forgeBuff": {
+         "op": "=",
+         "v": 0.15
+        },
+        "forgePierce": {
+         "op": "=",
+         "v": 2
+        }
+       }
+      },
+      {
+       "tier": 4,
+       "name": "Forgefire",
+       "cost": 2970,
+       "icon": "cinder-mantle",
+       "text": "Also +1 damage.",
+       "stats": {
+        "forgeDmg": {
+         "op": "=",
+         "v": 1
+        }
+       }
+      },
+      {
+       "tier": 5,
+       "name": "Moving Forge",
+       "cost": 27000,
+       "icon": "mega-overdrive",
+       "text": "30% faster and +3 damage.",
+       "stats": {
+        "forgeBuff": {
+         "op": "=",
+         "v": 0.3
+        },
+        "forgeDmg": {
+         "op": "=",
+         "v": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "counters": {
+    "RP": "base",
+    "RI": "base",
+    "NV": "base",
+    "BP": "P2T3",
+    "AB": "P2T3",
+    "TK": "P2T3",
+    "CA": "P2T5",
+    "V": "P3T2"
+   }
+  }
+ ]
+}

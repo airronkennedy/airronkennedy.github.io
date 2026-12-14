@@ -1,0 +1,231 @@
+{
+ "id": "thael",
+ "name": "Thael Rime",
+ "role": "Hero",
+ "group": "hero",
+ "hero": true,
+ "cost": 800,
+ "sprite": "assets/chars/thael.png",
+ "source": "Airron's Fall newKeepers.ts:465",
+ "original": "Ninth-scribe of the Rime; starglass-rosary; Cold Draft: +2% attack speed per level, early damage. Writes in frost-blue ink.",
+ "mechanic": "Cold Draft: frost beads. Attack speed +2% per level. Lv3 Frost Ink: freeze 60 enemies 1.5s. Lv10 Rime Page: frost damage hits Rimed and Rustplate for 20s.",
+ "base": {
+  "kind": "hero-proj",
+  "range": 160,
+  "rate": 0.9,
+  "dmg": 1,
+  "pierce": 2,
+  "speed": 600,
+  "dtype": "frost"
+ },
+ "abilities": [
+  {
+   "id": "frostInk",
+   "name": "Frost Ink",
+   "lvl": 3,
+   "cd": 40,
+   "icon": "absolute-frostweaver",
+   "text": "Freeze 60 enemies for 1.5s."
+  },
+  {
+   "id": "rimePage",
+   "name": "Rime Page",
+   "lvl": 10,
+   "cd": 60,
+   "icon": "bright-mind",
+   "text": "Frost damage hits Rimed and Rustplate for 20s."
+  }
+ ],
+ "counters": {
+  "RI": "L10",
+  "RP": "L10"
+ },
+ "levels": [
+  {
+   "lvl": 1,
+   "text": "Cold Draft: frost beads. Attack speed +2% per level.",
+   "stats": {}
+  },
+  {
+   "lvl": 2,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 3,
+   "text": "Frost Ink unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 4,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 5,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 6,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 7,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 8,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 9,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 10,
+   "text": "Rime Page unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 11,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 12,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 13,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 14,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 15,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 16,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 17,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 18,
+   "text": "+8 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 19,
+   "text": "5% faster attacks.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.95
+    }
+   }
+  },
+  {
+   "lvl": 20,
+   "text": "Frost beads pierce +3.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  }
+ ],
+ "package": "C Bartenbot"
+}

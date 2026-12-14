@@ -1,0 +1,237 @@
+{
+ "id": "qorin",
+ "name": "Qorin Dusk",
+ "role": "Hero",
+ "group": "hero",
+ "hero": true,
+ "cost": 750,
+ "sprite": "assets/chars/qorin.png",
+ "source": "Airron's Fall newKeepers.ts:673",
+ "original": "Null-warden of the Closed Eye; litany-coil; Closed Eye: every 3 levels ward + heal + burst; hits harder \"when not busy watching\".",
+ "mechanic": "Closed Eye: cannot see Veiled, ever, but +5% damage per level to non-Veiled. Lv3 Null Ward: blocks leaks for 5s. Lv10 Dusk: strips Veiled map-wide (ironic) for 10s.",
+ "base": {
+  "kind": "coil",
+  "range": 160,
+  "rate": 0.55,
+  "dmg": 2,
+  "pierce": 1,
+  "dtype": "star",
+  "closedEye": 0.05
+ },
+ "abilities": [
+  {
+   "id": "nullward",
+   "name": "Null Ward",
+   "lvl": 3,
+   "cd": 50,
+   "icon": "myrrh-veil",
+   "text": "Blocks every leak for 5s."
+  },
+  {
+   "id": "dusk",
+   "name": "Dusk",
+   "lvl": 10,
+   "cd": 70,
+   "icon": "eclipse-shift",
+   "text": "Strips Veiled from every enemy on the map for 10s."
+  }
+ ],
+ "counters": {
+  "RP": "base",
+  "BP": "base",
+  "RI": "base",
+  "TK": "base",
+  "CA": "base"
+ },
+ "levels": [
+  {
+   "lvl": 1,
+   "text": "Closed Eye: cannot see Veiled. +5% damage per level to non-Veiled.",
+   "stats": {}
+  },
+  {
+   "lvl": 2,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 3,
+   "text": "Null Ward unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 4,
+   "text": "+3 vs tanks.",
+   "stats": {
+    "tank": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  },
+  {
+   "lvl": 5,
+   "text": "15% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.85
+    }
+   }
+  },
+  {
+   "lvl": 6,
+   "text": "+1 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 7,
+   "text": "+20 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 20
+    }
+   }
+  },
+  {
+   "lvl": 8,
+   "text": "+2 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 9,
+   "text": "+6 vs carriers.",
+   "stats": {
+    "carrier": {
+     "op": "+",
+     "v": 6
+    }
+   }
+  },
+  {
+   "lvl": 10,
+   "text": "Dusk unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 11,
+   "text": "15% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.85
+    }
+   }
+  },
+  {
+   "lvl": 12,
+   "text": "+2 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 13,
+   "text": "+3 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  },
+  {
+   "lvl": 14,
+   "text": "+8 vs tanks.",
+   "stats": {
+    "tank": {
+     "op": "+",
+     "v": 8
+    }
+   }
+  },
+  {
+   "lvl": 15,
+   "text": "+20 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 20
+    }
+   }
+  },
+  {
+   "lvl": 16,
+   "text": "20% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.8
+    }
+   }
+  },
+  {
+   "lvl": 17,
+   "text": "+15 vs carriers.",
+   "stats": {
+    "carrier": {
+     "op": "+",
+     "v": 15
+    }
+   }
+  },
+  {
+   "lvl": 18,
+   "text": "+5 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 5
+    }
+   }
+  },
+  {
+   "lvl": 19,
+   "text": "+3 pierce.",
+   "stats": {
+    "pierce": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  },
+  {
+   "lvl": 20,
+   "text": "+10 damage, +40 vs carriers.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 10
+    },
+    "carrier": {
+     "op": "+",
+     "v": 40
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "airrons-stand",
+  "private": true,
+  "description": "Airron's Stand. game.js is an esbuild bundle of js/main.js.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "sim": "node tools/sim/run.mjs",
+    "validate": "node tools/sim/validate.mjs",
+    "bench": "node tools/sim/bench.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

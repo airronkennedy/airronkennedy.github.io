@@ -441,7 +441,7 @@
    "description": "A thumb-sized gnat of soot with a live coal for a belly. Faster than you, and never fewer than twenty.",
    "lore": "Where the great fires died, the cinders hatched. They go where the warmth is, all at once, and they do not stop until it is gone or they are.",
    "attackName": "Horde",
-   "attackText": "A buzzing warning and an edge mark, then a horde pours in from that side. Faster than you, but any hit pops one.",
+   "attackText": "A buzzing warning and an edge mark, then a horde pours in from that side. Faster than you, but any hit defeats one.",
    "appears": "Swarms from early in the run and keeps coming back.",
    "color": "#ffb13c",
    "bible": "",
