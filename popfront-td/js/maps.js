@@ -40,20 +40,20 @@ export function distToPath(path, x, y) {
 }
 export const MAPS = [
   {
-    id: 'meadow', name: 'Meadow Bend', tier: 'Beginner', theme: 'meadow', trackW: 44,
-    blurb: 'Long straightaways and wide loops. Plenty of room to build.',
+    id: 'meadow', name: 'Stillmoss Cloister', tier: 'Beginner', theme: 'meadow', trackW: 44,
+    blurb: 'A mossy flagstone path winds through a ruined cloister. Long straights and wide loops, plenty of room to build.',
     paths: [[[-40, 150], [180, 150], [300, 205], [330, 330], [262, 450], [300, 575], [440, 625], [560, 545], [565, 330], [620, 205], [760, 165], [870, 245], [850, 400], [770, 505], [830, 612], [985, 635], [1105, 545], [1115, 380], [1040, 255], [1085, 120], [1320, 108]]],
     obstacles: [{ c: [140, 420, 42], k: 'tree' }, { c: [430, 410, 34], k: 'tree' }, { c: [700, 420, 30], k: 'rock' }, { c: [980, 420, 46], k: 'tree' }, { c: [1200, 640, 40], k: 'tree' }, { c: [430, 60, 30], k: 'tree' }, { c: [960, 90, 26], k: 'rock' }, { c: [60, 650, 36], k: 'tree' }],
   },
   {
-    id: 'pond', name: 'Twin Crossing', tier: 'Intermediate', theme: 'pond', trackW: 42,
-    blurb: 'A figure-eight that crosses itself around a central pond. Strong choke points.',
+    id: 'pond', name: 'Saltglass Fen', tier: 'Intermediate', theme: 'pond', trackW: 42,
+    blurb: 'A boardwalk figure-eight crosses itself above the salt pools of the fen. Strong choke points.',
     paths: [[[-40, 640], [200, 600], [420, 480], [640, 360], [860, 245], [1040, 200], [1150, 320], [1070, 500], [860, 470], [640, 360], [420, 245], [235, 205], [125, 310], [170, 430], [255, 520], [300, 760]]],
     obstacles: [{ c: [640, 590, 92], k: 'water' }, { c: [575, 560, 50], k: 'water' }, { c: [712, 610, 55], k: 'water' }, { c: [640, 120, 54], k: 'water' }, { c: [1230, 90, 34], k: 'tree' }, { c: [40, 80, 34], k: 'tree' }, { c: [1000, 660, 36], k: 'tree' }],
   },
   {
-    id: 'citadel', name: 'Citadel Split', tier: 'Advanced', theme: 'citadel', trackW: 38,
-    blurb: 'Two lanes through a walled courtyard. Tight pockets, alternating waves.',
+    id: 'citadel', name: 'Vespergate Sanctum', tier: 'Advanced', theme: 'citadel', trackW: 38,
+    blurb: 'Two marble aisles split around the sanctum chapel. Tight pockets, alternating waves.',
     paths: [
       [[-40, 170], [210, 170], [300, 250], [470, 255], [560, 170], [760, 165], [850, 255], [960, 300], [1060, 360], [1320, 360]],
       [[-40, 560], [210, 560], [300, 470], [470, 465], [560, 550], [760, 555], [850, 465], [960, 420], [1060, 360], [1320, 360]]],
