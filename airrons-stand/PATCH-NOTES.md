@@ -34,3 +34,9 @@ Late rounds were getting heavy, so I trimmed the extra effects that were piling 
 Your saves, Mastery and Achievements all carry over. Nothing was reset.
 
 Have fun, and tell me what's broken.
+
+## Cleanup
+- The last four old towers from before the rebuild (Forgehand, Windrider, Siegeborn and Wildwarden) are gone. Their keepers are already in as their own towers.
+- Paragons are gone. The game is 5-2-0.
+- Old BTD words are gone from the menus, Field Guide, sandbox, cosmetics, mastery and achievements. Bosses now go by their real names, and Veiled, Rekindling and Plated are used everywhere.
+- Starlight Projectiles now unlocks when you upgrade any tower to Tier 5.

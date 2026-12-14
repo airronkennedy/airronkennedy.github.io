@@ -795,31 +795,31 @@
       "inBuild": true,
       "slot": "depth",
       "kind": "tower",
-      "name": "Depthcaller",
-      "role": "Submarine",
-      "description": "Old slot: a submarine that fires homing darts and can strike anywhere other towers can see.",
+      "name": "Magister Vell Orrin",
+      "role": "Astrologer",
+      "description": "Orbiting Sigils: sigils circle Orrin and each fires a seeking needle. Attack speed rises 2% every second during a round (max +40%), then resets.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Longer Range",
-        "Advanced Intel",
-        "Submerge and Support",
-        "Starcore Reactor",
-        "Energizer"
+        "Third Moon",
+        "Fourth Moon",
+        "Moon Wheel",
+        "Full Orrery",
+        "Moons With Nowhere to Be"
        ],
        [
-        "Barbed Darts",
-        "Heat-tipped Darts",
-        "Ballistic Missile",
-        "First Strike Capability",
-        "Pre-Emptive Strike"
+        "Chart the Sky",
+        "Took Notes",
+        "Charted Lane",
+        "Ash-Sea Survey",
+        "Sunken Almanac"
        ],
        [
-        "Twin Guns",
-        "Airburst Darts",
-        "Triple Guns",
-        "Armor Piercing Darts",
-        "Sub Commander"
+        "Murk Lens",
+        "Falling Sigil",
+        "Constellation",
+        "Observatory Rises",
+        "Sky Moved"
        ]
       ],
       "heroAbilities": null,
@@ -1061,31 +1061,31 @@
       "inBuild": true,
       "slot": "pell",
       "kind": "tower",
-      "name": "Pell",
-      "role": "Bombardier",
-      "description": "Lobs explosive charges.",
+      "name": "Pell of the Tarfen",
+      "role": "Firewright",
+      "description": "Molten Well: lobs a burst that leaves a burning tar pool. Enemies dying in a pool have a 10% chance to burst for 1 damage around them.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Bigger Bombs",
-        "Heavy Charges",
-        "Big Boomer",
-        "Shockwave Payload",
-        "Groundbreaker"
+        "Bigger Burst",
+        "Boiler Pressure",
+        "Pressure Valve",
+        "Tarfen Flare",
+        "The Boiler Goes"
        ],
        [
-        "Faster Reload",
-        "Missile Launcher",
-        "MOAB Mauler",
-        "MOAB Assassin",
-        "MOAB Eliminator"
+        "Thick Tar",
+        "Sticky Tar",
+        "Tar Lake",
+        "Rude Ground",
+        "Burning Marsh"
        ],
        [
-        "Extra Range",
-        "Frag Shrapnel",
-        "Cluster Charges",
-        "Recursive Cluster",
-        "Firestorm Blitz"
+        "Long Lob",
+        "Targeted Lob",
+        "Twin Wells",
+        "Veiled Flame",
+        "Kindly Burns"
        ]
       ],
       "heroAbilities": null,
@@ -1336,31 +1336,31 @@
       "inBuild": true,
       "slot": "wenna",
       "kind": "tower",
-      "name": "Wenna",
-      "role": "Lanternkeeper",
-      "description": "Support: towers in her light get extra range.",
+      "name": "Sister Wenna Varrow",
+      "role": "Mendicant",
+      "description": "Toll for the Lost: rings a shockwave every 3s. She gets +1 damage for every 25 lives lost this game (max +6). Towers in her bell range get +10% range.",
       "attackStyle": "support",
       "upgradePaths": [
        [
-        "Brighter Lantern",
-        "Steady Drums",
-        "Drillmaster",
-        "Lantern Dawn",
-        "Sunbearer"
+        "Bronze Clapper",
+        "Long Toll",
+        "Shock Toll",
+        "Great Bell",
+        "The Shockwave Is Not Small"
        ],
        [
-        "Watchtower Lens",
-        "Kindling",
-        "Hall of Wardens",
-        "Call to Arms",
-        "Homeland Vigil"
+        "Small Mercy",
+        "Mercy Mends",
+        "Bell Sight",
+        "Quiet Mercy",
+        "Every Wanderer"
        ],
        [
-        "Guild Discount",
-        "Trade Charter",
-        "Lantern Town",
-        "Market City",
-        "Golden Exchange"
+        "Remember",
+        "Lost Count",
+        "Wanderer's Toll",
+        "Did Not Come Home",
+        "The Last Bell"
        ]
       ],
       "heroAbilities": null,
@@ -1592,31 +1592,31 @@
       "inBuild": true,
       "slot": "ondra",
       "kind": "tower",
-      "name": "Ondra",
-      "role": "Longshot",
-      "description": "Hits anything she can see, anywhere on the map.",
+      "name": "Ondra Keel",
+      "role": "Comet Harpooneer",
+      "description": "One Throw: map-wide harpoon. If it kills, Ondra fires again instantly. Tethered enemies are dragged 20 px backward.",
       "attackStyle": "hitscan",
       "upgradePaths": [
        [
-        "Full Metal Rounds",
-        "Large Calibre",
-        "Deadly Precision",
-        "Maim Rounds",
-        "Cripple Shot"
+        "Barbed Harpoon",
+        "Tether Line",
+        "Reel the Comet",
+        "Comet Hunter",
+        "Fleet Flagship"
        ],
        [
-        "Night Vision",
-        "Shrapnel Shot",
-        "Bouncing Bullet",
-        "Supply Ops",
-        "Elite Ops"
+        "Lens Polish",
+        "One Eye",
+        "Rust Piercer",
+        "Comet Sight",
+        "Never a Second Throw"
        ],
        [
-        "Fast Firing",
-        "Even Faster Firing",
-        "Semi-Automatic",
-        "Full Auto",
-        "Elite Defender"
+        "Splinters",
+        "Faster Reload",
+        "Wreck Burst",
+        "Broadside",
+        "Fleet Bombard"
        ]
       ],
       "heroAbilities": null,
@@ -1862,31 +1862,31 @@
       "inBuild": true,
       "slot": "ismer",
       "kind": "tower",
-      "name": "Ismer",
-      "role": "Pyromancer",
-      "description": "Casts magic orbs.",
+      "name": "Ismer Kaal",
+      "role": "Exiled Chronicler",
+      "description": "Read Tomorrow: bolts aim where the enemy will be, so they never miss. +10% damage to carriers and bosses.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Guided Orbs",
-        "Arcane Blast",
-        "Arcane Mastery",
-        "Arcane Spike",
-        "Archmage Sovereign"
+        "Fork",
+        "Two Drafts",
+        "Branching Ember",
+        "Every Tomorrow",
+        "Both Drafts"
        ],
        [
-        "Fireball",
-        "Wall of Embers",
-        "Dragon's Breath",
-        "Phoenix Rising",
-        "Eternal Phoenix"
+        "Burning Margin",
+        "Fire Page",
+        "Codex Wall",
+        "Spire Fire",
+        "The Ninth Spire Burns"
        ],
        [
-        "Sight Rune",
-        "Ember Brands",
-        "Shimmer",
-        "Necrotic Spirits",
-        "Lich Ascendant"
+        "Foresight",
+        "Next Line",
+        "Written Before",
+        "Branching Prophecy",
+        "Tomorrow Happened"
        ]
       ],
       "heroAbilities": null,
@@ -2139,31 +2139,31 @@
       "inBuild": true,
       "slot": "halven",
       "kind": "tower",
-      "name": "Halven",
-      "role": "Corsair",
-      "description": "Old slot: a corsair ship placed on water that fires bolts from both sides.",
+      "name": "Old Halvard",
+      "role": "Rust Baron",
+      "description": "Rusting Fault: a crack erupts under the strongest enemy and runs along the track. Fault hits Rust armor: Rustplate enemies lose 1 armor and become hittable by pierce for 3s.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Faster Shooting",
-        "Double Shot",
-        "Destroyer",
-        "Sky Carrier",
-        "Carrier Flagship"
+        "Long Crack",
+        "Tremor",
+        "Split Earth",
+        "Ground Breaker",
+        "World Fault"
        ],
        [
-        "Grape Shot",
-        "Hot Shot",
-        "Cannon Ship",
-        "MOAB Takedown",
-        "Pirate Lord"
+        "Red Flake",
+        "Oath-Breaker",
+        "Anvil Strike",
+        "Rust Bloom",
+        "Last of the Barons"
        ],
        [
-        "Long Range",
-        "Crow's Nest",
-        "Merchant Vessel",
-        "Favored Trades",
-        "Trade Empire"
+        "Old Hide",
+        "Baron's Resolve",
+        "Anvil Oath",
+        "Outlived the Oath",
+        "Did Not Outlive the Anvil"
        ]
       ],
       "heroAbilities": null,
@@ -2616,31 +2616,31 @@
       "inBuild": true,
       "slot": "adeyo",
       "kind": "tower",
-      "name": "Adeyo",
-      "role": "Void Sovereign",
-      "description": "Endgame powerhouse that fires a torrent of void darts.",
+      "name": "Abbess Adeyo Venn",
+      "role": "Null Abbess",
+      "description": "Widening Silence: a silence zone on the track. Enemies inside take damage 4 times a second. The zone grows 5% each second it holds an enemy, and shrinks back when empty.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Laser Blasts",
-        "Plasma Blasts",
-        "Sun Avatar",
-        "Sun Temple",
-        "True Sovereign"
+        "Wider Rest",
+        "Long Rest",
+        "Null Room",
+        "Silence Waits",
+        "The Room Keeps Getting Wider"
        ],
        [
-        "Super Range",
-        "Epic Range",
-        "Robo-Dualist",
-        "Tech Annihilator",
-        "Anti-Carrier Sovereign"
+        "First Star",
+        "Star Choir",
+        "Collapsing Star",
+        "Firmament",
+        "Collapsing Firmament"
        ],
        [
-        "Knockback",
-        "Ultravision",
-        "Dark Knight",
-        "Dark Champion",
-        "Legend of the Night"
+        "Rest",
+        "Breath Rest",
+        "Measure Rest",
+        "Whole Rest",
+        "Null Choir"
        ]
       ],
       "heroAbilities": null,
@@ -3792,31 +3792,31 @@
       "inBuild": true,
       "slot": "forge",
       "kind": "tower",
-      "name": "Forgehand",
-      "role": "Engineer",
-      "description": "Old slot: fires nails and builds gadgets such as sentry turrets, cleansing foam, tower overclocks and traps.",
+      "name": "Tovik Emberlane",
+      "role": "Field Warden",
+      "description": "Banked Ring: places an ash ring on the track. Enemies inside are slowed 60% for 1.2s, then the ring bites for 3 damage to everything still inside.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Sentry Gun",
-        "Faster Engineering",
-        "Sprockets",
-        "Sentry Expert",
-        "Sentry Champion"
+        "Second Ring",
+        "Faster Packing",
+        "Lane of Rings",
+        "Ember Highway",
+        "The Lane Burns"
        ],
        [
-        "Larger Service Area",
-        "Deconstruction",
-        "Cleansing Foam",
-        "Overclock",
-        "Ultraboost"
+        "Hot Bite",
+        "Deep Bank",
+        "Moment After",
+        "Ring Crush",
+        "Banked Inferno"
        ],
        [
-        "Oversize Nails",
-        "Pin",
-        "Double Gun",
-        "Foe Trap",
-        "XXXL Trap"
+        "Longer Hold",
+        "Ember Eyes",
+        "Full Stop",
+        "Carrier Hold",
+        "Warden of the Ember Lane"
        ]
       ],
       "heroAbilities": null,
@@ -4277,31 +4277,31 @@
       "inBuild": true,
       "slot": "sky",
       "kind": "tower",
-      "name": "Skywing",
-      "role": "Aircraft",
-      "description": "Old slot: launches an aircraft from an airfield that flies over the map firing darts, on a flight path you pick.",
+      "name": "Rhedan Quillmere",
+      "role": "Chart-Scribe",
+      "description": "Ruled Lines: Rhedan draws a straight line across the track in his range. Enemies crossing it take hits. If a needle misses, it redraws to a new target.",
       "attackStyle": "ace",
       "upgradePaths": [
        [
-        "Rapid Fire",
-        "Lots More Darts",
-        "Fighter Plane",
-        "Operation: Dart Storm",
-        "Sky Shredder"
+        "Extra Line",
+        "Heavier Ink",
+        "Grid",
+        "Brass Ruling",
+        "The Whole Page"
        ],
        [
-        "Exploding Pineapple",
-        "Spy Plane",
-        "Bomber Ace",
-        "Ground Zero",
-        "Tsar Bomba"
+        "Quick Quill",
+        "Redraw",
+        "Seeking Ink",
+        "Correction Storm",
+        "That Is the Whole Art"
        ],
        [
-        "Sharper Darts",
-        "Centered Path",
-        "Neva-Miss Targeting",
-        "Spectre",
-        "Flying Fortress"
+        "Compass Point",
+        "Drawn Circle",
+        "Compass Bind",
+        "True North",
+        "Perfect Circle"
        ]
       ],
       "heroAbilities": null,
@@ -4751,31 +4751,31 @@
       "inBuild": true,
       "slot": "syla",
       "kind": "tower",
-      "name": "Syla",
-      "role": "Shadowblade",
-      "description": "Fast shuriken thrower that sees Veiled from the start.",
+      "name": "Syla Vark",
+      "role": "Line-Captain",
+      "description": "Chosen Mark: Syla marks the strongest enemy in range. Every tower deals +1 damage to the Marked enemy. Sees Veiled from the start.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Ninja Discipline",
-        "Sharp Shurikens",
-        "Double Shot",
-        "Shadowstep",
-        "Grandmaster"
+        "Clear Mark",
+        "Two Marks",
+        "Mark the Big Ones",
+        "Captain's Order",
+        "The Last Rail"
        ],
        [
-        "Distraction",
-        "Counter-Espionage",
-        "Shinobi Tactics",
-        "Sabotage",
-        "Grand Saboteur"
+        "Rail Pike",
+        "Long Rail",
+        "Rail Line",
+        "Rustcutter Rail",
+        "Rail Gun"
        ],
        [
-        "Seeking Shuriken",
-        "Caltrops",
-        "Flash Bomb",
-        "Sticky Bomb",
-        "Master Bomber"
+        "Accounting",
+        "Prize Money",
+        "Fleet Ledger",
+        "Salvage Rights",
+        "The Rest Are Accounting"
        ]
       ],
       "heroAbilities": null,
@@ -5206,31 +5206,31 @@
       "inBuild": true,
       "slot": "orlan",
       "kind": "tower",
-      "name": "Orlan",
-      "role": "Stormcaller",
-      "description": "Hurls a spread of thorns and commands lightning, tornadoes, living brambles and wrath.",
+      "name": "Orlan Fetter",
+      "role": "Ash-Herder",
+      "description": "Herding: enemies in range move toward the average speed of the herd. Fast enemies slow down, so the herd stays close. Ash burns everything in range each second.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Hard Thorns",
-        "Heart of Thunder",
-        "Druid of the Storm",
-        "Ball Lightning",
-        "Superstorm"
+        "Long Hook",
+        "Hook Stray",
+        "Two Hooks",
+        "Shepherd's Crook",
+        "The Ones That Wander"
        ],
        [
-        "Thorn Swarm",
-        "Heart of Oak",
-        "Druid of the Jungle",
-        "Jungle's Bounty",
-        "Spirit of the Forest"
+        "Bell Cord",
+        "Clear Toll",
+        "Paddock Bell",
+        "Iron Bell",
+        "The Field Is His Paddock"
        ],
        [
-        "Druidic Reach",
-        "Heart of Vengeance",
-        "Druid of Wrath",
-        "Poplust",
-        "Avatar of Wrath"
+        "Warm Ash",
+        "Close Fire",
+        "Hot Paddock",
+        "Ash Pen",
+        "Keep Them Close"
        ]
       ],
       "heroAbilities": null,
@@ -5463,31 +5463,31 @@
       "inBuild": true,
       "slot": "nessa",
       "kind": "tower",
-      "name": "Nessa",
-      "role": "Ricochet Crossbow",
-      "description": "Bolts ricochet from foe to foe.",
+      "name": "Nessa Cinderlock",
+      "role": "Bolt-Novice",
+      "description": "Last Spark: bolts ricochet. They deal +1 damage to enemies in the last 25% of the track, and +2 more when you are below half lives.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Split Bolts",
-        "Chain Bolts",
-        "Gravebound Ricochet",
-        "Arc Lightning",
+        "Split Bolt",
+        "Chain Bolt",
+        "Seeking Ricochet",
+        "Arc Bolt",
         "Endless Ricochet"
+       ],
+       [
+        "Late Aim",
+        "Should Not Be Standing",
+        "Exit Watch",
+        "Final Spark",
+        "Wick Nearly Out"
        ],
        [
         "Fast Draw",
         "Repeater",
         "Heavy Repeater",
-        "Iron Rain",
+        "Bolt Rain",
         "Storm of Bolts"
-       ],
-       [
-        "Weighted Bolts",
-        "Concussive Shots",
-        "Kinetic Ram",
-        "MOAB Breaker",
-        "Titan Splitter"
        ]
       ],
       "heroAbilities": null,
@@ -5956,31 +5956,31 @@
       "inBuild": true,
       "slot": "joryn",
       "kind": "tower",
-      "name": "Joryn",
-      "role": "Trapmaker",
-      "description": "Lays piles of spikes right on the track, and the piles clear at the end of each round.",
+      "name": "Joryn Pail",
+      "role": "Tar-Tender",
+      "description": "Let It Set: pours tar patches on the track. Patches set over 5s: they start as a 20% slow and harden to 60% and 2 damage per hit.",
       "attackStyle": "spike",
       "upgradePaths": [
        [
-        "Bigger Stacks",
-        "White Hot Spikes",
-        "Spiked Balls",
-        "Spiked Mines",
-        "Super Mines"
+        "Thick Pail",
+        "Quick Set",
+        "Hard Tar",
+        "Tar Grip",
+        "Rushing Tar"
        ],
        [
-        "Faster Production",
-        "Even Faster Production",
-        "MOAB SHREDR",
-        "Spike Storm",
-        "Carpet of Spikes"
+        "Warm Hands",
+        "Mending Tar",
+        "Slow Healer",
+        "Pail of Mercy",
+        "Faith in a Bucket"
        ],
        [
-        "Long Reach",
-        "Smart Spikes",
-        "Long Life Spikes",
-        "Deadly Spikes",
-        "Perma-Spike"
+        "Warm Tar",
+        "Ignite",
+        "Tar Pit",
+        "Tar Inferno",
+        "Lose a Hand"
        ]
       ],
       "heroAbilities": null,
@@ -6205,31 +6205,31 @@
       "inBuild": true,
       "slot": "twen",
       "kind": "tower",
-      "name": "Twen",
-      "role": "Coinsmith",
-      "description": "Forges coins every round.",
+      "name": "Twen Sootwright",
+      "role": "Ring-Mason",
+      "description": "Packed Ash: packs 4 ash bricks each round worth $20 each. Bricks pile on his pad and are collected automatically.",
       "attackStyle": "farm",
       "upgradePaths": [
        [
-        "Bigger Purse",
-        "Busy Forge",
-        "Coin Mint",
-        "Royal Mint",
-        "Treasury of Ages"
+        "Bigger Molds",
+        "Kiln",
+        "Brickyard",
+        "Soot Works",
+        "City of Ash"
        ],
        [
-        "Long-Life Coins",
-        "Valuable Coins",
-        "Ledger Hall",
-        "Grand Exchange",
-        "Gilded Monopoly"
+        "Loose Wall",
+        "Packed Wall",
+        "Ash Rampart",
+        "Wall That Bites",
+        "Packed Ash Holds"
        ],
        [
-        "Market Cart",
-        "Wholesale",
-        "Trade Caravan",
-        "Caravan Network",
-        "Wealth of Nations"
+        "Fair Price",
+        "Bulk Soot",
+        "Guild Hall",
+        "Masters' Rate",
+        "Hard to Bruise"
        ]
       ],
       "heroAbilities": null,
@@ -6691,31 +6691,31 @@
       "inBuild": true,
       "slot": "kaed",
       "kind": "tower",
-      "name": "Kaed",
-      "role": "Javelineer",
-      "description": "Throws javelins. Cheap, quick, reliable.",
+      "name": "Kaed Bramble",
+      "role": "Thorn-Ward",
+      "description": "Hedge and Finish: Kaed throws thorn-spears and grows a small hedge on the track in his range. Enemies passing the hedge get Thorned. His spears deal +1 to Thorned enemies.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Barbed Tips",
-        "Serrated Heads",
-        "Ricochet Javelins",
-        "Tempered Steel",
-        "Juggernaut Lance"
+        "Thick Hedge",
+        "Second Hedge",
+        "Briar Wall",
+        "Hedge Maze",
+        "The Hedge Does the Waiting"
        ],
        [
         "Quick Hands",
         "Very Quick Hands",
-        "Triple Throw",
-        "Storm Captain",
-        "Sky Legion"
+        "Triple Thorn",
+        "Thorn Storm",
+        "Bramble Legion"
        ],
        [
         "Long Reach",
-        "Hawk Eye",
-        "Marked Shots",
-        "Siege Spear",
-        "Dragonbane Spear"
+        "Hedge Eyes",
+        "Finishing Thrust",
+        "Rustpiercer",
+        "Last Thorn"
        ]
       ],
       "heroAbilities": null,
@@ -7169,31 +7169,31 @@
       "inBuild": true,
       "slot": "vessa",
       "kind": "tower",
-      "name": "Vessa",
-      "role": "Mirebinder",
-      "description": "Flings sticky mire that slows foes. Later paths melt crowds and pin carriers in place.",
+      "name": "Vessa Nyxil",
+      "role": "Star-Abbess",
+      "description": "Star-Flecks: calls a meteor on the biggest cluster in range. Each impact leaves star-flecks that slow 30% for 2s. Her blast is 20% wider than it looks.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Soaking Mire",
-        "Corrosive Mire",
-        "Dissolver",
-        "Liquefier",
-        "Foe Solver"
+        "Room",
+        "More Room",
+        "Choir Gravity",
+        "Silent Choir",
+        "It Needs Room"
        ],
        [
-        "Bigger Globs",
-        "Mire Splatter",
-        "Mire Hose",
-        "Mire Strike",
-        "Mire Storm"
+        "Fleck Dust",
+        "Long Dust",
+        "Fleck Bind",
+        "Gravity Mire",
+        "Star Mire"
        ],
        [
-        "Stickier Mire",
-        "Stronger Slow",
-        "MOAB Mire",
-        "Relentless Mire",
-        "Super Mire"
+        "Nothing to Catch",
+        "Star Sight",
+        "Twin Fall",
+        "Rain of Stars",
+        "Abbess of Stars"
        ]
       ],
       "heroAbilities": null,
@@ -7447,31 +7447,31 @@
       "inBuild": true,
       "slot": "iron",
       "kind": "tower",
-      "name": "Ironclad",
-      "role": "Gun Turret",
-      "description": "Old slot: a heavy rotating gun turret with unlimited range that aims at your pointer, a locked point, or on its own.",
+      "name": "Drosk Coinwright",
+      "role": "Coinwright",
+      "description": "Weigh It Twice: every shot rolls the scales. 25% of shots crit for 3x. Crit kills drop a $1 coin.",
       "attackStyle": "gun",
       "upgradePaths": [
        [
-        "Focused Firing",
-        "Laser Shock",
-        "Laser Cannon",
-        "Plasma Accelerator",
-        "Ray of Doom"
+        "Heavier Coin",
+        "Weigh Twice",
+        "Loaded Scales",
+        "Low-Orbit Cannon",
+        "The Honest One"
        ],
        [
-        "Faster Barrel Spin",
-        "Powerful Darts",
-        "Hydra Rocket Pods",
-        "Rocket Storm",
-        "M.A.D."
+        "Pocket Scales",
+        "Dealer",
+        "House Edge",
+        "Orbit Bank",
+        "Clean Face Is a Lie"
        ],
        [
-        "Faster Swivel",
-        "Buckshot",
-        "Rapid Shot",
-        "Area Denial System",
-        "Exclusion Zone"
+        "Shot Spread",
+        "Brass Thunder",
+        "Mask Sight",
+        "Thunderhead",
+        "Mask of a Thousand Rolls"
        ]
       ],
       "heroAbilities": null,
@@ -8126,31 +8126,31 @@
       "inBuild": true,
       "slot": "warden",
       "kind": "tower",
-      "name": "Wildwarden",
-      "role": "Beast Handler",
-      "description": "Old slot: strikes nearby foes with a spirit staff and summons a companion beast that fights on the map.",
+      "name": "Osha Fenlight",
+      "role": "Meteor-Novice",
+      "description": "Still Light: when no enemy is in range, Osha bottles fen-light (1 per second, max 5). Each bottle adds a meteor to her next attack.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Hawk",
-        "Horned Owl",
-        "Golden Eagle",
-        "Giant Condor",
-        "Sky Sovereign Roc"
+        "Big Bottle",
+        "Fast Bottling",
+        "Bottle Shelf",
+        "Fen Cellar",
+        "Bottled Night"
        ],
        [
-        "Barracuda",
-        "Great White",
-        "Orca",
-        "Abyssal Thrasher",
-        "Megalodon"
+        "Quiet Fall",
+        "Fen Meteor",
+        "Grave Brand",
+        "Falling Silence",
+        "Light Can Hear You"
        ],
        [
-        "Velociraptor",
-        "Adasaurus",
-        "T-Rex",
-        "Giganotosaurus",
-        "Primal Titan"
+        "Hush",
+        "Motion Is Noise",
+        "Deep Hush",
+        "Still Carrier",
+        "Absolute Stillness"
        ]
       ],
       "heroAbilities": null,
@@ -8383,31 +8383,31 @@
       "inBuild": true,
       "slot": "mortar",
       "kind": "tower",
-      "name": "Siegeborn",
-      "role": "Mortar",
-      "description": "Old slot: lobs high-arcing artillery shells at a spot you pick anywhere on the map.",
+      "name": "Talvek Veil",
+      "role": "Reliquary-Guard",
+      "description": "Lantern for Others: Talvek cannot see Veiled himself, but every other tower in his lantern light can. His censer swings a ring of hot ash that shoves enemies back.",
       "attackStyle": "mortar",
       "upgradePaths": [
        [
-        "Bigger Blast",
-        "Foe Buster",
-        "Shell Shock",
-        "The Big One",
-        "The Biggest One"
+        "Brighter Wick",
+        "Shared Light",
+        "Unveiling Light",
+        "Reliquary Glow",
+        "Light for Everyone"
        ],
        [
-        "Faster Reload",
-        "Rapid Reload",
-        "Heavy Shells",
-        "Artillery Battery",
-        "Toll and Awe"
+        "Heavy Censer",
+        "Hot Ash",
+        "Wide Swing",
+        "Unending Vigil",
+        "Thurible of the Veil"
        ],
        [
-        "Increased Accuracy",
-        "Burny Stuff",
-        "Signal Flare",
-        "Shattering Shells",
-        "Cremation"
+        "Paperwork",
+        "Incomplete List",
+        "Reliquary Lid",
+        "Counted Once",
+        "The List Was Early"
        ]
       ],
       "heroAbilities": null,
@@ -8639,31 +8639,31 @@
       "inBuild": true,
       "slot": "kerrig",
       "kind": "tower",
-      "name": "Kerrig",
-      "role": "Bladedancer",
-      "description": "Spins and flings blades in every direction.",
+      "name": "Kerrig Salt",
+      "role": "Shoal-Duelist",
+      "description": "Second Cut: each hit leaves Salt on the enemy. The next hit from any tower bursts the Salt for +1 damage.",
       "attackStyle": "ring",
       "upgradePaths": [
        [
-        "Sharper Edges",
-        "Ember Steel",
-        "Blade Inferno",
-        "Crucible Dance",
-        "Sunblade Maelstrom"
+        "Coarse Salt",
+        "Salt in the Cut",
+        "Brine Bleed",
+        "Salt Flats",
+        "The Second Cut"
        ],
        [
-        "Faster Spin",
-        "Even Faster Spin",
-        "Blade Whirl",
-        "Tempest Dance",
+        "Undertow",
+        "Rising Tide",
+        "Wave Dance",
+        "Spring Tide",
+        "Riptide Duel"
+       ],
+       [
+        "Fast Feet",
+        "Salt Eyes",
+        "Whirl",
+        "Shoal Tempest",
         "Thousand Cuts"
-       ],
-       [
-        "Long Arms",
-        "Keen Senses",
-        "Staggering Blows",
-        "Concussive Edges",
-        "Riptide Dervish"
        ]
       ],
       "heroAbilities": null,
@@ -9329,31 +9329,31 @@
       "inBuild": true,
       "slot": "miren",
       "kind": "tower",
-      "name": "Miren",
-      "role": "Frostcaller",
-      "description": "Freezes nearby foes solid.",
+      "name": "Miren Glassstep",
+      "role": "Court-Walker",
+      "description": "Rumour: brands a glass sigil that bursts and freezes. Each burst seeds a smaller sigil further down the track (spreads twice). The branded enemy takes triple damage from the burst.",
       "attackStyle": "nova",
       "upgradePaths": [
        [
-        "Permafrost",
-        "Cold Snap",
-        "Ice Shards",
-        "Embrittlement",
-        "Super Brittle"
+        "Gossip",
+        "Whisper Net",
+        "Court Rumour",
+        "Scandal",
+        "Without Asking Leave"
        ],
        [
-        "Enhanced Freeze",
-        "Deep Freeze",
-        "Arctic Wind",
-        "Snowstorm",
-        "Absolute Zero"
+        "Cold Glass",
+        "Glass Cut",
+        "Brittle",
+        "Glass Carrier",
+        "Glass Court"
        ],
        [
-        "Larger Radius",
-        "Re-Freeze",
-        "Cryo Lance",
-        "Icicle Drill",
-        "Icicle Spire"
+        "Long Stride",
+        "Courtiers",
+        "Court Eyes",
+        "Ballroom",
+        "The Court Is Larger"
        ]
       ],
       "heroAbilities": null,
@@ -9629,31 +9629,31 @@
       "inBuild": true,
       "slot": "taren",
       "kind": "tower",
-      "name": "Taren",
-      "role": "Brewmaster",
-      "description": "Throws acid potions that burn away layers, and brews that power up nearby towers.",
+      "name": "Taren Unlit",
+      "role": "Spire-Exile",
+      "description": "Long Night: Taren's damage grows +1 for every 10 seconds of the current round (max +6). At round end he lights the lantern: one burst for his whole bonus.",
       "attackStyle": "proj",
       "upgradePaths": [
        [
-        "Larger Potions",
-        "Acid Dip",
-        "Berserker Brew",
-        "Stronger Stimulant",
-        "Permanent Brew"
+        "Patient Wick",
+        "Darker Hours",
+        "Night Owl",
+        "Endless Night",
+        "Sentence Over"
        ],
        [
-        "Stronger Acid",
-        "Perishing Potions",
-        "Unstable Concoction",
-        "Transforming Tonic",
-        "Total Transformation"
+        "Ash Acid",
+        "Corrode",
+        "Unplate",
+        "Wick Rot",
+        "Unlit Rot"
        ],
        [
-        "Faster Throwing",
-        "Acid Pool",
-        "Lead to Gold",
-        "Rubber to Gold",
-        "Master Alchemist"
+        "Bitter Draught",
+        "Shared Night",
+        "Exile's Brew",
+        "Lantern Draught",
+        "Admit No Hope"
        ]
       ],
       "heroAbilities": null,
@@ -10280,31 +10280,31 @@
       "inBuild": true,
       "slot": "heli",
       "kind": "tower",
-      "name": "Windrider",
-      "role": "Heli-Pilot",
-      "description": "Old slot: flies a rotor helicopter from a helipad anywhere on the map, chasing the lead foes, following your pointer or hovering in place.",
+      "name": "Ruen Vale",
+      "role": "Vale Hammer",
+      "description": "Keep Distance: hits nothing within 80 px. Damage grows with distance: +1 per 60 px to the target.",
       "attackStyle": "heli",
       "upgradePaths": [
        [
-        "Quad Darts",
-        "Pursuit Boost",
-        "Razor Rotors",
-        "Apache Dartship",
-        "Apache Prime"
+        "Longer",
+        "Far Blow",
+        "Vale Reach",
+        "Hammer Throw",
+        "The Walk"
        ],
        [
-        "Bigger Jets",
-        "IFR",
-        "Downdraft",
-        "Support Chinook",
-        "Special Poperations"
+        "Heavy",
+        "Sigil Burst",
+        "Deep Sigil",
+        "Vale Quake",
+        "Deepest Blow"
        ],
        [
-        "Faster Darts",
-        "Faster Firing",
-        "MOAB Shove",
-        "Comanche Defense",
-        "Comanche Commander"
+        "Sash",
+        "Courtesy",
+        "Rust",
+        "Vigil Letters",
+        "Baron in All But Title"
        ]
       ],
       "heroAbilities": null,

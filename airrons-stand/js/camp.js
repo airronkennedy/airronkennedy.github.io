@@ -76,7 +76,7 @@ export function initCamp(root, a) {
   const sHer = sec('heroes', '<p class="cnote">Your hero joins every run for free and levels up as rounds pass.</p>'); sHer.appendChild(heroes);
   heroes.addEventListener('click', () => setTimeout(chips, 0));
   // TOWERS
-  const sTow = sec('towers', '<p class="cnote">Pick a tower to see its three upgrade paths, Tier 5 picks and its Paragon.</p><div class="ctgrid">' + TOWERS.map(t => '<button class="ctw" data-id="' + t.id + '"><span style="background-image:url(assets/chars/' + t.sprite + '.png)"></span><b>' + t.name + '</b><small>' + t.role + '</small></button>').join('') + '</div>');
+  const sTow = sec('towers', '<p class="cnote">Pick a tower to see its three upgrade paths and Tier 5 picks.</p><div class="ctgrid">' + TOWERS.map(t => '<button class="ctw" data-id="' + t.id + '"><span style="background-image:url(assets/chars/' + t.sprite + '.png)"></span><b>' + t.name + '</b><small>' + t.role + '</small></button>').join('') + '</div>');
   treeBtn.className = 'ccard'; treeBtn.innerHTML = csvg('tree') + '<span><strong>Upgrade Tree</strong><small>Browse every path side by side</small></span>'; sTow.insertBefore(treeBtn, sTow.querySelector('.ctgrid'));
   sTow.querySelectorAll('.ctw').forEach(b => b.onclick = () => { api.sfx.click(); api.openTree(b.dataset.id); });
   // MODES

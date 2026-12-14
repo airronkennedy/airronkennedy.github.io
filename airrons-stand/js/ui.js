@@ -2,7 +2,7 @@
 import { kindFor } from '../src/core/registry.js';
 import { MAPS, W, H } from './maps.js';
 import { TOWERS, HEROES, ALL, HERO_XP } from './towers.js';
-import { deltaOf, ROMAN, paragonInfo, makeParagon, G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, sandboxSpawn, sandboxClear, sandboxResetCds, spikeStorm, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame, planePos, usePower, onTrack } from './engine.js';
+import { deltaOf, ROMAN, G, STEP, MODES, DIFFS, newGame, place, canPlace, buyCost, upgrade, upgradeInfo, sell, sellValue, startRound, useAbility, abilitiesOf, price, step, sandboxSpawn, sandboxClear, sandboxResetCds, spikeStorm, heroLevelUp, heroLevelCost, loadGame, readSave, saveGame, planePos, usePower, onTrack } from './engine.js';
 import { drawMapBg, drawTower, drawBloon, drawProj, drawFx, drawOverlayFx, drawPhoenix, IMG, drawCoin, drawField, drawDrones, drawVines, drawParagon, drawParagonAura, drawAmbient, drawHull, drawPlane, drawPad, drawAce, drawShock, drawGun, drawBeams, previewRing, HEROFX, COS, drawStar, drawSentries, drawBoost } from './render.js';
 import { initAudio, sfx, setMuted, isMuted, setVolume, getVolume, startMusic, setMusic, isMusicOn } from './audio.js';
 import { PERKS, COLS, loadM, buyPerk, resetM, grant, loadMedals, ABIL_ICON } from './mastery.js';
@@ -213,7 +213,7 @@ function doSell() { if (!selected) return; sellArm = null; sell(selected); selec
 // On touch a first tap arms Sell and a second tap within 3 seconds confirms it.
 function trySell() { if (!selected) return; if (!isTouchDevice() || (sellArm && sellArm.t === selected && Date.now() < sellArm.until)) { doSell(); return; } sellArm = { t: selected, until: Date.now() + 3000 }; sfx.click(); renderInspector(); setTimeout(() => { if (sellArm && Date.now() >= sellArm.until) { sellArm = null; renderInspector(); } }, 3100); }
 let inspKey = '';
-function inspSig() { if (!selected) return ''; const t = selected; return [panelOpen ? 1 : 0, sellArm && sellArm.t === t && Date.now() < sellArm.until ? 1 : 0, t.id, t.tiers.join(), !!t.paragon, JSON.stringify(paragonInfo(t) && [paragonInfo(t).ok, paragonInfo(t).has, paragonInfo(t).degree]), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
+function inspSig() { if (!selected) return ''; const t = selected; return [panelOpen ? 1 : 0, sellArm && sellArm.t === t && Date.now() < sellArm.until ? 1 : 0, t.id, t.tiers.join(), t.mode, t.camoPri, t.lvl, t.def.hero ? G.cash >= heroLevelCost(t) : 0, ...[0, 1, 2].map(p => upgradeInfo(t, p).state)].join('|'); }
 function renderInspector() {
   const el = $('#insp'), qb = $('#qbar');
   if (!selected || !G.towers.includes(selected)) { selected = null; el.className = 'insp'; qb.className = ''; qb.innerHTML = ''; inspKey = ''; trayAuto(); return; }
@@ -222,13 +222,13 @@ function renderInspector() {
   qb.className = ''; qb.innerHTML = '';
   el.className = 'insp show ' + (t.x > W / 2 ? 'left' : 'right');
   let h = '<div class="ihead"><span class="ipor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div><div class="iname">' + d.name + '</div><div class="irole">' + d.role + '</div><div class="ipops">' + ICON.pop + '<b id="ipops">' + fmt(t.pops) + '</b> defeats <span class="idps">DPS <b id="idps">' + fmt(Math.round(t.dps || 0)) + '</b></span></div></div><button class="icol" aria-label="Collapse panel">' + ICON.down + '</button><button class="iclose" aria-label="Deselect tower">' + ICON.close + '</button></div>';
-  h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + (d.pad || d.heli ? 'Flight: ' : d.stance ? 'Stance: ' : d.mortar ? 'Aim: ' : '') + (d.stance ? d.modes[t.stance || 0] : (d.modes || MODES)[t.mode % (d.modes || MODES).length]) + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Camo priority">' + ICON.eye + '</button>' : '') + '</div>';
+  h += '<div class="itarget"><button class="tprev" aria-label="Previous targeting">' + ICON.left + '</button><span>' + (d.pad || d.heli ? 'Flight: ' : d.stance ? 'Stance: ' : d.mortar ? 'Aim: ' : '') + (d.stance ? d.modes[t.stance || 0] : (d.modes || MODES)[t.mode % (d.modes || MODES).length]) + '<kbd>Tab</kbd></span><button class="tnext" aria-label="Next targeting">' + ICON.right + '</button>' + (t.eff && t.eff.camo ? '<button class="camop' + (t.camoPri ? ' on' : '') + '" title="Veiled priority">' + ICON.eye + '</button>' : '') + '</div>';
   if (d.gun || d.heli || d.mortar) h += '<div class="glock"><button class="setlock' + (lockPick === t ? ' on' : '') + '">' + (lockPick === t ? (d.mortar ? 'Click the map to aim' : 'Click the map to lock') : (d.mortar ? 'Set Target' : 'Set Lock')) + '</button></div>';
   if (d.hero) {
     const need = HERO_XP(t.lvl), pct = t.lvl >= 20 ? 100 : Math.min(100, t.xp / need * 100);
     let lv = ''; for (let i = 0; i < 20; i++) lv += '<li class="' + (i < t.lvl ? 'got' : i === t.lvl ? 'next' : '') + '"><b>' + (i + 1) + '</b>' + d.perks[i] + '</li>';
     h += '<div class="hlvl"><b>Level ' + t.lvl + '</b><div class="xbar"><i style="width:' + pct + '%"></i></div>' + (t.lvl < 20 ? '<button class="ubtn ' + (G.cash >= heroLevelCost(t) ? 'ok' : 'poor') + ' hlup"><span class="un">Level ' + (t.lvl + 1) + ': ' + d.perks[t.lvl] + '</span><span class="uc">$' + fmt(heroLevelCost(t)) + '</span><kbd>.</kbd></button>' : '<div class="ubtn max"><span class="un">Max level</span></div>') + '<ol class="perks">' + lv + '</ol></div>';
-  } else if (t.paragon) { h += '<div class="para"><div class="pbadge"><small>Degree</small>' + t.degree + '</div><div><b>' + d.paragon.name + '</b><small>Paragon / Tier 6</small><p>' + d.paragon.desc + '</p></div></div>'; } else for (let p = 0; p < 3; p++) {
+  } else for (let p = 0; p < 3; p++) {
     const inf = upgradeInfo(t, p), tier = t.tiers[p];
     let pips = ''; for (let i = 0; i < 5; i++) pips += '<i class="' + (i < tier ? 'on' : '') + '"></i>';
     let btn;
@@ -239,15 +239,13 @@ function renderInspector() {
     }
     h += '<div class="upath p' + p + '"><div class="pips">' + pips + '</div>' + btn + '</div>';
   }
-  const pi = paragonInfo(t); if (pi) h += pi.ready ? '<button class="pbtn' + (pi.ok ? ' ok' : ' poor') + '"><b>Paragon Upgrade</b><span>' + pi.P.name + ' / Degree ' + pi.degree + '</span><em>' + (pi.cost ? '$' + fmt(pi.cost) : 'Free in Sandbox') + '</em></button>' : '<div class="pbtn wait"><b>Paragon: ' + pi.P.name + '</b><span>Needs a Tier 5 on: ' + ['Top', 'Middle', 'Bottom'].filter((_, i) => !pi.has[i]).join(', ') + '</span></div>';
   const armed = !!(sellArm && sellArm.t === t && Date.now() < sellArm.until);
-  h += '<div class="ifoot">' + (G.chimps ? '<button class="sell off" disabled>No selling in CHIMPS</button>' : '<button class="sell' + (armed ? ' arm' : '') + '"><span>' + (armed ? 'Tap again to sell' : 'Sell') + '</span><b>$' + fmt(sellValue(t)) + '</b><kbd>Del</kbd></button>') + '<button class="itree" title="Upgrade tree">Tree</button></div>';
+  h += '<div class="ifoot">' + (G.chimps ? '<button class="sell off" disabled>No selling in One Life</button>' : '<button class="sell' + (armed ? ' arm' : '') + '"><span>' + (armed ? 'Tap again to sell' : 'Sell') + '</span><b>$' + fmt(sellValue(t)) + '</b><kbd>Del</kbd></button>') + '<button class="itree" title="Upgrade tree">Tree</button></div>';
   el.innerHTML = h; inspKey = inspSig();
   el.querySelector('.iclose').onclick = () => select(null);
   el.querySelector('.tprev').onclick = () => cycleMode(-1); el.querySelector('.tnext').onclick = () => cycleMode(1);
   const cp = el.querySelector('.camop'); if (cp) cp.onclick = () => { t.camoPri = !t.camoPri; renderInspector(); };
   el.querySelector('.sell').onclick = trySell; el.querySelector('.icol').onclick = () => { panelOpen = false; trayAuto(); renderInspector(); };
-  const pb = el.querySelector('.pbtn.ok'); if (pb) pb.onclick = () => { const np = makeParagon(t); if (np) select(np); };
   const sl = el.querySelector('.setlock'); if (sl) sl.onclick = () => { lockPick = t; renderInspector(); };
   el.querySelector('.itree').onclick = () => openTree(t.def.id, t);
   const hl = el.querySelector('.hlup'); if (hl) hl.onclick = () => { heroLevelUp(t); renderInspector(); };
@@ -258,13 +256,10 @@ function renderInspector() {
   });
 }
 const PATHS_ICON = '<svg viewBox="0 0 24 24"><path d="M12 21v-9M12 12L5 5M12 12l7-7M12 12V4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-// The best next upgrade for the quick button: Paragon when ready, else the path already furthest along (cheapest on ties).
+// The best next upgrade for the quick button: the path already furthest along (cheapest on ties).
 function quickUp(t) {
   const d = t.def;
   if (d.hero) { if (t.lvl >= 20) return null; const c = heroLevelCost(t); return { name: 'Level ' + (t.lvl + 1), cost: c, ok: G.cash >= c, act: () => { heroLevelUp(t); renderInspector(); } }; }
-  const pi = paragonInfo(t);
-  if (pi && pi.ready) return { tag: 'Paragon', name: pi.P.name, cost: pi.cost || 0, ok: pi.ok, act: () => { const np = makeParagon(t); if (np) select(np); } };
-  if (t.paragon) return null;
   let best = null;
   for (let p = 0; p < 3; p++) { const i = upgradeInfo(t, p); if (i.state === 'max' || i.state === 'locked' || !i.u) continue; const c = { p, name: i.u[0], cost: i.cost, ok: i.state === 'ok', tier: t.tiers[p] }; if (!best || c.tier > best.tier || (c.tier === best.tier && c.cost < best.cost)) best = c; }
   if (best) { const p = best.p; best.act = () => { if (!upgrade(t, p)) flashCash(); else renderInspector(); }; }
@@ -303,7 +298,7 @@ function renderAbilities(force) {
 // ---------- title / menus ----------
 function buildTitle() {
   const el = $('#title');
-  el.innerHTML = '<div class="tbox"><div class="logo"><h1><span>AIRRON’S</span><em>STAND</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Hold the ruins of Airron’s Fall. Stand against every wave.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button><button class="mastbtn guidebtn" id="guideBtn">Field Guide</button><button class="mastbtn setbtn" id="setTBtn">Settings</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+  el.innerHTML = '<div class="tbox"><div class="logo"><h1><span>AIRRON’S</span><em>STAND</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Hold the ruins of Airron’s Fall. Stand against every wave.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button><button class="mastbtn guidebtn" id="guideBtn">Field Guide</button><button class="mastbtn setbtn" id="setTBtn">Settings</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Ash Sovereign</button><button data-b="vortex">Storm Sovereign<</button><button data-b="phantom">Hollow Sovereign<</button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
   const mbox = el.querySelector('.maps');
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'mcard' + (i === mapPick ? ' on' : '');
@@ -314,7 +309,7 @@ function buildTitle() {
     requestAnimationFrame(() => c.getContext('2d').drawImage(drawMapBg(m, 640, 360), 0, 0, 320, 180));
   });
   const dbox = el.querySelector('.diffs');
-  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + (DIFFS[k].impop ? '1 life, 1.2x prices' : DIFFS[k].apop ? 'Nonstop rounds' : DIFFS[k].defl ? 'R31, $20k, no income' : DIFFS[k].half ? 'Half defeat and round cash' : DIFFS[k].dbl ? '2x blimp HP' : DIFFS[k].sandbox ? 'Free build' : DIFFS[k].chimps ? '1 life, no selling' : DIFFS[k].boss ? '120 rounds, 5 bosses' : DIFFS[k].rounds + ' rounds') + '</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
+  for (const k of Object.keys(DIFFS)) { const b = document.createElement('button'); b.className = 'dbtn ' + k + (k === diffPick ? ' on' : ''); b.innerHTML = '<b>' + DIFFS[k].name + '</b><small>' + (DIFFS[k].impop ? '1 life, 1.2x prices' : DIFFS[k].apop ? 'Nonstop rounds' : DIFFS[k].defl ? 'R31, $20k, no income' : DIFFS[k].half ? 'Half defeat and round cash' : DIFFS[k].dbl ? '2x carrier HP' : DIFFS[k].sandbox ? 'Free build' : DIFFS[k].chimps ? '1 life, no selling' : DIFFS[k].boss ? '120 rounds, 5 bosses' : DIFFS[k].rounds + ' rounds') + '</small>'; b.onclick = () => { diffPick = k; sfx.click(); dbox.querySelectorAll('.dbtn').forEach(x => x.classList.toggle('on', x === b)); updateCont(); }; dbox.appendChild(b); }
   const hbox = el.querySelector('.heroes');
   for (const h of HEROES) { const b = document.createElement('button'); b.className = 'hcard' + (h.id === heroPick ? ' on' : ''); b.dataset.id = h.id; b.title = h.desc; b.dataset.tip = h.desc; b.innerHTML = '<span class="por" style="background-image:url(assets/chars/' + h.sprite + '.png)"></span><b>' + h.name + '</b><small>' + h.role + '</small><em>' + h.desc + '</em>'; b.onclick = () => { heroPick = h.id; try { localStorage.setItem('pf-hero', h.id); } catch (e) {} sfx.click(); hbox.querySelectorAll('.hcard').forEach(x => x.classList.toggle('on', x === b)); }; hbox.appendChild(b); }
   el.querySelectorAll('#bossPick button').forEach(b => { b.classList.toggle('on', b.dataset.b === bossPick); b.onclick = () => { bossPick = b.dataset.b; try { localStorage.setItem('pf-boss', bossPick); } catch (e) {} sfx.click(); el.querySelectorAll('#bossPick button').forEach(x => x.classList.toggle('on', x === b)); }; });
@@ -349,7 +344,7 @@ function buildSandbox() {
   if (!G || !G.sandbox) { el.className = ''; el.innerHTML = ''; return; }
   const types = Object.keys(BT);
   el.className = 'show';
-  el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map(t => '<option value="' + t + '"' + (t === 'moab' ? ' selected' : '') + '>' + GNM(t) + '</option>').join('') + '</select><label><input type="checkbox" id="sbCamo">Camo</label><label><input type="checkbox" id="sbRegrow">Regrow</label><label><input type="checkbox" id="sbFort">Fortified</label>' + [1, 10, 50].map(n => '<button class="sbn" data-n="' + n + '">+' + n + '</button>').join('') + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Vortex Tier I</button><button id="sbPhantom" class="sbboss phm">Phantom Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset defeats</button><button id="sbCd">Reset cooldowns</button></div>';
+  el.innerHTML = '<button class="sbtog" id="sbTog">Sandbox</button><div class="sbbody"><select id="sbType">' + types.map(t => '<option value="' + t + '"' + (t === 'moab' ? ' selected' : '') + '>' + GNM(t) + '</option>').join('') + '</select><label><input type="checkbox" id="sbCamo">Veiled</label><label><input type="checkbox" id="sbRegrow">Rekindling</label><label><input type="checkbox" id="sbFort">Plated</label>' + [1, 10, 50].map(n => '<button class="sbn" data-n="' + n + '">+' + n + '</button>').join('') + '<button id="sbBoss" class="sbboss">Boss Tier I</button><button id="sbVortex" class="sbboss vtx">Storm Sovereign Tier I</button><button id="sbPhantom" class="sbboss phm">Hollow Sovereign Tier I</button><button id="sbClear">Clear</button><button id="sbPops">Reset defeats</button><button id="sbCd">Reset cooldowns</button></div>';
   el.querySelector('#sbTog').onclick = () => el.classList.toggle('min');
   el.querySelectorAll('.sbn').forEach(b => b.onclick = () => { initAudio(); sandboxSpawn(el.querySelector('#sbType').value, +b.dataset.n, { camo: el.querySelector('#sbCamo').checked, regrow: el.querySelector('#sbRegrow').checked, fort: el.querySelector('#sbFort').checked }); });
   el.querySelector('#sbVortex').onclick = () => { initAudio(); sandboxSpawn('boss', 1, { bossTier: 1, vortex: true }); };
@@ -368,7 +363,7 @@ function openTree(id, t) {
   t = treeT && treeT.def.id === d.id ? treeT : null;
   const pr = (c) => '$' + fmt(G ? price(c) : c);
   let list = '';
-  for (const x of ALL) list += '<button class="tl' + (x.id === d.id ? ' on' : '') + (x.hero ? ' hero' : '') + (x.paragon ? ' par' : '') + '" data-id="' + x.id + '"><span class="por" style="background-image:url(assets/chars/' + x.sprite + '.png)"></span><b>' + x.name + '</b><small>' + x.role + '</small></button>';
+  for (const x of ALL) list += '<button class="tl' + (x.id === d.id ? ' on' : '') + (x.hero ? ' hero' : '') +  + '" data-id="' + x.id + '"><span class="por" style="background-image:url(assets/chars/' + x.sprite + '.png)"></span><b>' + x.name + '</b><small>' + x.role + '</small></button>';
   const b = d.base || {};
   const stat = (k, v) => '<div><small>' + k + '</small><b>' + v + '</b></div>';
   let st = d.cost ? stat('Cost', pr(d.cost)) : '';
@@ -377,7 +372,7 @@ function openTree(id, t) {
   if (b.dmg !== undefined && b.kind !== 'farm' && b.kind !== 'support') st += stat('Damage', b.dmg);
   if (b.pierce) st += stat('Pierce', b.pierce + ((b.count || 1) > 1 ? ' x' + b.count : ''));
   if (b.dtype) st += stat('Type', DTN[b.dtype] || b.dtype);
-  if (b.kind) st += stat('Camo', b.camo ? 'Yes' : 'No');
+  if (b.kind) st += stat('Veiled sight', b.camo ? 'Yes' : 'No');
   let body;
   if (d.hero) body = '<ol class="tperks">' + d.perks.map((p, i) => '<li class="' + (t && i < t.lvl ? 'own' : '') + '"><b>' + (i + 1) + '</b>' + p + '</li>').join('') + '</ol>';
   else {
@@ -386,24 +381,23 @@ function openTree(id, t) {
       body += '<div class="tpath p' + p + '"><h4>' + PATHNAMES[p] + ' path</h4>';
       d.paths[p].forEach((u, i) => {
         const k = i + 1; let cls = '';
-        if (t) { const others = [0, 1, 2].filter(q => q !== p); if (t.paragon || t.tiers[p] >= k) cls = 'own'; else if ((k > 2 && others.some(q => t.tiers[q] > 2)) || (t.tiers[p] === 0 && others.every(q => t.tiers[q] > 0))) cls = 'lock'; else if (t.tiers[p] === i) cls = 'next'; }
+        if (t) { const others = [0, 1, 2].filter(q => q !== p); if (t.tiers[p] >= k) cls = 'own'; else if ((k > 2 && others.some(q => t.tiers[q] > 2)) || (t.tiers[p] === 0 && others.every(q => t.tiers[q] > 0))) cls = 'lock'; else if (t.tiers[p] === i) cls = 'next'; }
         body += '<div class="tu ' + cls + '"><img src="assets/icons/' + u[2] + '.png" alt=""><div><small>Tier ' + k + (cls === 'own' ? ' / Owned' : cls === 'lock' ? ' / Locked' : cls === 'next' ? ' / Next' : '') + '</small><b>' + u[0] + '</b><span>' + u[3] + '</span></div><em>' + pr(u[1]) + '</em></div>';
       });
       body += '</div>';
     }
     body += '</div>';
-    if (d.paragon) { const P = d.paragon, own = t && t.paragon; body += '<div class="tpara' + (own ? ' own' : '') + '"><img src="assets/icons/' + P.icon + '.png" alt=""><div><small>Paragon / Tier 6' + (own ? ' / Owned / Degree ' + t.degree : '') + '</small><b>' + P.name + '</b><span>' + P.desc + '</span><span class="req">Needs a Tier 5 on every path on the map at once. Fusing absorbs every ' + d.name + '. Degree 1 to 100 comes from their defeats, extra tiers and cash invested.</span></div><em>' + pr(P.cost) + '</em></div>'; }
   }
-  el.innerHTML = '<div class="tbox tree"><div class="tlist">' + list + '</div><div class="tmain"><div class="thead"><span class="tpor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div class="tinfo"><h2>' + d.name + '</h2><p class="trole">' + d.role + (d.hero ? ' / Hero' : '') + (t ? ' / Your tower: ' + (t.paragon ? 'Paragon, Degree ' + t.degree : t.def.hero ? 'Level ' + t.lvl : t.tiers.join('-')) : '') + '</p><p class="tdesc">' + d.desc + '</p></div><button class="big tclose">Close</button></div><div class="tstats">' + st + '</div>' + body + '</div></div>';
+  el.innerHTML = '<div class="tbox tree"><div class="tlist">' + list + '</div><div class="tmain"><div class="thead"><span class="tpor" style="background-image:url(assets/chars/' + d.sprite + '.png)"></span><div class="tinfo"><h2>' + d.name + '</h2><p class="trole">' + d.role + (d.hero ? ' / Hero' : '') + (t ? ' / Your tower: ' + (t.def.hero ? 'Level ' + t.lvl : t.tiers.join('-')) : '') + '</p><p class="tdesc">' + d.desc + '</p></div><button class="big tclose">Close</button></div><div class="tstats">' + st + '</div>' + body + '</div></div>';
   el.classList.add('show'); if (G) G.paused = true;
   el.querySelectorAll('.tl').forEach(x => x.onclick = () => { sfx.click(); openTree(x.dataset.id); });
   el.querySelector('.tclose').onclick = () => { el.classList.remove('show'); if (G) G.paused = treeWasPaused; treeT = null; };
 }
 function bossBar() {
   let el = $('#bossbar'); const b = G.boss && !G.boss.dead && G.bloons.includes(G.boss) ? G.boss : null;
-  if (!el) { el = document.createElement('div'); el.id = 'bossbar'; $('#wrap').appendChild(el); el.innerHTML = '<div class="bbn"><b>Dreadblimp</b><span class="bbt"></span><span class="bbhp"></span></div><div class="bbbar"><i></i>' + [75, 50, 25].map(p => '<em style="left:' + p + '%"><svg viewBox=\"0 0 24 24\"><path d=\"M12 2C6.5 2 3 5.6 3 10c0 2.6 1.2 4.3 3 5.4V19h2.5v-2h2v2h3v-2h2v2H18v-3.6c1.8-1.1 3-2.8 3-5.4 0-4.4-3.5-8-9-8z\" fill=\"currentColor\" stroke=\"#000\" stroke-width=\"1.2\"/><circle cx=\"8.5\" cy=\"10.5\" r=\"2.2\" fill=\"#000\"/><circle cx=\"15.5\" cy=\"10.5\" r=\"2.2\" fill=\"#000\"/></svg></em>').join('') + '</div>'; }
+  if (!el) { el = document.createElement('div'); el.id = 'bossbar'; $('#wrap').appendChild(el); el.innerHTML = '<div class="bbn"><b>The Ash Sovereign</b><span class="bbt"></span><span class="bbhp"></span></div><div class="bbbar"><i></i>' + [75, 50, 25].map(p => '<em style="left:' + p + '%"><svg viewBox=\"0 0 24 24\"><path d=\"M12 2C6.5 2 3 5.6 3 10c0 2.6 1.2 4.3 3 5.4V19h2.5v-2h2v2h3v-2h2v2H18v-3.6c1.8-1.1 3-2.8 3-5.4 0-4.4-3.5-8-9-8z\" fill=\"currentColor\" stroke=\"#000\" stroke-width=\"1.2\"/><circle cx=\"8.5\" cy=\"10.5\" r=\"2.2\" fill=\"#000\"/><circle cx=\"15.5\" cy=\"10.5\" r=\"2.2\" fill=\"#000\"/></svg></em>').join('') + '</div>'; }
   el.classList.toggle('show', !!b); if (!b) return;
-  el.querySelector('.bbn b').textContent = b.vortex ? 'Vortex' : b.phantom ? 'Phantom' : 'Dreadblimp'; el.classList.toggle('vortex', !!b.vortex); el.classList.toggle('phantom', !!b.phantom); el.querySelector('.bbt').textContent = 'Tier ' + ROMAN[b.bossTier - 1]; el.querySelector('.bbhp').textContent = fmt(Math.max(0, Math.ceil(b.hp))) + ' / ' + fmt(b.maxhp);
+  el.querySelector('.bbn b').textContent = b.vortex ? 'The Storm Sovereign' : b.phantom ? 'The Hollow Sovereign' : 'The Ash Sovereign'; el.classList.toggle('vortex', !!b.vortex); el.classList.toggle('phantom', !!b.phantom); el.querySelector('.bbt').textContent = 'Tier ' + ROMAN[b.bossTier - 1]; el.querySelector('.bbhp').textContent = fmt(Math.max(0, Math.ceil(b.hp))) + ' / ' + fmt(b.maxhp);
   el.querySelector('i').style.width = Math.max(0, b.hp / b.maxhp * 100) + '%'; el.querySelectorAll('em').forEach((e, i) => e.classList.toggle('hit', b.skulls > i));
 }
 function showQtip(fresh) { let q = $('#qtip'); if (q) q.remove(); let seen = false; try { seen = !!localStorage.getItem('pf-qtip'); } catch (e) {} if (!fresh || seen) return; q = document.createElement('div'); q.id = 'qtip'; q.innerHTML = '<span>Drag a tower from the tray onto the map, then press Start</span><button aria-label="Dismiss tip">Got it</button>'; $('#wrap').appendChild(q); q.querySelector('button').onclick = hideQtip; }
@@ -432,7 +426,7 @@ function showEnd() {
   const mv = mvp ? '<div class="mvp"><span class="por" style="background-image:url(assets/chars/' + mvp.def.sprite + '.png)"></span><div><small>MVP</small><b>' + mvp.def.name + '</b><span>' + mvp.def.role + ' / ' + mvp.tiers.join('-') + '</span><span class="mp">' + fmt(mvp.pops) + ' defeats</span></div></div>' : '';
   const stats = '<div class="sum"><div><small>Total defeats</small><b>' + fmt(G.pops) + '</b></div><div><small>Rounds cleared</small><b>' + fmt(G.roundsCleared || 0) + '</b></div><div><small>Cash earned</small><b>$' + fmt(G.cashEarned) + '</b></div></div>';
   const dl = G.towers.slice().sort((a, b) => b.pops - a.pops); const tot = dl.reduce((n, t) => n + t.pops, 0) || 1, top = dl.length ? Math.max(1, dl[0].pops) : 1;
-  const chart = dl.length ? '<div class="dchart"><h3>Damage Breakdown</h3>' + dl.map(t => '<div class="dbr"><span class="por" style="background-image:url(assets/chars/' + t.def.sprite + '.png)"></span><div class="dbm"><div class="dbt"><b>' + t.def.name + '</b><em class="' + (t.paragon ? 'pg' : t.def.hero ? 'hr' : '') + '">' + (t.paragon ? 'Paragon D' + t.degree : t.def.hero ? 'Lv ' + t.lvl : t.tiers.join('-')) + '</em><span>' + fmt(t.pops) + ' <small>' + (Math.round(t.pops / tot * 1000) / 10) + '%</small></span></div><div class="dbb"><i style="width:' + Math.max(1.5, t.pops / top * 100).toFixed(1) + '%"></i></div></div></div>').join('') + '</div>' : '';
+  const chart = dl.length ? '<div class="dchart"><h3>Damage Breakdown</h3>' + dl.map(t => '<div class="dbr"><span class="por" style="background-image:url(assets/chars/' + t.def.sprite + '.png)"></span><div class="dbm"><div class="dbt"><b>' + t.def.name + '</b><em class="' + (t.paragon ? 'pg' : t.def.hero ? 'hr' : '') + '">' + (t.def.hero ? 'Lv ' + t.lvl : t.tiers.join('-')) + '</em><span>' + fmt(t.pops) + ' <small>' + (Math.round(t.pops / tot * 1000) / 10) + '%</small></span></div><div class="dbb"><i style="width:' + Math.max(1.5, t.pops / top * 100).toFixed(1) + '%"></i></div></div></div>').join('') + '</div>' : '';
   e.innerHTML = '<div class="tbox small ' + (G.won ? 'win' : 'lose') + '"><h2>' + (G.won ? 'Victory' : 'Defeat') + '</h2><p>' + G.map.name + ' / ' + DIFFS[G.diff].name + '</p>' + stats + (G.pointsEarned ? '<p class="earned">+' + G.pointsEarned + ' Mastery point' + (G.pointsEarned > 1 ? 's' : '') + '</p>' : '') + mv + chart + (G.odysseyDone ? '<p class="earned">Odyssey Trophy earned</p>' : '') + (G.won && G.odyssey && G.odyssey.stage < 2 ? '<button class="big" id="eNext">Next Stage</button>' : G.won ? '<button class="big" id="eFree">Freeplay</button>' : '<button class="big" id="eRetry">Retry</button>') + '<button class="big alt" id="eHome">Map select</button></div>';
   e.classList.add('show');
   checkAch(); const nx = e.querySelector('#eNext'); if (nx) nx.onclick = () => nextStage();
@@ -478,7 +472,7 @@ function draw() {
   const bl = G.bloons.slice().sort((a, b) => (a.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }) - (b.type in { moab: 1, bfb: 1, zomg: 1, ddt: 1, bad: 1 }));
   for (const b of bl) { drawBloon(g, b); if (SYM.on) drawSym(g, b); }
   const tw = G.towers.slice().sort((a, b) => a.y - b.y);
-  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.def.heli) drawHelipad(g, t, tm); if (t.def.stance) drawStance(g, t, tm, G.time); if (t.def.mortar) drawCarriage(g, t, tm); if (t.paragon) drawParagonAura(g, t, tm); { const KD = t.def.schema ? kindFor(t) : null; if (KD && KD.drawUnder) KD.drawUnder(t, g, tm, kctx); drawTower(g, t, t === selected, tm); if (KD && KD.draw) KD.draw(t, g, tm, kctx); } if (t.def.gun) drawGun(g, t, tm); if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g, t, tm, G.time); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
+  for (const t of tw) { if (t.def.waterOnly) drawHull(g, t, tm); if (t.def.pad) drawPad(g, t, tm); if (t.def.heli) drawHelipad(g, t, tm); if (t.def.stance) drawStance(g, t, tm, G.time); if (t.def.mortar) drawCarriage(g, t, tm); { const KD = t.def.schema ? kindFor(t) : null; if (KD && KD.drawUnder) KD.drawUnder(t, g, tm, kctx); drawTower(g, t, t === selected, tm); if (KD && KD.draw) KD.draw(t, g, tm, kctx); } if (t.def.gun) drawGun(g, t, tm); if (t.overclock > G.time || t.ubStacks || t.selfStacks) drawBoost(g, t, tm, G.time); if (t.stunT > G.time) drawShock(g, t, tm); if (t.jamT > G.time) drawShock(g, t, tm, '#c58cff'); if (t.paragon) drawParagon(g, t, tm, G.time); if (t.eff && t.eff.drones) drawDrones(g, t, G.time); }
   drawAmbient(g, G.map, tm); ambient14(g, G.map, tm, G.lowFx);
   drawBeasts(g, G, tm); drawGuards(g, G, tm);
   for (const t of G.towers) if (t.eff && t.eff.kind === 'ace' && t.ax !== undefined) drawAce(g, t, tm); for (const t of G.towers) if (t.eff && t.eff.kind === 'heli') drawHeli(g, t, tm, t === selected); drawMarines(g, G, tm); drawShells(g, G, tm, selected); drawBeams(g, G, tm, selected); drawSentries(g, G, tm); if (selected && G.previewRange && G.previewRange.t === selected) previewRing(g, selected, G.previewRange.r); for (const t of G.towers) if (t.eff && t.eff.planes) for (let i = 0; i < t.eff.planes.n; i++) { const q = planePos(t, i, t.eff.planes.n), q2 = planePos(t, i, t.eff.planes.n, 0.05); drawPlane(g, q[0], q[1], Math.atan2(q2[1] - q[1], q2[0] - q[0]), !!t.eff.planes.missile); }
@@ -498,7 +492,7 @@ function draw() {
 function rangeCircle(g, x, y, r, ok) { g.fillStyle = ok ? 'rgba(255,255,255,.16)' : 'rgba(255,40,40,.22)'; g.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,60,60,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, Math.min(r, 1500), 0, 7); g.fill(); g.stroke(); }
 // ---------- powers ----------
 let powerPick = null;
-const POWERS = [['spikes', 'Road Spikes', 'road-spikes', 'Drop a 25-pierce spike pile anywhere on the track.'], ['trap', 'Camo Trap', 'camo-trap', 'A track rune that strips Camo from the next 100 Camo foes.'], ['time', 'Time Stop', 'time-stop', 'Slows every foe by 70% for 8 seconds.'], ['boost', 'Tower Boost', 'tower-boost', 'Every tower attacks 2x faster for 10 seconds.'], ['cash', 'Cash Drop', 'cash-drop', 'Drops a crate worth $2,000.']];
+const POWERS = [['spikes', 'Road Spikes', 'road-spikes', 'Drop a 25-pierce spike pile anywhere on the track.'], ['trap', 'Veil Trap', 'camo-trap', 'A track rune that strips the Veil from the next 100 Veiled foes.'], ['time', 'Time Stop', 'time-stop', 'Slows every foe by 70% for 8 seconds.'], ['boost', 'Tower Boost', 'tower-boost', 'Every tower attacks 2x faster for 10 seconds.'], ['cash', 'Cash Drop', 'cash-drop', 'Drops a crate worth $2,000.']];
 function buildPowers() {
   let b = $('#pwrBtn');
   if (!b) { b = document.createElement('button'); b.id = 'pwrBtn'; b.className = 'pwrbtn'; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffe066" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Powers</span>'; $('#wrap').appendChild(b); const tr = document.createElement('div'); tr.id = 'pwr'; tr.className = 'pwr'; $('#wrap').appendChild(tr); b.onclick = () => { sfx.click(); $('#pwr').classList.toggle('open'); b.classList.toggle('on', $('#pwr').classList.contains('open')); powerPick = null; renderPowers(); }; }
@@ -510,7 +504,7 @@ function renderPowers() {
   tr.querySelectorAll('.pw').forEach(x => x.onclick = () => { const k = x.dataset.k; if (x.classList.contains('off')) { sfx.deny(); return; } initAudio(); if (k === 'time' || k === 'boost' || k === 'cash') { if (usePower(k)) sfx.ability(); powerPick = null; } else { powerPick = powerPick === k ? null : k; placing = null; } renderPowers(); });
 }
 // test hooks
-window.__pf = { checkAch, achState, openAch, startOdyssey, nextStage, COS, applyCos, deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: t => { lockPick = t; }, setBoss: k => { bossPick = k; }, usePower, onTrack, canPlace, planePos, renderPowers, get G() { return G; }, step, openTree, paragonInfo, makeParagon, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
+window.__pf = { checkAch, achState, openAch, startOdyssey, nextStage, COS, applyCos, deltaOf, HEROFX, dailySpec, startDaily, today, startPlacing, getPlacing: () => placing, setLockPick: t => { lockPick = t; }, setBoss: k => { bossPick = k; }, usePower, onTrack, canPlace, planePos, renderPowers, get G() { return G; }, step, openTree, DIFFS, sandboxSpawn, sandboxClear, spikeStorm, grant, buyPerk, resetM, loadM, loadMedals, refreshTitle, openMastery, BT, HEROES, heroLevelUp, readSave, loadGame, saveGame, select, buy, place, startGame, useAbility, abilitiesOf, upgradeInfo, sell, startRound, MAPS, TOWERS, rbe };
 
 // ---------- M9: daily seeded challenge ----------
 export function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -539,16 +533,16 @@ function renderOdy() {
   const el = document.querySelector('#odyssey'); if (!el) return; let done = false; try { done = !!localStorage.getItem('pf-odyssey'); } catch (e) {}
   el.innerHTML = '<div class="olead"><b>Odyssey</b><small>3 stages, shared lives</small>' + (done ? '<span class="dclear">Odyssey Trophy</span>' : '') + '</div><div class="ostages">' + ODY.map(([id, r], i) => '<span>' + (i + 1) + '. ' + MAPS.find(m => m.id === id).name + ' <em>R' + r + '</em></span>').join('') + '</div><button class="dplay" id="odyBtn">Play Odyssey</button>';
   el.querySelector('#odyBtn').onclick = () => { initAudio(); startOdyssey(); };
-  const n = document.querySelector('#achN'); if (n) n.textContent = Object.keys(achState().got).length + '/12';
+  const n = document.querySelector('#achN'); if (n) n.textContent = ACH.filter(a => achState().got[a[0]]).length + '/' + ACH.length;
 }
-const ACH = [['first', 'First Victory', 'Win any game.'], ['explorer', 'Map Explorer', 'Play 3 different maps.'], ['paragon', 'Paragon Architect', 'Fuse any Paragon.'], ['boss', 'Boss Slayer', 'Defeat any Boss.'], ['storm', 'Storm Tamer', 'Defeat the Vortex.'], ['shadow', 'Shadow Hunter', 'Defeat the Phantom.'], ['chimps', 'CHIMPS Champion', 'Win a CHIMPS game.'], ['daily', 'Daily Streaker', 'Clear a Daily Challenge.'], ['odyssey', 'Odyssey Conqueror', 'Clear all 3 Odyssey stages.'], ['million', 'Cash Millionaire', 'Defeat 1,000,000 foes in total.'], ['engineer', 'Master Engineer', 'Reach 10 Ultraboost stacks or fuse the Master Builder.'], ['roster', 'Full Roster', 'Place 10 different tower types in one game.']];
-const COSM = [['neon', 'Neon Burst Rings', 'Cyan, magenta and gold ring bursts on every defeat.', null], ['gold', 'Golden Pedestals', 'Gilded rings under Tier 4 and Tier 5 towers.', 'first'], ['star', 'Starlight Projectiles', 'Shimmering star trails on darts and bolts.', 'paragon'], ['royal', 'Royal Blimps', 'Gold trim and crowns on MOAB-class blimps.', 'boss']];
+const ACH = [['first', 'First Victory', 'Win any game.'], ['explorer', 'Map Explorer', 'Play 3 different maps.'], ['boss', 'Boss Slayer', 'Defeat any Boss.'], ['storm', 'Storm Tamer', 'Defeat the Storm Sovereign.'], ['shadow', 'Shadow Hunter', 'Defeat the Hollow Sovereign.'], ['chimps', 'One Life Champion', 'Win a One Life game.'], ['daily', 'Daily Streaker', 'Clear a Daily Challenge.'], ['odyssey', 'Odyssey Conqueror', 'Clear all 3 Odyssey stages.'], ['million', 'Cash Millionaire', 'Defeat 1,000,000 foes in total.'], ['tier5', 'Tier Five', 'Upgrade any tower to Tier 5.'], ['engineer', 'Master Engineer', 'Reach 10 Ultraboost stacks.'], ['roster', 'Full Roster', 'Place 10 different tower types in one game.']];
+const COSM = [['neon', 'Neon Burst Rings', 'Cyan, magenta and gold ring bursts on every defeat.', null], ['gold', 'Golden Pedestals', 'Gilded rings under Tier 4 and Tier 5 towers.', 'first'], ['star', 'Starlight Projectiles', 'Shimmering star trails on darts and bolts.', 'tier5'], ['royal', 'Royal Carriers', 'Gold trim and crowns on carriers.', 'boss']];
 const GLY = ['M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z', 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z', 'M3 8l4 4 5-7 5 7 4-4-2 11H5z', 'M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z'];
 function lsj(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
 function sj(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 export function achState() { return { got: lsj('pf-ach', {}), st: lsj('pf-stats', { pops: 0, maps: [] }), cos: lsj('pf-cos', { neon: true }) }; }
 function noteMap(mi) { const st = lsj('pf-stats', { pops: 0, maps: [] }); if (!st.maps.includes(mi)) { st.maps.push(mi); sj('pf-stats', st); } }
-export function applyCos() { const A = achState(); for (const c of COSM) COS[c[0]] = !!A.cos[c[0]] && (!c[3] || !!A.got[c[3]] || !!(G && G.sandbox)); }
+export function applyCos() { const A = achState(); for (const c of COSM) COS[c[0]] = !!A.cos[c[0]] && (!c[3] || !!A.got[c[3]] || (c[3] === 'tier5' && !!A.got.paragon) || !!(G && G.sandbox)); }
 export function checkAch() {
   if (!G || G.sandbox) return []; const A = achState(), got = A.got, st = A.st, fresh = [];
   const add = id => { if (!got[id]) { got[id] = Date.now(); fresh.push(id); G.fx.push({ k: 'banner', txt: 'Achievement: ' + ACH.find(a => a[0] === id)[1], life: 2.2, max: 2.2 }); } };
@@ -559,9 +553,9 @@ export function checkAch() {
   const pcn = (G.paragons || 0) - (G._pc || 0); if (pcn > 0) st.paras = (st.paras || 0) + pcn; G._pc = G.paragons || 0;
   G.placedTypes = G.placedTypes || []; for (const t of G.towers) if (!t.def.hero && !G.placedTypes.includes(t.def.id)) G.placedTypes.push(t.def.id);
   let ody = false; try { ody = !!localStorage.getItem('pf-odyssey'); } catch (e) {}
-  if (G.won && !G.sandbox) add('first'); if (st.maps.length >= 3) add('explorer'); if (G.paragons > 0) add('paragon'); if (G.bossKills > 0) add('boss'); if (G.killedVortex) add('storm'); if (G.killedPhantom) add('shadow');
+  if (G.won && !G.sandbox) add('first'); if (st.maps.length >= 3) add('explorer'); if (G.bossKills > 0) add('boss'); if (G.killedVortex) add('storm'); if (G.killedPhantom) add('shadow');
   if (G.won && G.chimps) add('chimps'); if (G.dailyCleared) add('daily'); if (ody) add('odyssey'); if (st.pops >= 1e6) add('million');
-  if (G.towers.some(t => (t.ubStacks || 0) >= 10 || (t.paragon && t.def.id === 'forge'))) add('engineer'); if (G.placedTypes.length >= 10) add('roster');
+  if (G.towers.some(t => (t.ubStacks || 0) >= 10 || false)) add('engineer'); if (G.towers.some(t => !t.def.hero && t.tiers.some(x => x >= 5))) add('tier5'); if (G.placedTypes.length >= 10) add('roster');
   sj('pf-stats', st); if (fresh.length) { sj('pf-ach', got); sfx.cash(); applyCos(); }
   return fresh;
 }
@@ -596,7 +590,7 @@ export function openSettings() {
     '<label class="srow"><span><b>SFX Volume</b><small>Hits, shots and alerts</small></span><input type="range" id="stSfx" min="0" max="100" step="1" value="' + Math.round(getVolume() * 100) + '"><em id="stSfxV">' + pct(getVolume()) + '</em></label>' +
     '<label class="srow"><span><b>Music Volume</b><small>Background soundtrack</small></span><input type="range" id="stMus" min="0" max="100" step="1" value="' + Math.round(getMusicVolume() * 100) + '"><em id="stMusV">' + pct(getMusicVolume()) + '</em></label>' +
     '<div class="srow"><span><b>FX Density</b><small>Reduced trims sparks and secondary particles for smoother late-game play.</small></span><div class="seg" id="stFx"><button data-v="full"' + (SET.fx !== 'reduced' ? ' class="on"' : '') + '>Full</button><button data-v="reduced"' + (SET.fx === 'reduced' ? ' class="on"' : '') + '>Reduced</button></div></div>' +
-    tg('cb', 'Colorblind Enemy Symbols', 'High-contrast shapes on every enemy tier, letters on blimps and a dashed ring on Camo.') +
+    tg('cb', 'Colorblind Enemy Symbols', 'High-contrast shapes on every enemy tier, letters on carriers and a dashed ring on Veiled foes.') +
     tg('ranges', 'Always Show Ranges', 'Subtle dashed range rings on every placed tower.') +
     '</div><button class="big" id="stClose">Done</button></div>';
   el.classList.toggle('lite', !!(G && !G.over)); el.classList.add('show');
@@ -623,7 +617,7 @@ const ROMN = ['I', 'II', 'III', 'IV', 'V'];
 export function openGuide(tab) {
   tab = tab || 'bloons'; const el = document.querySelector('#mastery');
   let body = '';
-  if (tab === 'bloons') body = '<div class="gbl">' + GUIDE.map(ty => { const d = BT[ty], imm = gImm(ty); return '<div class="gb"><canvas data-b="' + ty + '" width="128" height="128"></canvas><div><b>' + GNM(ty) + '</b><div class="gst"><span>HP ' + (d.hp ? d.hp.toLocaleString() + (d.fhp ? ' / ' + d.fhp.toLocaleString() + ' F' : '') : 1) + '</span><span>RBE ' + rbe(ty).toLocaleString() + '</span><span>Speed ' + d.speed.toFixed(2) + 'x</span></div><small>Immune: <i>' + (imm.length ? imm.join(', ') : 'None') + '</i></small><small>Breaks into: ' + gKids(ty) + '</small>' + (GNOTE[ty] ? '<small class="gn">' + GNOTE[ty] + '</small>' : '') + '</div></div>'; }).join('') + '</div><p class="gfoot">Speed is relative to a Red foe. F = Fortified HP. Camo foes need Camo detection to be targeted.</p>';
+  if (tab === 'bloons') body = '<div class="gbl">' + GUIDE.map(ty => { const d = BT[ty], imm = gImm(ty); return '<div class="gb"><canvas data-b="' + ty + '" width="128" height="128"></canvas><div><b>' + GNM(ty) + '</b><div class="gst"><span>HP ' + (d.hp ? d.hp.toLocaleString() + (d.fhp ? ' / ' + d.fhp.toLocaleString() + ' F' : '') : 1) + '</span><span>Threat ' + rbe(ty).toLocaleString() + '</span><span>Speed ' + d.speed.toFixed(2) + 'x</span></div><small>Immune: <i>' + (imm.length ? imm.join(', ') : 'None') + '</i></small><small>Breaks into: ' + gKids(ty) + '</small>' + (GNOTE[ty] ? '<small class="gn">' + GNOTE[ty] + '</small>' : '') + '</div></div>'; }).join('') + '</div><p class="gfoot">Speed is relative to an Ember Gnat. F = Plated HP. Veiled foes need Veiled sight to be targeted.</p>';
   else body = '<div class="gboss">' + BOSSES.map(b => '<div class="gbc"><canvas data-boss="' + b.id + '" width="440" height="220"></canvas><b>' + b.name + '</b><small>' + b.sub + '</small><table><tr><th>Tier</th><th>HP</th><th>Surge per skull</th></tr>' + BOSS_HP.map((h, i) => '<tr><td>' + ROMN[i] + '</td><td>' + h.toLocaleString() + '</td><td>' + SURGE_TXT[i] + '</td></tr>').join('') + '</table><p><b>Skulls:</b> at 75%, 50% and 25% HP. Each skull triggers a Boss Surge that spawns reinforcements just behind the Boss.</p><p>' + b.mech + '</p></div>').join('') + '</div>';
   el.classList.remove('lite'); el.innerHTML = '<div class="tbox mast guide"><h2>Field Guide</h2><div class="gtabs"><button data-t="bloons"' + (tab === 'bloons' ? ' class="on"' : '') + '>Enemies</button><button data-t="bosses"' + (tab === 'bosses' ? ' class="on"' : '') + '>Bosses</button></div><div class="gbody">' + body + '</div><button class="big" id="gClose">Done</button></div>';
   el.classList.add('show');
@@ -644,7 +638,7 @@ const CGLY = ['M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z', 'M4 4h16v4
 export function openCareer() {
   const el = $('#mastery'), st = achState().st, md = loadMedals(); let medals = 0; for (const k of playIdx()) for (const x in (md[k] || {})) if (md[k][x]) medals++;
   const ds = dailyStreak();
-  const cards = [['Lifetime Defeats', fmt(Math.floor(st.pops || 0))], ['Runs Won', fmt(st.wins || 0)], ['Bosses Defeated', fmt(st.bosses || 0)], ['Daily Streak', ds + (ds === 1 ? ' day' : ' days')], ['Map Medals', medals + ' / ' + playIdx().length * 11], ['Paragons Fused', fmt(st.paras || 0)]];
+  const cards = [['Lifetime Defeats', fmt(Math.floor(st.pops || 0))], ['Runs Won', fmt(st.wins || 0)], ['Bosses Defeated', fmt(st.bosses || 0)], ['Daily Streak', ds + (ds === 1 ? ' day' : ' days')], ['Map Medals', medals + ' / ' + playIdx().length * 11]];
   const top = Object.entries(st.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
   let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs('career') + '<div class="cstat">' + cards.map(([k, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k + '</small><b>' + v + '</b></div></div>').join('') + '</div>';
   h += '<h3 class="sect">Top 5 Keepers by Lifetime Defeats</h3><div class="ctop">' + (top.length ? top.map(([id, p], i) => { const d = TOWERS.find(x => x.id === id) || HEROES.find(x => x.id === id); return '<div class="cbar"><span class="rk">' + (i + 1) + '</span><i class="cpor" style="background-image:url(assets/chars/' + (d ? d.sprite : 'kaed') + '.png)"></i><div class="cb"><div class="cbl"><b>' + (d ? d.name : id) + '</b><em>' + fmt(Math.floor(p)) + '</em></div><div class="cbt"><span style="width:' + Math.max(3, p / mx * 100).toFixed(1) + '%"></span></div></div></div>'; }).join('') : '<p class="cempty">Finish a game to start your tower leaderboard.</p>') + '</div>';
