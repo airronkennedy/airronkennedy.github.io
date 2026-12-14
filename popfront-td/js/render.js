@@ -3,6 +3,8 @@ import { W, H, posAt } from './maps.js';
 import { BT, sprite } from './bloons.js';
 import { shade as shadeH } from './bloons.js';
 import { miniPos } from './engine.js';
+import { drawSceneryBg, drawSceneryAmbient, themeOf } from './scenery.js';
+import { lerpPos, bloonFeel, whiteOf, motion } from './juice.js';
 export const IMG = {};
 export function loadImages(list) {
   return Promise.all(list.map(([k, src]) => new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = () => res(); i.src = src; })));
@@ -21,6 +23,7 @@ function rock(g, x, y, r) {
   g.fillStyle = lg; g.beginPath(); g.moveTo(x - r, y + r * 0.3); g.lineTo(x - r * 0.6, y - r * 0.6); g.lineTo(x + r * 0.2, y - r * 0.8); g.lineTo(x + r, y - r * 0.1); g.lineTo(x + r * 0.8, y + r * 0.5); g.closePath(); g.fill();
 }
 export function drawMapBg(map, w = W, h = H) {
+  const sc = drawSceneryBg(map, w, h); if (sc) return sc;
   const key = map.id + w; if (bgCache.has(key)) return bgCache.get(key);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.scale(w / W, h / H);
   const R = rnd(map.id.length * 977 + 13);
@@ -78,6 +81,21 @@ function orbiter(g, kind, col, x, y, a, t) {
   else { g.rotate(t * 2 + a); g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(-3.5, -3.5, 7, 7); g.fillStyle = col; g.fillRect(-1.2, -1.2, 2.4, 2.4); }
   g.restore();
 }
+// Attack animation layered on the tower sprite: melee swing arcs, caster glows and a muzzle glint.
+function attackAnim(g, t, th, scale) {
+  const k = t.anim, a = t.ang || 0, fx = t.def.fx, proj = t.eff && t.eff.proj, hy = -30 * scale;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  if (fx === 'slash' || fx === 'glaive' || proj === 'blade') {
+    const sw = (1 - k) * 2.2, r = 30 * scale; g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) { g.globalAlpha = k * (0.7 - i * 0.2); g.strokeStyle = i ? th[0] : '#ffffff'; g.lineWidth = 5 - i * 1.3; g.beginPath(); g.arc(0, hy + 8, r + i * 4, a - 1.1 + sw * 0.4, a - 1.1 + sw * 0.4 + 1.4 * k + 0.3); g.stroke(); }
+  } else if (fx === 'rune' || fx === 'frost' || fx === 'spark' || fx === 'flame' || fx === 'shadow' || fx === 'brew') {
+    const rg = g.createRadialGradient(Math.cos(a) * 14, hy + Math.sin(a) * 8, 1, Math.cos(a) * 14, hy + Math.sin(a) * 8, 18 * k + 4); rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.35, th[0]); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = k; g.fillStyle = rg; g.beginPath(); g.arc(Math.cos(a) * 14, hy + Math.sin(a) * 8, 18 * k + 4, 0, 7); g.fill();
+  } else {
+    g.globalAlpha = k * 0.9; g.fillStyle = th[1] || '#fff'; g.beginPath(); g.arc(Math.cos(a) * 16, hy + 6 + Math.sin(a) * 9, 3 + 4 * k, 0, 7); g.fill();
+  }
+  g.restore();
+}
 export function drawTower(g, t, sel, time, alpha = 1) {
   const img = IMG[t.def.sprite]; const maxT = Math.max(...t.tiers), mp = t.tiers.indexOf(maxT);
   const th = THEME[t.def.fx] || THEME.glaive; const pc = PATHCOL[mp];
@@ -94,14 +112,15 @@ export function drawTower(g, t, sel, time, alpha = 1) {
   for (const o of back) orbiter(g, t.def.fx, th[0], o.x, o.y, o.a, time);
   if (img) {
     const h = 60 * scale, w = h * img.width / img.height;
-    const rec = t.anim * 3.5, sq = 1 + t.anim * 0.05;
-    g.save(); g.scale(t.face, 1); g.translate(-rec, 0);
+    const ka = t.anim || 0, ke = ka * ka * (3 - 2 * ka), rec = ke * 4.5, sq = 1 + 0.09 * Math.sin(ka * Math.PI * 1.4) * ka;
+    g.save(); if (alpha === 1 && ka > 0 && t.ang !== undefined) g.translate(-Math.cos(t.ang) * ke * 2.5, -Math.sin(t.ang) * ke * 1.5); g.scale(t.face * (2 - sq), 1); g.translate(-rec, 0);
     if (maxT >= 4 || (t.transform && t.transform.until > (window.__pf && window.__pf.G ? window.__pf.G.time : 0))) { g.shadowColor = t.transform ? '#7dff5a' : th[0]; g.shadowBlur = maxT >= 5 ? 16 : 9; }
     g.imageSmoothingEnabled = false;
     g.drawImage(img, -w / 2, 8 - h * sq, w, h * sq);
     g.restore();
   }
   for (const o of front) orbiter(g, t.def.fx, th[0], o.x, o.y, o.a, time);
+  if (alpha === 1 && (t.anim || 0) > 0.12) attackAnim(g, t, th, scale);
   if (maxT >= 5) { // crown badge
     const y = -66 * scale - 4 + Math.sin(time * 3) * 2; g.fillStyle = pc; g.strokeStyle = '#2a1a00'; g.lineWidth = 1.5;
     g.beginPath(); g.moveTo(-8, y + 5); g.lineTo(-8, y - 2); g.lineTo(-4, y + 1); g.lineTo(0, y - 5); g.lineTo(4, y + 1); g.lineTo(8, y - 2); g.lineTo(8, y + 5); g.closePath(); g.fill(); g.stroke();
@@ -109,11 +128,32 @@ export function drawTower(g, t, sel, time, alpha = 1) {
   if (t.brew && window.__pf && window.__pf.G && t.brew.until > window.__pf.G.time) { for (let i = 0; i < 3; i++) { const yy = -((time * 30 + i * 18) % 54); g.fillStyle = 'rgba(125,255,90,' + (1 + yy / 54) + ')'; g.beginPath(); g.arc(Math.sin(time * 3 + i * 2) * 10, yy - 10, 2.5, 0, 7); g.fill(); } }
   g.restore();
 }
+// Body transform shared by the sprite and its hit flash: profile-driven movement
+// (walk bob, armored march, stealth hover, carrier lumber) plus facing toward travel.
+function bodyXf(g, b, d) {
+  const mo = motion(b); g.translate(mo[0], mo[1]);
+  if (d.moab) g.rotate(b.ang + mo[2]); else { g.rotate(mo[2]); if (b.ang !== undefined && Math.cos(b.ang) < -0.2) g.scale(-1, 1); }
+}
+// Visual wrapper: render interpolation between sim steps, hit flash and squash.
 export function drawBloon(g, b) {
+  const ip = lerpPos(b), fl = bloonFeel(b), ox = b.x, oy = b.y;
+  if (ip) { b.x = ip[0]; b.y = ip[1]; }
+  const d = BT[b.type], boss = b.type === 'boss';
+  g.save();
+  if (!boss && fl > 0) { g.translate(b.x, b.y); g.scale(1 + 0.12 * fl, 1 - 0.1 * fl); g.translate(-b.x, -b.y); }
+  drawBloon0(g, b);
+  if (fl > 0 && !boss && d) {
+    const s = sprite(b.type, b.camo, b.regrow, b.fort);
+    g.translate(b.x, b.y); bodyXf(g, b, d);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = fl * 0.75; g.drawImage(whiteOf(s.c), -s.S / 2, -s.S / 2, s.S, s.S);
+  }
+  g.restore(); b.x = ox; b.y = oy;
+}
+function drawBloon0(g, b) {
   if (b.type === 'boss') { drawBoss(g, b); bossDmg14(g, b); return; }
   const d = BT[b.type]; const s = sprite(b.type, b.camo, b.regrow, b.fort);
   g.save(); g.translate(b.x, b.y);
-  if (d.moab) g.rotate(b.ang); else g.translate(0, Math.sin((b.id + b.d * 0.05)) * 1.2);
+  bodyXf(g, b, d);
   if (b.frozen > 0) g.filter = 'none';
   if (d.moab) thruster14(g, d, b);
   g.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
@@ -160,6 +200,7 @@ export function drawProj(g, p) {
   g.restore();
 }
 export function drawFx(g, f) {
+  if ((f.k === 'pop' || f.k === 'pop2') && f.pf) return;
   if (f.k === 'crate') return drawCrate(g, f);
   if (f.k === 'beam2') return drawBeam2(g, f);
   if (f.k === 'pop2' || f.k === 'muzzle' || f.k === 'crit') return fx14(g, f);
@@ -222,6 +263,7 @@ export function drawField(g, f) {
   else { const rg = g.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r); rg.addColorStop(0, 'rgba(255,220,90,.75)'); rg.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(f.x, f.y, f.r * (0.9 + Math.random() * 0.15), 0, 7); g.fill(); }
 }
 export function drawAmbient(g, map, time) {
+  if (themeOf(map)) return;
   if (map.theme === 'frost' || map.theme === 'astral') ambient13(g, map, time);
   if (map.theme === 'obsidian') { for (const o of map.obstacles) if (o.k === 'lava') { const [x, y, r] = o.c; g.fillStyle = 'rgba(255,170,50,' + (0.1 + 0.08 * Math.sin(time * 2 + x)) + ')'; g.beginPath(); g.arc(x, y, r * 1.3, 0, 7); g.fill(); } for (let i = 0; i < 30; i++) { const x = (i * 1337.7) % W, ph = (time * 0.22 + i * 0.137) % 1, y = H - ph * H; g.fillStyle = 'rgba(255,' + (120 + (i % 5) * 22) + ',40,' + (0.65 * (1 - ph)) + ')'; g.fillRect(x + Math.sin(time + i) * 12, y, 2.5, 2.5); } const pulse = 0.22 + 0.12 * Math.sin(time * 3); const cg = g.createRadialGradient(W / 2, H / 2, 4, W / 2, H / 2, 95); cg.addColorStop(0, 'rgba(255,200,90,' + pulse + ')'); cg.addColorStop(1, 'rgba(255,90,0,0)'); g.fillStyle = cg; g.beginPath(); g.arc(W / 2, H / 2, 95, 0, 7); g.fill(); }
   if (map.theme === 'harbor') { g.fillStyle = 'rgba(255,255,255,.22)'; for (const o of map.obstacles) if (o.k === 'canal') { const [x, y, w, h] = o.r; for (let i = 0; i < 14; i++) { const u = (time * 0.04 + i * 0.0714) % 1; const px = w > h ? x + u * w : x + 8 + ((i * 37) % (w - 24)), py = w > h ? y + 8 + ((i * 23) % (h - 16)) : y + u * h; g.fillRect(px, py, w > h ? 16 : 2, w > h ? 2 : 14); } } for (const o of map.obstacles) if (o.k === 'boat') { const [x, y, r] = o.c; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y + 4, r * (1.1 + 0.08 * Math.sin(time * 2 + x)), r * 0.45, 0, 0, 7); g.stroke(); } }
@@ -783,6 +825,7 @@ export function drawPortals14(g, G, tm) {
   });
 }
 export function ambient14(g, map, tm, low) {
+  if (drawSceneryAmbient(g, map, tm, low)) return;
   const th = map.theme, n = low ? 0.4 : 1;
   if (th === 'meadow' || th === 'pond' || th === 'citadel') {
     g.save(); g.globalCompositeOperation = 'lighter';

@@ -8,7 +8,8 @@ import { PERKS, COLS, loadM, buyPerk, resetM, grant, loadMedals, ABIL_ICON } fro
 import { BT } from './bloons.js';
 import { sprite } from './bloons.js';
 import { drawHelipad, drawHeli, drawMarines, drawSym, SYM, drawBoss } from './render.js';
-import { getMusicVolume, setMusicVolume, musicLevel } from './audio.js';
+import { getMusicVolume, setMusicVolume, musicLevel, getMasterVolume, setMasterVolume } from './audio.js';
+import { snapBloons, setAlpha, frame as jFrame, setLow as jLow, scanFx, shakeOffset, drawParticles } from './juice.js';
 import { BOSS_HP, heliTarget } from './engine.js';
 import { obstacleAt, clearObstacle } from './engine.js';
 import { drawBeasts, drawTotems, drawGuards, drawRemovables, drawPortals14, ambient14, halos14 } from './render.js';
@@ -408,7 +409,7 @@ function showQtip(fresh) { let q = $('#qtip'); if (q) q.remove(); let seen = fal
 function hideQtip() { const q = $('#qtip'); if (q) q.remove(); try { localStorage.setItem('pf-qtip', '1'); } catch (e) {} }
 function updateCont() { const bp = document.querySelector('#bossPick'); if (bp) bp.style.display = diffPick === 'boss' ? '' : 'none'; const b = document.querySelector('#contBtn'); if (!b) return; const sv = readSave(mapPick, diffPick); b.style.display = sv ? '' : 'none'; if (sv) { const h = HEROES.find(x => x.id === sv.heroId); b.innerHTML = 'Continue saved run <small>Round ' + sv.round + ' / ' + (h ? h.name : '') + '</small>'; } }
 export function startGame(mi, diff, save) {
-  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.bossKind = bossPick; applyCos(); noteMap(mi); G.showNums = showNums; buildShop(); buildSandbox(); startMusic(); placing = null; selected = null; pending = null; dragState = null; sellArm = null; panelOpen = false; trayRestore = false; hideConfirm(); setTray(true); abKey = '-'; $('#abil').innerHTML = ''; buildPowers(); renderInspector(); abKey = '';
+  if (save) loadGame(save); else newGame(mi, diff, heroPick); G.bossKind = bossPick; applyCos(); noteMap(mi); G.showNums = showNums; buildShop(); buildSandbox(); startMusic(G.map && G.map.id); placing = null; selected = null; pending = null; dragState = null; sellArm = null; panelOpen = false; trayRestore = false; hideConfirm(); setTray(true); abKey = '-'; $('#abil').innerHTML = ''; buildPowers(); renderInspector(); abKey = '';
   $('#title').classList.remove('show'); $('#end').classList.remove('show'); $('#menu').classList.remove('show');
   syncAuto(); updateGo(); fit(); sfx.start(); showQtip(!save); autoFullscreen();
 }
@@ -443,7 +444,7 @@ let lastT = 0, acc = 0, hudT = 0;
 function loop(ts) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.1, (ts - lastT) / 1000 || 0); lastT = ts;
-  if (G && !G.paused && !G.over) { acc += dt * (G.running ? G.speed : 1); let n = 0; while (acc >= STEP && n < 12) { step(STEP); acc -= STEP; n++; } if (n >= 12) acc = 0; }
+  if (G && !G.paused && !G.over) { acc += dt * (G.running ? G.speed : 1); let n = 0; while (acc >= STEP && n < 12) { snapBloons(G); step(STEP); acc -= STEP; n++; } if (n >= 12) acc = 0; setAlpha(acc / STEP); }
   if (G) { draw(); if (G.events.length) { for (const ev of G.events) if (ev.type === 'roundEnd' || ev.type === 'roundStart') updateGo(); G.events.length = 0; } hudT -= dt; if (hudT <= 0) { hud(); hudT = 0.1; } achT -= dt; if (achT <= 0) { achT = 1; checkAch(); } renderAbilities(); if (G.over) showEnd(); }
 }
 function hud() {
@@ -459,7 +460,7 @@ function hud() {
 }
 function draw() {
   const g = ctx, K = view.dpr; g.setTransform(K, 0, 0, K, 0, 0); paintMargins(g); g.save(); g.setTransform(K * view.scale, 0, 0, K * view.scale, K * view.ox, K * view.oy); g.beginPath(); g.rect(0, 0, W, H); g.clip();
-  G.lowFx = SET.fx === 'reduced'; if (G.shake) { const sk = Math.min(G.shake, 9) * (G.lowFx ? 0.5 : 1); g.translate((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk); }
+  G.lowFx = SET.fx === 'reduced'; jLow(G.lowFx); const jdt = jFrame(G.paused || G.over); scanFx(G); { const so = shakeOffset(G, jdt, G.lowFx); if (so[0] || so[1]) g.translate(so[0], so[1]); }
   { const bw = bgWidth(); g.drawImage(drawMapBg(G.map, bw, Math.round(bw * H / W)), 0, 0, W, H); }
   drawPortals14(g, G, performance.now() / 1000);
   // water shimmer
@@ -487,6 +488,7 @@ function draw() {
   for (const p of G.phoenixes) drawPhoenix(g, p, tm);
   if (SET.fx === 'reduced') { const n0 = G.fx.length; G.fx = G.fx.filter(f => !LOWFX.has(f.k)); G.fxTrimmed = (G.fxTrimmed || 0) + n0 - G.fx.length; }
   for (const f of G.fx) if (G.showNums || (f.k !== 'text' && f.k !== 'callout')) drawFx(g, f);
+  drawParticles(g);
   drawGhost(g, tm);
   if (powerPick && powerPick !== 'time' && hover) { const ok = onTrack(hover[0], hover[1]); g.strokeStyle = ok ? '#7df1ff' : '#ff5a5a'; g.lineWidth = 3; g.beginPath(); g.arc(hover[0], hover[1], 22, 0, 7); g.stroke(); }
   { let lb = null; for (const f of G.fx) if (f.k === 'banner') lb = f; for (const f of G.fx) if (f.k !== 'banner' || f === lb) drawOverlayFx(g, f); }
@@ -585,8 +587,11 @@ function saveSet() { sj('pf-settings', SET); applySet(); }
 export function openSettings() {
   const el = document.querySelector('#mastery'), wasPaused = !!(G && G.paused); if (G && !G.over) G.paused = true;
   const pct = v => Math.round(v * 100) + '%';
+  const tgm = () => '<div class="srow"><span><b>Mute All</b><small>Silences sound effects and music</small></span><button class="tog' + (isMuted() ? ' on' : '') + '" id="stMute" role="switch" aria-checked="' + isMuted() + '"><i></i></button></div>';
   const tg = (k, name, sub) => '<div class="srow"><span><b>' + name + '</b><small>' + sub + '</small></span><button class="tog' + (SET[k] ? ' on' : '') + '" data-k="' + k + '" role="switch" aria-checked="' + !!SET[k] + '"><i></i></button></div>';
   el.innerHTML = '<div class="tbox mast setm"><h2>Settings</h2><p class="msub">Sound, effects and accessibility. Saved on this device.</p><div class="setg">' +
+    '<label class="srow"><span><b>Master Volume</b><small>Everything you hear</small></span><input type="range" id="stMaster" min="0" max="100" step="1" value="' + Math.round(getMasterVolume() * 100) + '"><em id="stMasterV">' + pct(getMasterVolume()) + '</em></label>' +
+    tgm() +
     '<label class="srow"><span><b>SFX Volume</b><small>Pops, shots and alerts</small></span><input type="range" id="stSfx" min="0" max="100" step="1" value="' + Math.round(getVolume() * 100) + '"><em id="stSfxV">' + pct(getVolume()) + '</em></label>' +
     '<label class="srow"><span><b>Music Volume</b><small>Background soundtrack</small></span><input type="range" id="stMus" min="0" max="100" step="1" value="' + Math.round(getMusicVolume() * 100) + '"><em id="stMusV">' + pct(getMusicVolume()) + '</em></label>' +
     '<div class="srow"><span><b>FX Density</b><small>Reduced trims sparks and secondary particles for smoother late-game play.</small></span><div class="seg" id="stFx"><button data-v="full"' + (SET.fx !== 'reduced' ? ' class="on"' : '') + '>Full</button><button data-v="reduced"' + (SET.fx === 'reduced' ? ' class="on"' : '') + '>Reduced</button></div></div>' +
@@ -594,6 +599,8 @@ export function openSettings() {
     tg('ranges', 'Always Show Ranges', 'Subtle dashed range rings on every placed tower.') +
     '</div><button class="big" id="stClose">Done</button></div>';
   el.classList.toggle('lite', !!(G && !G.over)); el.classList.add('show');
+  el.querySelector('#stMaster').oninput = ev => { const v = +ev.target.value / 100; setMasterVolume(v); el.querySelector('#stMasterV').textContent = pct(v); };
+  el.querySelector('#stMute').onclick = ev => { const b = ev.currentTarget; setMuted(!isMuted()); b.classList.toggle('on', isMuted()); b.setAttribute('aria-checked', String(isMuted())); const mb = $('#mute'); if (mb) mb.innerHTML = isMuted() ? ICON.mute : ICON.sound; sfx.click(); };
   el.querySelector('#stSfx').oninput = ev => { const v = +ev.target.value / 100; setVolume(v); el.querySelector('#stSfxV').textContent = pct(v); };
   el.querySelector('#stMus').oninput = ev => { const v = +ev.target.value / 100; setMusicVolume(v); el.querySelector('#stMusV').textContent = pct(v); };
   el.querySelectorAll('#stFx button').forEach(b => b.onclick = () => { SET.fx = b.dataset.v; saveSet(); sfx.click(); el.querySelectorAll('#stFx button').forEach(x => x.classList.toggle('on', x === b)); });

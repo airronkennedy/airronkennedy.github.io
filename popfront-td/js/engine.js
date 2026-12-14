@@ -4,6 +4,7 @@ import { BT, rbe, regrowNext } from './bloons.js';
 import { TOWERS, HEROES, HERO_XP, heroLevelCost } from './towers.js';
 import { roundSpec, hpScale, speedScale } from './rounds.js';
 import { sfx } from './audio.js';
+import { profileOf, profileKey, deathFx } from './juice.js';
 import { CAT, loadM, grant, awardMedal } from './mastery.js';
 export const STEP = 1 / 60, BASE_SPEED = 72;
 export const MODES = ['First', 'Last', 'Close', 'Strong'];
@@ -184,7 +185,7 @@ function makeBloon(type, o, path, d) {
   const def = BT[type], fort = !!o.fort && !!def.hp;
   const hp = def.hp ? Math.ceil((fort ? def.fhp : def.hp) * (def.moab ? hpScale(G.round) * (G.sabotage > 0 ? G.sabWeaken : 1) : 1)) : 0;
   const b = { id: uid++, type, hp, maxhp: hp, camo: !!o.camo || type === 'ddt', regrow: !!o.regrow, origin: o.origin || type, fort, path, d, x: 0, y: 0, ang: 0, frozen: 0, stun: 0, slowT: 0, slowM: 1, burnT: 0, burnDps: 0, burnAcc: 0, brittle: 0, cripple: 0, rgT: 0, dead: false, born: G.time };
-  if (type === 'boss') { b.bossTier = o.bossTier || 1; b.hp = b.maxhp = BOSS_HP[b.bossTier - 1]; b.skulls = 0; b.vortex = !!o.vortex; b.phantom = !!o.phantom; if (b.phantom) b.camo = true; G.boss = b; }
+  if (type === 'boss') { b.bossTier = o.bossTier || 1; b.hp = b.maxhp = BOSS_HP[b.bossTier - 1]; b.skulls = 0; b.vortex = !!o.vortex; b.phantom = !!o.phantom; if (b.phantom) b.camo = true; G.boss = b; sfx.bossIn(); }
   if (G.dblHp && def.moab && type !== 'boss') { b.hp *= 2; b.maxhp = b.hp; }
   const p = posAt(G.map.built[path], d); b.x = p[0]; b.y = p[1]; b.ang = p[2];
   return b;
@@ -246,9 +247,10 @@ function popInto(b, left, src, proj) {
   earn((G.siphon > G.time ? 2 : 1) * popCash() * (1 + (tw && tw.eff ? tw.eff.popBonus || 0 : 0)) + (b.gold ? 1 : 0) + (b.type === 'lead' && src.leadGold ? src.leadGold : 0));
   if (b.unstable) { const R = 90; G.fx.push({ k: 'boom', x: b.x, y: b.y, r: R, life: 0.5, max: 0.5, col: '#9dff6a' }); const us = Object.assign({}, src, { unstable: 0, dtype: 'normal' }); for (const o of G.bloons) if (!o.dead && o !== b && Math.hypot(o.x - b.x, o.y - b.y) < R) hit(o, b.unstable, us, null, true); }
   const def = BT[b.type];
-  if (def.moab) { sfx.boom(); G.fx.push({ k: 'boom', x: b.x, y: b.y, r: def.r * 1.6, life: 0.5, max: 0.5 }); G.shake = Math.max(G.shake || 0, def.r / 6); }
-  else if (b.type === 'lead') sfx.clang(); else sfx.pop();
-  G.fx.push({ k: 'pop', x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r }); if (G.fx.length < 420) G.fx.push({ k: 'pop2', x: b.x, y: b.y, col: def.col || '#ffffff', life: 0.32, max: 0.32, r: def.r || 10 });
+  const pk = profileKey(b.type, b), pd = profileOf(b.type, b).deathSfx;
+  if (def.moab) { sfx.defeat(pd); G.fx.push({ k: 'boom', x: b.x, y: b.y, r: def.r * 1.6, life: 0.5, max: 0.5 }); G.shake = Math.max(G.shake || 0, def.r / 6); }
+  else sfx.defeat(pd);
+  G.fx.push({ k: 'pop', x: b.x, y: b.y, col: def.col, life: 0.22, max: 0.22, r: def.r, pf: pk });
   if (b.frozen > 0 && b.shards) for (let i = 0; i < b.shards; i++) { const a = Math.random() * 6.28; spawnProj({ tower: b.shardT, dtype: 'sharp', popFrozen: true, dmg: 1, pierce: 1, speed: 420, life: 0.4, proj: 'shard' }, b.x, b.y, a); }
   const kids = def.kids;
   for (let i = 0; i < kids.length; i++) {
@@ -386,11 +388,11 @@ function attack(t, e, b) {
       spawnProj(src, t.x + Math.cos(a) * 14, t.y - 14 + Math.sin(a) * 14, a, b);
       if (e.critEvery && t.shots % e.critEvery === 0) G.projs[G.projs.length - 1].crit = e.critDmg + e.dmg;
     }
-    if (e.proj === 'bomb' || e.proj === 'missile') sfx.throw(); else if (e.proj === 'bullet') sfx.shot(); else if (e.proj === 'arc') sfx.zap(); else sfx.throw();
+    sfx.fire(e.proj, t.def.fx);
   } else if (e.kind === 'ring') {
     const n = e.count;
     for (let i = 0; i < n; i++) spawnProj(src, t.x, t.y - 10, i / n * 6.283 + (t.shots % 2) * (3.1416 / n), null);
-    sfx.throw();
+    sfx.fire('ring', t.def.fx);
   } else if (e.kind === 'nova') {
     let n = e.pierce;
     for (const o of G.bloons) {
@@ -692,7 +694,7 @@ function bossDown(b) {
   for (let i = 0; i < 4; i++) G.fx.push({ k: 'ring', x: b.x, y: b.y, r: 20, R: 200 + i * 120, life: 0.9 + i * 0.2, max: 0.9 + i * 0.2, col: ['#ffd23a', '#ff7ad9', '#7df1ff', '#ffffff'][i] });
   for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; G.fx.push({ k: 'spark', x: b.x, y: b.y, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340 - 80, col: i % 2 ? '#ffd23a' : '#ff5a5a', life: 1, max: 1 }); }
   G.fx.push({ k: 'banner', txt: BN(b) + ' Tier ' + ROMAN[b.bossTier - 1] + ' defeated  +$' + bounty, life: 3, max: 3 });
-  G.shake = 18; sfx.horn(); emit('bossDown', { tier: b.bossTier, bounty });
+  G.shake = 18; sfx.defeat('boss'); deathFx(b.x, b.y, '#ff7a3a', 60, 'boss'); emit('bossDown', { tier: b.bossTier, bounty });
 }
 
 // ---------- M6: water, carrier planes, powers ----------
