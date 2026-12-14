@@ -1,0 +1,235 @@
+{
+ "id": "aurel",
+ "name": "Ser Aurel Hask",
+ "role": "Hero",
+ "group": "hero",
+ "hero": true,
+ "cost": 750,
+ "sprite": "assets/towers/aurel/aurel.png",
+ "source": "Airron's Fall heroes.ts:247",
+ "original": "Pilgrim of the Dead Star; chain-spark; Hymn of the Dead Star: +1.5% damage per level.",
+ "mechanic": "Hymn: chain-spark that jumps 4. Every tower in range +1.5% damage per hero level. Lv3 Ember Shield: blocks next 5 leaks. Lv10 Dead Star Storm: lightning hits 100 enemies for 40. Lv20: Hymn is map-wide.",
+ "base": {
+  "kind": "chainspark",
+  "range": 160,
+  "rate": 1,
+  "dmg": 1,
+  "pierce": 1,
+  "dtype": "star",
+  "jumps": 4,
+  "hymn": 0.015,
+  "hymnGlobal": false
+ },
+ "abilities": [
+  {
+   "id": "embershield",
+   "name": "Ember Shield",
+   "lvl": 3,
+   "cd": 45,
+   "icon": "ember-aegis",
+   "text": "Blocks the next 5 leaks."
+  },
+  {
+   "id": "deadstar",
+   "name": "Dead Star Storm",
+   "lvl": 10,
+   "cd": 60,
+   "icon": "starfall",
+   "text": "Lightning hits 100 enemies for 40."
+  }
+ ],
+ "counters": {
+  "V": "L6",
+  "RP": "base",
+  "BP": "base",
+  "RI": "base",
+  "CA": "L12"
+ },
+ "levels": [
+  {
+   "lvl": 1,
+   "text": "Hymn: towers in range +1.5% damage per level. Chain-spark jumps 4.",
+   "stats": {}
+  },
+  {
+   "lvl": 2,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 3,
+   "text": "Ember Shield unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 4,
+   "text": "+1 jump.",
+   "stats": {
+    "jumps": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 5,
+   "text": "15% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.85
+    }
+   }
+  },
+  {
+   "lvl": 6,
+   "text": "Sees Veiled.",
+   "stats": {
+    "camo": {
+     "op": "=",
+     "v": true
+    }
+   }
+  },
+  {
+   "lvl": 7,
+   "text": "+20 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 20
+    }
+   }
+  },
+  {
+   "lvl": 8,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 9,
+   "text": "+2 jumps.",
+   "stats": {
+    "jumps": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 10,
+   "text": "Dead Star Storm unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 11,
+   "text": "15% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.85
+    }
+   }
+  },
+  {
+   "lvl": 12,
+   "text": "+5 vs carriers.",
+   "stats": {
+    "carrier": {
+     "op": "+",
+     "v": 5
+    }
+   }
+  },
+  {
+   "lvl": 13,
+   "text": "+2 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 14,
+   "text": "+2 jumps.",
+   "stats": {
+    "jumps": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 15,
+   "text": "+20 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 20
+    }
+   }
+  },
+  {
+   "lvl": 16,
+   "text": "20% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.8
+    }
+   }
+  },
+  {
+   "lvl": 17,
+   "text": "+3 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  },
+  {
+   "lvl": 18,
+   "text": "+3 jumps.",
+   "stats": {
+    "jumps": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  },
+  {
+   "lvl": 19,
+   "text": "+15 vs carriers.",
+   "stats": {
+    "carrier": {
+     "op": "+",
+     "v": 15
+    }
+   }
+  },
+  {
+   "lvl": 20,
+   "text": "Hymn is map-wide.",
+   "stats": {
+    "hymnGlobal": {
+     "op": "=",
+     "v": true
+    }
+   }
+  }
+ ]
+}

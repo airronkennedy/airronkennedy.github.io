@@ -1,0 +1,243 @@
+{
+ "id": "edran",
+ "name": "Edran Lumen",
+ "role": "Hero",
+ "group": "hero",
+ "hero": true,
+ "cost": 750,
+ "sprite": "assets/towers/edran/edran.png",
+ "source": "Airron's Fall newKeepers.ts:183",
+ "original": "Storm-acolyte of the First Watch; chain-spark; First Watch: periodic burst, early strength, \"the first three minutes are honest\".",
+ "mechanic": "First Watch: very strong for the first 30s of each round (+50% attack speed), then tired. Lv3 Overcharge: nearby towers +30% speed 8s. Lv8 every tower sees Veiled. Lv10 Storm Watch: 15s storm on the whole track.",
+ "base": {
+  "kind": "chainspark",
+  "range": 150,
+  "rate": 0.9,
+  "dmg": 1,
+  "pierce": 1,
+  "dtype": "star",
+  "jumps": 3,
+  "firstWatch": 30,
+  "firstRate": 0.5,
+  "tired": 0.15
+ },
+ "abilities": [
+  {
+   "id": "overcharge",
+   "name": "Overcharge",
+   "lvl": 3,
+   "cd": 40,
+   "icon": "overclock-core",
+   "text": "Nearby towers +30% attack speed for 8s."
+  },
+  {
+   "id": "stormwatch",
+   "name": "Storm Watch",
+   "lvl": 10,
+   "cd": 70,
+   "icon": "tempest-diadem",
+   "text": "A 15s storm strikes enemies along the whole track."
+  }
+ ],
+ "counters": {
+  "V": "L8",
+  "RP": "base",
+  "BP": "base",
+  "RI": "base"
+ },
+ "levels": [
+  {
+   "lvl": 1,
+   "text": "First Watch: +50% attack speed for the first 30s of each round, then 15% slower.",
+   "stats": {}
+  },
+  {
+   "lvl": 2,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 3,
+   "text": "Overcharge unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 4,
+   "text": "+1 jump.",
+   "stats": {
+    "jumps": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 5,
+   "text": "First Watch lasts 40s.",
+   "stats": {
+    "firstWatch": {
+     "op": "=",
+     "v": 40
+    }
+   }
+  },
+  {
+   "lvl": 6,
+   "text": "+20 range.",
+   "stats": {
+    "range": {
+     "op": "+",
+     "v": 20
+    }
+   }
+  },
+  {
+   "lvl": 7,
+   "text": "+1 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 1
+    }
+   }
+  },
+  {
+   "lvl": 8,
+   "text": "Every tower sees Veiled.",
+   "stats": {
+    "globalSight": {
+     "op": "=",
+     "v": true
+    },
+    "camo": {
+     "op": "=",
+     "v": true
+    }
+   }
+  },
+  {
+   "lvl": 9,
+   "text": "15% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.85
+    }
+   }
+  },
+  {
+   "lvl": 10,
+   "text": "Storm Watch unlocked.",
+   "stats": {}
+  },
+  {
+   "lvl": 11,
+   "text": "+2 jumps.",
+   "stats": {
+    "jumps": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 12,
+   "text": "No longer tired.",
+   "stats": {
+    "tired": {
+     "op": "=",
+     "v": 0
+    }
+   }
+  },
+  {
+   "lvl": 13,
+   "text": "+2 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 2
+    }
+   }
+  },
+  {
+   "lvl": 14,
+   "text": "First Watch +80% speed.",
+   "stats": {
+    "firstRate": {
+     "op": "=",
+     "v": 0.8
+    }
+   }
+  },
+  {
+   "lvl": 15,
+   "text": "+5 vs carriers.",
+   "stats": {
+    "carrier": {
+     "op": "+",
+     "v": 5
+    }
+   }
+  },
+  {
+   "lvl": 16,
+   "text": "15% faster.",
+   "stats": {
+    "rate": {
+     "op": "*",
+     "v": 0.85
+    }
+   }
+  },
+  {
+   "lvl": 17,
+   "text": "+3 damage.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  },
+  {
+   "lvl": 18,
+   "text": "+3 jumps.",
+   "stats": {
+    "jumps": {
+     "op": "+",
+     "v": 3
+    }
+   }
+  },
+  {
+   "lvl": 19,
+   "text": "First Watch lasts 60s.",
+   "stats": {
+    "firstWatch": {
+     "op": "=",
+     "v": 60
+    }
+   }
+  },
+  {
+   "lvl": 20,
+   "text": "+5 damage, +20 vs carriers.",
+   "stats": {
+    "dmg": {
+     "op": "+",
+     "v": 5
+    },
+    "carrier": {
+     "op": "+",
+     "v": 20
+    }
+   }
+  }
+ ]
+}
