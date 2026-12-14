@@ -12,8 +12,8 @@ const kit = {
   update(t, dt, ctx) {
     const st = k(t);
     if (!ready(t, dt, ctx)) return;
-    let chain = 0;
-    while (chain < 8) {
+    let chain = 0; // a kill refires at once, up to 3 times a cycle (was 8, which put the crowd score at 3-4x the roster)
+    while (chain < 3) {
       const e = target(t, ctx); if (!e) { if (!chain) st.cd = 0; break; }
       const r = kit.throwAt(t, e, ctx); chain++;
       if (!r.killed) break;
