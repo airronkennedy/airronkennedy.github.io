@@ -15,7 +15,7 @@
    "base": {
     "kind": "charge",
     "range": 180,
-    "rate": 2,
+    "rate": 1.5,
     "dmg": 2,
     "pierce": 15,
     "dtype": "star",
@@ -34,9 +34,13 @@
         "bottle": {
          "op": "+",
          "v": 5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "10."
+       "text": "Holds 10 bottles, +1 damage. Bottles also fill at 40% speed mid-fight."
       },
       {
        "tier": 2,
@@ -58,9 +62,13 @@
         "bottle": {
          "op": "+",
          "v": 15
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        },
-       "text": "25."
+       "text": "Holds 25 bottles. 10% faster."
       },
       {
        "tier": 4,
@@ -70,9 +78,13 @@
         "bottleBetween": {
          "op": "=",
          "v": true
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
         }
        },
-       "text": "Bottles between rounds."
+       "text": "Bottles fill between rounds at full speed. +30 vs carriers."
       },
       {
        "tier": 5,
@@ -86,9 +98,13 @@
         "dmg": {
          "op": "+",
          "v": 5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 80
         }
        },
-       "text": "100."
+       "text": "Holds 100 bottles. +5 damage, +80 vs carriers."
       }
      ]
     },
@@ -182,9 +198,13 @@
         "auraSlow": {
          "op": "=",
          "v": 0.15
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "Slows 15%."
+       "text": "Slows 15%. +1 damage."
       },
       {
        "tier": 2,
@@ -194,9 +214,13 @@
         "camo": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Sees Veiled."
+       "text": "Sees Veiled. 15% faster."
       },
       {
        "tier": 3,
@@ -206,9 +230,13 @@
         "auraSlow": {
          "op": "=",
          "v": 0.3
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
         }
        },
-       "text": "30%."
+       "text": "Slows 30%. +2 damage."
       },
       {
        "tier": 4,
@@ -218,9 +246,13 @@
         "auraCarrier": {
          "op": "=",
          "v": 0.2
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
         }
        },
-       "text": "Carriers."
+       "text": "Slows carriers 20%. +30 vs carriers."
       },
       {
        "tier": 5,
@@ -230,9 +262,17 @@
         "ability": {
          "op": "=",
          "v": "still"
+        },
+        "carrier": {
+         "op": "+",
+         "v": 100
+        },
+        "dmg": {
+         "op": "+",
+         "v": 4
         }
        },
-       "text": "Ability: everything stops 3s."
+       "text": "Ability: everything stops 3s. +4 damage, +100 vs carriers."
       }
      ]
     }
@@ -262,8 +302,8 @@
    "base": {
     "kind": "sigil",
     "range": 150,
-    "rate": 2,
-    "dmg": 2,
+    "rate": 1.3,
+    "dmg": 3,
     "pierce": 30,
     "dtype": "frost",
     "freeze": 1,
@@ -282,9 +322,13 @@
         "spread": {
          "op": "=",
          "v": 3
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "Spreads 3 times."
+       "text": "Spreads 3 times. +1 damage."
       },
       {
        "tier": 2,
@@ -294,9 +338,13 @@
         "spreadSize": {
          "op": "=",
          "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Full size."
+       "text": "Full size spreads. 15% faster."
       },
       {
        "tier": 3,
@@ -306,9 +354,21 @@
         "spread": {
          "op": "=",
          "v": 6
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
+        },
+        "pierce": {
+         "op": "+",
+         "v": 10
         }
        },
-       "text": "6."
+       "text": "Spreads 6 times. +1 damage, +10 pierce, 10% faster."
       },
       {
        "tier": 4,
@@ -322,9 +382,13 @@
         "dmg": {
          "op": "+",
          "v": 3
+        },
+        "carrier": {
+         "op": "+",
+         "v": 30
         }
        },
-       "text": "Every type. +3 damage."
+       "text": "Every type. +3 damage, +30 vs carriers."
       },
       {
        "tier": 5,
@@ -337,10 +401,14 @@
         },
         "carrier": {
          "op": "+",
-         "v": 20
+         "v": 150
+        },
+        "dmg": {
+         "op": "+",
+         "v": 4
         }
        },
-       "text": "20."
+       "text": "Spreads 20 times. +4 damage, +150 vs carriers."
       }
      ]
     },
@@ -356,9 +424,13 @@
         "freeze": {
          "op": "+",
          "v": 0.5
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
         }
        },
-       "text": "1.5s."
+       "text": "Freeze 1.5s. +1 damage."
       },
       {
        "tier": 2,
@@ -368,9 +440,13 @@
         "freezeArmor": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Freezes Rustplate and Rimed."
+       "text": "Freezes Rustplate and Rimed. 15% faster."
       },
       {
        "tier": 3,
@@ -380,9 +456,17 @@
         "brittle": {
          "op": "=",
          "v": 1
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Frozen take +1."
+       "text": "Brittle: struck enemies take +1 from every hit for 3s. +1 damage, 15% faster."
       },
       {
        "tier": 4,
@@ -396,9 +480,13 @@
         "dmg": {
          "op": "+",
          "v": 3
+        },
+        "carrier": {
+         "op": "+",
+         "v": 25
         }
        },
-       "text": "Slows carriers. +3 damage."
+       "text": "Slows carriers 40%. +3 damage, +25 vs carriers."
       },
       {
        "tier": 5,
@@ -416,9 +504,13 @@
         "anchorMul": {
          "op": "=",
          "v": 5
+        },
+        "carrier": {
+         "op": "+",
+         "v": 100
         }
        },
-       "text": "+5 brittle, +6 damage. The branded enemy takes 5x."
+       "text": "Brittle +5 for 3s. +6 damage, +100 vs carriers. The branded enemy takes 5x."
       }
      ]
     },
@@ -434,9 +526,17 @@
         "range": {
          "op": "+",
          "v": 30
+        },
+        "dmg": {
+         "op": "+",
+         "v": 1
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.9
         }
        },
-       "text": "+30."
+       "text": "+30 range, +1 damage, 10% faster."
       },
       {
        "tier": 2,
@@ -446,9 +546,13 @@
         "buffRange": {
          "op": "=",
          "v": 0.15
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.85
         }
        },
-       "text": "Nearby +15% range."
+       "text": "Nearby towers +15% range. 15% faster."
       },
       {
        "tier": 3,
@@ -462,9 +566,17 @@
         "buffCamo": {
          "op": "=",
          "v": true
+        },
+        "rate": {
+         "op": "*",
+         "v": 0.8
+        },
+        "pierce": {
+         "op": "+",
+         "v": 10
         }
        },
-       "text": "Sees Veiled for all nearby."
+       "text": "Sees Veiled for all nearby. +10 pierce, 20% faster."
       },
       {
        "tier": 4,
@@ -472,11 +584,19 @@
        "cost": 2970,
        "stats": {
         "buffAtk": {
-         "op": "+",
+         "op": "=",
          "v": 0.15
+        },
+        "dmg": {
+         "op": "+",
+         "v": 2
+        },
+        "carrier": {
+         "op": "+",
+         "v": 15
         }
        },
-       "text": "15% faster."
+       "text": "Nearby towers attack 15% faster. +2 damage, +15 vs carriers."
       },
       {
        "tier": 5,
@@ -490,9 +610,17 @@
         "buffRange": {
          "op": "=",
          "v": 0.4
+        },
+        "dmg": {
+         "op": "+",
+         "v": 4
+        },
+        "carrier": {
+         "op": "+",
+         "v": 80
         }
        },
-       "text": "Ability: all towers +50% range 10s."
+       "text": "Ability: all towers attack twice as fast for 10s. Nearby +40% range. +4 damage, +80 vs carriers."
       }
      ]
     }
