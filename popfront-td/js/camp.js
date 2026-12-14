@@ -88,8 +88,8 @@ export function initCamp(root, a) {
   const pts = mastBtn.querySelector('#mastPts'), achN = achBtn.querySelector('#achN');
   mastBtn.className = 'ccard'; mastBtn.innerHTML = csvg('mastery') + '<span><strong>Mastery</strong><small>Spend points on permanent perks</small></span>'; if (pts) mastBtn.appendChild(pts);
   achBtn.className = 'ccard'; achBtn.innerHTML = csvg('ach') + '<span><strong>Achievements</strong><small>Twelve feats to earn</small></span>'; if (achN) achBtn.appendChild(achN);
-  const car = document.createElement('button'); car.className = 'ccard'; car.innerHTML = csvg('career') + '<span><strong>Career Stats</strong><small>Lifetime pops, wins and top towers</small></span>'; car.onclick = () => { api.sfx.click(); api.openCareer(); };
-  const cos = document.createElement('button'); cos.className = 'ccard'; cos.innerHTML = csvg('cos') + '<span><strong>Cosmetics</strong><small>Pop bursts, pedestals and trails</small></span>'; cos.onclick = () => { api.sfx.click(); api.openAch(); setTimeout(() => { const c = document.querySelector('#mastery .cosg'); if (c) c.scrollIntoView({ block: 'center' }); }, 30); };
+  const car = document.createElement('button'); car.className = 'ccard'; car.innerHTML = csvg('career') + '<span><strong>Career Stats</strong><small>Lifetime defeats, wins and top keepers</small></span>'; car.onclick = () => { api.sfx.click(); api.openCareer(); };
+  const cos = document.createElement('button'); cos.className = 'ccard'; cos.innerHTML = csvg('cos') + '<span><strong>Cosmetics</strong><small>Defeat bursts, pedestals and trails</small></span>'; cos.onclick = () => { api.sfx.click(); api.openAch(); setTimeout(() => { const c = document.querySelector('#mastery .cosg'); if (c) c.scrollIntoView({ block: 'center' }); }, 30); };
   pg.append(mastBtn, achBtn, car, cos);
   // GUIDE
   const sGui = sec('guide', '<p class="cnote">Know what is coming for the camp.</p><div class="cgrid"></div>'); const gg = sGui.querySelector('.cgrid');

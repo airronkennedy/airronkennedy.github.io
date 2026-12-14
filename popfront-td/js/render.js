@@ -132,7 +132,7 @@ export function drawTower(g, t, sel, time, alpha = 1) {
 // (walk bob, armored march, stealth hover, carrier lumber) plus facing toward travel.
 function bodyXf(g, b, d) {
   const mo = motion(b); g.translate(mo[0], mo[1]);
-  if (d.moab) g.rotate(b.ang + mo[2]); else { g.rotate(mo[2]); if (b.ang !== undefined && Math.cos(b.ang) < -0.2) g.scale(-1, 1); }
+  g.rotate(mo[2]); if (b.ang !== undefined && Math.cos(b.ang) < -0.2) g.scale(-1, 1);
 }
 // Visual wrapper: render interpolation between sim steps, hit flash and squash.
 export function drawBloon(g, b) {
@@ -150,15 +150,12 @@ export function drawBloon(g, b) {
   g.restore(); b.x = ox; b.y = oy;
 }
 function drawBloon0(g, b) {
-  if (b.type === 'boss') { drawBoss(g, b); bossDmg14(g, b); return; }
   const d = BT[b.type]; const s = sprite(b.type, b.camo, b.regrow, b.fort);
   g.save(); g.translate(b.x, b.y);
   bodyXf(g, b, d);
   if (b.frozen > 0) g.filter = 'none';
-  if (d.moab) thruster14(g, d, b);
   g.drawImage(s.c, -s.S / 2, -s.S / 2, s.S, s.S);
   if (COS.royal && d.moab) { g.strokeStyle = '#ffd23a'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, (d.len || 80) * 0.42, d.r * 0.55, 0, 0, 7); g.stroke(); g.fillStyle = '#ffd23a'; g.strokeStyle = '#5a3a00'; g.lineWidth = 1.5; const cy = -d.r * 0.2; g.beginPath(); g.moveTo(-9, cy + 6); g.lineTo(-9, cy - 2); g.lineTo(-4, cy + 2); g.lineTo(0, cy - 6); g.lineTo(4, cy + 2); g.lineTo(9, cy - 2); g.lineTo(9, cy + 6); g.closePath(); g.fill(); g.stroke(); COS.drawn++; }
-  if (d.moab) dmg14(g, d, b);
   if (b.type === 'ceramic' && b.hp < b.maxhp) { const k = 1 - b.hp / b.maxhp; g.strokeStyle = 'rgba(40,15,0,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-6, -10); g.lineTo(-1, -2); g.lineTo(-5, 4); if (k > 0.4) { g.moveTo(5, -9); g.lineTo(2, 0); g.lineTo(7, 6); } if (k > 0.7) { g.moveTo(-2, 6); g.lineTo(3, 12); } g.stroke(); }
   if (b.frozen > 0) { g.fillStyle = 'rgba(190,240,255,.55)'; g.strokeStyle = '#e8fbff'; g.lineWidth = 1.5; g.beginPath(); const r = d.r + 4; for (let i = 0; i < 6; i++) { const a = i * 1.047; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); }
   if (b.stun > 0) { g.fillStyle = '#ffe066'; for (let i = 0; i < 3; i++) { const a = performance.now() / 200 + i * 2.1; g.beginPath(); g.arc(Math.cos(a) * d.r * 0.7, -d.r - 4 + Math.sin(a) * 3, 2.2, 0, 7); g.fill(); } }
@@ -166,7 +163,7 @@ function drawBloon0(g, b) {
   if (b.gold) { g.strokeStyle = '#ffd23a'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, d.r * 0.95, 0, 7); g.stroke(); }
   if (b.burnT > 0) { g.fillStyle = b.burnSrc && b.burnSrc.burnCol === 'acid' ? 'rgba(120,255,80,.7)' : 'rgba(255,120,30,.7)'; g.beginPath(); g.arc(0, -d.r * 0.6, d.r * 0.35 + Math.random() * 2, 0, 7); g.fill(); }
   g.restore();
-  if (d.moab) { const w = d.len * 0.7; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(b.x - w / 2, b.y - d.r - 14, w, 5); g.fillStyle = '#ff4d4d'; g.fillRect(b.x - w / 2, b.y - d.r - 14, w * b.hp / b.maxhp, 5); }
+  if (d.moab) { const w = (d.len || d.r * 2.2) * 0.7; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(b.x - w / 2, b.y - d.r - 14, w, 5); g.fillStyle = '#ff4d4d'; g.fillRect(b.x - w / 2, b.y - d.r - 14, w * b.hp / b.maxhp, 5); }
 }
 const TRAIL = { glob: '#9be05a', thorn: '#9bd06a', tornado: '#e6eef6', vdart: '#b48aff', laser: '#ff4d6d', plasma: '#7df1ff', sunbeam: '#ffe27a', jav: '#fff3b0', bolt: '#d8e0ea', arc: '#9fefff', bomb: '#ffb02e', mini: '#ffb02e', missile: '#ffcf70', orb: '#d79cff', spirit: '#9dffb0', fireball: '#ff8a1e', flame: '#ff8a1e', ice: '#cff3ff', bullet: '#ffe48a', potion: '#7dff5a', shuriken: '#b9a8ff', flash: '#ffffff', shard: '#dff8ff', blade: '#ffffff' };
 export function drawProj(g, p) {
