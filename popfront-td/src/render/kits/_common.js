@@ -31,24 +31,27 @@ const ALIAS = { hook: 'halo', bell: 'rings', wall: 'blocks', bricks: 'blocks', c
 export function paint(name, g, x, y, sz, col, T, k) { const f = PAINT[name] || PAINT[ALIAS[name]]; if (f) f(g, x, y, sz, col, T, k); }
 
 // Draw a keeper on its pad: shadow, path aura, idle breathing, attack squash, tier accessories, T5 crown.
-export function drawKeeper(t, g, look) {
+// layer: 'all' (gallery: draws the sprite too), 'under' (engine drawUnder: auras and T5 sigil) or 'over' (engine draw: attack glow, accessories).
+export function drawKeeper(t, g, look, layer = 'all') {
   const st = t.state || {}, T = st.time || 0, x = t.x, y = t.y, sz = t.size || 46, tiers = tiersOf(t);
   const top = tiers.indexOf(Math.max(...tiers)), tier = Math.max(...tiers);
   const pcol = tier ? look.paths[top][1] : look.glow;
-  g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(x, y + 2, sz * 0.32, sz * 0.1, 0, 0, 6.283); g.fill();
+  if (layer !== 'over') {
+  if (layer === 'all') { g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(x, y + 2, sz * 0.32, sz * 0.1, 0, 0, 6.283); g.fill(); }
   if (tier >= 3) glow(g, x, y, sz * (tier >= 5 ? 0.75 : 0.5), pcol, tier >= 5 ? 0.45 : 0.25);
   if (tier >= 5) PAINT.sigil(g, x, y + 1, sz, pcol, T, 1);
+  if (layer === 'under') return; }
   const since = T - (st.fireT ?? -9), atk = since < 0.18 ? Math.sin(since / 0.18 * Math.PI) : 0;
   const breathe = Math.sin(T * 2.2 + (t.id || 0)) * 0.018;
-  const im = sprite(look.sprite);
-  g.save(); g.translate(x, y); g.scale(1 + atk * 0.08, 1 + breathe - atk * 0.06);
+  const im = layer === 'all' ? sprite(look.sprite) : null;
+  if (layer === 'all') { g.save(); g.translate(x, y); g.scale(1 + atk * 0.08, 1 + breathe - atk * 0.06);
   if (im) { const h = sz, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, -w / 2, -h, w, h); }
   else { g.fillStyle = look.glow; g.beginPath(); g.ellipse(0, -sz * 0.45, sz * 0.22, sz * 0.42, 0, 0, 6.283); g.fill(); }
-  g.restore();
+  g.restore(); }
   if (atk > 0) glow(g, x + sz * 0.15, y - sz * 0.5, sz * 0.3 * atk, look.glow, 0.6 * atk);
   for (let p = 0; p < 3; p++) if (tiers[p] >= 3) paint(look.paths[p][0], g, x, y, sz, look.paths[p][1], T, tiers[p] >= 5 ? 2 : 1);
-  // tier pips: small diamonds under the pad, colored per path
-  for (let p = 0, i = 0; p < 3; p++) for (let k = 0; k < tiers[p]; k++, i++) { const px = x - 18 + i * 5.2, py = y + 8; g.fillStyle = look.paths[p][1]; g.beginPath(); g.moveTo(px, py - 2); g.lineTo(px + 2, py); g.lineTo(px, py + 2); g.lineTo(px - 2, py); g.fill(); }
+  // tier pips (gallery only; the game HUD shows tiers itself)
+  if (layer === 'all') for (let p = 0, i = 0; p < 3; p++) for (let k = 0; k < tiers[p]; k++, i++) { const px = x - 18 + i * 5.2, py = y + 8; g.fillStyle = look.paths[p][1]; g.beginPath(); g.moveTo(px, py - 2); g.lineTo(px + 2, py); g.lineTo(px, py + 2); g.lineTo(px - 2, py); g.fill(); }
 }
 
 // Event visuals pushed by kits through fx(): drawn on top of the field.

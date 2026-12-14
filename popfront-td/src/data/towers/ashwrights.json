@@ -796,7 +796,7 @@
     "rate": 0,
     "dmg": 0,
     "pierce": 0,
-    "dtype": "none",
+    "dtype": "true",
     "bricks": 4,
     "brickVal": 20
    },

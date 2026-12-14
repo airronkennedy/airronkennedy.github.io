@@ -2,14 +2,15 @@
 // schema keys, 3 paths x 5 tiers, costs, sprites, 5-2-0 resolvability, no emojis, kind params declared.
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs'; import { fileURLToPath } from 'node:url'; import path from 'node:path';
-import { KITS as ASH } from '../src/kits/ashwrights/index.js'; import { KITS as SIG } from '../src/kits/sigils/index.js';
+import { load } from './_load.mjs';
+const M = await load(), ASH = M.REG.KINDS, SIG = M.REG.KINDS;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const load = (p) => JSON.parse(readFileSync(path.join(root, 'popfront-td', p), 'utf8'));
-const CORE = new Set('kind range rate dmg pierce speed count spread dtype camo seek bounce splash carrier tank slow slowDur burn burnDur stun knock freeze life size'.split(' '));
+const loadJson = (p) => JSON.parse(readFileSync(path.join(root, 'popfront-td', p), 'utf8'));
+const CORE = new Set(M.REG.CORE_STATS);
 const KEYS = ['id', 'name', 'role', 'group', 'cost', 'sprite', 'source', 'original', 'mechanic', 'base', 'paths', 'counters'];
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u;
 for (const [file, kits] of [['src/data/towers/ashwrights.json', ASH], ['src/data/towers/sigils.json', SIG]]) {
-  const doc = load(file);
+  const doc = loadJson(file);
   test(file + ': schema, tiers, costs, sprites, params, no emojis', () => {
     assert.ok(!EMOJI.test(JSON.stringify(doc)), 'no emojis');
     for (const t of doc.towers) {
@@ -24,4 +25,4 @@ for (const [file, kits] of [['src/data/towers/ashwrights.json', ASH], ['src/data
     }
   });
 }
-test('heroes data present', () => { for (const id of ['maera', 'thael', 'ilsabet', 'selka']) { const h = load('src/data/heroes/' + id + '.json'); assert.equal(h.id, id); assert.ok(existsSync(path.join(root, h.sprite))); } });
+test('heroes data present', () => { for (const id of ['maera', 'thael', 'ilsabet', 'selka']) { const h = loadJson('src/data/heroes/' + id + '.json'); assert.equal(h.id, id); assert.ok(existsSync(path.join(root, h.sprite))); } });

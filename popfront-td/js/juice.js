@@ -42,8 +42,9 @@ export const FX_PROFILES = {
   bell: { hitFx: 'spark', deathFx: 'shatter', hitSfx: 'bellshell', deathSfx: 'bell', move: 'march', ichor: '#b08a50' },
   gloam: { hitFx: 'wisp', deathFx: 'breakup', hitSfx: 'shimmer', deathSfx: 'carrierbreak', move: 'hover', ichor: '#7a50c0' },
 };
-export const TYPE_PROFILE = { red: 'creature', blue: 'creature', green: 'creature', yellow: 'creature', pink: 'creature', black: 'creature', white: 'creature', zebra: 'creature', rainbow: 'creature', purple: 'stealth', lead: 'armored', ceramic: 'armored', moab: 'carrier', bfb: 'carrier', zomg: 'carrier', ddt: 'stealth', bad: 'carrier', boss: 'boss' };
-export function profileKey(type, b) { const d = BT[type]; if (d && d.fxProfile) return d.fxProfile; if (b && b.camo && !(d && d.moab) && type !== 'boss') return 'stealth'; return TYPE_PROFILE[type] || (d && d.moab ? 'carrier' : 'creature'); }
+// Engine keys keep their legacy names; each maps to its Airron's Stand family (code in comments, ENEMY_ART in src/render/enemies).
+export const TYPE_PROFILE = { red: 'ash' /* gn */, blue: 'ash' /* mi */, green: 'ash' /* as */, yellow: 'moth' /* mo */, pink: 'moth' /* cm */, black: 'ash' /* pp */, white: 'husk' /* rh */, zebra: 'armored' /* ab */, rainbow: 'ash' /* tc */, purple: 'husk' /* ch */, lead: 'armored' /* gl */, ceramic: 'bell' /* kb */, moab: 'carrier', bfb: 'carrier', zomg: 'carrier', ddt: 'gloam' /* gw */, bad: 'carrier', boss: 'boss', dc: 'boss', ur: 'boss', bs: 'boss' };
+export function profileKey(type, b) { const d = BT[type]; if (d && d.fxProfile) return d.fxProfile; if (b && b.camo && !(d && d.moab) && !(d && (d.boss || d.finale)) && type !== 'boss') return 'stealth'; return TYPE_PROFILE[type] || (d && d.moab ? 'carrier' : 'creature'); }
 export function profileOf(type, b) { return FX_PROFILES[profileKey(type, b)] || FX_PROFILES.creature; }
 
 // Movement offset for an enemy, driven by its profile. Uses path distance (walk/march/lumber)

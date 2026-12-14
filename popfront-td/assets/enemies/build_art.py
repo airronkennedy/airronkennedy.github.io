@@ -128,7 +128,7 @@ def main():
     # Cinder Moth: ember-orange recolor of the Gloam Moth
     moth = src('foes/foe-moth.png')
     cm = edge_glow(recolor(moth, 0.06, 1.4, 1.1, 0.55, keep=0.15), (255, 120, 30), 4, 0.75)
-    save(pad(cm, 0), 'cinder-moth', 'sprite.png')
+    save(pad(cm, 0), 'cm', 'sprite.png')
     # Rime Husk: frost-blue ashling with a rime crust along its top edges
     ash = src('ashling.webp')
     rh = recolor(ash, 0.56, 0.9, 1.25, 0.35, keep=0.1)
@@ -139,17 +139,17 @@ def main():
                 for k in range(3):
                     if y+k < h and a.getpixel((x, y+k)) > 128: px[x, y+k] = (232, 246, 255, 255) if k < 2 else (170, 214, 245, 255)
     rh = edge_glow(rh, (150, 210, 255), 3, 0.6)
-    save(rh, 'rime-husk', 'sprite.png')
+    save(rh, 'rh', 'sprite.png')
     # Gloamwing: huge dark Gloam Moth, violet veil shimmer, 4 damage states
     gw = edge_glow(recolor(moth, 0.75, 0.8, 0.62, 0.3, keep=0.2), (120, 70, 200), 3, 0.7)
-    damage_states('gloamwing', gw, 31, hot=(170, 110, 255))
+    damage_states('gw', gw, 31, hot=(170, 110, 255))
     # Carriers (4 damage states each)
-    damage_states('reliquary-engine', src('foes/foe-engine.png'), 11)
-    damage_states('charnel-colossus', src('foes/foe-leaper.png'), 12)
-    damage_states('ashen-warlord', src('ash-elite.webp'), 13)
-    damage_states('matron-of-cinders', src('foes/foe-matron.png'), 14, hot=(255, 110, 30))
+    damage_states('re', src('foes/foe-engine.png'), 11)
+    damage_states('cc', src('foes/foe-leaper.png'), 12)
+    damage_states('aw', src('ash-elite.webp'), 13)
+    damage_states('mc', src('foes/foe-matron.png'), 14, hot=(255, 110, 30))
     # Knellbearer cracked-bell states (2)
-    damage_states('knellbearer', src('foes/foe-knell.png'), 15, hot=(255, 200, 110), states=2)
+    damage_states('kb', src('foes/foe-knell.png'), 15, hot=(255, 200, 110), states=2)
     # Drowned Cardinal: 3 phases, crozier light grows, tide water drips
     card = src('foes/foe-cardinal.png'); big, f = upscale(card); big = pad(big, 30)
     for p in range(3):
@@ -161,16 +161,16 @@ def main():
             x = rnd.randrange(st.width); y0 = rnd.randrange(st.height//3, st.height)
             if inside(st.split()[3], x, y0):
                 d.line([(x, y0), (x, y0+rnd.randint(2, 6)*f)], fill=(110, 200, 220, 200), width=max(1, f//2))
-        save(st, 'drowned-cardinal', 'phase%d.png' % (p+1))
+        save(st, 'dc', 'phase%d.png' % (p+1))
     # Unlit Regnant: phases 1-2 from foe-regent with a deepening dark aura, phase 3 from final-boss
     reg = src('foes/foe-regent.png'); big, f = upscale(reg); big = pad(big, 36)
-    save(edge_glow(edge_glow(big, (10, 4, 20), 10, 0.8), (60, 30, 110), 4, 0.5), 'unlit-regnant', 'phase1.png')
+    save(edge_glow(edge_glow(big, (10, 4, 20), 10, 0.8), (60, 30, 110), 4, 0.5), 'ur', 'phase1.png')
     p2 = embers(darken(big, 0.15), random.Random(61), 40, f, (190, 170, 255))
-    save(edge_glow(edge_glow(p2, (6, 2, 14), 16, 0.95), (110, 60, 200), 6, 0.6), 'unlit-regnant', 'phase2.png')
+    save(edge_glow(edge_glow(p2, (6, 2, 14), 16, 0.95), (110, 60, 200), 6, 0.6), 'ur', 'phase2.png')
     fb = src('final-boss.png'); fbig = fb.resize((int(fb.width*big.height/ fb.height*0.94), int(big.height*0.94)), Image.NEAREST)
     fbig = pad(fbig, 36)
     p3 = crack_layer(fbig, random.Random(63), 6, f, (200, 150, 255))
-    save(edge_glow(edge_glow(p3, (0, 0, 0), 20, 1.0), (150, 90, 255), 8, 0.7), 'unlit-regnant', 'phase3.png')
+    save(edge_glow(edge_glow(p3, (0, 0, 0), 20, 1.0), (150, 90, 255), 8, 0.7), 'ur', 'phase3.png')
     # Plated overlays: rusted riveted plates, drawn at 1/4 scale and upscaled
     for name, size, n in (('small', 64, 3), ('tank', 128, 5), ('carrier', 256, 8)):
         s = size//4; im = Image.new('RGBA', (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -189,6 +189,10 @@ def main():
             d.point((x-pw/2+1.5, y), fill=(230, 190, 120, 255)); d.point((x+pw/2-1.5, y), fill=(230, 190, 120, 255))
         im = im.resize((size, size), Image.NEAREST)
         save(im, 'plated', name + '.png')
+    # flat engine sprites (js/bloons.js loads assets/enemies/<code>.png)
+    for c in ('cm', 'rh'):
+        Image.open(os.path.join(OUT, c, 'sprite.png')).save(os.path.join(OUT, c + '.png'), optimize=True)
+    g = Image.open(os.path.join(OUT, 'gw', 'state0.png')); g.resize((g.width // 4, g.height // 4), Image.NEAREST).save(os.path.join(OUT, 'gw.png'), optimize=True)
     print('ok')
 
 if __name__ == '__main__':

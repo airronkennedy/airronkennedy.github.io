@@ -11,4 +11,6 @@ export const LOOK = {
 export function draw(t, g) { const look = LOOK[t.kitId || t.id]; if (!look) return; const lv = t.level || 1;
   const view = Object.assign({}, t, { tiers: [lv >= 20 ? 5 : lv >= 10 ? 3 : 0, lv >= 3 ? 3 : 0, 0] });
   drawKeeper(view, g, { sprite: look.sprite, glow: look.glow, paths: [look.acc[1], look.acc[0], look.acc[0]] }); drawFxList(t, g); }
-export function attachDraw(kits) { for (const k of Object.values(kits)) if (LOOK[k.id]) k.draw = draw; return kits; }
+function view(t) { const look = LOOK[t.kitId || (t.def && t.def.id) || t.id]; if (!look) return null; const lv = t.level || 1; return [Object.assign({}, t, { tiers: [lv >= 20 ? 5 : lv >= 10 ? 3 : 0, lv >= 3 ? 3 : 0, 0] }), { sprite: look.sprite, glow: look.glow, paths: [look.acc[1], look.acc[0], look.acc[0]] }]; }
+export function drawUnder(t, g) { const v = view(t); if (v && t.state) drawKeeper(v[0], g, v[1], 'under'); }
+export function drawOver(t, g) { const v = view(t); if (v && t.state) { drawKeeper(v[0], g, v[1], 'over'); drawFxList(t, g); } }
