@@ -16,6 +16,8 @@ import { posAt } from './maps.js';
 import { drawCrater, drawCarriage, drawShells, drawStance } from './render.js';
 import { setStance, heroSet, mortarAim } from './engine.js';
 import { rbe } from './bloons.js';
+import { initCamp } from './camp.js';
+import { playIdx } from './playmaps.js';
 const $ = (s) => document.querySelector(s);
 export const ICON = {
   coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23a" stroke="#9a6a00" stroke-width="2"/><path d="M12 6v12M15 8.5c-1-1-5-1.5-5 1s5 1.5 5 4-4 2-5 1" fill="none" stroke="#9a6a00" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -192,7 +194,7 @@ function renderAbilities(force) {
 // ---------- title / menus ----------
 function buildTitle() {
   const el = $('#title');
-  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>POPFRONT</span><em>TD</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button><button class="mastbtn guidebtn" id="guideBtn">Field Guide</button><button class="mastbtn setbtn" id="setTBtn">Settings</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
+  el.innerHTML = '<div class="tbox"><div class="logo">' + ICON.balloon + '<h1><span>AIRRON’S</span><em>STAND</em></h1></div><p class="sub">Place heroes. Pick upgrade paths. Pop every balloon.</p><div class="maps"></div><div class="modes"><div class="daily" id="daily"></div><div class="odyssey" id="odyssey"></div></div><h3 class="sect">Choose your hero</h3><div class="tbtns"><button class="mastbtn" id="mastBtn">Mastery <b id="mastPts"></b></button><button class="mastbtn treebtn" id="treeBtn">Towers</button><button class="mastbtn achbtn" id="achBtn">Achievements <b id="achN"></b></button><button class="mastbtn guidebtn" id="guideBtn">Field Guide</button><button class="mastbtn setbtn" id="setTBtn">Settings</button></div><div class="heroes"></div><div class="diffs"></div><div class="bpick" id="bossPick"><span>Boss</span><button data-b="dread">Dreadblimp</button><button data-b="vortex">Vortex <small>Storm Overlord</small></button><button data-b="phantom">Phantom <small>Shadow Boss</small></button></div><div class="playrow"><button class="big alt" id="contBtn"></button><button class="big" id="playBtn">' + ICON.play + ' New game</button></div><p class="foot"><a href="/games/">Back to Games Planet</a></p></div>';
   const mbox = el.querySelector('.maps');
   MAPS.forEach((m, i) => {
     const b = document.createElement('button'); b.className = 'mcard' + (i === mapPick ? ' on' : '');
@@ -215,6 +217,7 @@ function buildTitle() {
   refreshTitle();
   el.querySelector('#contBtn').onclick = () => { const sv = readSave(mapPick, diffPick); if (sv) { initAudio(); startGame(mapPick, diffPick, sv); } };
   updateCont();
+  initCamp(el, { openTree, openMastery, openAch, openCareer, openGuide, openSettings, refreshTitle, sfx, isMuted, setMuted, getVolume, initAudio });
   el.classList.add('show');
 }
 export function refreshTitle() {
@@ -408,7 +411,7 @@ export function today() { const d = new Date(); return d.getFullYear() + '-' + S
 export function dailySpec(date) {
   let h = 2166136261; for (const c of date) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
   let s = h >>> 0; const r = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const mi = Math.floor(r() * MAPS.length), sea = ['harbor', 'atoll'].includes(MAPS[mi].id);
+  const PI = playIdx(), mi = PI[Math.floor(r() * PI.length)], sea = ['harbor', 'atoll'].includes(MAPS[mi].id);
   const pool = TOWERS.filter(t => !t.waterOnly).map(t => t.id); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const allowed = pool.slice(0, sea ? 5 : 6); if (sea) { const w = TOWERS.filter(t => t.waterOnly); allowed.push(w[Math.floor(r() * w.length)].id); }
   return { date, mi, hero: HEROES[Math.floor(r() * HEROES.length)].id, allowed, cash: [650, 800, 1000, 1200][Math.floor(r() * 4)], target: [40, 50, 60][Math.floor(r() * 3)] };
@@ -422,7 +425,7 @@ function renderDaily() {
 }
 
 // ---------- M10: Odyssey, achievements, cosmetics ----------
-const ODY = [['meadow', 30], ['harbor', 40], ['obsidian', 50]];
+const ODY = playIdx().map((mi, i) => [MAPS[mi].id, [30, 40, 50][i]]);
 export function startOdyssey() { ody = { stage: 0, lives: null }; launchOdy(); }
 function launchOdy() { const [id, tr] = ODY[ody.stage]; const mi = MAPS.findIndex(m => m.id === id); startGame(mi, 'medium'); G.odyssey = { stage: ody.stage }; G.maxRound = tr; if (ody.lives != null) G.lives = ody.lives; G.fx.push({ k: 'banner', txt: 'Odyssey Stage ' + (ody.stage + 1) + ' of 3: ' + G.map.name, life: 2.4, max: 2.4 }); }
 export function nextStage() { if (!ody || !G || !G.won || !G.odyssey || G.odyssey.stage >= 2) return false; ody.lives = G.lives; ody.stage++; $('#end').classList.remove('show'); launchOdy(); return true; }
@@ -511,7 +514,7 @@ export function openGuide(tab) {
   let body = '';
   if (tab === 'bloons') body = '<div class="gbl">' + GUIDE.map(ty => { const d = BT[ty], imm = gImm(ty); return '<div class="gb"><canvas data-b="' + ty + '" width="128" height="128"></canvas><div><b>' + GNM(ty) + '</b><div class="gst"><span>HP ' + (d.hp ? d.hp.toLocaleString() + (d.fhp ? ' / ' + d.fhp.toLocaleString() + ' F' : '') : 1) + '</span><span>RBE ' + rbe(ty).toLocaleString() + '</span><span>Speed ' + d.speed.toFixed(2) + 'x</span></div><small>Immune: <i>' + (imm.length ? imm.join(', ') : 'None') + '</i></small><small>Pops into: ' + gKids(ty) + '</small>' + (GNOTE[ty] ? '<small class="gn">' + GNOTE[ty] + '</small>' : '') + '</div></div>'; }).join('') + '</div><p class="gfoot">Speed is relative to a Red balloon. F = Fortified HP. Camo balloons need Camo detection to be targeted.</p>';
   else body = '<div class="gboss">' + BOSSES.map(b => '<div class="gbc"><canvas data-boss="' + b.id + '" width="440" height="220"></canvas><b>' + b.name + '</b><small>' + b.sub + '</small><table><tr><th>Tier</th><th>HP</th><th>Surge per skull</th></tr>' + BOSS_HP.map((h, i) => '<tr><td>' + ROMN[i] + '</td><td>' + h.toLocaleString() + '</td><td>' + SURGE_TXT[i] + '</td></tr>').join('') + '</table><p><b>Skulls:</b> at 75%, 50% and 25% HP. Each skull triggers a Boss Surge that spawns reinforcements just behind the Boss.</p><p>' + b.mech + '</p></div>').join('') + '</div>';
-  el.classList.remove('lite'); el.innerHTML = '<div class="tbox mast guide"><h2>Field Guide</h2><div class="gtabs"><button data-t="bloons"' + (tab === 'bloons' ? ' class="on"' : '') + '>Balloons</button><button data-t="bosses"' + (tab === 'bosses' ? ' class="on"' : '') + '>Bosses</button></div><div class="gbody">' + body + '</div><button class="big" id="gClose">Done</button></div>';
+  el.classList.remove('lite'); el.innerHTML = '<div class="tbox mast guide"><h2>Field Guide</h2><div class="gtabs"><button data-t="bloons"' + (tab === 'bloons' ? ' class="on"' : '') + '>Enemies</button><button data-t="bosses"' + (tab === 'bosses' ? ' class="on"' : '') + '>Bosses</button></div><div class="gbody">' + body + '</div><button class="big" id="gClose">Done</button></div>';
   el.classList.add('show');
   el.querySelectorAll('canvas[data-b]').forEach(cv => { const s = sprite(cv.dataset.b, false, false, false).c, c = cv.getContext('2d'), k = Math.min(128 / s.width, 128 / s.height) * 0.98; c.drawImage(s, (128 - s.width * k) / 2, (128 - s.height * k) / 2, s.width * k, s.height * k); });
   el.querySelectorAll('canvas[data-boss]').forEach(cv => { const c = cv.getContext('2d'), id = cv.dataset.boss; c.save(); c.scale(1.45, 1.45); try { drawBoss(c, { x: 152, y: 76, ang: 0, hp: 1, maxhp: 1, bossTier: id === 'dread' ? 3 : 1, skulls: 0, vortex: id === 'vortex', phantom: id === 'phantom', id: 1, d: 0 }); } catch (e) {} c.restore(); });
@@ -528,9 +531,9 @@ function achTabs(cur) { return '<div class="gtabs atabs"><button data-t="ach"' +
 function wireAchTabs(el) { el.querySelectorAll('.atabs button').forEach(b => b.onclick = () => { sfx.click(); if (b.dataset.t === 'career') openCareer(); else openAch(); }); }
 const CGLY = ['M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z', 'M4 4h16v4a8 8 0 0 1-16 0zM9 16h6v2h3v3H6v-3h3z', 'M12 3a9 9 0 1 0 0.01 0zm0 4a5 5 0 1 1-0.01 0z', 'M12 2c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z', 'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z', 'M3 8l4 4 5-7 5 7 4-4-2 11H5z'];
 export function openCareer() {
-  const el = $('#mastery'), st = achState().st, md = loadMedals(); let medals = 0; for (const k in md) for (const x in md[k]) if (md[k][x]) medals++;
+  const el = $('#mastery'), st = achState().st, md = loadMedals(); let medals = 0; for (const k of playIdx()) for (const x in (md[k] || {})) if (md[k][x]) medals++;
   const ds = dailyStreak();
-  const cards = [['Lifetime Pops', fmt(Math.floor(st.pops || 0))], ['Runs Won', fmt(st.wins || 0)], ['Bosses Defeated', fmt(st.bosses || 0)], ['Daily Streak', ds + (ds === 1 ? ' day' : ' days')], ['Map Medals', medals + ' / ' + MAPS.length * 11], ['Paragons Fused', fmt(st.paras || 0)]];
+  const cards = [['Lifetime Pops', fmt(Math.floor(st.pops || 0))], ['Runs Won', fmt(st.wins || 0)], ['Bosses Defeated', fmt(st.bosses || 0)], ['Daily Streak', ds + (ds === 1 ? ' day' : ' days')], ['Map Medals', medals + ' / ' + playIdx().length * 11], ['Paragons Fused', fmt(st.paras || 0)]];
   const top = Object.entries(st.tp || {}).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
   let h = '<div class="tbox mast ach career"><h2>Career Stats</h2>' + achTabs('career') + '<div class="cstat">' + cards.map(([k, v], i) => '<div class="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CGLY[i] + '" fill="currentColor" fill-rule="evenodd"/></svg><div><small>' + k + '</small><b>' + v + '</b></div></div>').join('') + '</div>';
   h += '<h3 class="sect">Top 5 Towers by Lifetime Pops</h3><div class="ctop">' + (top.length ? top.map(([id, p], i) => { const d = TOWERS.find(x => x.id === id) || HEROES.find(x => x.id === id); return '<div class="cbar"><span class="rk">' + (i + 1) + '</span><i class="cpor" style="background-image:url(assets/chars/' + (d ? d.sprite : 'kaed') + '.png)"></i><div class="cb"><div class="cbl"><b>' + (d ? d.name : id) + '</b><em>' + fmt(Math.floor(p)) + '</em></div><div class="cbt"><span style="width:' + Math.max(3, p / mx * 100).toFixed(1) + '%"></span></div></div></div>'; }).join('') : '<p class="cempty">Finish a game to start your tower leaderboard.</p>') + '</div>';
