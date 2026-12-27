@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T06:58:09+00:00",
+ "updated": "2026-12-27T06:51:23+00:00",
  "note": null,
  "timezone": "America/Los_Angeles",
  "tracking_started": "2026-11-07",
@@ -204,6 +204,10 @@
   {
    "day": "2026-12-25",
    "visits": 0
+  },
+  {
+   "day": "2026-12-26",
+   "visits": 0
   }
  ],
  "weekly": [
@@ -270,242 +274,242 @@
  ],
  "today_hourly": [
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 0,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 1,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 2,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 3,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 4,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 5,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 6,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 7,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 8,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 9,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 10,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 11,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 12,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 13,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 14,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 15,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 16,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 17,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 18,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 19,
-   "visits": 2
+   "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 20,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 21,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 22,
    "visits": 0
   },
   {
-   "day": "2026-12-24",
+   "day": "2026-12-25",
    "hour": 23,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 0,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 1,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 2,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 3,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 4,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 5,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 6,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 7,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 8,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 9,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 10,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 11,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 12,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 13,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 14,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 15,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 16,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 17,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 18,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 19,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 20,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 21,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 22,
    "visits": 0
   },
   {
-   "day": "2026-12-25",
+   "day": "2026-12-26",
    "hour": 23,
    "visits": 0
   }
@@ -1178,14 +1182,14 @@
  "recruiter_skip_total": 4,
  "ranges": {
   "day": {
-   "start": "2026-12-25",
-   "end": "2026-12-25",
+   "start": "2026-12-26",
+   "end": "2026-12-26",
    "total_visits": 0,
    "total_events": 0,
-   "total_visits_including_events": 2,
+   "total_visits_including_events": 0,
    "daily": [
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "visits": 0
     }
    ],
@@ -1204,88 +1208,17 @@
      "visits": 0
     }
    ],
-   "pages": [
-    {
-     "name": "/",
-     "count": 2
-    }
-   ],
-   "planets": [
-    {
-     "name": "Orbit / Home",
-     "count": 2
-    }
-   ],
-   "referrers": [
-    {
-     "name": "Direct / unknown",
-     "count": 2
-    }
-   ],
-   "sources": [
-    {
-     "name": "Direct / unknown",
-     "count": 2
-    }
-   ],
-   "countries": [
-    {
-     "name": "United States",
-     "count": 2
-    }
-   ],
-   "regions": [
-    {
-     "name": "Oregon, United States",
-     "count": 2
-    }
-   ],
-   "browsers": [
-    {
-     "name": "Chrome",
-     "count": 1
-    },
-    {
-     "name": "Safari",
-     "count": 1
-    }
-   ],
-   "browser_versions": [
-    {
-     "name": "Chrome 149",
-     "count": 1
-    },
-    {
-     "name": "Safari 11.0",
-     "count": 1
-    }
-   ],
-   "systems": [
-    {
-     "name": "Android",
-     "count": 1
-    },
-    {
-     "name": "iOS",
-     "count": 1
-    }
-   ],
-   "devices": [
-    {
-     "name": "Phones",
-     "count": 2
-    }
-   ],
-   "screens": [
-    {
-     "name": "360px · Phones",
-     "count": 1
-    },
-    {
-     "name": "430px · Phones",
-     "count": 1
-    }
-   ],
+   "pages": [],
+   "planets": [],
+   "referrers": [],
+   "sources": [],
+   "countries": [],
+   "regions": [],
+   "browsers": [],
+   "browser_versions": [],
+   "systems": [],
+   "devices": [],
+   "screens": [],
    "clicks": [],
    "click_total": 0,
    "recruiter_pages": [],
@@ -1295,258 +1228,254 @@
    "named_visitor_count": 0,
    "hourly": [
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 0,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 1,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 2,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 3,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 4,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 5,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 6,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 7,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 8,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 9,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 10,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 11,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 12,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 13,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 14,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 15,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 16,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 17,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 18,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 19,
-     "visits": 2
+     "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 20,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 21,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 22,
      "visits": 0
     },
     {
-     "day": "2026-12-24",
+     "day": "2026-12-25",
      "hour": 23,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 0,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 1,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 2,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 3,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 4,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 5,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 6,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 7,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 8,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 9,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 10,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 11,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 12,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 13,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 14,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 15,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 16,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 17,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 18,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 19,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 20,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 21,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 22,
      "visits": 0
     },
     {
-     "day": "2026-12-25",
+     "day": "2026-12-26",
      "hour": 23,
      "visits": 0
     }
    ]
   },
   "week": {
-   "start": "2026-12-19",
-   "end": "2026-12-25",
+   "start": "2026-12-20",
+   "end": "2026-12-26",
    "total_visits": 11,
    "total_events": 0,
    "total_visits_including_events": 11,
    "daily": [
-    {
-     "day": "2026-12-19",
-     "visits": 0
-    },
     {
      "day": "2026-12-20",
      "visits": 3
@@ -1569,6 +1498,10 @@
     },
     {
      "day": "2026-12-25",
+     "visits": 0
+    },
+    {
+     "day": "2026-12-26",
      "visits": 0
     }
    ],
@@ -1725,16 +1658,12 @@
    "hourly": []
   },
   "month": {
-   "start": "2026-11-26",
-   "end": "2026-12-25",
-   "total_visits": 144,
-   "total_events": 20,
-   "total_visits_including_events": 165,
+   "start": "2026-11-27",
+   "end": "2026-12-26",
+   "total_visits": 136,
+   "total_events": 19,
+   "total_visits_including_events": 162,
    "daily": [
-    {
-     "day": "2026-11-26",
-     "visits": 8
-    },
     {
      "day": "2026-11-27",
      "visits": 17
@@ -1850,6 +1779,10 @@
     {
      "day": "2026-12-25",
      "visits": 0
+    },
+    {
+     "day": "2026-12-26",
+     "visits": 0
     }
    ],
    "weekly": [
@@ -1857,7 +1790,7 @@
      "start": "2026-11-23",
      "end": "2026-11-29",
      "label": "Nov 23–Nov 29, 2026",
-     "visits": 35
+     "visits": 27
     },
     {
      "start": "2026-11-30",
@@ -1888,7 +1821,7 @@
     {
      "month": "2026-11",
      "label": "November 2026",
-     "visits": 41
+     "visits": 33
     },
     {
      "month": "2026-12",
@@ -1907,7 +1840,7 @@
     },
     {
      "name": "/commanders",
-     "count": 25
+     "count": 23
     },
     {
      "name": "/ops",
@@ -1985,7 +1918,7 @@
     },
     {
      "name": "Commander Wall",
-     "count": 25
+     "count": 23
     },
     {
      "name": "Work Planet",
@@ -2007,11 +1940,11 @@
    "referrers": [
     {
      "name": "Direct / unknown",
-     "count": 69
+     "count": 68
     },
     {
      "name": "mtg-commander-taupe.vercel.app",
-     "count": 7
+     "count": 6
     },
     {
      "name": "Google",
@@ -2025,11 +1958,11 @@
    "sources": [
     {
      "name": "Direct / unknown",
-     "count": 69
+     "count": 68
     },
     {
      "name": "mtg-commander-taupe.vercel.app",
-     "count": 7
+     "count": 6
     },
     {
      "name": "Google",
@@ -2043,7 +1976,7 @@
    "countries": [
     {
      "name": "United States",
-     "count": 160
+     "count": 157
     },
     {
      "name": "Denmark",
@@ -2053,11 +1986,11 @@
    "regions": [
     {
      "name": "Oregon, United States",
-     "count": 133
+     "count": 131
     },
     {
      "name": "Pennsylvania, United States",
-     "count": 19
+     "count": 18
     },
     {
      "name": "Denmark",
@@ -2095,7 +2028,7 @@
    "browsers": [
     {
      "name": "Safari",
-     "count": 124
+     "count": 121
     },
     {
      "name": "Chrome",
@@ -2105,7 +2038,7 @@
    "browser_versions": [
     {
      "name": "Safari 11.0",
-     "count": 119
+     "count": 116
     },
     {
      "name": "Chrome 158",
@@ -2139,7 +2072,7 @@
    "systems": [
     {
      "name": "iOS",
-     "count": 124
+     "count": 121
     },
     {
      "name": "Android",
@@ -2161,7 +2094,7 @@
    "devices": [
     {
      "name": "Phones",
-     "count": 141
+     "count": 138
     },
     {
      "name": "Tablets and large phones",
@@ -2179,11 +2112,11 @@
    "screens": [
     {
      "name": "430px · Phones",
-     "count": 98
+     "count": 96
     },
     {
      "name": "402px · Phones",
-     "count": 19
+     "count": 18
     },
     {
      "name": "412px · Phones",
@@ -2240,17 +2173,17 @@
    ],
    "clicks": [
     {
-     "name": "Magic Commander",
-     "path": "click/mtg-commander",
-     "count": 7
-    },
-    {
      "name": "Airron's Fall",
      "path": "click/airrons-fall",
      "count": 6
+    },
+    {
+     "name": "Magic Commander",
+     "path": "click/mtg-commander",
+     "count": 6
     }
    ],
-   "click_total": 13,
+   "click_total": 12,
    "recruiter_pages": [],
    "recruiter_page_hits": 0,
    "recruiter_skip_events": [],
@@ -2260,7 +2193,7 @@
   },
   "all": {
    "start": "2026-11-07",
-   "end": "2026-12-25",
+   "end": "2026-12-26",
    "total_visits": 275,
    "total_events": 34,
    "total_visits_including_events": 309,
@@ -2459,6 +2392,10 @@
     },
     {
      "day": "2026-12-25",
+     "visits": 0
+    },
+    {
+     "day": "2026-12-26",
      "visits": 0
     }
    ],
