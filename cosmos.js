@@ -15,8 +15,9 @@ var PLANETS = [
   { id: 'umbra',    label: 'Stats Planet', url: '/stats/', color: '#7a5aa6', show: true },
   { id: 'ember',    label: 'Games Planet', url: '/games/', color: '#e25a2a', show: true },
   { id: 'carmine',  label: 'Signal Planet', url: '/signal/', color: '#d4568a', show: true },
-  { id: 'dune',     label: 'Fun Projects Planet', url: '/fun/', color: '#c49a7a', show: true },
-  { id: 'hearth',   label: 'Parents Planet', url: '/parents/', color: '#3b8c7c', show: true }
+  { id: 'dune',     label: 'Fun Projects Planet', url: '/fun/', color: '#c49a7a', show: true }
+  /* Parents Planet hidden for now (app still at /parents/):
+  ,{ id: 'hearth',   label: 'Parents Planet', url: '/parents/', color: '#3b8c7c', show: true } */
 ];
 
 (function () {
