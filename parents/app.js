@@ -576,25 +576,18 @@ function renderSignIn() {
       <div class="card stack">
         <h1>Sign in</h1>
         <p class="muted">
-          Enter your email for a one-time sign-in link or 6-digit code. Only invited household members can read or add records.
+          Enter your email and I will send you a one-time sign-in link. Only invited household members can read or add records.
         </p>
         <form id="signin-form" class="stack">
           <label>
             Email address
             <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" value="${esc(state.signInEmail)}" />
           </label>
-          <button class="btn" type="submit" ${state.busy ? "disabled" : ""}>${state.otpSent ? "Send another email" : "Send sign-in link / code"}</button>
+          <button class="btn" type="submit" ${state.busy ? "disabled" : ""}>${state.otpSent ? "Send another email" : "Send sign-in link"}</button>
         </form>
         ${state.otpSent ? `
           <div class="divider"></div>
-          <form id="otp-form" class="stack">
-            <p class="small muted">Check your inbox for the sign-in link, or enter the 6-digit code below.</p>
-            <label>
-              6-digit code
-              <input type="text" name="token" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" placeholder="123456" required />
-            </label>
-            <button class="btn secondary" type="submit" ${state.busy ? "disabled" : ""}>Verify code</button>
-          </form>
+          <p class="small muted">Check your inbox and tap the sign-in link. Open it on this same device and browser. It can take a few minutes to arrive, so check spam too.</p>
         ` : ""}
       </div>
       <div class="card soft stack-sm">
