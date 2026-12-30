@@ -24,7 +24,8 @@
     umbra:     { kind: 'giant',  rev: 110, spec: 28,  atmo: [190, 160, 255], rim: 0.9, spot: 1, freq: 3.2, seed: 45 },
     ember:     { kind: 'lava',   rev: 140, spec: 20,  atmo: [255, 120, 50],  rim: 1.1, seed: 57, emis: 1 },
     carmine:   { kind: 'crater', rev: 160, spec: 45,  atmo: [255, 130, 190], rim: 0.9, seed: 69, craters: 34 },
-    dune:      { kind: 'desert', rev: 170, spec: 22,  atmo: [255, 215, 170], rim: 0.7, seed: 81, craters: 14 }
+    dune:      { kind: 'desert', rev: 170, spec: 22,  atmo: [255, 215, 170], rim: 0.7, seed: 81, craters: 14 },
+    hearth:    { kind: 'ocean',  rev: 135, spec: 110, atmo: [140, 230, 205], rim: 0.95, clouds: 1, seed: 93, teal: 1 }
   };
   var FALLBACK = ['giant', 'ocean', 'crater', 'desert'];
 

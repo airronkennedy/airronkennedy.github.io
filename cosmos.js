@@ -15,7 +15,8 @@ var PLANETS = [
   { id: 'umbra',    label: 'Stats Planet', url: '/stats/', color: '#7a5aa6', show: true },
   { id: 'ember',    label: 'Games Planet', url: '/games/', color: '#e25a2a', show: true },
   { id: 'carmine',  label: 'Signal Planet', url: '/signal/', color: '#d4568a', show: true },
-  { id: 'dune',     label: 'Fun Projects Planet', url: '/fun/', color: '#c49a7a', show: true }
+  { id: 'dune',     label: 'Fun Projects Planet', url: '/fun/', color: '#c49a7a', show: true },
+  { id: 'hearth',   label: 'Parents Planet', url: '/parents/', color: '#3b8c7c', show: true }
 ];
 
 (function () {
@@ -31,17 +32,20 @@ var PLANETS = [
     { kind: 'bands', fx: 0.006, fy: 0.035, oct: 5, ring: 2.0, r1: 'rgba(200,190,240,.45)', r2: 'rgba(150,140,200,.26)', tilt: 18, ds: 160 },
     { kind: 'storm', fx: 0.008, fy: 0.025, oct: 5, ring: 1.9, r1: 'rgba(255,200,90,.55)', r2: 'rgba(255,80,40,.38)', tilt: -12, ds: 120 },
     { kind: 'rock',  fx: 0.045, fy: 0.045, oct: 5, ds: 100 },
-    { kind: 'storm', fx: 0.008, fy: 0.02, oct: 5, ds: 150 }
+    { kind: 'storm', fx: 0.008, fy: 0.02, oct: 5, ds: 150 },
+    { kind: 'ocean', fx: 0.011, fy: 0.011, oct: 5, ring: 1.85, r1: 'rgba(180,235,220,.48)', r2: 'rgba(110,175,160,.26)', tilt: -10, ds: 135 }
   ];
 
   /* Layouts: x,y as fraction of viewport, d = diameter in design px. */
   var DESKTOP = { w: 1440, h: 900, p: [
     [0.20, 0.60, 150], [0.39, 0.27, 92], [0.52, 0.68, 122], [0.655, 0.35, 70],
-    [0.80, 0.63, 156], [0.885, 0.21, 82], [0.10, 0.25, 58], [0.355, 0.85, 62]
+    [0.80, 0.63, 156], [0.885, 0.21, 82], [0.10, 0.25, 58], [0.355, 0.85, 62],
+    [0.64, 0.83, 86]
   ]};
   var MOBILE = { w: 390, h: 844, p: [
     [0.37, 0.17, 112], [0.81, 0.12, 74], [0.72, 0.33, 98], [0.24, 0.38, 68],
-    [0.57, 0.53, 112], [0.23, 0.67, 84], [0.77, 0.74, 76], [0.42, 0.865, 86]
+    [0.57, 0.53, 112], [0.23, 0.67, 84], [0.77, 0.74, 76], [0.42, 0.865, 86],
+    [0.82, 0.88, 72]
   ]};
 
   function texture(look, seed, color) {
